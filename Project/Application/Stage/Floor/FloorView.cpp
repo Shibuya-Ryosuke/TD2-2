@@ -2,8 +2,9 @@
 #include "Floor.h"
 #include "../../Config/FloorConfig.h"
 #include "../../Config/LayerConfig.h"
-#include "../../Config/ModelConfig.h"
+#include "../../Config/LightConfig.h"
 #include "../../Config/DirectionConfig.h"
+#include "../../Object/Tsumiki/Tsumiki.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -28,8 +29,9 @@ namespace App
 			{
 				continue;
 			}
-			models_[i] = Model::Create(ModelConfig::kCubeModel);
+			models_[i] = Tsumiki::Create();
 			models_[i]->SetShader(shader);
+			models_[i]->SetCastShadow(LightConfig::kFloorCastsShadow);
 		}
 	}
 
@@ -44,10 +46,9 @@ namespace App
 		const Vector3 glowColor = { previewColor.x, previewColor.y, previewColor.z };
 
 		//すき間の分だけ小さいタイルの大きさ
-		const float modelScale = 1.0f / ModelConfig::kCubeModelSize;
-		const float sizeX = floor.GetTileSizeX() * (1.0f - FloorConfig::kTileGap) * modelScale;
-		const float sizeY = FloorConfig::kTileThickness * modelScale;
-		const float sizeZ = floor.GetTileSizeZ() * (1.0f - FloorConfig::kTileGap) * modelScale;
+		const float sizeX = floor.GetTileSizeX() * (1.0f - FloorConfig::kTileGap);
+		const float sizeY = FloorConfig::kTileThickness;
+		const float sizeZ = floor.GetTileSizeZ() * (1.0f - FloorConfig::kTileGap);
 
 		//タイルごとに位置と向きと大きさと色を入れる
 		for (size_t i = 0; i < models_.size(); ++i)
@@ -66,10 +67,20 @@ namespace App
 			crumble.wear = wear_.Advance(i, tile.isSolid && floor.IsHoleAdjacent(cell), GetDeltaTime());
 			const FloorJiggle::Offset jiggle = jiggle_.Get(i);
 			const float scale = tile.scaleRate * crumble.scale;
-			model->SetTranslate(tile.position + crumble.shake + Vector3{ 0.0f, jiggle.offsetY, 0.0f });
-			model->SetRotate(tile.rotate);
-			model->SetScale({ sizeX * scale * jiggle.scaleXZ, sizeY * scale * jiggle.scaleY, sizeZ * scale * jiggle.scaleXZ });
-			model->SetColor(GetTileColor(floor, cell));
+			//積み木は原点が下にずれているので、まん中の位置と大きさで置いて、まん中で回す
+			const Vector3 center = tile.position + crumble.shake + Vector3{ 0.0f, jiggle.offsetY, 0.0f };
+			const Vector3 size = { sizeX * scale * jiggle.scaleXZ, sizeY * scale * jiggle.scaleY, sizeZ * scale * jiggle.scaleXZ };
+			Tsumiki::Place(*model, center, size, tile.rotate);
+			//床があるタイルだけ透かして、落ちていく途中のタイルはそのまま見せる
+			Vector4 color = GetTileColor(floor, cell);
+			BlendMode blend = BlendMode::None;
+			if (tile.isSolid && floor.GetFade() < 1.0f)
+			{
+				color.w *= std::max(floor.GetFade(), 0.0f);
+				blend = BlendMode::Normal;
+			}
+			model->SetColor(color);
+			model->SetBlendMode(blend);
 			crumble_.Apply(i, *model, crumble, floor, cell);
 
 			//予告のマスの上の面のふちの枠を予告の色で光らせてブルームでにじませる
@@ -103,7 +114,13 @@ namespace App
 	{
 		for (size_t i = 0; i < models_.size(); ++i)
 		{
-			if (models_[i] == nullptr || !floor.GetTile(floor.ToCell(i)).isVisible)
+			const FloorTile& tile = floor.GetTile(floor.ToCell(i));
+			if (models_[i] == nullptr || !tile.isVisible)
+			{
+				continue;
+			}
+			//透けきったタイルは描かない
+			if (tile.isSolid && floor.GetFade() <= 0.0f)
 			{
 				continue;
 			}
