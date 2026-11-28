@@ -16,6 +16,7 @@ namespace App
 		edge_ = edge;
 		timer_ = 0.0f;
 		isActive_ = true;
+		isCrouching_ = false;
 		const float distance = std::hypot(edge.x - from.x, edge.z - from.z);
 		const float tile = std::max(tileSize, 0.01f);
 		count_ = 0;
@@ -52,6 +53,7 @@ namespace App
 		}
 
 		//ふちでぐっと沈んでためる
+		isCrouching_ = true;
 		const float crouch = std::clamp((timer_ - hopTime) / BossFallConfig::kCrouchTime, 0.0f, 1.0f);
 		player.SetPosition(edge_ - Vector3{ 0.0f, BossFallConfig::kCrouchSink * std::sin(crouch * std::numbers::pi_v<float> * 0.5f), 0.0f });
 		if (crouch < 1.0f)

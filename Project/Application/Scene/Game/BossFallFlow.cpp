@@ -61,6 +61,28 @@ namespace App
 		}
 	}
 
+	//ドスンなどの大事な瞬間に、エンジンの時を止めて一瞬止める
+	void BossFallFlow::StartHitStop(float duration)
+	{
+		if (!previousTimeScale_.has_value())
+		{
+			previousTimeScale_ = GetTimeScale();
+		}
+		SetTimeScale(0.0f);
+		hitStop_ = duration;
+	}
+
+	//一瞬止めていた時の速さを元に戻す
+	void BossFallFlow::RestoreTime()
+	{
+		hitStop_ = 0.0f;
+		if (previousTimeScale_.has_value())
+		{
+			SetTimeScale(*previousTimeScale_);
+			previousTimeScale_.reset();
+		}
+	}
+
 	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる
 	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera)
 	{
@@ -88,6 +110,10 @@ namespace App
 		boss.SetFade(0.0f);
 
 		camera_.Begin(camera);
+		isSwingStarted_ = false;
+		isPlayerZoomStarted_ = false;
+		playerZoomTimer_ = 0.0f;
+		hitStop_ = 0.0f;
 		isGetUpDecided_ = false;
 		isBossStaysDown_ = false;
 		isBossRevealed_ = false;
@@ -102,6 +128,17 @@ namespace App
 		{
 			UpdateEscape(deltaTime, floors, player, boss, camera, result);
 			show_.Update(deltaTime);
+			return result;
+		}
+
+		//一瞬止めている間は何も進めない
+		if (hitStop_ > 0.0f)
+		{
+			hitStop_ -= deltaTime;
+			if (hitStop_ <= 0.0f)
+			{
+				RestoreTime();
+			}
 			return result;
 		}
 
@@ -240,6 +277,7 @@ namespace App
 		Floor& lower = floors.GetCurrent();
 		lower.Jiggle(lower.GetCellAt(boss.GetPosition()), BossFallConfig::kSlamJiggle);
 		SetStage(Stage::Slam);
+		StartHitStop(BossFallConfig::kHitStopTime);
 	}
 
 	//座りこんで頭を押さえるのを寄ったまま見せる

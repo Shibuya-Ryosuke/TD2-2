@@ -1326,6 +1326,9 @@
     <ClCompile Include="Application\Stage\Floor\LayerFloors.cpp">
       <Filter>Application\Stage\Floor</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Stage\Sky\SkyClouds.cpp">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp">
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
@@ -1334,6 +1337,9 @@
     </ClCompile>
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h">
       <Filter>Application\Stage\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Sky\SkyClouds.h">
+      <Filter>Application\Stage\Sky</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Sky\SkyDome.h">
       <Filter>Application\Stage\Sky</Filter>

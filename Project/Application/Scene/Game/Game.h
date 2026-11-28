@@ -15,6 +15,7 @@
 #include "PlayerFallFlow.h"
 #include "BossWake.h"
 #include "../../Stage/Floor/LayerFloors.h"
+#include "../../Stage/Sky/SkyClouds.h"
 #include "../../Stage/Sky/SkyDome.h"
 #include "../../Object/Player/PlayerHealth.h"
 #include "../../Camera/NearFadeSwitch.h"
@@ -92,6 +93,7 @@ namespace App
 		std::unique_ptr<Boss> boss_{};
 		StageCamera* camera_ = nullptr; //持ち主はCameraManager
 		SkyDome sky_; //背景の天球
+		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// ItemManager items_;                //アイテム

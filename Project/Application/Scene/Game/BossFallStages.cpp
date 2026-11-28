@@ -90,16 +90,37 @@ namespace App
 		}
 	}
 
-	//引いた映し方のまま穴のふちまで跳んで、ためきったら飛びこむ
+	//プレイヤーへ寄る映し方へ、ためる間から飛びこむまでで近づける
+	void BossFallFlow::FocusPlayer(float deltaTime, const Vector3& feet, StageCamera& camera)
+	{
+		if (!isPlayerZoomStarted_)
+		{
+			isPlayerZoomStarted_ = true;
+			playerZoomTimer_ = 0.0f;
+			camera_.Cut(camera);
+		}
+		playerZoomTimer_ += deltaTime;
+		const Vector3 focus = feet + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
+		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, playerZoomTimer_ / (BossFallConfig::kCrouchTime + BossFallConfig::kDiveHopTime));
+	}
+
+	//引いた映し方のまま穴のふちまで跳んで、ためる間にプレイヤーへ寄り始め、ためきったら飛びこむ
 	void BossFallFlow::UpdateHop(float deltaTime, Player& player, StageCamera& camera)
 	{
-		camera_.Wide(camera, upperHeight_, lowerHeight_, 1.0f);
-		if (!hop_.Update(deltaTime, player))
+		const bool isReady = hop_.Update(deltaTime, player);
+		if (hop_.IsCrouching() || isReady)
+		{
+			FocusPlayer(deltaTime, player.GetPosition(), camera);
+		}
+		else
+		{
+			camera_.Wide(camera, upperHeight_, lowerHeight_, 1.0f);
+		}
+		if (!isReady)
 		{
 			return;
 		}
 		dive_.Begin(player.GetPosition(), diveHole_, playerLanding_, player);
-		camera_.Cut(camera);
 		SetStage(Stage::Dive);
 	}
 
@@ -107,33 +128,40 @@ namespace App
 	void BossFallFlow::UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction)
 	{
 		const bool isLanded = dive_.Update(deltaTime, player);
-		const float t = stageTimer_ / BossFallConfig::kDiveHopTime;
-		const Vector3 focus = dive_.GetPosition() + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
-		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, t);
-		SetTopFade(floors, 1.0f + (BossFallConfig::kTileFadeAlpha - 1.0f) * Smooth(t));
+		FocusPlayer(deltaTime, dive_.GetPosition(), camera);
+		SetTopFade(floors, 1.0f + (BossFallConfig::kTileFadeAlpha - 1.0f) * Smooth(stageTimer_ / BossFallConfig::kDiveHopTime));
 		if (!isLanded)
 		{
 			return;
 		}
 
-		//足から着地して、ボスの方を向いてすぐハンマーを振る
+		//足から着地して、ボスの方を向く
 		player.Place(playerLanding_);
 		player.SetFacingDirection(boss.GetPosition() - playerLanding_);
 		Floor& lower = floors.GetCurrent();
 		lower.Jiggle(lower.GetCellAt(playerLanding_), BossFallConfig::kLandJiggle);
 		player.PlayLandingParticles();
 		direction.Shake(BossFallConfig::kLandShake);
-		player.StartSwing();
+		isSwingStarted_ = false;
 		SetStage(Stage::Hammer);
 	}
 
-	//寄ったままハンマーを振りながらタイルを戻し、当たった瞬間に上の足場を浮かせ始める
+	//寄ったまま少し待ってハンマーを振り、上の足場は透明のままにして、当たった瞬間に一瞬止めて上の足場をぽんっと出す
 	void BossFallFlow::UpdateHammer(LayerFloors& floors, Player& player, StageCamera& camera, GameDirection& direction)
 	{
 		const Vector3 focus = player.GetPosition() + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
 		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, 1.0f);
-		SetTopFade(floors, BossFallConfig::kTileFadeAlpha + (1.0f - BossFallConfig::kTileFadeAlpha) * Smooth(stageTimer_ / BossFallConfig::kWideReturnTime));
-		if (!player.WasHammerImpact() && stageTimer_ < BossFallConfig::kHammerTimeout)
+		SetTopFade(floors, BossFallConfig::kTileFadeAlpha);
+		if (!isSwingStarted_)
+		{
+			if (stageTimer_ >= BossFallConfig::kLandPause)
+			{
+				player.StartSwing();
+				isSwingStarted_ = true;
+			}
+			return;
+		}
+		if (!player.WasHammerImpact() && stageTimer_ < BossFallConfig::kLandPause + BossFallConfig::kHammerTimeout)
 		{
 			return;
 		}
@@ -148,7 +176,7 @@ namespace App
 		player.BurstHeartsAt(contact, BossFallConfig::kHammerHearts, BossFallConfig::kHammerHeartSize);
 		BossFallParticles::HammerRing(contact);
 
-		//合図で上の足場がふわっと浮き始める
+		//合図で上の足場がぽんっと出て、ふわっと浮き始める
 		SetTopFade(floors, 1.0f);
 		Floor* upper = floors.GetUpper();
 		if (upper != nullptr)
@@ -157,6 +185,7 @@ namespace App
 		}
 		camera_.Cut(camera);
 		SetStage(Stage::Lift);
+		StartHitStop(BossFallConfig::kHitStopTime);
 	}
 
 	//両方の層を映す所まで引きながら、上の足場が浮いて光る
@@ -173,13 +202,14 @@ namespace App
 			return;
 		}
 		barrage_.Begin(upper);
+		camera_.Cut(camera);
 		SetStage(Stage::Barrage);
 	}
 
-	//足場がいっせいにボスへ降って当たるたびにむぎゅっとつぶれ、最後の1枚でいちばん大きくつぶれる
+	//カメラがボスへ寄って、足場がいっせいに降って当たるたびにむぎゅっとつぶれ、最後の1枚でいちばん大きくつぶれて一瞬止まる
 	void BossFallFlow::UpdateBarrage(float deltaTime, LayerFloors& floors, StageCamera& camera, GameDirection& direction, Result& result)
 	{
-		camera_.Wide(camera, upperHeight_, lowerHeight_, 1.0f);
+		camera_.Focus(camera, show_.GetFocus(), BossFallConfig::kBarrageZoomOrthoSize, stageTimer_ / BossFallConfig::kBarrageZoomTime);
 		Floor* upper = floors.GetUpper();
 		if (upper != nullptr)
 		{
@@ -187,12 +217,17 @@ namespace App
 			if (barrage_.GetArrivedNow() > 0)
 			{
 				float squash = BossFallConfig::kHitSquash;
-				if (barrage_.IsFinished())
+				const bool isLast = barrage_.IsFinished();
+				if (isLast)
 				{
 					squash = BossFallConfig::kLastHitSquash;
 				}
 				show_.Hit(squash);
 				direction.Shake(BossFallConfig::kHitShake);
+				if (isLast)
+				{
+					StartHitStop(BossFallConfig::kLastHitStopTime);
+				}
 			}
 		}
 		if (upper != nullptr && !barrage_.IsFinished())
@@ -232,6 +267,7 @@ namespace App
 			return;
 		}
 		camera_.Finish(camera, floors.GetCurrent().GetHeight());
+		RestoreTime();
 		result.isFinished = true;
 		phase_ = GamePhase::Battle;
 	}

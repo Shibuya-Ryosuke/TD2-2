@@ -596,6 +596,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Grid\FloorPathFinder.cpp" />
     <ClCompile Include="Application\Stage\Grid\GridDirection.cpp" />
     <ClCompile Include="Application\Stage\Floor\LayerFloors.cpp" />
+    <ClCompile Include="Application\Stage\Sky\SkyClouds.cpp" />
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp" />
     <ClCompile Include="Application\Stage\Light\SunLight.cpp" />
     <ClCompile Include="Application\Object\ModelColor.cpp" />
@@ -711,6 +712,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Stage\Grid\FloorPathFinder.h" />
     <ClInclude Include="Application\Stage\Grid\GridDirection.h" />
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h" />
+    <ClInclude Include="Application\Stage\Sky\SkyClouds.h" />
     <ClInclude Include="Application\Stage\Sky\SkyDome.h" />
     <ClInclude Include="Application\Stage\Light\SunLight.h" />
     <ClInclude Include="Application\Object\ModelColor.h" />

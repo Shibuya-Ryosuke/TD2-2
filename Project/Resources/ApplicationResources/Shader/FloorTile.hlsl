@@ -1,4 +1,4 @@
-//ハートが出てひびが入り、ぱっかーん割れてガラスみたいに砕け、穴のとなりではピンクに光るヒビが入る床のタイル
+//ハートが出てひびが入り、ぱっかーん割れてガラスみたいに砕け、穴のとなりではピンクに光るヒビが入る積み木の床のタイル
 //params[0].xはハートの大きさ
 //params[0].yはハートのヒビ
 //params[0].zはぱっかーん
@@ -30,6 +30,9 @@ static const float kWearReach = 0.8f; //ヒビがタイルのどこまで広が�
 static const float kWearBrightness = 1.4f; //崩れるときより少し弱い光
 static const float kWearPulseSpeed = 3.0f; //ゆっくり明滅する速さ
 static const float kWearPulseDepth = 0.35f; //明滅で暗くなる割合
+//積み木の木目の画像の中で各面が使っている所で、エンジンが読むときにvを上下反転したあとの値
+static const float4 kTopRect = float4(0.273300f, 0.649503f, 0.356814f, 0.803030f); //上の面
+static const float4 kSideRects[5] = { float4(0.385782f, 0.649516f, 0.469296f, 0.803030f), float4(0.491492f, 0.366802f, 0.575024f, 0.466138f), float4(0.014484f, 0.831997f, 0.113793f, 0.985516f), float4(0.273300f, 0.359053f, 0.356832f, 0.458369f), float4(0.142761f, 0.831997f, 0.242070f, 0.985516f) }; //下の面と横の4つの面
 //正面1マスの予告の枠
 static const float kFrameWidth = 0.09f; //上の面に対する枠の太さ
 static const float kFrameSoftness = 0.05f; //枠の内側のぼかし
@@ -87,6 +90,31 @@ float VoronoiEdge(float2 p, out float cellRandom)
     return second - nearest;
 }
 
+//uvがrectの中か
+bool IsInRect(float2 uv, float4 rect)
+{
+    return uv.x >= rect.x && uv.x <= rect.z && uv.y >= rect.y && uv.y <= rect.w;
+}
+
+//木目の画像のどこを使っているかから、面の中の0から1の位置に戻す
+float2 TileUv(SurfaceInput input)
+{
+    //上の面はタイルを上から見た位置にして、ハートをプレイヤーの向きに合わせる
+    if (IsInRect(input.uv, kTopRect))
+    {
+        return float2((kTopRect.w - input.uv.y) / (kTopRect.w - kTopRect.y), (kTopRect.z - input.uv.x) / (kTopRect.z - kTopRect.x));
+    }
+    //下の面と横の面は面の中の位置
+    for (int i = 0; i < 5; ++i)
+    {
+        if (IsInRect(input.uv, kSideRects[i]))
+        {
+            return (input.uv - kSideRects[i].xy) / (kSideRects[i].zw - kSideRects[i].xy);
+        }
+    }
+    return frac(input.uv);
+}
+
 //どの演出も同じものを使うひびの模様
 float CrackPattern(float2 uv, float seed, out float pieceRandom)
 {
@@ -96,14 +124,14 @@ float CrackPattern(float2 uv, float seed, out float pieceRandom)
 //面のUVと面ごとに模様をずらす値
 float2 FaceUv(SurfaceInput input)
 {
-    return frac(input.uv) + input.normal.xz * 3.1f;
+    return TileUv(input) + input.normal.xz * 3.1f;
 }
 
 //上の面だけのピンクのハート
 void DrawHeart(SurfaceInput input, inout SurfaceOutput output, float heartScale, float heartCrack, float heartBreak, float seed, float flash)
 {
     //上の面のUVはタイルを上から見た位置
-    float2 uv = frac(input.uv);
+    float2 uv = TileUv(input);
     float2 fromCenter = uv - 0.5f;
 
     //ぱっかーんで欠片が真ん中から外へ飛ぶ
@@ -144,7 +172,7 @@ void DrawTileCrack(SurfaceInput input, inout SurfaceOutput output, float tileCra
     float edge = CrackPattern(FaceUv(input), seed, pieceRandom);
     float crackLine = 1.0f - smoothstep(kCrackWidth * 0.5f, kCrackWidth, edge);
     //横の面は少し遅れて真ん中から外へ走る
-    float reach = tileCrack * 1.1f - length(frac(input.uv) - 0.5f) * 1.4f;
+    float reach = tileCrack * 1.1f - length(TileUv(input) - 0.5f) * 1.4f;
     crackLine *= saturate(reach * 10.0f);
     float pulse = 0.8f + 0.2f * sin(input.time * 14.0f + seed);
     output.color = lerp(output.color, kPink, crackLine * 0.7f);
@@ -175,21 +203,11 @@ void DrawWear(SurfaceInput input, inout SurfaceOutput output, float wear, float 
     float edge = CrackPattern(FaceUv(input), seed, pieceRandom);
     float crackLine = 1.0f - smoothstep(kCrackWidth * 0.5f, kCrackWidth, edge);
     //真ん中から外へ走り、崩れるときより手前で止まる
-    float reach = wear * kWearReach * 1.1f - length(frac(input.uv) - 0.5f) * 1.4f;
+    float reach = wear * kWearReach * 1.1f - length(TileUv(input) - 0.5f) * 1.4f;
     crackLine *= saturate(reach * 10.0f);
     float pulse = 1.0f - kWearPulseDepth * (0.5f + 0.5f * sin(input.time * kWearPulseSpeed + seed));
     output.color = lerp(output.color, kPink, crackLine * 0.6f);
     output.emissive += kPink * crackLine * pulse * kWearBrightness;
-}
-
-#define USE_CUSTOM_VERTEX
-//ハートを向きに合わせるために上の面のUVを上から見た位置にする
-void Vertex(inout VertexInput v, ModelInstance instance)
-{
-    if (v.normal.y > 0.5f)
-    {
-        v.texcoord = v.position.xz * 0.5f + 0.5f;
-    }
 }
 
 void Surface(SurfaceInput input, inout SurfaceOutput output)
@@ -208,7 +226,8 @@ void Surface(SurfaceInput input, inout SurfaceOutput output)
     output.emissive = float3(0.0f, 0.0f, 0.0f);
     if (input.normal.y > 0.5f && dot(previewGlow, previewGlow) > 0.0f)
     {
-        float2 fromEdge = min(input.uv, 1.0f - input.uv);
+        float2 tileUv = TileUv(input);
+        float2 fromEdge = min(tileUv, 1.0f - tileUv);
         float edge = min(fromEdge.x, fromEdge.y);
         float frame = 1.0f - smoothstep(kFrameWidth, kFrameWidth + kFrameSoftness, edge);
         float core = 1.0f - smoothstep(0.0f, kFrameWidth * 0.5f, abs(edge - kFrameWidth * 0.5f));

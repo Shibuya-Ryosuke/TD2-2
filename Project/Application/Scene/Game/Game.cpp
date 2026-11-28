@@ -43,6 +43,7 @@ namespace App
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		direction_.Initialize(); //UpdateVisualsより先に画面の演出を用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
+		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
 
@@ -70,6 +71,7 @@ namespace App
 	{
 		//ほかのシーンのために元に戻す
 		defeatSequence_.RestoreTime();
+		bossFall_.RestoreTime();
 		nearFade_.Restore();
 		toneMap_.Restore();
 	}
@@ -109,6 +111,7 @@ namespace App
 		{
 			defeatSequence_.Begin(floors_.GetCurrent(), floors_.GetBelow(), *camera_, *player_, *boss_);
 			sky_.Update(*camera_, 0.0f);
+			clouds_.Update(*camera_, 0.0f);
 			return;
 		}
 		//クリアはプレイヤーのポーズを見せてから
@@ -233,12 +236,14 @@ namespace App
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
+		clouds_.Update(*camera_);
 	}
 
 	void Game::Draw()
 	{
 		//背景の天球、床とキャラと落ちている間のパーツのボスと積み木の順に描く
 		sky_.Draw();
+		clouds_.Draw();
 		floors_.Draw();
 		player_->Draw();
 		boss_->Draw();
@@ -325,6 +330,7 @@ namespace App
 			transition_.Start<GameOver>();
 		}
 		sky_.Update(*camera_, 0.0f);
+		clouds_.Update(*camera_, 0.0f);
 	}
 
 	//今の層のボスの強さに、今の形態の速さなどを入れたもの

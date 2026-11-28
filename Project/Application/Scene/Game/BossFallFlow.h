@@ -1,6 +1,7 @@
 #pragma once
 #include <RyoEngine.h>
 #include <cstdint>
+#include <optional>
 #include "BossFallCamera.h"
 #include "DescentSequence.h"
 #include "GamePhase.h"
@@ -58,6 +59,8 @@ namespace App
 		bool IsPlayerFalling() const { return dive_.IsActive(); }
 		//パーツのボスを描く
 		void Draw() { show_.Draw(); }
+		//一瞬止めていた時の速さを元に戻す
+		void RestoreTime();
 
 		//落下中と着地の待ちと足場を飛ばす間はプレイヤーを動かせない
 		static bool IsLockedPhase(GamePhase phase);
@@ -88,11 +91,13 @@ namespace App
 		Floor* GetTopFloor(LayerFloors& floors) const; //ボスが落ちる前に立っていた層
 		void SetTopFade(LayerFloors& floors, float alpha) const; //ボスが落ちる前に立っていた層のタイルを透かす
 		void SetStage(Stage stage); //段階を変えて、その段階の場面にする
+		void StartHitStop(float duration); //ドスンなどの大事な瞬間に、エンジンの時を止めて一瞬止める
 		void UpdateEscape(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, Result& result); //揺れてボスごと落とす
 		void UpdateZoomIn(LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera); //ボスへ寄って足元が消える
 		void UpdateDrop(float deltaTime, LayerFloors& floors, Boss& boss, StageCamera& camera, GameDirection& direction, Result& result); //じたばた落ちてドスン
 		void UpdateSlam(StageCamera& camera); //座りこむのを見せる
 		void UpdateWiden(LayerFloors& floors, Player& player, StageCamera& camera); //引いてタイルを戻す
+		void FocusPlayer(float deltaTime, const RyoEngine::Vector3& feet, StageCamera& camera); //ためる間から飛びこむまででプレイヤーへ寄る
 		void UpdateHop(float deltaTime, Player& player, StageCamera& camera); //穴のふちまで跳ぶ
 		void UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction); //飛びこんで落ちる
 		void UpdateHammer(LayerFloors& floors, Player& player, StageCamera& camera, GameDirection& direction); //ハンマーでドン
@@ -123,5 +128,10 @@ namespace App
 		bool isGetUpDecided_ = false; //起き上がるか倒れたままか決めたか
 		bool isBossStaysDown_ = false; //倒しきったので起き上がらない
 		bool isBossRevealed_ = false; //いつものボスに戻したか
+		bool isSwingStarted_ = false; //着地してハンマーを振り始めたか
+		bool isPlayerZoomStarted_ = false; //穴のふちでためてプレイヤーへ寄り始めたか
+		float playerZoomTimer_ = 0.0f; //プレイヤーへ寄り始めてからの秒数
+		float hitStop_ = 0.0f; //一瞬止める残りの秒数
+		std::optional<float> previousTimeScale_; //止める前の時の速さ
 	};
 }

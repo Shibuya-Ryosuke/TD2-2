@@ -5,28 +5,29 @@
 //ボスが落ちて叩きつけられ、残った足場がためてプレイヤーを落とし、ハンマーの合図で足場がボスへ降って起き上がるまでの数値
 namespace App::BossFallConfig
 {
-	//流れの秒数で、ボスが落ちてから起き上がるまで全部で約5.9秒
-	inline constexpr float kZoomInTime = 0.4f; //カメラがボスへ寄って、今の層のタイルが透けきるまでの秒数
-	inline constexpr float kDropTime = 1.0f; //ボスがじたばたしながら下の層まで落ちる秒数
+	//流れの秒数で、ボスが落ちてから起き上がるまで、一瞬止めるのも入れて全部で約7秒
+	inline constexpr float kZoomInTime = 0.5f; //カメラがボスへ寄って、今の層のタイルが透けきるまでの秒数
+	inline constexpr float kDropTime = 0.9f; //ボスがじたばたしながら下の層まで落ちる秒数
 	inline constexpr float kSlamHoldTime = 0.5f; //ドスンのあと、寄ったまま座りこむのを見せる秒数
-	inline constexpr float kWideReturnTime = 0.4f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
+	inline constexpr float kWideReturnTime = 0.5f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
 	inline constexpr float kSettleTime = 0.2f; //跳んでいる途中だったプレイヤーが近くの足場へ着地しなおす秒数
 	inline constexpr float kSettleHop = 0.3f; //着地しなおすときの山の高さ
-	inline constexpr float kHopTotalTime = 0.5f; //穴のふちまでぴょんぴょん跳ぶ秒数で、遠くても近くても同じ
+	inline constexpr float kHopTotalTime = 0.6f; //穴のふちまでぴょんぴょん跳ぶ秒数で、遠くても近くても同じ
 	inline constexpr float kHopHeight = 0.9f; //ぴょんの山の高さ
 	inline constexpr int32_t kHopMaxCount = 6; //穴のふちまでのいちばん多い跳ぶ回数
-	inline constexpr float kCrouchTime = 0.15f; //穴のふちでぐっとためる秒数
+	inline constexpr float kCrouchTime = 0.25f; //穴のふちでぐっとためる秒数
 	inline constexpr float kCrouchSink = 0.15f; //ためるときに沈む深さ
-	inline constexpr float kDiveHopTime = 0.2f; //えいっと穴の上まで飛ぶ秒数で、ここでカメラがプレイヤーへ寄る
+	inline constexpr float kDiveHopTime = 0.3f; //えいっと穴の上まで飛ぶ秒数で、ためる間からここまででカメラがプレイヤーへ寄る
 	inline constexpr float kDiveHopHeight = 1.2f; //えいっと飛ぶ山の高さ
-	inline constexpr float kDiveFallTime = 0.7f; //穴の上から下の層までじたばた落ちる秒数
-	inline constexpr float kHammerTimeout = 1.0f; //ハンマーが当たった合図が来なくても先へ進む秒数
-	inline constexpr float kLiftTime = 0.3f; //ドンのあとカメラが引いて、上の足場がふわっと浮く秒数
+	inline constexpr float kDiveFallTime = 0.85f; //穴の上から下の層までじたばた落ちる秒数
+	inline constexpr float kLandPause = 0.15f; //着地してからハンマーを振り始めるまでの秒数
+	inline constexpr float kHammerTimeout = 1.0f; //ハンマーを振り始めてから、当たった合図が来なくても先へ進む秒数
+	inline constexpr float kLiftTime = 0.5f; //ドンのあとカメラが引いて、上の足場がふわっと浮く秒数
 	inline constexpr float kBarrageWindow = 0.15f; //穴のとなりの足場とふつうの足場が、それぞれ全部飛び立ち終わるまでの秒数
-	inline constexpr float kBarrageFlight = 0.35f; //足場が1枚ボスまで飛ぶ秒数
+	inline constexpr float kBarrageFlight = 0.45f; //足場が1枚ボスまで飛ぶ秒数
 	inline constexpr float kBarrageGroupPause = 0.0f; //穴のとなりの足場が飛び立ち終わってからふつうの足場が飛び立つまでの秒数
-	inline constexpr float kGetUpTime = 0.5f; //ボスが座りこみから立ち上がる秒数
-	inline constexpr float kReturnTime = 0.5f; //カメラが下の層のいつもの映し方へ戻る秒数で、起き上がりと同時に始める
+	inline constexpr float kGetUpTime = 0.6f; //ボスが座りこみから立ち上がる秒数
+	inline constexpr float kReturnTime = 0.6f; //カメラが下の層のいつもの映し方へ戻る秒数で、起き上がりと同時に始める
 
 	//カメラ
 	inline constexpr float kBossZoomOrthoSize = 6.5f; //ボスへ寄ったときに画面の縦の半分に映す長さ
@@ -36,6 +37,12 @@ namespace App::BossFallConfig
 	inline constexpr float kDiveZoomOrthoSize = 4.5f; //落ちるプレイヤーについていくときに画面の縦の半分に映す長さ
 	inline constexpr float kDiveFocusHeight = 1.2f; //プレイヤーへ寄るときに画面のまん中に来る足元からの高さ
 	inline constexpr float kTileFadeAlpha = 0.0f; //落ちるのを見せる間の今の層のタイルの濃さで、0で消える
+	inline constexpr float kBarrageZoomOrthoSize = 8.0f; //足場が当たるのを見せるときにボスへ寄る映す広さ
+	inline constexpr float kBarrageZoomTime = 0.3f; //足場が飛び始めてからボスへ寄りきるまでの秒数
+
+	//大事な瞬間に一瞬止める
+	inline constexpr float kHitStopTime = 0.1f; //ドスンとハンマーのドンで止める秒数
+	inline constexpr float kLastHitStopTime = 0.15f; //最後の1枚が当たったときに止める秒数
 
 	//ボスのパーツ
 	inline constexpr float kRigScale = 1.5f; //高さ4のパーツを高さ6のボスに合わせる倍率
@@ -69,10 +76,10 @@ namespace App::BossFallConfig
 	inline constexpr float kHitShake = 0.12f; //足場が1枚当たるごとに画面が揺れる強さ
 	inline constexpr float kBarrageTargetHeight = 2.2f; //足場が飛んでいく先のボスの足元からの高さ
 
-	//ドンのあと上の足場がふわっと浮いて光る
+	//ドンのあと上の足場がいつもの見た目のままぽんっと出て、ふわっと浮く
+	inline constexpr float kLiftPopTime = 0.15f; //小さい所から大きくなって出るまでの秒数
+	inline constexpr float kLiftPopOvershoot = 1.7f; //出るときに少し大きくなりすぎてから戻る強さ
 	inline constexpr float kLiftHeight = 0.4f; //浮く高さ
-	inline constexpr float kLiftGlow = 0.8f; //光の強さで、まぶしくしない
-	inline constexpr RyoEngine::Vector3 kLiftColor = { 1.0f, 0.4f, 0.72f }; //光のピンク
 	inline constexpr float kLiftHoverHeight = 0.05f; //浮いている間にふわふわ上下する幅
 	inline constexpr float kLiftHoverSpeed = 8.0f; //ふわふわの速さ
 	inline constexpr float kLiftHoverPhaseStep = 1.7f; //となりの足場とふわふわをずらすラジアン

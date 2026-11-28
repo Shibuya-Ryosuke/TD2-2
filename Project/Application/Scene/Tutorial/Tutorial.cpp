@@ -55,6 +55,7 @@ namespace App
 		boss_->Initialize();
 		direction_.Initialize();
 		sky_.Initialize();
+		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		health_.Reset();
 		flow_.Initialize();
 
@@ -225,12 +226,14 @@ namespace App
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
 		sky_.Update(*camera_);
+		clouds_.Update(*camera_);
 	}
 
 	//床とキャラと積み木とやることの文字を描く
 	void Tutorial::Draw()
 	{
 		sky_.Draw();
+		clouds_.Draw();
 		floors_.Draw();
 		player_->Draw();
 		boss_->Draw();

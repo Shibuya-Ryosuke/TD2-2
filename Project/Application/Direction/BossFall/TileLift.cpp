@@ -27,14 +27,17 @@ namespace App
 		timer_ = 0.0f;
 	}
 
-	//ゆっくり浮いて光が強くなり、浮ききったらマスごとに少しずらしてふわふわ
+	//小さい所からぽんっと出て、ゆっくり浮き、浮ききったらマスごとに少しずらしてふわふわ
 	void TileLift::Update(float deltaTime, Floor& upper)
 	{
 		using namespace BossFallConfig;
 		timer_ += deltaTime;
 		const float t = std::clamp(timer_ / kLiftTime, 0.0f, 1.0f);
 		const float rise = t * t * (3.0f - 2.0f * t);
-		upper.SetChargeGlow(kLiftColor, kLiftGlow * rise);
+
+		//少し大きくなりすぎてから戻る出方
+		const float pop = std::clamp(timer_ / kLiftPopTime, 0.0f, 1.0f) - 1.0f;
+		const float popScale = 1.0f + (kLiftPopOvershoot + 1.0f) * pop * pop * pop + kLiftPopOvershoot * pop * pop;
 		for (size_t i = 0; i < cells_.size(); ++i)
 		{
 			const Cell& cell = cells_[i];
@@ -43,7 +46,7 @@ namespace App
 				continue;
 			}
 			const float hover = kLiftHoverHeight * std::sin(timer_ * kLiftHoverSpeed + static_cast<float>(i) * kLiftHoverPhaseStep) * rise;
-			upper.SetTileMotion(cell, upper.GetRestPosition(cell) + Vector3{ 0.0f, kLiftHeight * rise + hover, 0.0f }, { 0.0f, 0.0f, 0.0f }, 1.0f);
+			upper.SetTileMotion(cell, upper.GetRestPosition(cell) + Vector3{ 0.0f, kLiftHeight * rise + hover, 0.0f }, { 0.0f, 0.0f, 0.0f }, popScale);
 		}
 	}
 }
