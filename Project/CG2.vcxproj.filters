@@ -382,6 +382,18 @@
     <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Phase\BossMoveSelector.cpp">
+      <Filter>Application\Object\Boss\Phase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Attack\CenterJump.cpp">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Attack\LockOnSpears.cpp">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Attack\Spike.cpp">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -614,6 +626,18 @@
     </ClInclude>
     <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h">
       <Filter>Application\Object\Boss\Phase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Phase\BossMoveSelector.h">
+      <Filter>Application\Object\Boss\Phase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Attack\CenterJump.h">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Attack\LockOnSpears.h">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Attack\Spike.h">
+      <Filter>Application\Object\Boss\Attack</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

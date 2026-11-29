@@ -1,0 +1,285 @@
+{
+    "combos": [
+        {
+            "name": "ロックオン突進から槍",
+            "steps": [
+                {
+                    "attack": "Rush",
+                    "interval": 0.5,
+                    "repeat": 2
+                },
+                {
+                    "attack": "CenterJump",
+                    "interval": 0.0,
+                    "repeat": 1
+                }
+            ]
+        },
+        {
+            "name": "スタンプから突起",
+            "steps": [
+                {
+                    "attack": "Stamp",
+                    "interval": 0.800000011920929,
+                    "repeat": 1
+                },
+                {
+                    "attack": "Spike",
+                    "interval": 0.0,
+                    "repeat": 1
+                }
+            ]
+        }
+    ],
+    "phases": [
+        {
+            "attacks": {
+                "centerJump": {
+                    "jumpDuration": 1.600000023841858,
+                    "jumpHeight": 6.0,
+                    "recovery": 0.0,
+                    "reflectDamage": 20,
+                    "reflectWindow": 0.800000011920929,
+                    "spearBlinkTime": 0.6499999761581421,
+                    "spearCount": 5,
+                    "spearDistance": 7.0,
+                    "spearInterval": 1.0,
+                    "spearOrbitSpeed": 45.0,
+                    "spearSpeed": 14.0
+                },
+                "groundPunch": {
+                    "announcement": 2.5,
+                    "bounceDamping": 2.4000000953674316,
+                    "bounceHeight": 3.180000066757202,
+                    "bounceSpeed": 16.5,
+                    "knockbackCells": 2,
+                    "recovery": 1.0,
+                    "useRange": 2.0,
+                    "waveMaxSteps": 2,
+                    "waveStepDelay": 0.11999999731779099
+                },
+                "melee": {
+                    "height": 2.0,
+                    "range": 2.0,
+                    "windup": 0.550000011920929
+                },
+                "missile": {
+                    "count": 3,
+                    "recovery": 0.5,
+                    "spacing": 3,
+                    "speed": 15.0,
+                    "trackDuration": 1.5
+                },
+                "rush": {
+                    "bodyRadius": 0.5,
+                    "hitRadius": 1.0,
+                    "isTracking": true,
+                    "maxDistance": 100.0,
+                    "recovery": 0.800000011920929,
+                    "speed": 12.0,
+                    "windup": 2.0
+                },
+                "spike": {
+                    "height": 3.799999952316284,
+                    "isAlongZ": true,
+                    "lifetime": 3.0,
+                    "offset": 0,
+                    "recovery": 0.0,
+                    "riseDuration": 0.25,
+                    "sinkDuration": 0.5,
+                    "spacing": 3,
+                    "warning": 2.0,
+                    "width": 0.6000000238418579
+                },
+                "stamp": {
+                    "announcement": 0.0,
+                    "fallDuration": 0.4000000059604645,
+                    "hoverDuration": 3.0,
+                    "hoverHeight": 7.0,
+                    "lockDuration": 2.0,
+                    "recovery": 0.800000011920929,
+                    "riseDuration": 1.0
+                }
+            },
+            "canJump": true,
+            "evacuateSmallIsland": false,
+            "maxHp": 1000,
+            "moveSpeed": 1.5,
+            "moves": [
+                {
+                    "attack": "GroundPunch",
+                    "weight": 1.0
+                }
+            ],
+            "name": "第1形態",
+            "randomness": 0.0,
+            "thinkInterval": 0.30000001192092896
+        },
+        {
+            "attacks": {
+                "centerJump": {
+                    "jumpDuration": 1.600000023841858,
+                    "jumpHeight": 6.0,
+                    "recovery": 0.0,
+                    "reflectDamage": 20,
+                    "reflectWindow": 0.800000011920929,
+                    "spearBlinkTime": 0.6499999761581421,
+                    "spearCount": 5,
+                    "spearDistance": 7.0,
+                    "spearInterval": 1.0,
+                    "spearOrbitSpeed": 45.0,
+                    "spearSpeed": 14.0
+                },
+                "groundPunch": {
+                    "announcement": 1.0,
+                    "bounceDamping": 7.0,
+                    "bounceHeight": 0.3499999940395355,
+                    "bounceSpeed": 32.0,
+                    "knockbackCells": 2,
+                    "recovery": 1.0,
+                    "useRange": 2.0,
+                    "waveMaxSteps": 5,
+                    "waveStepDelay": 0.11999999731779099
+                },
+                "melee": {
+                    "height": 2.0,
+                    "range": 2.0,
+                    "windup": 0.550000011920929
+                },
+                "missile": {
+                    "count": 3,
+                    "recovery": 0.5,
+                    "spacing": 3,
+                    "speed": 15.0,
+                    "trackDuration": 1.5
+                },
+                "rush": {
+                    "bodyRadius": 0.5,
+                    "hitRadius": 1.0,
+                    "isTracking": true,
+                    "maxDistance": 100.0,
+                    "recovery": 0.6000000238418579,
+                    "speed": 12.0,
+                    "windup": 3.0
+                },
+                "spike": {
+                    "height": 3.799999952316284,
+                    "isAlongZ": true,
+                    "lifetime": 3.0,
+                    "offset": 0,
+                    "recovery": 0.0,
+                    "riseDuration": 0.25,
+                    "sinkDuration": 0.5,
+                    "spacing": 3,
+                    "warning": 2.0,
+                    "width": 0.6000000238418579
+                },
+                "stamp": {
+                    "announcement": 0.0,
+                    "fallDuration": 0.4000000059604645,
+                    "hoverDuration": 3.0,
+                    "hoverHeight": 7.0,
+                    "lockDuration": 2.0,
+                    "recovery": 0.800000011920929,
+                    "riseDuration": 1.0
+                }
+            },
+            "canJump": true,
+            "evacuateSmallIsland": false,
+            "maxHp": 1000,
+            "moveSpeed": 1.5,
+            "moves": [
+                {
+                    "combo": "ロックオン突進から槍",
+                    "weight": 1.0
+                }
+            ],
+            "name": "第2形態",
+            "randomness": 0.0,
+            "thinkInterval": 0.0
+        },
+        {
+            "attacks": {
+                "centerJump": {
+                    "jumpDuration": 1.600000023841858,
+                    "jumpHeight": 6.0,
+                    "recovery": 0.0,
+                    "reflectDamage": 20,
+                    "reflectWindow": 0.800000011920929,
+                    "spearBlinkTime": 0.6499999761581421,
+                    "spearCount": 5,
+                    "spearDistance": 7.0,
+                    "spearInterval": 1.0,
+                    "spearOrbitSpeed": 45.0,
+                    "spearSpeed": 14.0
+                },
+                "groundPunch": {
+                    "announcement": 1.0,
+                    "bounceDamping": 7.0,
+                    "bounceHeight": 0.3499999940395355,
+                    "bounceSpeed": 32.0,
+                    "knockbackCells": 2,
+                    "recovery": 1.0,
+                    "useRange": 2.0,
+                    "waveMaxSteps": 5,
+                    "waveStepDelay": 0.11999999731779099
+                },
+                "melee": {
+                    "height": 2.0,
+                    "range": 2.0,
+                    "windup": 0.550000011920929
+                },
+                "missile": {
+                    "count": 3,
+                    "recovery": 0.5,
+                    "spacing": 3,
+                    "speed": 15.0,
+                    "trackDuration": 1.5
+                },
+                "rush": {
+                    "bodyRadius": 0.5,
+                    "hitRadius": 1.0,
+                    "isTracking": true,
+                    "maxDistance": 100.0,
+                    "recovery": 0.800000011920929,
+                    "speed": 12.0,
+                    "windup": 2.0
+                },
+                "spike": {
+                    "height": 3.799999952316284,
+                    "isAlongZ": true,
+                    "lifetime": 3.0,
+                    "offset": 0,
+                    "recovery": 0.0,
+                    "riseDuration": 0.25,
+                    "sinkDuration": 0.5,
+                    "spacing": 3,
+                    "warning": 2.0,
+                    "width": 0.6000000238418579
+                },
+                "stamp": {
+                    "announcement": 0.0,
+                    "fallDuration": 0.4000000059604645,
+                    "hoverDuration": 3.0,
+                    "hoverHeight": 7.0,
+                    "lockDuration": 3.5,
+                    "recovery": 0.800000011920929,
+                    "riseDuration": 1.0
+                }
+            },
+            "canJump": true,
+            "evacuateSmallIsland": false,
+            "maxHp": 1500,
+            "moveSpeed": 1.5,
+            "moves": [
+                {
+                    "combo": "スタンプから突起",
+                    "weight": 1.0
+                }
+            ],
+            "name": "第3形態",
+            "randomness": 0.0,
+            "thinkInterval": 0.0
+        }
+    ]
+}

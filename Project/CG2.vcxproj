@@ -15,11 +15,15 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Application\Object\Boss\Attack\CenterJump.cpp" />
+    <ClCompile Include="Application\Object\Boss\Attack\LockOnSpears.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Rush.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\GroundPunch.cpp" />
+    <ClCompile Include="Application\Object\Boss\Attack\Spike.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Stamp.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossComboRunner.cpp" />
+    <ClCompile Include="Application\Object\Boss\Phase\BossMoveSelector.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseController.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseTable.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
@@ -82,12 +86,16 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Object\Boss\Attack\AttackBase.h" />
+    <ClInclude Include="Application\Object\Boss\Attack\CenterJump.h" />
+    <ClInclude Include="Application\Object\Boss\Attack\LockOnSpears.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Missile.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Rush.h" />
     <ClInclude Include="Application\Object\Boss\Attack\GroundPunch.h" />
+    <ClInclude Include="Application\Object\Boss\Attack\Spike.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Stamp.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossComboRunner.h" />
+    <ClInclude Include="Application\Object\Boss\Phase\BossMoveSelector.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseController.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseData.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseTable.h" />

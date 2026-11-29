@@ -11,8 +11,11 @@
 #include "Attack/GroundPunch.h"
 #include "Attack/Stamp.h"
 #include "Attack/Missile.h"
+#include "Attack/CenterJump.h"
+#include "Attack/Spike.h"
 #include "Phase/BossPhaseController.h"
 #include "Phase/BossComboRunner.h"
+#include "Phase/BossMoveSelector.h"
 
 namespace App
 {
@@ -47,8 +50,8 @@ namespace App
 		void UpdateVisuals();
 		void Draw(); //体と拳と攻撃の予告を描く
 
-		//跳んでいるか。スタンプで空中にいる間も跳んでいることにする
-		bool IsJumping() const { return isJumping_ || stamp_.IsAirborne(); }
+		//跳んでいるか。スタンプと中央へ跳ぶ攻撃で空中にいる間も跳んでいることにする
+		bool IsJumping() const { return isJumping_ || stamp_.IsAirborne() || centerJump_.IsAirborne(); }
 		//跳んでいるか攻撃中で、この間は新しい行動を始めない
 		bool IsBusy() const;
 		//このフレームでジャンプから着地したか
@@ -96,10 +99,18 @@ namespace App
 		const GroundPunch& GetGroundPunch() const { return groundPunch_; }
 		const Stamp& GetStamp() const { return stamp_; }
 		const Missile& GetMissile() const { return missile_; }
+		const CenterJump& GetCenterJump() const { return centerJump_; }
+		const Spike& GetSpike() const { return spike_; }
+
+		//プレイヤーが床を崩したか(swung)と正面の向きを毎フレーム渡す。崩した直後は槍を跳ね返せる
+		void SetPlayerSwing(bool swung, const RyoEngine::Vector3& forward);
 
 		//HPと形態
 		//第1形態のHP満タンに戻す
-		void ResetHealth() { phaseController_.Reset(); }
+		void ResetHealth() {
+			phaseController_.Reset();
+			moveSelector_.Reset();
+		}
 		//今の形態のHPを減らす。尽きたら次の形態へ進み、やりかけの攻撃はやめる
 		void Damage(int32_t amount);
 		//最後の形態まで倒したか
@@ -131,6 +142,10 @@ namespace App
 		void CancelAttacks();
 		//スタンプを始めて、プレイヤーの方を向く
 		void StartStamp(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning);
+		//跳ね返した槍のダメージを受ける。最後の形態では倒しきらずにHPを1残す
+		void DamageBySpear(int32_t amount);
+		//今の形態の技から1つ選んで始める。選べなかったらfalse
+		bool TryStartPhaseMove(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning);
 		//コンボの攻撃を始める。skipRecoveryなら硬直を飛ばす
 		void StartComboAttack(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, BossAttackType type, bool skipRecovery);
 		//近接かパンチの攻撃を始める
@@ -197,11 +212,23 @@ namespace App
 		Missile missile_{};
 		bool isMissileRequested_ = false; //試し用: 次に行動を選ぶときにミサイルを撃つ
 
+		// 中央へ跳んで槍
+		CenterJump centerJump_{};
+		bool hasPlayerSwung_ = false;        //前のTickからプレイヤーが床を崩したか
+		RyoEngine::Vector3 playerForward_{}; //プレイヤーの正面の向き
+		float guardTimer_ = 0.0f;            //槍を跳ね返せる残りの秒数
+
+		// 突起
+		Spike spike_{};
+
 		//HPと形態
 		BossPhaseController phaseController_;
 
 		//コンボ
 		BossComboRunner comboRunner_;
+
+		//今の形態の技から次の技を選ぶ
+		BossMoveSelector moveSelector_;
 
 		//見た目
 		BossView view_;

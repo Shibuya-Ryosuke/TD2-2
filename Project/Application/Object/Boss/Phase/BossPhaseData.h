@@ -12,6 +12,8 @@ namespace App {
 		Melee,       //近接攻撃
 		Stamp,       //スタンプ
 		Missile,     //ミサイル
+		CenterJump,  //中央へ跳んで槍
+		Spike,       //突起
 
 		Count,
 	};
@@ -20,9 +22,9 @@ namespace App {
 	inline constexpr int32_t kBossAttackTypeCount = static_cast<int32_t>(BossAttackType::Count);
 
 	//エディタに出す攻撃の名前
-	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "近接攻撃", "スタンプ", "ミサイル" };
+	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "近接攻撃", "スタンプ", "ミサイル", "中央へ跳んで槍", "突起" };
 	//JSONに書く攻撃の名前
-	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Melee", "Stamp", "Missile" };
+	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Melee", "Stamp", "Missile", "CenterJump", "Spike" };
 
 	//組み合わせ技の1段
 	struct BossComboStep {

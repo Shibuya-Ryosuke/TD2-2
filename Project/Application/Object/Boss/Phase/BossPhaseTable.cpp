@@ -40,12 +40,14 @@ namespace App {
 			j["rush"] = {
 				{ "windup", p.rush.windup }, { "speed", p.rush.speed }, { "recovery", p.rush.recovery },
 				{ "maxDistance", p.rush.maxDistance }, { "bodyRadius", p.rush.bodyRadius }, { "hitRadius", p.rush.hitRadius },
+				{ "isTracking", p.rush.isTracking },
 			};
 			j["groundPunch"] = {
 				{ "announcement", p.groundPunch.announcement }, { "recovery", p.groundPunch.recovery },
 				{ "waveMaxSteps", p.groundPunch.waveMaxSteps }, { "waveStepDelay", p.groundPunch.waveStepDelay },
 				{ "bounceHeight", p.groundPunch.bounceHeight }, { "bounceSpeed", p.groundPunch.bounceSpeed },
 				{ "bounceDamping", p.groundPunch.bounceDamping }, { "knockbackCells", p.groundPunch.knockbackCells },
+				{ "useRange", p.groundPunch.useRange },
 			};
 			j["stamp"] = {
 				{ "announcement", p.stamp.announcement }, { "riseDuration", p.stamp.riseDuration },
@@ -56,6 +58,20 @@ namespace App {
 			j["missile"] = {
 				{ "trackDuration", p.missile.trackDuration }, { "speed", p.missile.speed },
 				{ "spacing", p.missile.spacing }, { "count", p.missile.count }, { "recovery", p.missile.recovery },
+			};
+			j["centerJump"] = {
+				{ "jumpDuration", p.centerJump.jumpDuration }, { "jumpHeight", p.centerJump.jumpHeight },
+				{ "spearCount", p.centerJump.spearCount }, { "spearDistance", p.centerJump.spearDistance },
+				{ "spearOrbitSpeed", p.centerJump.spearOrbitSpeed }, { "spearInterval", p.centerJump.spearInterval },
+				{ "spearSpeed", p.centerJump.spearSpeed }, { "spearBlinkTime", p.centerJump.spearBlinkTime },
+				{ "reflectWindow", p.centerJump.reflectWindow }, { "reflectDamage", p.centerJump.reflectDamage },
+				{ "recovery", p.centerJump.recovery },
+			};
+			j["spike"] = {
+				{ "warning", p.spike.warning }, { "riseDuration", p.spike.riseDuration },
+				{ "lifetime", p.spike.lifetime }, { "sinkDuration", p.spike.sinkDuration },
+				{ "spacing", p.spike.spacing }, { "offset", p.spike.offset }, { "isAlongZ", p.spike.isAlongZ },
+				{ "height", p.spike.height }, { "width", p.spike.width }, { "recovery", p.spike.recovery },
 			};
 			return j;
 		}
@@ -77,6 +93,7 @@ namespace App {
 				p.rush.maxDistance = r.value("maxDistance", p.rush.maxDistance);
 				p.rush.bodyRadius = r.value("bodyRadius", p.rush.bodyRadius);
 				p.rush.hitRadius = r.value("hitRadius", p.rush.hitRadius);
+				p.rush.isTracking = r.value("isTracking", p.rush.isTracking);
 			}
 			if (j.contains("groundPunch")) {
 				const json& g = j["groundPunch"];
@@ -88,6 +105,7 @@ namespace App {
 				p.groundPunch.bounceSpeed = g.value("bounceSpeed", p.groundPunch.bounceSpeed);
 				p.groundPunch.bounceDamping = g.value("bounceDamping", p.groundPunch.bounceDamping);
 				p.groundPunch.knockbackCells = g.value("knockbackCells", p.groundPunch.knockbackCells);
+				p.groundPunch.useRange = g.value("useRange", p.groundPunch.useRange);
 			}
 			if (j.contains("stamp")) {
 				const json& s = j["stamp"];
@@ -106,6 +124,33 @@ namespace App {
 				p.missile.spacing = m.value("spacing", p.missile.spacing);
 				p.missile.count = m.value("count", p.missile.count);
 				p.missile.recovery = m.value("recovery", p.missile.recovery);
+			}
+			if (j.contains("centerJump")) {
+				const json& c = j["centerJump"];
+				p.centerJump.jumpDuration = c.value("jumpDuration", p.centerJump.jumpDuration);
+				p.centerJump.jumpHeight = c.value("jumpHeight", p.centerJump.jumpHeight);
+				p.centerJump.spearCount = c.value("spearCount", p.centerJump.spearCount);
+				p.centerJump.spearDistance = c.value("spearDistance", p.centerJump.spearDistance);
+				p.centerJump.spearOrbitSpeed = c.value("spearOrbitSpeed", p.centerJump.spearOrbitSpeed);
+				p.centerJump.spearInterval = c.value("spearInterval", p.centerJump.spearInterval);
+				p.centerJump.spearSpeed = c.value("spearSpeed", p.centerJump.spearSpeed);
+				p.centerJump.spearBlinkTime = c.value("spearBlinkTime", p.centerJump.spearBlinkTime);
+				p.centerJump.reflectWindow = c.value("reflectWindow", p.centerJump.reflectWindow);
+				p.centerJump.reflectDamage = c.value("reflectDamage", p.centerJump.reflectDamage);
+				p.centerJump.recovery = c.value("recovery", p.centerJump.recovery);
+			}
+			if (j.contains("spike")) {
+				const json& s = j["spike"];
+				p.spike.warning = s.value("warning", p.spike.warning);
+				p.spike.riseDuration = s.value("riseDuration", p.spike.riseDuration);
+				p.spike.lifetime = s.value("lifetime", p.spike.lifetime);
+				p.spike.sinkDuration = s.value("sinkDuration", p.spike.sinkDuration);
+				p.spike.spacing = s.value("spacing", p.spike.spacing);
+				p.spike.offset = s.value("offset", p.spike.offset);
+				p.spike.isAlongZ = s.value("isAlongZ", p.spike.isAlongZ);
+				p.spike.height = s.value("height", p.spike.height);
+				p.spike.width = s.value("width", p.spike.width);
+				p.spike.recovery = s.value("recovery", p.spike.recovery);
 			}
 			return p;
 		}
@@ -246,20 +291,74 @@ namespace App {
 		return folderPath_ + kFileName;
 	}
 
-	//ファイルがないときの形態を作る。単発技を全部、同じ重みで使う
+	//ファイルがないときの形態を作る。Unity版のプロトタイプと同じにする
 	void BossPhaseTable::CreateDefault() {
+		CreateUnityPhases();
+	}
+
+	//Unity版のプロトタイプと同じ3つの形態と組み合わせ技を作る
+	void BossPhaseTable::CreateUnityPhases() {
 		combos_.clear();
 		phases_.clear();
 
-		BossPhaseData phase{};
-		phase.name = "第1形態";
-		phase.maxHp = BossConfig::kBossMaxHealth;
-		for (int32_t i = 0; i < kBossAttackTypeCount; ++i) {
-			BossMoveEntry move{};
-			move.attack = static_cast<BossAttackType>(i);
-			phase.moves.push_back(move);
-		}
-		phases_.push_back(phase);
+		// 第2形態の組み合わせ技。ロックオン突進を2回してから、中央へ跳んで槍
+		// 突進の硬直はコンボの途中で飛ばされるので、Unity版の突進の硬直2秒を間隔にする
+		BossCombo lockOn{};
+		lockOn.name = "ロックオン突進から槍";
+		BossComboStep rushStep{};
+		rushStep.attack = BossAttackType::Rush;
+		rushStep.repeat = 2;
+		rushStep.interval = 2.0f;
+		lockOn.steps.push_back(rushStep);
+		BossComboStep centerStep{};
+		centerStep.attack = BossAttackType::CenterJump;
+		lockOn.steps.push_back(centerStep);
+		combos_.push_back(lockOn);
+
+		// 第3形態の組み合わせ技。スタンプしてから突起。スタンプの硬直0.8秒を間隔にする
+		BossCombo stampSpike{};
+		stampSpike.name = "スタンプから突起";
+		BossComboStep stampStep{};
+		stampStep.attack = BossAttackType::Stamp;
+		stampStep.interval = 0.8f;
+		stampSpike.steps.push_back(stampStep);
+		BossComboStep spikeStep{};
+		spikeStep.attack = BossAttackType::Spike;
+		stampSpike.steps.push_back(spikeStep);
+		combos_.push_back(stampSpike);
+
+		// 第1形態。歩いて近づき、地面パンチだけを6秒おきに出す
+		BossPhaseData first{};
+		first.name = "第1形態";
+		first.maxHp = 1000;
+		first.thinkInterval = 6.0f;
+		BossMoveEntry groundPunch{};
+		groundPunch.attack = BossAttackType::GroundPunch;
+		first.moves.push_back(groundPunch);
+		phases_.push_back(first);
+
+		// 第2形態。プレイヤーを3秒追いかけてから突進する
+		BossPhaseData second{};
+		second.name = "第2形態";
+		second.maxHp = 1000;
+		second.attacks.rush.windup = 3.0f;
+		second.attacks.rush.recovery = 2.0f;
+		BossMoveEntry lockOnMove{};
+		lockOnMove.isCombo = true;
+		lockOnMove.comboName = lockOn.name;
+		second.moves.push_back(lockOnMove);
+		phases_.push_back(second);
+
+		// 第3形態。スタンプと突起をくり返す
+		BossPhaseData third{};
+		third.name = "第3形態";
+		third.maxHp = 1500;
+		BossMoveEntry stampSpikeMove{};
+		stampSpikeMove.isCombo = true;
+		stampSpikeMove.comboName = stampSpike.name;
+		third.moves.push_back(stampSpikeMove);
+		phases_.push_back(third);
+
 		selected_ = 0;
 		selectedCombo_ = 0;
 	}
@@ -708,6 +807,24 @@ namespace App {
 			isDirty_ = true;
 		}
 		ImGui::EndDisabled();
+
+		////今の形態と組み合わせ技を全部消して、Unity版と同じものにする。押しまちがえないように確認を出す
+		//if (!isConfirmingUnityReset_) {
+		//	if (ImGui::Button("Unity版の形態で作り直す")) {
+		//		isConfirmingUnityReset_ = true;
+		//	}
+		//} else {
+		//	ImGui::TextUnformatted("今の形態と組み合わせ技は全部消えます");
+		//	if (ImGui::Button("作り直す")) {
+		//		CreateUnityPhases();
+		//		isConfirmingUnityReset_ = false;
+		//		isDirty_ = true;
+		//	}
+		//	ImGui::SameLine();
+		//	if (ImGui::Button("やめる")) {
+		//		isConfirmingUnityReset_ = false;
+		//	}
+		//}
 #endif
 	}
 
@@ -720,7 +837,7 @@ namespace App {
 		changed |= ImGui::DragFloat("移動の速さ", &phase.moveSpeed, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::Checkbox("1マス飛び越え", &phase.canJump);
 		changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
-		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 5.0f);
+		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
 		if (changed) {
 			isDirty_ = true;
@@ -809,6 +926,7 @@ namespace App {
 			changed |= ImGui::DragFloat("最大の距離", &p.rush.maxDistance, 0.5f, 0.0f, 200.0f);
 			changed |= ImGui::DragFloat("体の半径", &p.rush.bodyRadius, 0.01f, 0.0f, 5.0f);
 			changed |= ImGui::DragFloat("当たる距離", &p.rush.hitRadius, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::Checkbox("ためている間プレイヤーを追う", &p.rush.isTracking);
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("地面パンチ")) {
@@ -820,6 +938,7 @@ namespace App {
 			changed |= ImGui::DragFloat("跳ねる速さ", &p.groundPunch.bounceSpeed, 0.5f, 0.0f, 100.0f);
 			changed |= ImGui::DragFloat("揺れが収まる速さ", &p.groundPunch.bounceDamping, 0.1f, 0.0f, 50.0f);
 			changed |= ImGui::DragInt("吹っ飛ばすマスの数", &p.groundPunch.knockbackCells, 0.1f, 0, 10);
+			changed |= ImGui::DragFloat("何マス以内に来たら撃つか", &p.groundPunch.useRange, 0.05f, 0.0f, 50.0f);
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("スタンプ")) {
@@ -844,6 +963,33 @@ namespace App {
 				changed = true;
 			}
 			changed |= ImGui::DragFloat("硬直の秒数", &p.missile.recovery, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("中央へ跳んで槍")) {
+			changed |= ImGui::DragFloat("跳ぶ秒数", &p.centerJump.jumpDuration, 0.01f, 0.1f, 5.0f);
+			changed |= ImGui::DragFloat("跳ぶ高さ", &p.centerJump.jumpHeight, 0.01f, 0.0f, 20.0f);
+			changed |= ImGui::DragInt("槍の本数", &p.centerJump.spearCount, 0.1f, 1, 20);
+			changed |= ImGui::DragFloat("プレイヤーから何マス離れて回るか", &p.centerJump.spearDistance, 0.01f, 0.5f, 20.0f);
+			changed |= ImGui::DragFloat("回る速さ 1秒に何度", &p.centerJump.spearOrbitSpeed, 0.5f, 0.0f, 360.0f);
+			changed |= ImGui::DragFloat("1本ずつ撃つ間隔の秒数", &p.centerJump.spearInterval, 0.01f, 0.1f, 5.0f);
+			changed |= ImGui::DragFloat("槍の速さ", &p.centerJump.spearSpeed, 0.1f, 0.1f, 100.0f);
+			changed |= ImGui::DragFloat("撃つ前に点滅する秒数", &p.centerJump.spearBlinkTime, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("床を崩してから跳ね返せる秒数", &p.centerJump.reflectWindow, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragInt("跳ね返した槍のダメージ", &p.centerJump.reflectDamage, 0.5f, 0, 10000);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.centerJump.recovery, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("突起")) {
+			changed |= ImGui::DragFloat("予告の秒数", &p.spike.warning, 0.01f, 0.0f, 10.0f);
+			changed |= ImGui::DragFloat("せり上がる秒数", &p.spike.riseDuration, 0.01f, 0.01f, 5.0f);
+			changed |= ImGui::DragFloat("出ている秒数", &p.spike.lifetime, 0.01f, 0.05f, 20.0f);
+			changed |= ImGui::DragFloat("沈む秒数", &p.spike.sinkDuration, 0.01f, 0.05f, 5.0f);
+			changed |= ImGui::DragInt("何マスおきの列", &p.spike.spacing, 0.1f, 1, 20);
+			changed |= ImGui::DragInt("最初の列の番号", &p.spike.offset, 0.1f, 0, 20);
+			changed |= ImGui::Checkbox("zの方向に伸びる列", &p.spike.isAlongZ);
+			changed |= ImGui::DragFloat("高さ", &p.spike.height, 0.01f, 0.1f, 20.0f);
+			changed |= ImGui::DragFloat("1マスに対する太さ", &p.spike.width, 0.01f, 0.05f, 1.0f);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.spike.recovery, 0.01f, 0.0f, 5.0f);
 			ImGui::TreePop();
 		}
 		if (changed) {

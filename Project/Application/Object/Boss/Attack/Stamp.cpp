@@ -139,8 +139,9 @@ namespace App {
 		targetCell_ = cell;
 		warningCells_.clear();
 		warningCenters_.clear();
-		for (int32_t dz = -1; dz <= 1; ++dz) {
-			for (int32_t dx = -1; dx <= 1; ++dx) {
+		//真ん中からrange_マス先までを警告にする。0ならプレイヤーのいる1マスだけ
+		for (int32_t dz = -range_; dz <= range_; ++dz) {
+			for (int32_t dx = -range_; dx <= range_; ++dx) {
 				const Cell around = targetCell_ + Cell{ dx, dz };
 				if (!floor.Contains(around)) {
 					continue;

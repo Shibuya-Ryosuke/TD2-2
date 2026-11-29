@@ -11,16 +11,12 @@ namespace App {
         traveled_ = 0.0f;
         hasHit_ = false;
 		
-        //向きはプレイヤーへの横向き
-        Vector3 toTarget = target - bossPos;
-        toTarget.y = 0.0f;
-        if (Dot(toTarget, toTarget) < 0.0001f) {
-            toTarget = { 0.0f, 0.0f, 1.0f };
-        }
-        forward_ = Normalize(toTarget);
+        //向きはプレイヤーへの横向き。進む距離はプレイヤーの位置まで
+        forward_ = { 0.0f, 0.0f, 1.0f };
+        Aim(target, tuning);
 
         //始めた時点のルートで警告を出す
-        reach_ = BuildRoute(floor, origin_, origin_ + forward_, tuning.rushMaxDistance, tuning.rushBodyRadius, route_);
+        reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_);
         StoreRouteCenters(floor);
 
         announcementTime_ = tuning.rushWindup;
@@ -33,8 +29,12 @@ namespace App {
 	int32_t Rush::Update(const Floor& floor, [[maybe_unused]] const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime) {
 		switch (phase_) {
 		case AttackPhase::Announcement:
+            //ためている間はプレイヤーを追いかけて、向きと距離を合わせ直す
+            if (tuning.rushIsTracking) {
+                Aim(target, tuning);
+            }
             //ためている間に穴をあけられたら、ルートも短くなる
-            reach_ = BuildRoute(floor, origin_, origin_ + forward_, tuning.rushMaxDistance, tuning.rushBodyRadius, route_);
+            reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_);
             StoreRouteCenters(floor);
             // 予告時間の減少
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
@@ -43,7 +43,7 @@ namespace App {
         case AttackPhase::Attack: {
             //途中で穴があいたら、進める距離を短くする
             std::vector<Cell> route;
-            reach_ = std::min(reach_, BuildRoute(floor, origin_, origin_ + forward_, tuning.rushMaxDistance, tuning.rushBodyRadius, route));
+            reach_ = std::min(reach_, BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route));
 
             //進めるだけ進む
             traveled_ = std::min(traveled_ + tuning.rushSpeed * deltaTime, reach_);
@@ -81,6 +81,18 @@ namespace App {
 			break;
 		}
         return 0;
+	}
+
+	//プレイヤーの方を向いて、進む距離をプレイヤーの位置までにする
+	void Rush::Aim(const Vector3& target, const BossTuning& tuning) {
+		Vector3 toTarget = target - origin_;
+		toTarget.y = 0.0f;
+		//ほぼ同じ位置なら今の向きのまま
+		if (Dot(toTarget, toTarget) >= 0.0001f) {
+			forward_ = Normalize(toTarget);
+		}
+		//プレイヤーを通り過ぎないように、最大の距離とプレイヤーまでの距離の短いほう
+		limit_ = std::min(tuning.rushMaxDistance, Length(toTarget));
 	}
 
 	float Rush::BuildRoute(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& targetPos, float maxDistance, float bodyRadius, std::vector<Cell>& route) {

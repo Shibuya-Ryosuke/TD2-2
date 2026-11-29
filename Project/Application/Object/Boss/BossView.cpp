@@ -98,6 +98,110 @@ namespace App
 		ParamEditor::RegisterValue("1マスに対する大きさ", &missileSize_, 0.01f, 0.05f, 2.0f);
 		ParamEditor::RegisterColor("色", &missileColor_);
 		ParamEditor::EndGroup();
+
+		ParamEditor::BeginGroup("中央へ跳んで槍");
+		ParamEditor::RegisterColor("光らせるマスの色", &hintColor_);
+		ParamEditor::RegisterValue("槍の大きさ", &spearSize_, 0.01f, 0.01f, 5.0f);
+		ParamEditor::RegisterColor("槍の色", &spearColor_);
+		ParamEditor::RegisterColor("撃つ前の点滅の色", &spearBlinkColor_);
+		ParamEditor::RegisterColor("跳ね返した槍の色", &spearReflectColor_);
+		ParamEditor::EndGroup();
+
+		ParamEditor::BeginGroup("突起");
+		ParamEditor::RegisterValue("高さに対するてっぺんの割合", &spikeRoofRate_, 0.01f, 0.0f, 1.0f);
+		ParamEditor::RegisterColor("予告の色", &spikeTellColor_);
+		ParamEditor::RegisterColor("体の色", &spikeBodyColor_);
+		ParamEditor::RegisterColor("てっぺんの色", &spikeRoofColor_);
+		ParamEditor::EndGroup();
+	}
+
+	//中央の光るマスと槍の行列を確定する
+	void BossView::UpdateCenterJump(const Boss& boss) {
+		const CenterJump& centerJump = boss.GetCenterJump();
+		const Vector2& tileSize = centerJump.GetTileSize();
+
+		//光らせるマス
+		const std::vector<Vector3>& hints = centerJump.GetHintCenters();
+		hintTellCount_ = static_cast<int32_t>(hints.size());
+		EnsureTells(hintTells_, hints.size(), hintColor_);
+		for (size_t i = 0; i < hints.size(); ++i) {
+			Model& tell = *hintTells_[i];
+			tell.SetColor(hintColor_);
+			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
+			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
+			tell.SetTranslate(hints[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
+			tell.TransferMatrix();
+		}
+
+		//槍。向きに合わせて縦と横に回す
+		const std::vector<LockOnSpears::Spear>& spears = centerJump.GetSpears().GetSpears();
+		spearCount_ = static_cast<int32_t>(spears.size());
+		EnsureTells(spears_, spears.size(), spearColor_);
+		const float radToDeg = 180.0f / std::numbers::pi_v<float>;
+		for (size_t i = 0; i < spears.size(); ++i) {
+			const LockOnSpears::Spear& spear = spears[i];
+			Model& model = *spears_[i];
+			//跳ね返したか、撃つ前の点滅かで色を変える
+			Vector4 color = spearColor_;
+			if (spear.isReflected) {
+				color = spearReflectColor_;
+			} else if (spear.isBlinking) {
+				color = spearBlinkColor_;
+			}
+			model.SetColor(color);
+			const Vector3& direction = spear.direction;
+			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
+			const float pitchDeg = -std::asin(std::clamp(direction.y, -1.0f, 1.0f)) * radToDeg;
+			model.SetScale(CubeScale(spearSize_));
+			model.SetRotate({ pitchDeg, yawDeg, 0.0f });
+			model.SetTranslate(spear.position);
+			model.TransferMatrix();
+		}
+	}
+
+	//突起の予告の板と突起の行列を確定する
+	void BossView::UpdateSpike(const Boss& boss) {
+		const Spike& spike = boss.GetSpike();
+		const Vector2& tileSize = spike.GetTileSize();
+		const std::vector<Spike::Tower>& towers = spike.GetTowers();
+
+		//予告の板
+		spikeTellCount_ = spike.IsWarningVisible() ? static_cast<int32_t>(towers.size()) : 0;
+		EnsureTells(spikeTells_, towers.size(), spikeTellColor_);
+		for (size_t i = 0; i < towers.size(); ++i) {
+			Model& tell = *spikeTells_[i];
+			tell.SetColor(spikeTellColor_);
+			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
+			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
+			tell.SetTranslate(towers[i].center + Vector3{ 0.0f, rushTellY_, 0.0f });
+			tell.TransferMatrix();
+		}
+
+		//突起。出ている割合だけ床から上に伸ばす
+		const float height = spike.GetHeight() * spike.GetRise();
+		spikeCount_ = (height > 0.001f) ? static_cast<int32_t>(towers.size()) : 0;
+		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_);
+		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_);
+		const float width = spike.GetWidth();
+		const float roofHeight = height * spikeRoofRate_;
+		const float bodyHeight = height - roofHeight;
+		for (size_t i = 0; i < towers.size(); ++i) {
+			const Vector3& center = towers[i].center;
+			Model& body = *spikeBodies_[i];
+			body.SetColor(spikeBodyColor_);
+			body.SetScale(CubeScale({ width, std::max(0.001f, bodyHeight), width }));
+			body.SetRotate({ 0.0f, 0.0f, 0.0f });
+			body.SetTranslate(center + Vector3{ 0.0f, bodyHeight * 0.5f, 0.0f });
+			body.TransferMatrix();
+
+			//てっぺんは体より少し太くする
+			Model& roof = *spikeRoofs_[i];
+			roof.SetColor(spikeRoofColor_);
+			roof.SetScale(CubeScale({ width * 1.15f, std::max(0.001f, roofHeight), width * 1.15f }));
+			roof.SetRotate({ 0.0f, 0.0f, 0.0f });
+			roof.SetTranslate(center + Vector3{ 0.0f, bodyHeight + roofHeight * 0.5f, 0.0f });
+			roof.TransferMatrix();
+		}
 	}
 
 	//警告の板の数をcount個以上にする。足りない分だけ作る
@@ -212,6 +316,10 @@ namespace App
 			model.SetTranslate(missilePositions[i]);
 			model.TransferMatrix();
 		}
+
+		//中央へ跳んで槍と、突起
+		UpdateCenterJump(boss);
+		UpdateSpike(boss);
 	}
 
 	//体と拳と攻撃の予告を描く
@@ -254,6 +362,21 @@ namespace App
 		//ミサイル
 		for (int32_t i = 0; i < missileCount_; ++i) {
 			missiles_[static_cast<size_t>(i)]->Draw();
+		}
+		//中央で光らせるマスと槍
+		for (int32_t i = 0; i < hintTellCount_; ++i) {
+			hintTells_[static_cast<size_t>(i)]->Draw();
+		}
+		for (int32_t i = 0; i < spearCount_; ++i) {
+			spears_[static_cast<size_t>(i)]->Draw();
+		}
+		//突起の予告と突起
+		for (int32_t i = 0; i < spikeTellCount_; ++i) {
+			spikeTells_[static_cast<size_t>(i)]->Draw();
+		}
+		for (int32_t i = 0; i < spikeCount_; ++i) {
+			spikeBodies_[static_cast<size_t>(i)]->Draw();
+			spikeRoofs_[static_cast<size_t>(i)]->Draw();
 		}
 	}
 

@@ -32,6 +32,8 @@ namespace App {
 
 		//ファイルがないときの形態を作る
 		void CreateDefault();
+		//Unity版のプロトタイプと同じ3つの形態と組み合わせ技を作る
+		void CreateUnityPhases();
 		//保存するファイルの場所
 		std::string GetFullPath() const;
 		//ほかの組み合わせ技とかぶらない名前を作る
@@ -57,6 +59,7 @@ namespace App {
 		int32_t selected_ = 0; //エディタで選んでいる形態
 		int32_t selectedCombo_ = 0; //エディタで選んでいる組み合わせ技
 		bool isDirty_ = false; //保存していない変更があるか
+		bool isConfirmingUnityReset_ = false; //Unity版で作り直すかの確認を出しているか
 
 		//保存するファイルの名前
 		static inline const std::string kFileName = "BossPhases.json";

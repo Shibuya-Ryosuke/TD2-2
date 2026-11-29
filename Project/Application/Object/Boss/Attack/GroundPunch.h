@@ -43,6 +43,9 @@ namespace App {
 		//当たったことを覚えて、吹っ飛ばす向きを決める
 		void Hit(const Cell& playerCell);
 
+		//十字と揺れる範囲のマスに警告を出す。予告中に穴があいたら出し直す
+		void UpdateWarning(const Floor& floor);
+
 	private:
 		// 最初の１フレームだけ当たり判定
 		bool isFirstFrameChecked_ = false;

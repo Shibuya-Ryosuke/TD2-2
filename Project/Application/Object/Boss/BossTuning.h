@@ -38,31 +38,33 @@ namespace App
 		float punchLiftSpeed = 4.0f; //上へ浮く速さ
 
 		//突進
-		float rushWindup = 1.0f;        //ためて警告を出す秒数
+		float rushWindup = 2.0f;        //ためて警告を出す秒数
 		float rushSpeed = 12.0f;        //突進の速さ
-		float rushRecovery = 0.6f;      //止まってからの硬直の秒数
+		float rushRecovery = 0.8f;      //止まってからの硬直の秒数
 		float rushMaxDistance = 100.0f; //どこまで突っ込むか
 		float rushBodyRadius = 0.5f;    //ルートを調べる体の半径
 		float rushHitRadius = 1.0f;     //プレイヤーに当たる距離
+		bool rushIsTracking = true;     //ためている間プレイヤーを追いかけるか
 
 		//地面パンチ
 		float groundPunchAnnouncement = 1.0f; //予備動作の秒数
-		float groundPunchRecovery = 0.6f;     //硬直の秒数
-		int32_t groundPunchWaveMaxSteps = 4;    //中心から何マス先まで揺らすか
-		float groundPunchWaveStepDelay = 0.05f; //1マス伝わる秒数
-		float groundPunchBounceHeight = 0.36f;  //跳ねる高さ
+		float groundPunchRecovery = 1.0f;     //硬直の秒数
+		int32_t groundPunchWaveMaxSteps = 5;    //中心から何マス先まで揺らすか
+		float groundPunchWaveStepDelay = 0.12f; //1マス伝わる秒数
+		float groundPunchBounceHeight = 0.35f;  //跳ねる高さ
 		float groundPunchBounceSpeed = 32.0f;   //跳ねる速さ
 		float groundPunchBounceDamping = 7.0f;  //揺れが収まる速さ
 		int32_t groundPunchKnockbackCells = 2;  //吹っ飛ばすマスの数
+		float groundPunchUseRange = 2.0f;       //プレイヤーが何マス以内に来たら撃つか
 
 		//スタンプ
-		float stampAnnouncement = 1.0f;  //予告の秒数
-		float stampRiseDuration = 0.5f;  //頭上まで上がる秒数
-		float stampHoverDuration = 1.5f; //頭上を追いかける秒数
-		float stampLockDuration = 0.5f;  //直前予告の秒数
-		float stampFallDuration = 0.25f; //落ちてくる秒数
-		float stampHoverHeight = 8.0f;   //床からの滞空の高さ
-		float stampRecovery = 0.6f;      //硬直の秒数
+		float stampAnnouncement = 0.0f;  //予告の秒数
+		float stampRiseDuration = 1.0f;  //頭上まで上がる秒数
+		float stampHoverDuration = 3.0f; //頭上を追いかける秒数
+		float stampLockDuration = 2.0f;  //直前予告の秒数
+		float stampFallDuration = 0.4f;  //落ちてくる秒数
+		float stampHoverHeight = 7.0f;   //床からの滞空の高さ
+		float stampRecovery = 0.8f;      //硬直の秒数
 
 		//ミサイル
 		float missileTrackDuration = 1.5f; //発射までプレイヤーの行を追いかける秒数
@@ -70,6 +72,31 @@ namespace App
 		int32_t missileSpacing = 3;        //何マスおきに並べるか
 		int32_t missileCount = 3;          //本数。奇数だけ
 		float missileRecovery = 0.5f;      //飛び終わってからの硬直の秒数
+
+		//中央へ跳んで槍
+		float centerJumpDuration = 1.6f;      //中央へ跳ぶ秒数
+		float centerJumpHeight = 6.0f;        //跳ぶ高さ
+		int32_t spearCount = 5;               //槍の本数
+		float spearDistance = 7.0f;           //プレイヤーから何マス離れて回るか
+		float spearOrbitSpeed = 45.0f;        //回る速さ。1秒に何度
+		float spearInterval = 1.0f;           //1本ずつ撃つ間隔の秒数
+		float spearSpeed = 14.0f;             //飛ぶ速さ
+		float spearBlinkTime = 0.65f;         //撃つ前に点滅する秒数
+		float spearReflectWindow = 0.8f;      //床を崩してから跳ね返せる秒数
+		int32_t spearReflectDamage = 20;      //跳ね返した槍のボスへのダメージ
+		float centerJumpRecovery = 0.0f;      //槍が全部終わってからの硬直の秒数
+
+		//突起
+		float spikeWarning = 2.0f;       //予告の秒数
+		float spikeRiseDuration = 0.25f; //せり上がる秒数
+		float spikeLifetime = 3.0f;      //出てから沈み始めるまでの秒数
+		float spikeSinkDuration = 0.5f;  //沈む秒数
+		int32_t spikeSpacing = 3;        //何マスおきの列に出すか
+		int32_t spikeOffset = 0;         //最初の列の番号
+		bool spikeIsAlongZ = true;       //trueならzの方向に伸びる列
+		float spikeHeight = 3.8f;        //突起の高さ
+		float spikeWidth = 0.6f;         //1マスに対する太さ
+		float spikeRecovery = 0.0f;      //全部沈んでからの硬直の秒数
 	};
 
 	//何層目のボスの強さを長さの倍率をかける前の数字で作る

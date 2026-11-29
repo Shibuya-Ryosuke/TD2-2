@@ -2,6 +2,7 @@
 #include "../../Config/GameConfig.h"
 #include "../../Stage/Grid/FloorPathFinder.h"
 #include "BossPlanner.h"
+#include "Phase/BossPhaseTable.h"
 #include "BossDetail.h"
 #include <algorithm>
 #include <array>
@@ -103,6 +104,7 @@ namespace App
 		tuning.rushMaxDistance = attacks.rush.maxDistance;
 		tuning.rushBodyRadius = attacks.rush.bodyRadius;
 		tuning.rushHitRadius = attacks.rush.hitRadius;
+		tuning.rushIsTracking = attacks.rush.isTracking;
 		//地面パンチ
 		tuning.groundPunchAnnouncement = attacks.groundPunch.announcement;
 		tuning.groundPunchRecovery = attacks.groundPunch.recovery;
@@ -112,6 +114,7 @@ namespace App
 		tuning.groundPunchBounceSpeed = attacks.groundPunch.bounceSpeed;
 		tuning.groundPunchBounceDamping = attacks.groundPunch.bounceDamping;
 		tuning.groundPunchKnockbackCells = attacks.groundPunch.knockbackCells;
+		tuning.groundPunchUseRange = attacks.groundPunch.useRange;
 		//スタンプ
 		tuning.stampAnnouncement = attacks.stamp.announcement;
 		tuning.stampRiseDuration = attacks.stamp.riseDuration;
@@ -126,6 +129,29 @@ namespace App
 		tuning.missileSpacing = attacks.missile.spacing;
 		tuning.missileCount = attacks.missile.count;
 		tuning.missileRecovery = attacks.missile.recovery;
+		//中央へ跳んで槍
+		tuning.centerJumpDuration = attacks.centerJump.jumpDuration;
+		tuning.centerJumpHeight = attacks.centerJump.jumpHeight;
+		tuning.spearCount = attacks.centerJump.spearCount;
+		tuning.spearDistance = attacks.centerJump.spearDistance;
+		tuning.spearOrbitSpeed = attacks.centerJump.spearOrbitSpeed;
+		tuning.spearInterval = attacks.centerJump.spearInterval;
+		tuning.spearSpeed = attacks.centerJump.spearSpeed;
+		tuning.spearBlinkTime = attacks.centerJump.spearBlinkTime;
+		tuning.spearReflectWindow = attacks.centerJump.reflectWindow;
+		tuning.spearReflectDamage = attacks.centerJump.reflectDamage;
+		tuning.centerJumpRecovery = attacks.centerJump.recovery;
+		//突起
+		tuning.spikeWarning = attacks.spike.warning;
+		tuning.spikeRiseDuration = attacks.spike.riseDuration;
+		tuning.spikeLifetime = attacks.spike.lifetime;
+		tuning.spikeSinkDuration = attacks.spike.sinkDuration;
+		tuning.spikeSpacing = attacks.spike.spacing;
+		tuning.spikeOffset = attacks.spike.offset;
+		tuning.spikeIsAlongZ = attacks.spike.isAlongZ;
+		tuning.spikeHeight = attacks.spike.height;
+		tuning.spikeWidth = attacks.spike.width;
+		tuning.spikeRecovery = attacks.spike.recovery;
 	}
 
 	//試し用: 指定した形態にHP満タンで切り替える
@@ -143,7 +169,25 @@ namespace App
 		groundPunch_.Cancel();
 		stamp_.Cancel();
 		missile_.Cancel();
+		centerJump_.Cancel();
+		spike_.Cancel();
 		comboRunner_.Cancel();
+	}
+
+	//プレイヤーが床を崩したかと正面の向きを受け取る。跳ね返せる時間はTickで数える
+	void Boss::SetPlayerSwing(bool swung, const Vector3& forward) {
+		hasPlayerSwung_ = hasPlayerSwung_ || swung;
+		playerForward_ = forward;
+	}
+
+	//跳ね返した槍のダメージを受ける。最後の形態では倒しきらずにHPを1残す
+	void Boss::DamageBySpear(int32_t amount) {
+		const int32_t phaseCount = static_cast<int32_t>(BossPhaseTable::GetPhases().size());
+		const bool isLastPhase = phaseController_.GetIndex() + 1 >= phaseCount;
+		if (isLastPhase) {
+			amount = std::min(amount, GetHp() - 1);
+		}
+		Damage(amount);
 	}
 
 	//コンボの攻撃を始める。skipRecoveryなら硬直を飛ばす
@@ -166,6 +210,14 @@ namespace App
 			missile_.SetSkipRecovery(skipRecovery);
 			missile_.Start(floor, position_, target, tuning);
 			break;
+		case BossAttackType::CenterJump:
+			centerJump_.SetSkipRecovery(skipRecovery);
+			centerJump_.Start(floor, position_, target, tuning);
+			break;
+		case BossAttackType::Spike:
+			spike_.SetSkipRecovery(skipRecovery);
+			spike_.Start(floor, position_, target, tuning);
+			break;
 		case BossAttackType::Melee: {
 			//近接攻撃はStartAttackの中でStopが呼ばれてコンボも止まるので、残りを覚えておいて戻す
 			const BossComboRunner runner = comboRunner_;
@@ -176,6 +228,35 @@ namespace App
 		default:
 			break;
 		}
+	}
+
+	//今の形態の技から1つ選んで始める
+	bool Boss::TryStartPhaseMove(const Floor& floor, const Vector3& target, const BossTuning& tuning) {
+		// 考える間隔の途中なら選ばない
+		if (!moveSelector_.CanThink()) {
+			return false;
+		}
+
+		// 技を選ぶ
+		BossMoveEntry move{};
+		const float tileSize = std::min(floor.GetTileSizeX(), floor.GetTileSizeZ());
+		if (!moveSelector_.Choose(phaseController_.GetPhase(), position_, target, tuning, tileSize, move)) {
+			return false;
+		}
+
+		// 組み合わせ技なら、コンボとして始める。1段目は次のフレームから出る
+		if (move.isCombo) {
+			const BossCombo* combo = BossPhaseTable::FindCombo(move.comboName);
+			if (combo == nullptr) {
+				return false;
+			}
+			comboRunner_.Start(*combo);
+			return true;
+		}
+
+		// 単発技ならそのまま始める
+		StartComboAttack(floor, target, tuning, move.attack, false);
+		return true;
 	}
 
 	//スタンプを始めて、プレイヤーの方を向く
@@ -199,6 +280,8 @@ namespace App
 		groundPunch_.Cancel();
 		stamp_.Cancel();
 		missile_.Cancel();
+		centerJump_.Cancel();
+		spike_.Cancel();
 		comboRunner_.Cancel();
 		isMeleeTellVisible_ = false;
 	}
@@ -241,7 +324,7 @@ namespace App
 	//跳んでいるか攻撃中か
 	bool Boss::IsBusy() const
 	{
-		return isJumping_ || isWindingUp_ || punchPhase_ != PunchPhase::None || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || comboRunner_.IsActive();
+		return isJumping_ || isWindingUp_ || punchPhase_ != PunchPhase::None || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || comboRunner_.IsActive();
 	}
 
 	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime)
@@ -249,6 +332,13 @@ namespace App
 		//このフレームの結果を消す
 		landedThisTick_ = false;
 		punchHitThisTick_ = false;
+
+		//プレイヤーが床を崩した直後は槍を跳ね返せる
+		if (hasPlayerSwung_) {
+			guardTimer_ = tuning.spearReflectWindow;
+			hasPlayerSwung_ = false;
+		}
+		guardTimer_ = std::max(0.0f, guardTimer_ - deltaTime);
 
 		//攻撃中に足元が崩れそうならやめて逃げることにする
 		TryInterruptUnsafeFooting(floor, tuning);
@@ -277,6 +367,8 @@ namespace App
 		if (rush_.IsActive()) {
 			const int32_t damage = rush_.Update(floor, position_, target, tuning, deltaTime);
 			position_ = rush_.GetPosition();
+			//ためている間はプレイヤーを追いかけて向きが変わる
+			LookAt(rush_.GetForward());
 			//終わったら今いるマスを合わせる
 			if (!rush_.IsActive()) {
 				cell_ = floor.GetCellAt(position_);
@@ -306,6 +398,33 @@ namespace App
 		//ミサイル中はそれだけ進める。ボスはその場から動かない
 		if (missile_.IsActive()) {
 			return missile_.Update(floor, position_, target, tuning, deltaTime);
+		}
+
+		//中央へ跳んで槍を撃っている間はそれだけ進める
+		if (centerJump_.IsActive()) {
+			LockOnSpears::Guard guard{};
+			guard.isActive = guardTimer_ > 0.0f;
+			guard.forward = playerForward_;
+			centerJump_.SetGuard(guard);
+			const int32_t damage = centerJump_.Update(floor, position_, target, tuning, deltaTime);
+			position_ = centerJump_.GetPosition();
+			//着地したら、穴なら落ちる・切り離しの判定をBossBattleにしてもらう
+			if (centerJump_.IsLandedThisTick()) {
+				landedThisTick_ = true;
+				cell_ = floor.GetCellAt(position_);
+				next_ = cell_;
+			}
+			//跳ね返した槍が当たったらボスのHPを減らす
+			const int32_t reflectedDamage = centerJump_.GetReflectedDamageThisTick();
+			if (reflectedDamage > 0) {
+				DamageBySpear(reflectedDamage);
+			}
+			return damage;
+		}
+
+		//突起を出している間はそれだけ進める。ボスはその場から動かない
+		if (spike_.IsActive()) {
+			return spike_.Update(floor, position_, target, tuning, deltaTime);
 		}
 
 		//やりかけのパンチとジャンプはそれだけ進める
@@ -378,12 +497,34 @@ namespace App
 			return 0;
 		}
 
+		//形態に選ばれる技があるときは、攻撃はmoveSelector_に選ばせる
+		//BossPlannerにはパンチを選ばせず、移動と逃げるのだけ任せる
+		const bool hasPhaseMoves = !phaseController_.GetPhase().moves.empty();
+		BossTuning planTuning = tuning;
+		if (hasPhaseMoves) {
+			planTuning.punch = false;
+		}
+
 		//BossPlannerで何をするか決める
-		const BossPlannedAction action = BossPlanner::Choose(floor, position_, target, tuning, moveSpeed, nextPatternTurn_, 0.0f,
+		const BossPlannedAction action = BossPlanner::Choose(floor, position_, target, planTuning, moveSpeed, nextPatternTurn_, 0.0f,
 			isEvacuating_, floor.GetCellCenter(evacuationDestination_));
 		if (action.kind == BossActionKind::Fall)
 		{
 			return 0; //落ちるのはGameが見る
+		}
+
+		//逃げている途中でなければ、形態の技を選ぶ
+		const bool isEscaping = isEvacuating_ || (action.kind == BossActionKind::Move && action.isEvading);
+		if (hasPhaseMoves && !isEscaping) {
+			moveSelector_.Update(deltaTime);
+			if (TryStartPhaseMove(floor, target, tuning)) {
+				++nextPatternTurn_;
+				return 0;
+			}
+			//技を選ばなかったときは、近づく移動だけする。BossPlannerの攻撃は使わない
+			if (action.kind != BossActionKind::Move) {
+				return 0;
+			}
 		}
 		if (action.kind == BossActionKind::Move)
 		{
@@ -445,6 +586,8 @@ namespace App
 		groundPunch_.Cancel();
 		stamp_.Cancel();
 		missile_.Cancel();
+		centerJump_.Cancel();
+		spike_.Cancel();
 		isWindingUp_ = false;
 		isMeleeTellVisible_ = false;
 		isJumping_ = true;

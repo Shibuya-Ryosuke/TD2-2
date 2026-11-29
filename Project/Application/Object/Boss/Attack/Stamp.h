@@ -57,5 +57,6 @@ namespace App {
 		std::vector<Cell> warningCells_{};               // 警告と当たり判定の9マス
 		std::vector<RyoEngine::Vector3> warningCenters_; // その真ん中の位置
 		RyoEngine::Vector2 tileSize_{};                  // 1マスの大きさ
+		int32_t range_ = 0;                              // 真ん中から何マス先まで攻撃するか。0なら1マス、1なら9マス
 	};
 }

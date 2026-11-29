@@ -12,17 +12,15 @@ namespace App {
 		// 開始位置はボスの位置
 		origin_ = floor.GetCellAt(bossPos);
 
-		// 足元と上下左右の5マスを警告
+		// 足元と上下左右の5マスは直撃の判定に使う
 		const Cell cross[5] = { {0,0,},{0,1},{1,0},{0,-1},{-1,0} };
 		warningCells_.clear();
-		warningCenters_.clear();
 		for (const Cell& offset : cross) {
 			const Cell cell = origin_ + offset;
 			if (!floor.Contains(cell)) {
 				continue;
 			}
 			warningCells_.push_back(cell);
-			warningCenters_.push_back(floor.GetCellCenter(cell));
 		}
 		tileSize_ = { floor.GetTileSizeX(),floor.GetTileSizeZ() };
 
@@ -44,6 +42,9 @@ namespace App {
 		bounceDamping_ = tuning.groundPunchBounceDamping;
 		knockbackCells_ = tuning.groundPunchKnockbackCells;
 
+		// 揺らすマスの数が決まってから、十字と揺れる範囲に警告を出す
+		UpdateWarning(floor);
+
 		// 予備動作から始める
 		announcementTime_ = tuning.groundPunchAnnouncement;
 		//コンボの途中なら硬直は1フレームで終わらせる
@@ -63,6 +64,8 @@ namespace App {
 
 		switch (phase_) {
 		case AttackPhase::Announcement:
+			// 予告中に穴があいたら、揺れる範囲も変わるので出し直す
+			UpdateWarning(floor);
 			// 予告時間の減少
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
 			break;
@@ -182,6 +185,33 @@ namespace App {
 			phase_ = AttackPhase::Recovery;
 		}
 		return damage;
+	}
+
+	//十字と揺れる範囲のマスに警告を出す
+	void GroundPunch::UpdateWarning(const Floor& floor) {
+		warningCenters_.clear();
+
+		// 十字の5マス。穴でも警告は出す
+		for (const Cell& cell : warningCells_) {
+			warningCenters_.push_back(floor.GetCellCenter(cell));
+		}
+
+		// 波が届くマス。叩いたときに数え直すので、ここでは別の入れ物で数える
+		std::vector<int32_t> steps;
+		BuildWaveSteps(floor, origin_, steps);
+		for (int32_t z = 0; z < floor.GetDepth(); ++z) {
+			for (int32_t x = 0; x < floor.GetWidth(); ++x) {
+				const Cell cell = { x, z };
+				// 届かないマスと、十字に入っているマスは飛ばす
+				if (steps[floor.ToIndex(cell)] < 0) {
+					continue;
+				}
+				if (std::find(warningCells_.begin(), warningCells_.end(), cell) != warningCells_.end()) {
+					continue;
+				}
+				warningCenters_.push_back(floor.GetCellCenter(cell));
+			}
+		}
 	}
 
 	//当たったことを覚えて、パンチしたマスから外へ向かう向きを決める

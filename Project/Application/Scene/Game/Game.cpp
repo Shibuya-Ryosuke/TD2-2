@@ -14,6 +14,7 @@
 #include "GameHud.h"
 #include "SpawnPlanner.h"
 #include <algorithm>
+#include <imgui.h>
 
 using namespace RyoEngine;
 
@@ -78,6 +79,16 @@ namespace App
 
 	void Game::Update()
 	{
+#ifdef NRELEASE
+		//試し用: 押すたびに一時停止と再開を切り替える
+		ImGui::Begin("デバッグ用一時停止");
+		if (ImGui::Button(isStoped_ ? "再開" : "一時停止")) {
+			isStoped_ = !isStoped_;
+			RyoEngine::SetTimeScale(isStoped_ ? 0.0f : 1.0f);
+		}
+		ImGui::End();
+#endif
+
 		if (isGameOver_)
 		{
 			UpdateDefeat();
@@ -152,6 +163,9 @@ namespace App
 			return;
 		}
 
+		//プレイヤーとボスは時間の速さをかけた時間で動かす。ボス停止で時間の速さを0にすると止まる
+		const float scaledDeltaTime = GetScaleTime();
+
 		//入力を読んで、向きの入力か進む方を向く
 		const PlayerCommand command = GameInput::ReadCommand();
 		action_.ApplyLook(command, *player_);
@@ -163,11 +177,16 @@ namespace App
 		// {
 			// items_.TryUseBomb(floor, GetPlayerCell());
 		// }
-		if (action_.Apply(command, *player_, floor, deltaTime))
+		//ボスの突起が出ているマスへは跳べない
+		player_->SetBlockedCells(boss_->GetSpike().GetBlockingCells());
+		if (action_.Apply(command, *player_, floor, scaledDeltaTime))
 		{
 			FailFall();
 			return;
 		}
+		//床を崩したらボスに知らせる。崩した直後は槍を跳ね返せる
+		const Cell facing = player_->GetFacing();
+		boss_->SetPlayerSwing(action_.WasBreakSucceeded(), { static_cast<float>(facing.x), 0.0f, static_cast<float>(facing.z) });
 
 		//崩す予定のタイルの時間を進める
 		const bool isFloorChanged = floor.Tick(deltaTime);
@@ -183,7 +202,7 @@ namespace App
 				BeginBossDrop();
 				return;
 			}
-			HandleBattleEvent(battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, deltaTime));
+			HandleBattleEvent(battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime));
 			return;
 		}
 		if (phase_ == GamePhase::Escape)

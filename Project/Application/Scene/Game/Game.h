@@ -118,5 +118,7 @@ namespace App
 
 		static inline StartMode startMode_ = StartMode::Battle; //チュートリアルから来たときだけその続きから
 		static inline WakeStart wakeStart_{}; //チュートリアルから受け取った位置とダメージ
+
+		bool isStoped_ = false; //試し用: 一時停止しているか
 	};
 }
