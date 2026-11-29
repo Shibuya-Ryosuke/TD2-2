@@ -379,6 +379,9 @@
     <ClCompile Include="Application\Object\Boss\Attack\Stamp.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -604,6 +607,12 @@
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClInclude>
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseData.h">
+      <Filter>Application\Object\Boss\Phase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Attack\Missile.h">
+      <Filter>Application\Object\Boss\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h">
       <Filter>Application\Object\Boss\Phase</Filter>
     </ClInclude>
   </ItemGroup>

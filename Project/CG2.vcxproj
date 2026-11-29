@@ -15,6 +15,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Rush.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\GroundPunch.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Stamp.cpp" />
@@ -81,9 +82,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Object\Boss\Attack\AttackBase.h" />
+    <ClInclude Include="Application\Object\Boss\Attack\Missile.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Rush.h" />
     <ClInclude Include="Application\Object\Boss\Attack\GroundPunch.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Stamp.h" />
+    <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossComboRunner.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseController.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseData.h" />

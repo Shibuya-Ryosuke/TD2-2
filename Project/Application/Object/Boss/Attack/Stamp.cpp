@@ -7,36 +7,20 @@ using namespace RyoEngine;
 namespace App {
 	//その場で止まって、プレイヤーのマスの周り9マスに警告を出す
 	void Stamp::Start(const Floor& floor, const Vector3& bossPos, const Vector3& target, const BossTuning& tuning) {
-		(void)tuning; // 秒数や高さはこのクラスのメンバを使う
-
-		// 跳ぶ前の位置と、着地するマス・位置
 		startPos_ = bossPos;
 		position_ = bossPos;
-		targetCell_ = floor.GetCellAt(target);
-		endPos_ = floor.GetCellCenter(targetCell_);
-
-		// 着地するマスと周りの8マス。盤面の外は入れない
-		warningCells_.clear();
-		warningCenters_.clear();
-		for (int32_t dz = -1; dz <= 1; ++dz) {
-			for (int32_t dx = -1; dx <= 1; ++dx) {
-				const Cell cell = targetCell_ + Cell{ dx, dz };
-				if (!floor.Contains(cell)) {
-					continue;
-				}
-				warningCells_.push_back(cell);
-				warningCenters_.push_back(floor.GetCellCenter(cell));
-			}
-		}
+		hoverHeight_ = tuning.stampHoverHeight;
 		tileSize_ = { floor.GetTileSizeX(), floor.GetTileSizeZ() };
+		SetTargetCell(floor, floor.GetCellAt(target));
 
 		// 前のスタンプの結果を消す
-		jumpTimer_ = 0.0f;
+		step_ = Step::Rise;
+		stepTimer_ = 0.0f;
 		isLandedThisTick_ = false;
 
 		// 予告から始める。コンボの途中なら硬直は1フレームで終わらせる
-		announcementTime_ = announcementDuration_;
-		recoveryTime_ = skipRecovery_ ? 0.0f : recoveryDuration_;
+		announcementTime_ = tuning.stampAnnouncement;
+		recoveryTime_ = skipRecovery_ ? 0.0f : tuning.stampRecovery;
 		skipRecovery_ = false;
 		phase_ = AttackPhase::Announcement;
 	}
@@ -50,12 +34,13 @@ namespace App {
 
 		switch (phase_) {
 		case AttackPhase::Announcement:
-			// 予告の間はその場で止まっている
+			// その場で止まったまま、警告はプレイヤーについていく
+			SetTargetCell(floor, floor.GetCellAt(target));
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
 			break;
 
 		case AttackPhase::Attack:
-			damage = UpdateJump(floor, target, tuning, deltaTime);
+			damage = UpdateAir(floor, target, tuning, deltaTime);
 			break;
 
 		case AttackPhase::Recovery:
@@ -73,24 +58,69 @@ namespace App {
 		return damage;
 	}
 
-	//山なりに跳んで、着地したフレームだけプレイヤーとの当たり判定をする
-	int32_t Stamp::UpdateJump(const Floor& floor, const Vector3& target, const BossTuning& tuning, float deltaTime) {
-		// 進み具合は 跳んでからの時間 ÷ 跳ぶ時間
-		jumpTimer_ += deltaTime;
-		float t = 1.0f;
-		if (jumpDuration_ > 0.0f) {
-			t = std::clamp(jumpTimer_ / jumpDuration_, 0.0f, 1.0f);
-		}
+	//上昇・滞空・直前予告・落下を進める
+	int32_t Stamp::UpdateAir(const Floor& floor, const Vector3& target, const BossTuning& tuning, float deltaTime) {
+		stepTimer_ += deltaTime;
 
-		// 横はまっすぐ、高さは山なりに足す
-		position_ = Lerp(startPos_, endPos_, t);
-		position_.y += 4.0f * jumpHeight_ * t * (1.0f - t);
-		if (t < 1.0f) {
+		// 段階ごとの進み具合。秒数が0ならすぐ終わる
+		auto progress = [&](float duration) {
+			if (duration <= 0.0f) {
+				return 1.0f;
+			}
+			return std::clamp(stepTimer_ / duration, 0.0f, 1.0f);
+		};
+
+		switch (step_) {
+		case Step::Rise: {
+			// プレイヤーの頭上へ上がる。行き先はプレイヤーについていく
+			SetTargetCell(floor, floor.GetCellAt(target));
+			const float t = progress(tuning.stampRiseDuration);
+			//上がり始めは速く、頭上で止まるように減速する
+			const float ease = 1.0f - (1.0f - t) * (1.0f - t);
+			position_ = Lerp(startPos_, AbovePlayer(floor, target), ease);
+			if (t >= 1.0f) {
+				step_ = Step::Hover;
+				stepTimer_ = 0.0f;
+			}
 			return 0;
 		}
 
+		case Step::Hover:
+			// 頭上を追いかける。警告もついていく
+			SetTargetCell(floor, floor.GetCellAt(target));
+			position_ = AbovePlayer(floor, target);
+			if (progress(tuning.stampHoverDuration) >= 1.0f) {
+				// 落ちる場所を決めて、そのマスの真上に止まる
+				lockPos_ = floor.GetCellCenter(targetCell_);
+				lockPos_.y += hoverHeight_;
+				position_ = lockPos_;
+				step_ = Step::Lock;
+				stepTimer_ = 0.0f;
+			}
+			return 0;
+
+		case Step::Lock:
+			// 決めた場所の真上で止まって知らせる
+			position_ = lockPos_;
+			if (progress(tuning.stampLockDuration) >= 1.0f) {
+				step_ = Step::Fall;
+				stepTimer_ = 0.0f;
+			}
+			return 0;
+
+		case Step::Fall: {
+			// だんだん速く落ちる
+			const float t = progress(tuning.stampFallDuration);
+			position_ = Lerp(lockPos_, floor.GetCellCenter(targetCell_), t * t);
+			if (t < 1.0f) {
+				return 0;
+			}
+			break;
+		}
+		}
+
 		// 着地した。穴なら落ちる・切り離しの判定はBossBattleが見る
-		position_ = endPos_;
+		position_ = floor.GetCellCenter(targetCell_);
 		isLandedThisTick_ = true;
 		phase_ = AttackPhase::Recovery;
 
@@ -104,14 +134,26 @@ namespace App {
 		return 0;
 	}
 
-	//調整する値をParamEditorに登録する
-	void Stamp::RegisterParams() {
-		ParamEditor::BeginGroup("スタンプ");
-		ParamEditor::RegisterValue("予告の秒数", &announcementDuration_, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("跳ぶ高さ", &jumpHeight_, 0.01f, 0.0f, 20.0f);
-		ParamEditor::RegisterValue("跳ぶ秒数", &jumpDuration_, 0.01f, 0.05f, 5.0f);
-		ParamEditor::RegisterValue("硬直の秒数", &recoveryDuration_, 0.01f, 0.0f, 5.0f);
-		ParamEditor::EndGroup();
+	//着地するマスを決めて、周りの9マスを警告にする。盤面の外は入れない
+	void Stamp::SetTargetCell(const Floor& floor, const Cell& cell) {
+		targetCell_ = cell;
+		warningCells_.clear();
+		warningCenters_.clear();
+		for (int32_t dz = -1; dz <= 1; ++dz) {
+			for (int32_t dx = -1; dx <= 1; ++dx) {
+				const Cell around = targetCell_ + Cell{ dx, dz };
+				if (!floor.Contains(around)) {
+					continue;
+				}
+				warningCells_.push_back(around);
+				warningCenters_.push_back(floor.GetCellCenter(around));
+			}
+		}
+	}
+
+	//プレイヤーの頭上の位置。高さは床から滞空の高さぶん上
+	Vector3 Stamp::AbovePlayer(const Floor& floor, const Vector3& target) const {
+		return Vector3{ target.x, floor.GetHeight() + hoverHeight_, target.z };
 	}
 
 	//スタンプをやめて警告を消す

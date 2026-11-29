@@ -46,5 +46,19 @@ namespace App
 		float rushTellY_ = 0.05f;       //床からの高さ
 		float rushTellHeight_ = 0.035f; //板の厚さ
 		float rushTellScale_ = 0.9f;    //1マスに対する板の大きさ
+
+		//スタンプの落ちる場所が決まったあとの警告の板
+		std::vector<std::unique_ptr<RyoEngine::Model>> lockedTells_{};
+		int32_t lockedTellCount_ = 0; //今描く板の数
+		RyoEngine::Vector4 lockedTellColor_ = { 1.0f, 0.25f, 0.25f, 1.0f }; //決まったあとの警告の色
+
+		//飛んでいるミサイル
+		std::vector<std::unique_ptr<RyoEngine::Model>> missiles_{};
+		int32_t missileCount_ = 0; //今描くミサイルの数
+		float missileSize_ = 0.6f; //1マスに対するミサイルの大きさ
+		RyoEngine::Vector4 missileColor_ = { 0.35f, 0.35f, 0.4f, 1.0f }; //ミサイルの色
+
+		//警告の板の数をcount個以上にする
+		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color);
 	};
 }

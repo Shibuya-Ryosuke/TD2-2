@@ -25,8 +25,6 @@ namespace App
 	//ボスの調整する値をまとめてParamEditorに登録する
 	void Boss::RegisterParams() {
 		ParamEditor::BeginGroup("Boss");
-		groundPunch_.RegisterParams();
-		stamp_.RegisterParams();
 		view_.RegisterParams();
 
 		//層ごとの強さ。6層目からは1層目に戻る
@@ -48,12 +46,6 @@ namespace App
 		ParamEditor::RegisterValue("移動の速さ", &tuning.moveSpeed, 0.01f, 0.0f, 20.0f);
 		ParamEditor::RegisterValue("ダメージ", &tuning.damage, 1.0f, 0, 10);
 
-		ParamEditor::BeginGroup("近接攻撃");
-		ParamEditor::RegisterValue("届く距離", &tuning.meleeRange, 0.01f, 0.0f, 10.0f);
-		ParamEditor::RegisterValue("予告の秒数", &tuning.meleeWindup, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("上下に届く距離", &tuning.meleeHeight, 0.01f, 0.0f, 10.0f);
-		ParamEditor::EndGroup();
-
 		ParamEditor::BeginGroup("ジャンプ");
 		ParamEditor::RegisterFlag("穴を飛び越える", &tuning.canJump);
 		ParamEditor::RegisterValue("跳ぶ高さ", &tuning.jumpHeight, 0.01f, 0.0f, 10.0f);
@@ -71,20 +63,6 @@ namespace App
 		ParamEditor::RegisterValue("はじく速さ", &tuning.punchPushSpeed, 0.1f, 0.0f, 50.0f);
 		ParamEditor::RegisterValue("はじかれる秒数", &tuning.punchPushDuration, 0.01f, 0.0f, 5.0f);
 		ParamEditor::RegisterValue("浮く速さ", &tuning.punchLiftSpeed, 0.1f, 0.0f, 20.0f);
-		ParamEditor::EndGroup();
-
-		ParamEditor::BeginGroup("突進");
-		ParamEditor::RegisterValue("ためる秒数", &tuning.rushWindup, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("速さ", &tuning.rushSpeed, 0.1f, 0.0f, 50.0f);
-		ParamEditor::RegisterValue("硬直の秒数", &tuning.rushRecovery, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("最大の距離", &tuning.rushMaxDistance, 0.5f, 0.0f, 200.0f);
-		ParamEditor::RegisterValue("体の半径", &tuning.rushBodyRadius, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("当たる距離", &tuning.rushHitRadius, 0.01f, 0.0f, 5.0f);
-		ParamEditor::EndGroup();
-
-		ParamEditor::BeginGroup("地面パンチ");
-		ParamEditor::RegisterValue("予備動作の秒数", &tuning.groundPunchAnnouncement, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("硬直の秒数", &tuning.groundPunchRecovery, 0.01f, 0.0f, 5.0f);
 		ParamEditor::EndGroup();
 	}
 
@@ -106,12 +84,48 @@ namespace App
 		}
 	}
 
-	//今の形態の移動の速さと飛び越えをtuningに入れる
+	//今の形態の移動の速さと飛び越えと、攻撃の変数をtuningに入れる
 	void Boss::ApplyPhaseTuning(BossTuning& tuning) const {
 		const BossPhaseData& phase = phaseController_.GetPhase();
 		//層の強さと同じく床の大きさの倍率をかける
 		tuning.moveSpeed = phase.moveSpeed * GameConfig::kWorldScale;
 		tuning.canJump = phase.canJump;
+
+		const BossAttackParams& attacks = phase.attacks;
+		//近接攻撃。届く距離は層の強さと同じく床の大きさの倍率をかける
+		tuning.meleeWindup = attacks.melee.windup;
+		tuning.meleeRange = attacks.melee.range * GameConfig::kWorldScale;
+		tuning.meleeHeight = attacks.melee.height;
+		//突進
+		tuning.rushWindup = attacks.rush.windup;
+		tuning.rushSpeed = attacks.rush.speed;
+		tuning.rushRecovery = attacks.rush.recovery;
+		tuning.rushMaxDistance = attacks.rush.maxDistance;
+		tuning.rushBodyRadius = attacks.rush.bodyRadius;
+		tuning.rushHitRadius = attacks.rush.hitRadius;
+		//地面パンチ
+		tuning.groundPunchAnnouncement = attacks.groundPunch.announcement;
+		tuning.groundPunchRecovery = attacks.groundPunch.recovery;
+		tuning.groundPunchWaveMaxSteps = attacks.groundPunch.waveMaxSteps;
+		tuning.groundPunchWaveStepDelay = attacks.groundPunch.waveStepDelay;
+		tuning.groundPunchBounceHeight = attacks.groundPunch.bounceHeight;
+		tuning.groundPunchBounceSpeed = attacks.groundPunch.bounceSpeed;
+		tuning.groundPunchBounceDamping = attacks.groundPunch.bounceDamping;
+		tuning.groundPunchKnockbackCells = attacks.groundPunch.knockbackCells;
+		//スタンプ
+		tuning.stampAnnouncement = attacks.stamp.announcement;
+		tuning.stampRiseDuration = attacks.stamp.riseDuration;
+		tuning.stampHoverDuration = attacks.stamp.hoverDuration;
+		tuning.stampLockDuration = attacks.stamp.lockDuration;
+		tuning.stampFallDuration = attacks.stamp.fallDuration;
+		tuning.stampHoverHeight = attacks.stamp.hoverHeight;
+		tuning.stampRecovery = attacks.stamp.recovery;
+		//ミサイル
+		tuning.missileTrackDuration = attacks.missile.trackDuration;
+		tuning.missileSpeed = attacks.missile.speed;
+		tuning.missileSpacing = attacks.missile.spacing;
+		tuning.missileCount = attacks.missile.count;
+		tuning.missileRecovery = attacks.missile.recovery;
 	}
 
 	//試し用: 指定した形態にHP満タンで切り替える
@@ -128,6 +142,7 @@ namespace App
 		rush_.Cancel();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
+		missile_.Cancel();
 		comboRunner_.Cancel();
 	}
 
@@ -146,6 +161,10 @@ namespace App
 		case BossAttackType::Stamp:
 			stamp_.SetSkipRecovery(skipRecovery);
 			StartStamp(floor, target, tuning);
+			break;
+		case BossAttackType::Missile:
+			missile_.SetSkipRecovery(skipRecovery);
+			missile_.Start(floor, position_, target, tuning);
 			break;
 		case BossAttackType::Melee: {
 			//近接攻撃はStartAttackの中でStopが呼ばれてコンボも止まるので、残りを覚えておいて戻す
@@ -179,6 +198,7 @@ namespace App
 		rush_.Cancel();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
+		missile_.Cancel();
 		comboRunner_.Cancel();
 		isMeleeTellVisible_ = false;
 	}
@@ -186,7 +206,7 @@ namespace App
 	//足元が崩れたらとなりの床へ跳んで逃げる
 	bool Boss::TryEvadeCollapse(const Floor& floor, const BossTuning& tuning)
 	{
-		if (isEvacuating_ || !tuning.canJump || isJumping_)
+		if (isEvacuating_ || !tuning.canJump || IsJumping())
 		{
 			return false;
 		}
@@ -203,7 +223,7 @@ namespace App
 	//攻撃中に足元が崩れそうなら攻撃をやめて逃げることにする
 	bool Boss::TryInterruptUnsafeFooting(const Floor& floor, const BossTuning& tuning)
 	{
-		if (isJumping_ || !IsBusy())
+		if (IsJumping() || !IsBusy())
 		{
 			return false;
 		}
@@ -221,7 +241,7 @@ namespace App
 	//跳んでいるか攻撃中か
 	bool Boss::IsBusy() const
 	{
-		return isJumping_ || isWindingUp_ || punchPhase_ != PunchPhase::None || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || comboRunner_.IsActive();
+		return isJumping_ || isWindingUp_ || punchPhase_ != PunchPhase::None || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || comboRunner_.IsActive();
 	}
 
 	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime)
@@ -246,6 +266,10 @@ namespace App
 		//試し用: Sキーは移動と重なるので、Bキーを押したら次に行動を選ぶときにスタンプする
 		if (Input::TriggerKey(DIK_B)) {
 			isStampRequested_ = true;
+		}
+		//試し用: Mキーを押したら、次に行動を選ぶときにミサイルを撃つ
+		if (Input::TriggerKey(DIK_M)) {
+			isMissileRequested_ = true;
 		}
 #endif
 
@@ -277,6 +301,11 @@ namespace App
 				next_ = cell_;
 			}
 			return damage;
+		}
+
+		//ミサイル中はそれだけ進める。ボスはその場から動かない
+		if (missile_.IsActive()) {
+			return missile_.Update(floor, position_, target, tuning, deltaTime);
 		}
 
 		//やりかけのパンチとジャンプはそれだけ進める
@@ -339,6 +368,13 @@ namespace App
 		if (isStampRequested_) {
 			isStampRequested_ = false;
 			StartStamp(floor, target, tuning);
+			return 0;
+		}
+
+		//試し用のミサイルの予約があれば、行動を選ぶ代わりにミサイルを撃つ
+		if (isMissileRequested_) {
+			isMissileRequested_ = false;
+			missile_.Start(floor, position_, target, tuning);
 			return 0;
 		}
 
@@ -408,6 +444,7 @@ namespace App
 		CancelPunch();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
+		missile_.Cancel();
 		isWindingUp_ = false;
 		isMeleeTellVisible_ = false;
 		isJumping_ = true;

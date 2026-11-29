@@ -2,14 +2,16 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "BossAttackParams.h"
 
 namespace App {
-	//ボスの攻撃の種類
+	//ボスの単発技の種類。コードで決まり、エディタでは選ぶだけ
 	enum class BossAttackType : int32_t {
 		Rush,        //突進
 		GroundPunch, //地面パンチ
 		Melee,       //近接攻撃
 		Stamp,       //スタンプ
+		Missile,     //ミサイル
 
 		Count,
 	};
@@ -18,26 +20,28 @@ namespace App {
 	inline constexpr int32_t kBossAttackTypeCount = static_cast<int32_t>(BossAttackType::Count);
 
 	//エディタに出す攻撃の名前
-	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "近接攻撃", "スタンプ" };
+	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "近接攻撃", "スタンプ", "ミサイル" };
 	//JSONに書く攻撃の名前
-	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Melee", "Stamp" };
+	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Melee", "Stamp", "Missile" };
 
-	//コンボの1段
+	//組み合わせ技の1段
 	struct BossComboStep {
 		BossAttackType attack = BossAttackType::Rush; //出す攻撃
 		int32_t repeat = 1; //続けて何回出すか
 		float interval = 0.0f; //1回終わってから次を始めるまでの秒数
 	};
 
-	//攻撃の組み合わせ。上の段から順に出す
+	//組み合わせ技。上の段から順に出す
 	struct BossCombo {
-		std::string name = "コンボ";
+		std::string name = "組み合わせ技";
 		std::vector<BossComboStep> steps;
 	};
 
-	//形態で使うコンボと選ばれやすさ
-	struct BossPhaseComboEntry {
-		std::string comboName; //コンボの名前で選ぶ
+	//形態で選ばれる技。単発技か組み合わせ技のどちらか
+	struct BossMoveEntry {
+		bool isCombo = false; //trueなら組み合わせ技
+		BossAttackType attack = BossAttackType::Rush; //単発技のとき使う
+		std::string comboName; //組み合わせ技のとき名前で選ぶ
 		float weight = 1.0f; //選ばれやすさ
 	};
 
@@ -53,7 +57,10 @@ namespace App {
 		float thinkInterval = 0.0f; //考える間隔の秒数
 		float randomness = 0.0f; //迷い。大きいほど点数の低い行動も選ぶ
 
-		//使うコンボ
-		std::vector<BossPhaseComboEntry> combos;
+		//選ばれる技
+		std::vector<BossMoveEntry> moves;
+
+		//この形態の攻撃の変数
+		BossAttackParams attacks;
 	};
 }

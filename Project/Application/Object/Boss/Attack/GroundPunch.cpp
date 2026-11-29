@@ -36,6 +36,14 @@ namespace App {
 		isHitThisTick_ = false;
 		isImpactThisTick_ = false;
 
+		// この攻撃で使う今の形態の変数を写す
+		waveMaxSteps_ = tuning.groundPunchWaveMaxSteps;
+		waveStepDelay_ = std::max(0.001f, tuning.groundPunchWaveStepDelay);
+		bounceHeight_ = tuning.groundPunchBounceHeight;
+		bounceSpeed_ = tuning.groundPunchBounceSpeed;
+		bounceDamping_ = tuning.groundPunchBounceDamping;
+		knockbackCells_ = tuning.groundPunchKnockbackCells;
+
 		// 予備動作から始める
 		announcementTime_ = tuning.groundPunchAnnouncement;
 		//コンボの途中なら硬直は1フレームで終わらせる
@@ -72,18 +80,6 @@ namespace App {
 			break;
 		}
 		return damage;
-	}
-
-	//調整する値をParamEditorに登録する
-	void GroundPunch::RegisterParams() {
-		ParamEditor::BeginGroup("地面パンチ");
-		ParamEditor::RegisterValue("揺らすマスの数", &waveMaxSteps_, 1.0f, 1, 50);
-		ParamEditor::RegisterValue("1マス伝わる秒数", &waveStepDelay_, 0.005f, 0.01f, 1.0f);
-		ParamEditor::RegisterValue("跳ねる高さ", &bounceHeight_, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("跳ねる速さ", &bounceSpeed_, 0.5f, 0.0f, 100.0f);
-		ParamEditor::RegisterValue("揺れが収まる速さ", &bounceDamping_, 0.1f, 0.0f, 50.0f);
-		ParamEditor::RegisterValue("吹っ飛ばすマスの数", &knockbackCells_, 1.0f, 0, 10);
-		ParamEditor::EndGroup();
 	}
 
 	//地面パンチをやめて警告を消す

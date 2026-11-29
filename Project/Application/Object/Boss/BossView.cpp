@@ -91,7 +91,23 @@ namespace App
 		ParamEditor::RegisterValue("床からの高さ", &rushTellY_, 0.005f, 0.0f, 2.0f);
 		ParamEditor::RegisterValue("板の厚さ", &rushTellHeight_, 0.005f, 0.001f, 1.0f);
 		ParamEditor::RegisterValue("1マスに対する大きさ", &rushTellScale_, 0.01f, 0.1f, 1.0f);
+		ParamEditor::RegisterColor("スタンプの直前予告の色", &lockedTellColor_);
 		ParamEditor::EndGroup();
+
+		ParamEditor::BeginGroup("ミサイル");
+		ParamEditor::RegisterValue("1マスに対する大きさ", &missileSize_, 0.01f, 0.05f, 2.0f);
+		ParamEditor::RegisterColor("色", &missileColor_);
+		ParamEditor::EndGroup();
+	}
+
+	//警告の板の数をcount個以上にする。足りない分だけ作る
+	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color) {
+		while (tells.size() < count) {
+			std::unique_ptr<Model> tell = Model::Create(GameConfig::kCubeModel);
+			tell->SetColor(color);
+			tell->SetCastShadow(false);
+			tells.push_back(std::move(tell));
+		}
 	}
 
 	//ボスの位置と向きと攻撃に合わせて行列を確定する
@@ -123,16 +139,26 @@ namespace App
 		punchTell_->TransferMatrix();
 
 
-		//突進のルートと地面パンチの十字とスタンプの9マスに警告の板を置く
+		//突進のルートと地面パンチの十字とスタンプの9マスとミサイルの行に警告の板を置く
 		const Rush& rush = boss.GetRush();
 		const GroundPunch& groundPunch = boss.GetGroundPunch();
 		const Stamp& stamp = boss.GetStamp();
+		const Missile& missile = boss.GetMissile();
 		std::vector<Vector3> centers = rush.GetRouteCenters();
 		const std::vector<Vector3>& punchCenters = groundPunch.GetWarningCenters();
 		centers.insert(centers.end(), punchCenters.begin(), punchCenters.end());
+		//スタンプは落ちる場所が決まったら色の違う板に出す
 		const std::vector<Vector3>& stampCenters = stamp.GetWarningCenters();
-		centers.insert(centers.end(), stampCenters.begin(), stampCenters.end());
+		std::vector<Vector3> lockedCenters;
+		if (stamp.IsLocked()) {
+			lockedCenters = stampCenters;
+		} else {
+			centers.insert(centers.end(), stampCenters.begin(), stampCenters.end());
+		}
+		const std::vector<Vector3>& missileCenters = missile.GetWarningCenters();
+		centers.insert(centers.end(), missileCenters.begin(), missileCenters.end());
 		rushTellCount_ = static_cast<int32_t>(centers.size());
+		lockedTellCount_ = static_cast<int32_t>(lockedCenters.size());
 
 		//足りない分だけ板を作る
 		while (rushTells_.size() < centers.size()) {
@@ -142,7 +168,7 @@ namespace App
 			rushTells_.push_back(std::move(tell));
 		}
 
-		//突進を使っていなければ地面パンチかスタンプのマスの大きさを使う
+		//動いている攻撃のマスの大きさを使う
 		Vector2 tileSize = rush.GetTileSize();
 		if (!rush.IsActive()) {
 			tileSize = groundPunch.GetTileSize();
@@ -150,12 +176,41 @@ namespace App
 		if (stamp.IsActive()) {
 			tileSize = stamp.GetTileSize();
 		}
+		if (missile.IsActive()) {
+			tileSize = missile.GetTileSize();
+		}
 		for (size_t i = 0; i < centers.size(); ++i) {
 			Model& tell = *rushTells_[i];
 			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
 			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
 			tell.SetTranslate(centers[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
 			tell.TransferMatrix();
+		}
+
+		//スタンプの落ちる場所が決まったあとの警告の板
+		EnsureTells(lockedTells_, lockedCenters.size(), lockedTellColor_);
+		for (size_t i = 0; i < lockedCenters.size(); ++i) {
+			Model& tell = *lockedTells_[i];
+			//ParamEditorで変えた色をすぐ映す
+			tell.SetColor(lockedTellColor_);
+			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
+			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
+			tell.SetTranslate(lockedCenters[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
+			tell.TransferMatrix();
+		}
+
+		//飛んでいるミサイル
+		const std::vector<Vector3>& missilePositions = missile.GetMissilePositions();
+		missileCount_ = static_cast<int32_t>(missilePositions.size());
+		EnsureTells(missiles_, missilePositions.size(), missileColor_);
+		const float missileSize = std::min(tileSize.x, tileSize.y) * missileSize_;
+		for (size_t i = 0; i < missilePositions.size(); ++i) {
+			Model& model = *missiles_[i];
+			model.SetColor(missileColor_);
+			model.SetScale(CubeScale({ missileSize * 1.5f, missileSize, missileSize }));
+			model.SetRotate({ 0.0f, 0.0f, 0.0f });
+			model.SetTranslate(missilePositions[i]);
+			model.TransferMatrix();
 		}
 	}
 
@@ -192,6 +247,13 @@ namespace App
 		//突進の警告
 		for (int32_t i = 0; i < rushTellCount_; ++i) {
 			rushTells_[static_cast<size_t>(i)]->Draw();
+		}
+		for (int32_t i = 0; i < lockedTellCount_; ++i) {
+			lockedTells_[static_cast<size_t>(i)]->Draw();
+		}
+		//ミサイル
+		for (int32_t i = 0; i < missileCount_; ++i) {
+			missiles_[static_cast<size_t>(i)]->Draw();
 		}
 	}
 

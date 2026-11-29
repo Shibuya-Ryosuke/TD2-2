@@ -10,6 +10,7 @@
 #include "Attack/Rush.h"
 #include "Attack/GroundPunch.h"
 #include "Attack/Stamp.h"
+#include "Attack/Missile.h"
 #include "Phase/BossPhaseController.h"
 #include "Phase/BossComboRunner.h"
 
@@ -46,7 +47,8 @@ namespace App
 		void UpdateVisuals();
 		void Draw(); //体と拳と攻撃の予告を描く
 
-		bool IsJumping() const { return isJumping_; }
+		//跳んでいるか。スタンプで空中にいる間も跳んでいることにする
+		bool IsJumping() const { return isJumping_ || stamp_.IsAirborne(); }
 		//跳んでいるか攻撃中で、この間は新しい行動を始めない
 		bool IsBusy() const;
 		//このフレームでジャンプから着地したか
@@ -93,6 +95,7 @@ namespace App
 		const Rush& GetRush() const { return rush_; }
 		const GroundPunch& GetGroundPunch() const { return groundPunch_; }
 		const Stamp& GetStamp() const { return stamp_; }
+		const Missile& GetMissile() const { return missile_; }
 
 		//HPと形態
 		//第1形態のHP満タンに戻す
@@ -103,7 +106,7 @@ namespace App
 		bool IsDefeated() const { return phaseController_.IsDefeated(); }
 		int32_t GetHp() const { return phaseController_.GetHp(); }
 		int32_t GetMaxHp() const { return phaseController_.GetMaxHp(); }
-		//今の形態の移動の速さと飛び越えをtuningに入れる
+		//今の形態の移動の速さと飛び越えと、攻撃の変数をtuningに入れる
 		void ApplyPhaseTuning(BossTuning& tuning) const;
 		const BossPhaseController& GetPhaseController() const { return phaseController_; }
 		BossPhaseController& GetPhaseController() { return phaseController_; }
@@ -189,6 +192,10 @@ namespace App
 		// スタンプ
 		Stamp stamp_{};
 		bool isStampRequested_ = false; //試し用: 次に行動を選ぶときにスタンプする
+
+		// ミサイル
+		Missile missile_{};
+		bool isMissileRequested_ = false; //試し用: 次に行動を選ぶときにミサイルを撃つ
 
 		//HPと形態
 		BossPhaseController phaseController_;

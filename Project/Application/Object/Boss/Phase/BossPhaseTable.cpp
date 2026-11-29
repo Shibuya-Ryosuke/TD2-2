@@ -30,7 +30,90 @@ namespace App {
 			return fallback;
 		}
 
-		//コンボ1つをJSONにする
+		// -----------------------------------------------------------------
+		// 攻撃の変数とJSON
+		// -----------------------------------------------------------------
+
+		json AttackParamsToJson(const BossAttackParams& p) {
+			json j;
+			j["melee"] = { { "windup", p.melee.windup }, { "range", p.melee.range }, { "height", p.melee.height } };
+			j["rush"] = {
+				{ "windup", p.rush.windup }, { "speed", p.rush.speed }, { "recovery", p.rush.recovery },
+				{ "maxDistance", p.rush.maxDistance }, { "bodyRadius", p.rush.bodyRadius }, { "hitRadius", p.rush.hitRadius },
+			};
+			j["groundPunch"] = {
+				{ "announcement", p.groundPunch.announcement }, { "recovery", p.groundPunch.recovery },
+				{ "waveMaxSteps", p.groundPunch.waveMaxSteps }, { "waveStepDelay", p.groundPunch.waveStepDelay },
+				{ "bounceHeight", p.groundPunch.bounceHeight }, { "bounceSpeed", p.groundPunch.bounceSpeed },
+				{ "bounceDamping", p.groundPunch.bounceDamping }, { "knockbackCells", p.groundPunch.knockbackCells },
+			};
+			j["stamp"] = {
+				{ "announcement", p.stamp.announcement }, { "riseDuration", p.stamp.riseDuration },
+				{ "hoverDuration", p.stamp.hoverDuration }, { "lockDuration", p.stamp.lockDuration },
+				{ "fallDuration", p.stamp.fallDuration }, { "hoverHeight", p.stamp.hoverHeight },
+				{ "recovery", p.stamp.recovery },
+			};
+			j["missile"] = {
+				{ "trackDuration", p.missile.trackDuration }, { "speed", p.missile.speed },
+				{ "spacing", p.missile.spacing }, { "count", p.missile.count }, { "recovery", p.missile.recovery },
+			};
+			return j;
+		}
+
+		//書いていない値は初期値のまま
+		BossAttackParams AttackParamsFromJson(const json& j) {
+			BossAttackParams p{};
+			if (j.contains("melee")) {
+				const json& m = j["melee"];
+				p.melee.windup = m.value("windup", p.melee.windup);
+				p.melee.range = m.value("range", p.melee.range);
+				p.melee.height = m.value("height", p.melee.height);
+			}
+			if (j.contains("rush")) {
+				const json& r = j["rush"];
+				p.rush.windup = r.value("windup", p.rush.windup);
+				p.rush.speed = r.value("speed", p.rush.speed);
+				p.rush.recovery = r.value("recovery", p.rush.recovery);
+				p.rush.maxDistance = r.value("maxDistance", p.rush.maxDistance);
+				p.rush.bodyRadius = r.value("bodyRadius", p.rush.bodyRadius);
+				p.rush.hitRadius = r.value("hitRadius", p.rush.hitRadius);
+			}
+			if (j.contains("groundPunch")) {
+				const json& g = j["groundPunch"];
+				p.groundPunch.announcement = g.value("announcement", p.groundPunch.announcement);
+				p.groundPunch.recovery = g.value("recovery", p.groundPunch.recovery);
+				p.groundPunch.waveMaxSteps = g.value("waveMaxSteps", p.groundPunch.waveMaxSteps);
+				p.groundPunch.waveStepDelay = g.value("waveStepDelay", p.groundPunch.waveStepDelay);
+				p.groundPunch.bounceHeight = g.value("bounceHeight", p.groundPunch.bounceHeight);
+				p.groundPunch.bounceSpeed = g.value("bounceSpeed", p.groundPunch.bounceSpeed);
+				p.groundPunch.bounceDamping = g.value("bounceDamping", p.groundPunch.bounceDamping);
+				p.groundPunch.knockbackCells = g.value("knockbackCells", p.groundPunch.knockbackCells);
+			}
+			if (j.contains("stamp")) {
+				const json& s = j["stamp"];
+				p.stamp.announcement = s.value("announcement", p.stamp.announcement);
+				p.stamp.riseDuration = s.value("riseDuration", p.stamp.riseDuration);
+				p.stamp.hoverDuration = s.value("hoverDuration", p.stamp.hoverDuration);
+				p.stamp.lockDuration = s.value("lockDuration", p.stamp.lockDuration);
+				p.stamp.fallDuration = s.value("fallDuration", p.stamp.fallDuration);
+				p.stamp.hoverHeight = s.value("hoverHeight", p.stamp.hoverHeight);
+				p.stamp.recovery = s.value("recovery", p.stamp.recovery);
+			}
+			if (j.contains("missile")) {
+				const json& m = j["missile"];
+				p.missile.trackDuration = m.value("trackDuration", p.missile.trackDuration);
+				p.missile.speed = m.value("speed", p.missile.speed);
+				p.missile.spacing = m.value("spacing", p.missile.spacing);
+				p.missile.count = m.value("count", p.missile.count);
+				p.missile.recovery = m.value("recovery", p.missile.recovery);
+			}
+			return p;
+		}
+
+		// -----------------------------------------------------------------
+		// 組み合わせ技と形態のJSON
+		// -----------------------------------------------------------------
+
 		json ComboToJson(const BossCombo& combo) {
 			json j;
 			j["name"] = combo.name;
@@ -45,7 +128,6 @@ namespace App {
 			return j;
 		}
 
-		//JSONからコンボ1つを読む
 		BossCombo ComboFromJson(const json& j) {
 			BossCombo combo{};
 			combo.name = j.value("name", combo.name);
@@ -61,7 +143,6 @@ namespace App {
 			return combo;
 		}
 
-		//形態1つをJSONにする
 		json PhaseToJson(const BossPhaseData& phase) {
 			json j;
 			j["name"] = phase.name;
@@ -71,17 +152,21 @@ namespace App {
 			j["evacuateSmallIsland"] = phase.evacuateSmallIsland;
 			j["thinkInterval"] = phase.thinkInterval;
 			j["randomness"] = phase.randomness;
-			j["combos"] = json::array();
-			for (const BossPhaseComboEntry& entry : phase.combos) {
-				json c;
-				c["combo"] = entry.comboName;
-				c["weight"] = entry.weight;
-				j["combos"].push_back(c);
+			j["moves"] = json::array();
+			for (const BossMoveEntry& move : phase.moves) {
+				json m;
+				if (move.isCombo) {
+					m["combo"] = move.comboName;
+				} else {
+					m["attack"] = kBossAttackIds[static_cast<int32_t>(move.attack)];
+				}
+				m["weight"] = move.weight;
+				j["moves"].push_back(m);
 			}
+			j["attacks"] = AttackParamsToJson(phase.attacks);
 			return j;
 		}
 
-		//JSONから形態1つを読む。書いていない値は初期値のまま
 		BossPhaseData PhaseFromJson(const json& j) {
 			BossPhaseData phase{};
 			phase.name = j.value("name", phase.name);
@@ -91,13 +176,31 @@ namespace App {
 			phase.evacuateSmallIsland = j.value("evacuateSmallIsland", phase.evacuateSmallIsland);
 			phase.thinkInterval = j.value("thinkInterval", phase.thinkInterval);
 			phase.randomness = j.value("randomness", phase.randomness);
+			if (j.contains("moves") && j["moves"].is_array()) {
+				for (const json& m : j["moves"]) {
+					BossMoveEntry move{};
+					move.weight = m.value("weight", move.weight);
+					if (m.contains("combo")) {
+						move.isCombo = true;
+						move.comboName = m.value("combo", std::string{});
+					} else {
+						move.attack = AttackFromId(m.value("attack", std::string{}), move.attack);
+					}
+					phase.moves.push_back(move);
+				}
+			}
+			//前の形のファイルにある「使うコンボ」は組み合わせ技として読む
 			if (j.contains("combos") && j["combos"].is_array()) {
 				for (const json& c : j["combos"]) {
-					BossPhaseComboEntry entry{};
-					entry.comboName = c.value("combo", std::string{});
-					entry.weight = c.value("weight", entry.weight);
-					phase.combos.push_back(entry);
+					BossMoveEntry move{};
+					move.isCombo = true;
+					move.comboName = c.value("combo", std::string{});
+					move.weight = c.value("weight", move.weight);
+					phase.moves.push_back(move);
 				}
+			}
+			if (j.contains("attacks")) {
+				phase.attacks = AttackParamsFromJson(j["attacks"]);
 			}
 			return phase;
 		}
@@ -112,6 +215,15 @@ namespace App {
 				return true;
 			}
 			return false;
+		}
+
+		//選ばれる技の名前。単発か組み合わせかが分かるようにする
+		std::string MoveLabel(const BossMoveEntry& move) {
+			if (move.isCombo) {
+				const bool exists = BossPhaseTable::FindCombo(move.comboName) != nullptr;
+				return (exists ? "組み合わせ: " : "組み合わせ(なし): ") + move.comboName;
+			}
+			return std::string("単発: ") + kBossAttackNames[static_cast<int32_t>(move.attack)];
 		}
 #endif
 	}
@@ -134,8 +246,7 @@ namespace App {
 		return folderPath_ + kFileName;
 	}
 
-	//ファイルがないときの形態とコンボを作る
-	//攻撃1つだけのコンボを攻撃の数だけ作り、第1形態で全部使う
+	//ファイルがないときの形態を作る。単発技を全部、同じ重みで使う
 	void BossPhaseTable::CreateDefault() {
 		combos_.clear();
 		phases_.clear();
@@ -144,18 +255,16 @@ namespace App {
 		phase.name = "第1形態";
 		phase.maxHp = BossConfig::kBossMaxHealth;
 		for (int32_t i = 0; i < kBossAttackTypeCount; ++i) {
-			BossCombo combo{};
-			combo.name = kBossAttackNames[i];
-			combo.steps.push_back(BossComboStep{ static_cast<BossAttackType>(i), 1, 0.0f });
-			combos_.push_back(combo);
-			phase.combos.push_back(BossPhaseComboEntry{ combo.name, 1.0f });
+			BossMoveEntry move{};
+			move.attack = static_cast<BossAttackType>(i);
+			phase.moves.push_back(move);
 		}
 		phases_.push_back(phase);
 		selected_ = 0;
 		selectedCombo_ = 0;
 	}
 
-	//ファイルから読む。読めなければ初期の形態とコンボを作る
+	//ファイルから読む
 	bool BossPhaseTable::Load() {
 		BossPhaseTable& instance = GetInstance();
 		std::ifstream file(instance.GetFullPath());
@@ -191,11 +300,9 @@ namespace App {
 			instance.isDirty_ = false;
 			return false;
 		}
-		//コードで新しく作った攻撃は、1つだけのコンボを自動で足す。足したら保存していない印を付ける
-		const bool isAdded = instance.AddMissingAttackCombos();
 		instance.selected_ = std::clamp(instance.selected_, 0, static_cast<int32_t>(instance.phases_.size()) - 1);
 		instance.selectedCombo_ = std::clamp(instance.selectedCombo_, 0, std::max(0, static_cast<int32_t>(instance.combos_.size()) - 1));
-		instance.isDirty_ = isAdded;
+		instance.isDirty_ = false;
 		return true;
 	}
 
@@ -231,7 +338,7 @@ namespace App {
 		return GetInstance().combos_;
 	}
 
-	//名前でコンボを探す
+	//名前で組み合わせ技を探す
 	const BossCombo* BossPhaseTable::FindCombo(const std::string& name) {
 		for (const BossCombo& combo : GetInstance().combos_) {
 			if (combo.name == name) {
@@ -241,28 +348,7 @@ namespace App {
 		return nullptr;
 	}
 
-	//攻撃1つだけのコンボがない攻撃があれば、攻撃の名前でそのコンボを足す
-	bool BossPhaseTable::AddMissingAttackCombos() {
-		bool isAdded = false;
-		for (int32_t i = 0; i < kBossAttackTypeCount; ++i) {
-			const BossAttackType attack = static_cast<BossAttackType>(i);
-			//この攻撃を1回だけ出すコンボがもうあるか
-			const bool exists = std::any_of(combos_.begin(), combos_.end(), [&](const BossCombo& combo) {
-				return combo.steps.size() == 1 && combo.steps[0].attack == attack;
-			});
-			if (exists) {
-				continue;
-			}
-			BossCombo combo{};
-			combo.name = MakeUniqueComboName(kBossAttackNames[i]);
-			combo.steps.push_back(BossComboStep{ attack, 1, 0.0f });
-			combos_.push_back(combo);
-			isAdded = true;
-		}
-		return isAdded;
-	}
-
-	//ほかのコンボとかぶらない名前を作る。かぶったら後ろに番号を付ける
+	//ほかの組み合わせ技とかぶらない名前を作る。かぶったら後ろに番号を付ける
 	std::string BossPhaseTable::MakeUniqueComboName(const std::string& base) const {
 		std::string name = base;
 		int32_t number = 2;
@@ -282,7 +368,7 @@ namespace App {
 #ifdef NRELEASE
 		BossPhaseTable& instance = GetInstance();
 		//保存していない変更があればタイトルに*を付ける。###の後ろで窓を見分ける
-		const char* title = instance.isDirty_ ? "ボス形態エディタ *###BossPhaseEditor" : "ボス形態エディタ###BossPhaseEditor";
+		const char* title = instance.isDirty_ ? "ボス技エディタ *###BossPhaseEditor" : "ボス技エディタ###BossPhaseEditor";
 		if (!ImGui::Begin(title)) {
 			ImGui::End();
 			return;
@@ -294,20 +380,20 @@ namespace App {
 		ImGui::SameLine();
 		if (ImGui::Button("ファイルから読み直す")) {
 			Load();
-			//形態が減っていたらボスの番号を収める
-			if (boss != nullptr) {
-				boss->GetPhaseController().Sync();
-			}
+		}
+		//形態が減っていてもボスの番号を収める
+		if (boss != nullptr) {
+			boss->GetPhaseController().Sync();
 		}
 		ImGui::Separator();
 
 		if (ImGui::BeginTabBar("BossPhaseTabs")) {
-			if (ImGui::BeginTabItem("形態")) {
-				instance.DrawPhaseTab(boss);
+			if (ImGui::BeginTabItem("技一覧")) {
+				instance.DrawMoveListTab(boss);
 				ImGui::EndTabItem();
 			}
-			if (ImGui::BeginTabItem("コンボ")) {
-				instance.DrawComboTab(boss);
+			if (ImGui::BeginTabItem("形態")) {
+				instance.DrawPhaseTab(boss);
 				ImGui::EndTabItem();
 			}
 			ImGui::EndTabBar();
@@ -325,229 +411,56 @@ namespace App {
 	}
 
 	// ---------------------------------------------------------------------
-	// 形態のタブ
+	// 技一覧のタブ
 	// ---------------------------------------------------------------------
 
-	//左に形態の一覧、右に選んだ形態の中身
-	void BossPhaseTable::DrawPhaseTab(Boss* boss) {
+	//上に単発技、下に組み合わせ技
+	void BossPhaseTable::DrawMoveListTab(Boss* boss) {
 #ifdef NRELEASE
-		ImGui::BeginChild("PhaseList", ImVec2(220.0f, 0.0f), ImGuiChildFlags_Border);
-		DrawPhaseList();
-		ImGui::EndChild();
-		//形態が消されたりしても、ボスの番号とHPが範囲に収まるようにする
-		if (boss != nullptr) {
-			boss->GetPhaseController().Sync();
+		if (ImGui::CollapsingHeader("単発技  コードで決まる", ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawSingleAttacks(boss);
 		}
-		ImGui::SameLine();
-		ImGui::BeginChild("PhaseDetail", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Border);
-		DrawPhaseDetail(phases_[static_cast<size_t>(selected_)]);
-		if (boss != nullptr) {
-			DrawPhaseDebug(*boss);
-		}
-		ImGui::EndChild();
-#else
-		(void)boss;
-#endif
-	}
-
-	//形態の一覧と、追加・複製・削除・並べ替え
-	void BossPhaseTable::DrawPhaseList() {
-#ifdef NRELEASE
-		for (size_t i = 0; i < phases_.size(); ++i) {
-			ImGui::PushID(static_cast<int>(i));
-			const std::string label = std::to_string(i + 1) + ": " + phases_[i].name + "  HP " + std::to_string(phases_[i].maxHp);
-			if (ImGui::Selectable(label.c_str(), selected_ == static_cast<int32_t>(i))) {
-				selected_ = static_cast<int32_t>(i);
-			}
-			ImGui::PopID();
-		}
-		ImGui::Separator();
-
-		const size_t selected = static_cast<size_t>(selected_);
-		//追加は一番後ろに初期値の形態を足す
-		if (ImGui::Button("追加")) {
-			BossPhaseData phase{};
-			phase.name = "第" + std::to_string(phases_.size() + 1) + "形態";
-			phases_.push_back(phase);
-			selected_ = static_cast<int32_t>(phases_.size()) - 1;
-			isDirty_ = true;
-		}
-		ImGui::SameLine();
-		//複製は選んでいる形態のすぐ後ろに入れる
-		if (ImGui::Button("複製")) {
-			BossPhaseData copy = phases_[selected];
-			copy.name += " のコピー";
-			phases_.insert(phases_.begin() + static_cast<std::ptrdiff_t>(selected) + 1, copy);
-			selected_ += 1;
-			isDirty_ = true;
-		}
-		//最後の1つは消せない
-		ImGui::BeginDisabled(phases_.size() <= 1);
-		if (ImGui::Button("削除")) {
-			phases_.erase(phases_.begin() + static_cast<std::ptrdiff_t>(selected));
-			selected_ = std::min(selected_, static_cast<int32_t>(phases_.size()) - 1);
-			isDirty_ = true;
-		}
-		ImGui::EndDisabled();
-
-		//上下に入れかえる
-		ImGui::BeginDisabled(selected == 0);
-		if (ImGui::ArrowButton("Up", ImGuiDir_Up)) {
-			std::swap(phases_[selected], phases_[selected - 1]);
-			selected_ -= 1;
-			isDirty_ = true;
-		}
-		ImGui::EndDisabled();
-		ImGui::SameLine();
-		ImGui::BeginDisabled(selected + 1 >= phases_.size());
-		if (ImGui::ArrowButton("Down", ImGuiDir_Down)) {
-			std::swap(phases_[selected], phases_[selected + 1]);
-			selected_ += 1;
-			isDirty_ = true;
-		}
-		ImGui::EndDisabled();
-#endif
-	}
-
-	//選んだ形態の中身
-	void BossPhaseTable::DrawPhaseDetail(BossPhaseData& phase) {
-#ifdef NRELEASE
-		bool changed = false;
-
-		if (ImGui::CollapsingHeader("基本", ImGuiTreeNodeFlags_DefaultOpen)) {
-			changed |= InputString("名前", phase.name);
-			changed |= ImGui::DragInt("HP", &phase.maxHp, 10.0f, 1, 100000);
-		}
-
-		if (ImGui::CollapsingHeader("移動・判断", ImGuiTreeNodeFlags_DefaultOpen)) {
-			changed |= ImGui::DragFloat("移動の速さ", &phase.moveSpeed, 0.01f, 0.0f, 20.0f);
-			changed |= ImGui::Checkbox("1マス飛び越え", &phase.canJump);
-			changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
-			changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 5.0f);
-			changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
-		}
-
-		if (ImGui::CollapsingHeader("使うコンボ", ImGuiTreeNodeFlags_DefaultOpen)) {
-			DrawPhaseCombos(phase);
-		}
-
-		if (changed) {
-			isDirty_ = true;
-		}
-#else
-		(void)phase;
-#endif
-	}
-
-	//形態で使うコンボの一覧。コンボボックスで名前を選ぶ
-	void BossPhaseTable::DrawPhaseCombos(BossPhaseData& phase) {
-#ifdef NRELEASE
-		//消すのはループが終わってから
-		int32_t removeIndex = -1;
-		for (size_t i = 0; i < phase.combos.size(); ++i) {
-			BossPhaseComboEntry& entry = phase.combos[i];
-			ImGui::PushID(static_cast<int>(i) + 1000);
-
-			//名前のコンボがもうなければ、それと分かるように出す
-			const bool exists = FindCombo(entry.comboName) != nullptr;
-			const std::string preview = exists ? entry.comboName : "(なし) " + entry.comboName;
-			ImGui::SetNextItemWidth(180.0f);
-			if (ImGui::BeginCombo("##Combo", preview.c_str())) {
-				for (const BossCombo& combo : combos_) {
-					if (ImGui::Selectable(combo.name.c_str(), combo.name == entry.comboName)) {
-						entry.comboName = combo.name;
-						isDirty_ = true;
-					}
-				}
-				ImGui::EndCombo();
-			}
+		if (ImGui::CollapsingHeader("組み合わせ技", ImGuiTreeNodeFlags_DefaultOpen)) {
+			ImGui::BeginChild("ComboList", ImVec2(220.0f, 300.0f), ImGuiChildFlags_Border);
+			DrawComboList();
+			ImGui::EndChild();
 			ImGui::SameLine();
-			ImGui::SetNextItemWidth(100.0f);
-			if (ImGui::DragFloat("重み", &entry.weight, 0.01f, 0.0f, 10.0f)) {
-				isDirty_ = true;
+			ImGui::BeginChild("ComboDetail", ImVec2(0.0f, 300.0f), ImGuiChildFlags_Border);
+			if (combos_.empty()) {
+				ImGui::Text("組み合わせ技がありません。左の「追加」で作ってください");
+			} else {
+				DrawComboDetail(combos_[static_cast<size_t>(selectedCombo_)], boss);
 			}
-			ImGui::SameLine();
-			if (ImGui::SmallButton("×")) {
-				removeIndex = static_cast<int32_t>(i);
-			}
-			ImGui::PopID();
-		}
-		if (removeIndex >= 0) {
-			phase.combos.erase(phase.combos.begin() + removeIndex);
-			isDirty_ = true;
-		}
-		//コンボが1つもなければ足せない
-		ImGui::BeginDisabled(combos_.empty());
-		if (ImGui::Button("コンボを足す")) {
-			phase.combos.push_back(BossPhaseComboEntry{ combos_.front().name, 1.0f });
-			isDirty_ = true;
-		}
-		ImGui::EndDisabled();
-#else
-		(void)phase;
-#endif
-	}
-
-	//今のボスの形態とHP、切り替えのボタン
-	void BossPhaseTable::DrawPhaseDebug(Boss& boss) {
-#ifdef NRELEASE
-		if (!ImGui::CollapsingHeader("デバッグ", ImGuiTreeNodeFlags_DefaultOpen)) {
-			return;
-		}
-		const BossPhaseController& controller = boss.GetPhaseController();
-		ImGui::Text("今の形態: %d / %d  %s", controller.GetIndex() + 1, static_cast<int>(phases_.size()), controller.GetPhase().name.c_str());
-		ImGui::Text("残りHP: %d / %d", controller.GetHp(), controller.GetMaxHp());
-		if (controller.IsDefeated()) {
-			ImGui::Text("撃破済み");
-		}
-		if (ImGui::Button("選んでいる形態にする")) {
-			boss.DebugForcePhase(selected_);
-		}
-		ImGui::SameLine();
-		if (ImGui::Button("今の形態のHPを0にする")) {
-			boss.Damage(controller.GetHp());
+			ImGui::EndChild();
 		}
 #else
 		(void)boss;
 #endif
 	}
 
-	// ---------------------------------------------------------------------
-	// コンボのタブ
-	// ---------------------------------------------------------------------
-
-	//左にコンボの一覧、右に選んだコンボの段
-	void BossPhaseTable::DrawComboTab(Boss* boss) {
+	//単発技の一覧。見るだけで、試しに出すボタンだけ付ける
+	void BossPhaseTable::DrawSingleAttacks(Boss* boss) {
 #ifdef NRELEASE
-		ImGui::BeginChild("ComboList", ImVec2(220.0f, 0.0f), ImGuiChildFlags_Border);
-		DrawComboList();
-		ImGui::EndChild();
-		ImGui::SameLine();
-		ImGui::BeginChild("ComboDetail", ImVec2(0.0f, 0.0f), ImGuiChildFlags_Border);
-		if (combos_.empty()) {
-			ImGui::Text("コンボがありません。左の「追加」で作ってください");
-		} else {
-			BossCombo& combo = combos_[static_cast<size_t>(selectedCombo_)];
-			DrawComboDetail(combo);
-			//試しにボスに出させる
+		for (int32_t i = 0; i < kBossAttackTypeCount; ++i) {
+			ImGui::PushID(i + 3000);
+			ImGui::BulletText("%s", kBossAttackNames[i]);
 			if (boss != nullptr) {
-				ImGui::Separator();
-				if (ImGui::Button("このコンボを今すぐ出す")) {
-					boss->StartCombo(combo);
-				}
-				if (boss->IsComboActive()) {
-					ImGui::SameLine();
-					ImGui::Text("コンボ中");
+				ImGui::SameLine(180.0f);
+				//1段だけの組み合わせ技として出す
+				if (ImGui::SmallButton("今すぐ出す")) {
+					BossCombo single{};
+					single.steps.push_back(BossComboStep{ static_cast<BossAttackType>(i), 1, 0.0f });
+					boss->StartCombo(single);
 				}
 			}
+			ImGui::PopID();
 		}
-		ImGui::EndChild();
 #else
 		(void)boss;
 #endif
 	}
 
-	//コンボの一覧と、追加・複製・削除・並べ替え
+	//組み合わせ技の一覧と、追加・複製・削除・並べ替え
 	void BossPhaseTable::DrawComboList() {
 #ifdef NRELEASE
 		for (size_t i = 0; i < combos_.size(); ++i) {
@@ -559,10 +472,10 @@ namespace App {
 		}
 		ImGui::Separator();
 
-		//追加は一番後ろに、突進1回だけのコンボを足す
+		//追加は一番後ろに、突進1回だけの組み合わせ技を足す
 		if (ImGui::Button("追加")) {
 			BossCombo combo{};
-			combo.name = MakeUniqueComboName("コンボ");
+			combo.name = MakeUniqueComboName("組み合わせ技");
 			combo.steps.push_back(BossComboStep{});
 			combos_.push_back(combo);
 			selectedCombo_ = static_cast<int32_t>(combos_.size()) - 1;
@@ -573,7 +486,7 @@ namespace App {
 		}
 		const size_t selected = static_cast<size_t>(selectedCombo_);
 		ImGui::SameLine();
-		//複製は選んでいるコンボのすぐ後ろに入れる。名前はかぶらないようにする
+		//複製は選んでいるもののすぐ後ろに入れる。名前はかぶらないようにする
 		if (ImGui::Button("複製")) {
 			BossCombo copy = combos_[selected];
 			copy.name = MakeUniqueComboName(copy.name + " のコピー");
@@ -581,12 +494,12 @@ namespace App {
 			selectedCombo_ += 1;
 			isDirty_ = true;
 		}
-		//消したら、それを使っている形態の行も消す
+		//消したら、それを選んでいる形態の行も消す
 		if (ImGui::Button("削除")) {
 			const std::string name = combos_[selected].name;
 			combos_.erase(combos_.begin() + static_cast<std::ptrdiff_t>(selected));
 			for (BossPhaseData& phase : phases_) {
-				std::erase_if(phase.combos, [&](const BossPhaseComboEntry& entry) { return entry.comboName == name; });
+				std::erase_if(phase.moves, [&](const BossMoveEntry& move) { return move.isCombo && move.comboName == name; });
 			}
 			selectedCombo_ = std::max(0, std::min(selectedCombo_, static_cast<int32_t>(combos_.size()) - 1));
 			isDirty_ = true;
@@ -612,16 +525,16 @@ namespace App {
 #endif
 	}
 
-	//選んだコンボの名前と段
-	void BossPhaseTable::DrawComboDetail(BossCombo& combo) {
+	//選んだ組み合わせ技の名前と段
+	void BossPhaseTable::DrawComboDetail(BossCombo& combo, Boss* boss) {
 #ifdef NRELEASE
 		//名前を変えたら、形態の中の参照も一緒に変える
 		const std::string oldName = combo.name;
 		if (InputString("名前", combo.name)) {
 			for (BossPhaseData& phase : phases_) {
-				for (BossPhaseComboEntry& entry : phase.combos) {
-					if (entry.comboName == oldName) {
-						entry.comboName = combo.name;
+				for (BossMoveEntry& move : phase.moves) {
+					if (move.isCombo && move.comboName == oldName) {
+						move.comboName = combo.name;
 					}
 				}
 			}
@@ -630,7 +543,7 @@ namespace App {
 		//名前がかぶると形態から選べなくなるので知らせる
 		const auto sameNameCount = std::count_if(combos_.begin(), combos_.end(), [&](const BossCombo& other) { return other.name == combo.name; });
 		if (sameNameCount > 1) {
-			ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "ほかのコンボと名前がかぶっています");
+			ImGui::TextColored(ImVec4(1.0f, 0.4f, 0.4f, 1.0f), "ほかの組み合わせ技と名前がかぶっています");
 		}
 		ImGui::Separator();
 
@@ -683,8 +596,285 @@ namespace App {
 			combo.steps.push_back(BossComboStep{});
 			isDirty_ = true;
 		}
+
+		//試しにボスに出させる
+		if (boss != nullptr) {
+			ImGui::Separator();
+			if (ImGui::Button("この組み合わせ技を今すぐ出す")) {
+				boss->StartCombo(combo);
+			}
+			if (boss->IsComboActive()) {
+				ImGui::SameLine();
+				ImGui::Text("技の途中");
+			}
+		}
 #else
 		(void)combo;
+		(void)boss;
+#endif
+	}
+
+	// ---------------------------------------------------------------------
+	// 形態のタブ
+	// ---------------------------------------------------------------------
+
+	//形態を選んで、その形態の中身を出す
+	void BossPhaseTable::DrawPhaseTab(Boss* boss) {
+#ifdef NRELEASE
+		DrawPhaseSelector();
+		//形態が消されたりしても、ボスの番号とHPが範囲に収まるようにする
+		if (boss != nullptr) {
+			boss->GetPhaseController().Sync();
+		}
+		ImGui::Separator();
+
+		BossPhaseData& phase = phases_[static_cast<size_t>(selected_)];
+		if (ImGui::CollapsingHeader("基本", ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawPhaseBasic(phase);
+		}
+		if (ImGui::CollapsingHeader("選ばれる技", ImGuiTreeNodeFlags_DefaultOpen)) {
+			DrawPhaseMoves(phase);
+		}
+		if (ImGui::CollapsingHeader("各攻撃の変数")) {
+			DrawPhaseAttackParams(phase);
+		}
+		if (boss != nullptr) {
+			DrawPhaseDebug(*boss);
+		}
+#else
+		(void)boss;
+#endif
+	}
+
+	//形態のコンボボックスと、追加・複製・削除・並べ替え
+	void BossPhaseTable::DrawPhaseSelector() {
+#ifdef NRELEASE
+		const std::string preview = "第" + std::to_string(selected_ + 1) + "形態: " + phases_[static_cast<size_t>(selected_)].name;
+		ImGui::SetNextItemWidth(240.0f);
+		if (ImGui::BeginCombo("形態", preview.c_str())) {
+			for (size_t i = 0; i < phases_.size(); ++i) {
+				ImGui::PushID(static_cast<int>(i));
+				const std::string label = "第" + std::to_string(i + 1) + "形態: " + phases_[i].name + "  HP " + std::to_string(phases_[i].maxHp);
+				if (ImGui::Selectable(label.c_str(), selected_ == static_cast<int32_t>(i))) {
+					selected_ = static_cast<int32_t>(i);
+				}
+				ImGui::PopID();
+			}
+			ImGui::EndCombo();
+		}
+
+		const size_t selected = static_cast<size_t>(selected_);
+		//追加は一番後ろに初期値の形態を足す
+		if (ImGui::Button("追加")) {
+			BossPhaseData phase{};
+			phase.name = "第" + std::to_string(phases_.size() + 1) + "形態";
+			phases_.push_back(phase);
+			selected_ = static_cast<int32_t>(phases_.size()) - 1;
+			isDirty_ = true;
+		}
+		ImGui::SameLine();
+		//複製は選んでいる形態のすぐ後ろに入れる。攻撃の変数もそのままコピーされる
+		if (ImGui::Button("複製")) {
+			BossPhaseData copy = phases_[selected];
+			copy.name += " のコピー";
+			phases_.insert(phases_.begin() + static_cast<std::ptrdiff_t>(selected) + 1, copy);
+			selected_ += 1;
+			isDirty_ = true;
+		}
+		ImGui::SameLine();
+		//最後の1つは消せない
+		ImGui::BeginDisabled(phases_.size() <= 1);
+		if (ImGui::Button("削除")) {
+			phases_.erase(phases_.begin() + static_cast<std::ptrdiff_t>(selected));
+			selected_ = std::min(selected_, static_cast<int32_t>(phases_.size()) - 1);
+			isDirty_ = true;
+		}
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+
+		//前後に入れかえる
+		ImGui::BeginDisabled(selected == 0);
+		if (ImGui::ArrowButton("Up", ImGuiDir_Up)) {
+			std::swap(phases_[selected], phases_[selected - 1]);
+			selected_ -= 1;
+			isDirty_ = true;
+		}
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::BeginDisabled(selected + 1 >= phases_.size());
+		if (ImGui::ArrowButton("Down", ImGuiDir_Down)) {
+			std::swap(phases_[selected], phases_[selected + 1]);
+			selected_ += 1;
+			isDirty_ = true;
+		}
+		ImGui::EndDisabled();
+#endif
+	}
+
+	//形態の名前・HP・移動と判断
+	void BossPhaseTable::DrawPhaseBasic(BossPhaseData& phase) {
+#ifdef NRELEASE
+		bool changed = false;
+		changed |= InputString("名前", phase.name);
+		changed |= ImGui::DragInt("HP", &phase.maxHp, 1.0f, 1, 100000);
+		changed |= ImGui::DragFloat("移動の速さ", &phase.moveSpeed, 0.01f, 0.0f, 20.0f);
+		changed |= ImGui::Checkbox("1マス飛び越え", &phase.canJump);
+		changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
+		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 5.0f);
+		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
+		if (changed) {
+			isDirty_ = true;
+		}
+#else
+		(void)phase;
+#endif
+	}
+
+	//選ばれる技。単発技と組み合わせ技を同じコンボボックスから選ぶ
+	void BossPhaseTable::DrawPhaseMoves(BossPhaseData& phase) {
+#ifdef NRELEASE
+		//消すのはループが終わってから
+		int32_t removeIndex = -1;
+		for (size_t i = 0; i < phase.moves.size(); ++i) {
+			BossMoveEntry& move = phase.moves[i];
+			ImGui::PushID(static_cast<int>(i) + 1000);
+
+			ImGui::SetNextItemWidth(220.0f);
+			if (ImGui::BeginCombo("##Move", MoveLabel(move).c_str())) {
+				//上に単発技
+				for (int32_t a = 0; a < kBossAttackTypeCount; ++a) {
+					const bool isSelected = !move.isCombo && move.attack == static_cast<BossAttackType>(a);
+					const std::string label = std::string("単発: ") + kBossAttackNames[a];
+					if (ImGui::Selectable(label.c_str(), isSelected)) {
+						move.isCombo = false;
+						move.attack = static_cast<BossAttackType>(a);
+						isDirty_ = true;
+					}
+				}
+				//下に組み合わせ技
+				if (!combos_.empty()) {
+					ImGui::Separator();
+				}
+				for (const BossCombo& combo : combos_) {
+					const bool isSelected = move.isCombo && move.comboName == combo.name;
+					const std::string label = "組み合わせ: " + combo.name;
+					if (ImGui::Selectable(label.c_str(), isSelected)) {
+						move.isCombo = true;
+						move.comboName = combo.name;
+						isDirty_ = true;
+					}
+				}
+				ImGui::EndCombo();
+			}
+			ImGui::SameLine();
+			ImGui::SetNextItemWidth(100.0f);
+			if (ImGui::DragFloat("重み", &move.weight, 0.01f, 0.0f, 10.0f)) {
+				isDirty_ = true;
+			}
+			ImGui::SameLine();
+			if (ImGui::SmallButton("×")) {
+				removeIndex = static_cast<int32_t>(i);
+			}
+			ImGui::PopID();
+		}
+		if (removeIndex >= 0) {
+			phase.moves.erase(phase.moves.begin() + removeIndex);
+			isDirty_ = true;
+		}
+		if (ImGui::Button("技を足す")) {
+			phase.moves.push_back(BossMoveEntry{});
+			isDirty_ = true;
+		}
+#else
+		(void)phase;
+#endif
+	}
+
+	//この形態の攻撃の変数。攻撃ごとに折りたたむ
+	void BossPhaseTable::DrawPhaseAttackParams(BossPhaseData& phase) {
+#ifdef NRELEASE
+		bool changed = false;
+		BossAttackParams& p = phase.attacks;
+
+		if (ImGui::TreeNode("近接攻撃")) {
+			changed |= ImGui::DragFloat("予告の秒数", &p.melee.windup, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("届く距離", &p.melee.range, 0.01f, 0.0f, 10.0f);
+			changed |= ImGui::DragFloat("上下に届く距離", &p.melee.height, 0.01f, 0.0f, 10.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("突進")) {
+			changed |= ImGui::DragFloat("ためる秒数", &p.rush.windup, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("速さ", &p.rush.speed, 0.1f, 0.0f, 50.0f);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.rush.recovery, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("最大の距離", &p.rush.maxDistance, 0.5f, 0.0f, 200.0f);
+			changed |= ImGui::DragFloat("体の半径", &p.rush.bodyRadius, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("当たる距離", &p.rush.hitRadius, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("地面パンチ")) {
+			changed |= ImGui::DragFloat("予備動作の秒数", &p.groundPunch.announcement, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.groundPunch.recovery, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragInt("揺らすマスの数", &p.groundPunch.waveMaxSteps, 0.1f, 1, 50);
+			changed |= ImGui::DragFloat("1マス伝わる秒数", &p.groundPunch.waveStepDelay, 0.005f, 0.01f, 1.0f);
+			changed |= ImGui::DragFloat("跳ねる高さ", &p.groundPunch.bounceHeight, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("跳ねる速さ", &p.groundPunch.bounceSpeed, 0.5f, 0.0f, 100.0f);
+			changed |= ImGui::DragFloat("揺れが収まる速さ", &p.groundPunch.bounceDamping, 0.1f, 0.0f, 50.0f);
+			changed |= ImGui::DragInt("吹っ飛ばすマスの数", &p.groundPunch.knockbackCells, 0.1f, 0, 10);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("スタンプ")) {
+			changed |= ImGui::DragFloat("予告の秒数", &p.stamp.announcement, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("上昇の秒数", &p.stamp.riseDuration, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("滞空の秒数", &p.stamp.hoverDuration, 0.01f, 0.0f, 10.0f);
+			changed |= ImGui::DragFloat("直前予告の秒数", &p.stamp.lockDuration, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("落下の秒数", &p.stamp.fallDuration, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("滞空の高さ", &p.stamp.hoverHeight, 0.01f, 0.0f, 20.0f);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.stamp.recovery, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("ミサイル")) {
+			changed |= ImGui::DragFloat("発射までの秒数", &p.missile.trackDuration, 0.01f, 0.0f, 10.0f);
+			changed |= ImGui::DragFloat("速さ", &p.missile.speed, 0.1f, 0.1f, 100.0f);
+			changed |= ImGui::DragInt("何マスおき", &p.missile.spacing, 0.1f, 1, 20);
+			//本数は奇数だけ。偶数にされたら1つ足してそろえる
+			if (ImGui::DragInt("本数 奇数だけ", &p.missile.count, 0.1f, 1, 21)) {
+				if (p.missile.count % 2 == 0) {
+					++p.missile.count;
+				}
+				changed = true;
+			}
+			changed |= ImGui::DragFloat("硬直の秒数", &p.missile.recovery, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (changed) {
+			isDirty_ = true;
+		}
+#else
+		(void)phase;
+#endif
+	}
+
+	//今のボスの形態とHP、切り替えのボタン
+	void BossPhaseTable::DrawPhaseDebug(Boss& boss) {
+#ifdef NRELEASE
+		if (!ImGui::CollapsingHeader("デバッグ", ImGuiTreeNodeFlags_DefaultOpen)) {
+			return;
+		}
+		const BossPhaseController& controller = boss.GetPhaseController();
+		ImGui::Text("今の形態: %d / %d  %s", controller.GetIndex() + 1, static_cast<int>(phases_.size()), controller.GetPhase().name.c_str());
+		ImGui::Text("残りHP: %d / %d", controller.GetHp(), controller.GetMaxHp());
+		if (controller.IsDefeated()) {
+			ImGui::Text("撃破済み");
+		}
+		if (ImGui::Button("選んでいる形態にする")) {
+			boss.DebugForcePhase(selected_);
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("今の形態のHPを0にする")) {
+			boss.Damage(controller.GetHp());
+		}
+#else
+		(void)boss;
 #endif
 	}
 }

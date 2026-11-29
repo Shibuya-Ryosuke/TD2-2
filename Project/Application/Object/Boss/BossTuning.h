@@ -48,6 +48,28 @@ namespace App
 		//地面パンチ
 		float groundPunchAnnouncement = 1.0f; //予備動作の秒数
 		float groundPunchRecovery = 0.6f;     //硬直の秒数
+		int32_t groundPunchWaveMaxSteps = 4;    //中心から何マス先まで揺らすか
+		float groundPunchWaveStepDelay = 0.05f; //1マス伝わる秒数
+		float groundPunchBounceHeight = 0.36f;  //跳ねる高さ
+		float groundPunchBounceSpeed = 32.0f;   //跳ねる速さ
+		float groundPunchBounceDamping = 7.0f;  //揺れが収まる速さ
+		int32_t groundPunchKnockbackCells = 2;  //吹っ飛ばすマスの数
+
+		//スタンプ
+		float stampAnnouncement = 1.0f;  //予告の秒数
+		float stampRiseDuration = 0.5f;  //頭上まで上がる秒数
+		float stampHoverDuration = 1.5f; //頭上を追いかける秒数
+		float stampLockDuration = 0.5f;  //直前予告の秒数
+		float stampFallDuration = 0.25f; //落ちてくる秒数
+		float stampHoverHeight = 8.0f;   //床からの滞空の高さ
+		float stampRecovery = 0.6f;      //硬直の秒数
+
+		//ミサイル
+		float missileTrackDuration = 1.5f; //発射までプレイヤーの行を追いかける秒数
+		float missileSpeed = 15.0f;        //飛ぶ速さ
+		int32_t missileSpacing = 3;        //何マスおきに並べるか
+		int32_t missileCount = 3;          //本数。奇数だけ
+		float missileRecovery = 0.5f;      //飛び終わってからの硬直の秒数
 	};
 
 	//何層目のボスの強さを長さの倍率をかける前の数字で作る
