@@ -46,7 +46,26 @@ namespace App
 				}
 				wobble.time = -distance * DirectionConfig::kJiggleRippleDelay;
 				wobble.amount = amount;
+				wobble.isBounce = false;
 			}
+		}
+	}
+
+	void FloorJiggle::TriggerBounce(const std::vector<int32_t>& steps, float height, float stepDelay, float speed, float damping)
+	{
+		const size_t count = std::min(steps.size(), wobbles_.size());
+		for (size_t index = 0; index < count; ++index)
+		{
+			if (steps[index] < 0)
+			{
+				continue;
+			}
+			Wobble& wobble = wobbles_[index];
+			wobble.time = -static_cast<float>(steps[index]) * std::max(stepDelay, 0.0f);
+			wobble.amount = std::max(height, 0.0f);
+			wobble.isBounce = true;
+			wobble.speed = std::max(speed, 0.0f);
+			wobble.damping = std::max(damping, 0.0f);
 		}
 	}
 
@@ -67,6 +86,11 @@ namespace App
 		{
 			return 0.0f;
 		}
+		if (wobble.isBounce)
+		{
+			return wobble.amount * std::exp(-wobble.damping * wobble.time)
+				* std::abs(std::sin(wobble.speed * wobble.time));
+		}
 		return wobble.amount * std::exp(-DirectionConfig::kJiggleDamping * wobble.time)
 			* std::sin(DirectionConfig::kJiggleSpeed * wobble.time);
 	}
@@ -80,6 +104,11 @@ namespace App
 			return offset;
 		}
 		const float wave = GetWave(wobbles_[index]);
+		if (wobbles_[index].isBounce)
+		{
+			offset.offsetY = wave;
+			return offset;
+		}
 		offset.offsetY = -wave * DirectionConfig::kJiggleDepth;
 		offset.scaleY = std::max(1.0f - wave * DirectionConfig::kJiggleSquash, 0.2f);
 		offset.scaleXZ = 1.0f + wave * DirectionConfig::kJiggleWiden;
