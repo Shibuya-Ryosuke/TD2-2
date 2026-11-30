@@ -1206,6 +1206,9 @@
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\IslandCollapse.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClInclude Include="Application\Scene\Game\BossFallFlow.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
@@ -1249,6 +1252,9 @@
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
     <ClInclude Include="Application\Scene\Game\Game.h">
+      <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\IslandCollapse.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
     <ClCompile Include="Application\Scene\Game\GameHud.cpp">
@@ -1329,6 +1335,9 @@
     <ClCompile Include="Application\Stage\Sky\SkyClouds.cpp">
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Stage\Sky\FloatingCastle.cpp">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp">
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
@@ -1339,6 +1348,9 @@
       <Filter>Application\Stage\Floor</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Sky\SkyClouds.h">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Sky\FloatingCastle.h">
       <Filter>Application\Stage\Sky</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Sky\SkyDome.h">

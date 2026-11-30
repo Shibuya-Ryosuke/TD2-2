@@ -24,10 +24,11 @@ namespace App
 		}
 	}
 
-	//カメラと空と床とプレイヤーを用意する
+	//カメラと空と床とお城とプレイヤーを用意する
 	void Title::Initialize()
 	{
 		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget);
+		castle_.Initialize();
 		drop_.Initialize();
 		isTransitionStarted_ = false;
 		transition_.Initialize(stage_.GetCamera());
@@ -54,6 +55,7 @@ namespace App
 		}
 		UpdateCamera();
 		stage_.Update(deltaTime);
+		castle_.Update(deltaTime);
 
 		//演出の間は操作させない
 		if (transition_.Update())
@@ -109,10 +111,11 @@ namespace App
 		stage_.LookAt(eye, target);
 	}
 
-	//床とプレイヤーと文字を描く
+	//床とお城とプレイヤーと文字を描く
 	void Title::Draw()
 	{
 		stage_.Draw();
+		castle_.Draw();
 		drop_.Draw();
 
 		if (!transition_.IsBusy())

@@ -23,6 +23,7 @@ namespace App::FloorConfig
 	inline constexpr float kEscapeDelay = 2.0f; //切り離されてから落ちるまでの秒数
 	inline constexpr float kShakeDistance = 0.12f; //切り離された床の揺れ幅
 	inline constexpr float kShakeFrequency = 13.0f; //切り離された床が1秒に揺れる回数
+	inline constexpr float kIslandCollapseStagger = 0.06f; //ボスのいない小さい島を崩すとき、切れ目から1マス離れるごとに遅らせる秒数
 
 	//仮のモデルにかける色
 	inline constexpr RyoEngine::Vector4 kFloorColor = { 0.329f, 0.435f, 0.557f, 1.0f }; //ふつうの床

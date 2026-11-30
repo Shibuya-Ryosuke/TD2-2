@@ -107,13 +107,13 @@ namespace App
 	//6つのパーツを読みこんで、関節の位置を原点にずらして関節につなぐ
 	void PlayerRig::Initialize()
 	{
-		Attach(tilt_, root_, RigConfig::kWaistPivot);
-		Attach(joints_[kWaist], tilt_, { 0.0f, 0.0f, 0.0f });
+		Attach(tilt_, root_, RigConfig::kTiltPivot);
+		Attach(joints_[kWaist], tilt_, RigConfig::kWaistPivot - RigConfig::kTiltPivot);
 		Attach(joints_[kNeck], joints_[kWaist], RigConfig::kNeckPivot - RigConfig::kWaistPivot);
 		Attach(joints_[kShoulderL], joints_[kWaist], RigConfig::kLeftShoulderPivot - RigConfig::kWaistPivot);
 		Attach(joints_[kShoulderR], joints_[kWaist], RigConfig::kRightShoulderPivot - RigConfig::kWaistPivot);
-		Attach(joints_[kHipL], tilt_, RigConfig::kLeftHipPivot - RigConfig::kWaistPivot);
-		Attach(joints_[kHipR], tilt_, RigConfig::kRightHipPivot - RigConfig::kWaistPivot);
+		Attach(joints_[kHipL], tilt_, RigConfig::kLeftHipPivot - RigConfig::kTiltPivot);
+		Attach(joints_[kHipR], tilt_, RigConfig::kRightHipPivot - RigConfig::kTiltPivot);
 		Attach(rightHand_, joints_[kShoulderR], RigConfig::kRightHand - RigConfig::kRightShoulderPivot);
 
 		//腕は肩を中心に大きくして、右手に持たせるものは元の大きさのままにする

@@ -175,11 +175,7 @@ namespace App
 			//着地先が穴ならそのままの勢いで落ちていく
 			isJumping_ = false;
 			isGrounded_ = floor.IsSolid(jumpDestination_);
-			if (isGrounded_)
-			{
-				PlayLandingParticles();
-			}
-			else
+			if (!isGrounded_)
 			{
 				verticalSpeed_ = -4.0f * PlayerConfig::kJumpHeight / PlayerConfig::kJumpDuration;
 			}
@@ -220,7 +216,6 @@ namespace App
 				verticalSpeed_ = 0.0f;
 				isGrounded_ = true;
 				isKnockbackOverFence_ = false;
-				PlayerParticles::Landing(position);
 			}
 		}
 

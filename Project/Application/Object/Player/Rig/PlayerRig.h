@@ -55,7 +55,7 @@ namespace App
 		};
 
 		RyoEngine::WorldTransform root_; //足元の位置と向きと倍率
-		RyoEngine::WorldTransform tilt_; //腰の位置で体全体を後ろへ倒す
+		RyoEngine::WorldTransform tilt_; //体全体を後ろへ倒す中心
 		std::array<RyoEngine::WorldTransform, kJointCount> joints_; //関節ごとの回転
 		RyoEngine::WorldTransform rightHand_; //右肩の子で右手の先
 		std::array<std::unique_ptr<RyoEngine::Model>, kPartCount> parts_; //関節を親にしたパーツ

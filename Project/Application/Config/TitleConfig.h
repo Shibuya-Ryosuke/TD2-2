@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <array>
 
 //タイトルでプレイヤーが積み木を持ってゆらゆらし、スタートで落としてあせって床ごと落ちる演出の数値
 namespace App::TitleConfig
@@ -41,4 +42,32 @@ namespace App::TitleConfig
 	inline constexpr float kSupineSpinTime = 0.92f; //仰向けで一回転する秒数
 	inline constexpr float kSupineSpinDegrees = 360.0f; //足をばたつかせながら水平に回る角度
 	inline constexpr float kTransitionTime = 4.4f; //スタートから場面切り替えを始めるまでの秒数で、仰向けのじたばたを少し見せてから
+
+	//奥の空に浮かぶ積み木のお城と、その下にまとわせる雲
+	inline constexpr const char* kCastleModel = "Model/castle/castle.obj"; //積み木のお城のモデル
+	inline constexpr RyoEngine::Vector3 kCastlePivot = { -0.51f, 0.0f, -40.0f }; //読みこむときにXが反転したあとの、モデルの中の土台の底のまん中
+	inline constexpr RyoEngine::Vector3 kCastlePosition = { -11.5f, -2.2f, 30.0f }; //左奥の空で、文字の下に来る土台の底の位置
+	inline constexpr float kCastleScale = 0.34f; //お城の大きさの倍率
+	inline constexpr float kCastleYawDeg = -62.0f; //正面をカメラへ向けて、少し横も見せる度数
+	inline constexpr float kCastleBobHeight = 0.25f; //お城と雲がふわふわ上下する幅
+	inline constexpr float kCastleBobSpeed = 0.7f; //ふわふわの1秒のラジアン
+	inline constexpr float kCastleCloudHaze = 0.3f; //遠くの雲を空の色になじませる割合
+	inline constexpr float kCastleCloudBobHeight = 0.12f; //雲ごとにずらしてふわふわする幅
+	inline constexpr float kCastleCloudBobSpeed = 0.9f; //雲のふわふわの1秒のラジアン
+	inline constexpr float kCastleCloudYawDeg = -90.0f; //雲のモデルの横に長い面をカメラへ向ける度数
+
+	//お城の下にまとわせる雲の1つ
+	struct CastleCloud
+	{
+		RyoEngine::Vector3 offset; //お城の土台の底からの位置
+		float size; //雲の大きさの倍率
+		float turnDeg; //向きを少しずつ変えて同じ形に見せない度数
+		float phase; //ふわふわのずらし
+	};
+	inline constexpr std::array<CastleCloud, 5> kCastleClouds = { {
+		{ { -3.0f, 0.0f, -1.5f }, 1.15f, 5.0f, 0.0f },
+		{ { 2.8f, -0.2f, -1.8f }, 1.05f, -8.0f, 1.3f },
+		{ { 0.2f, -0.9f, -3.0f }, 1.4f, 0.0f, 2.6f },
+		{ { -5.0f, -0.7f, 1.0f }, 0.9f, 10.0f, 3.9f },
+		{ { 5.0f, -0.5f, 1.0f }, 0.8f, -5.0f, 5.2f } } };
 }
