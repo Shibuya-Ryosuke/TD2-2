@@ -3,6 +3,9 @@
 #include "../../Config/GameConfig.h"
 #include "BossDetail.h"
 #include "../ModelColor.h"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
 
 using namespace RyoEngine;
 using namespace App::BossDetail;
@@ -30,6 +33,12 @@ namespace App
 		//mtlの色のままのボスのモデル
 		body_ = Model::Create(GameConfig::kBossModel);
 		ModelColor::Apply(*body_, GameConfig::kBossModel);
+		//透かしたあとに戻せるように、塗った色と混ぜ方を覚えておく
+		for (size_t i = 0; i < body_->GetMeshCount(); ++i)
+		{
+			bodyColors_.push_back(body_->GetColor(i));
+			bodyBlends_.push_back(body_->GetBlendMode(i));
+		}
 
 		//モデルの手と同じ緑の箱の拳
 		fist_ = Model::Create(GameConfig::kCubeModel);
@@ -46,17 +55,52 @@ namespace App
 		punchTell_->SetCastShadow(false);
 	}
 
+	//立っているか仰向けに寝ているかで体の行列を確定する
+	void BossView::UpdateBody(const Boss& boss)
+	{
+		//寝ている間はすうすう息をして、足場が当たるとむぎゅっとつぶれる
+		breath_ += GetDeltaTime();
+		const float sleep = boss.GetSleep();
+		const float breath = 1.0f + std::sin(breath_ * GameConfig::kBossSleepBreathSpeed) * GameConfig::kBossSleepBreath * sleep;
+		const float squash = 1.0f - GameConfig::kBossFlinchSquash * boss.GetFlinch();
+		const float widen = 1.0f + GameConfig::kBossFlinchSquash * 0.5f * boss.GetFlinch();
+		const Vector3& modelScale = GameConfig::kBossModelScale;
+		if (sleep < 0.5f)
+		{
+			body_->SetScale({ modelScale.x * widen, modelScale.y * squash, modelScale.z * widen });
+			body_->SetRotate({ 0.0f, boss.GetYawDeg() + GameConfig::kBossModelYaw, 0.0f });
+			body_->SetTranslate(boss.GetPosition());
+			body_->TransferMatrix();
+			return;
+		}
+
+		//仰向けは正面を上へ倒して、頭を向いていた方の反対へ寝かせ、体のまん中をマスに合わせる
+		const Vector3 forward = boss.GetForward();
+		const Vector3 head = { -forward.x, 0.0f, -forward.z };
+		const float headDeg = std::atan2(head.z, head.x) * 180.0f / std::numbers::pi_v<float>;
+		body_->SetScale({ modelScale.x * breath * squash, modelScale.y * widen, modelScale.z * breath * widen });
+		body_->SetRotate({ headDeg, 0.0f, -90.0f });
+		const float center = GameConfig::kBossSleepCenter * modelScale.y;
+		body_->SetTranslate(boss.GetPosition() + Vector3{ -head.x * center, GameConfig::kBossSleepLift * modelScale.x, -head.z * center });
+		body_->TransferMatrix();
+	}
+
+	//調整する値をParamEditorに登録する
+	void BossView::RegisterParams() {
+		ParamEditor::BeginGroup("警告の板");
+		ParamEditor::RegisterValue("床からの高さ", &rushTellY_, 0.005f, 0.0f, 2.0f);
+		ParamEditor::RegisterValue("板の厚さ", &rushTellHeight_, 0.005f, 0.001f, 1.0f);
+		ParamEditor::RegisterValue("1マスに対する大きさ", &rushTellScale_, 0.01f, 0.1f, 1.0f);
+		ParamEditor::EndGroup();
+	}
+
 	//ボスの位置と向きと攻撃に合わせて行列を確定する
 	void BossView::Update(const Boss& boss)
 	{
 		//Y軸だけ回すボスの向き
 		const Vector3 rotate = { 0.0f, boss.GetYawDeg(), 0.0f };
 
-		//足元に置いたボスのモデル
-		body_->SetScale(GameConfig::kBossModelScale);
-		body_->SetRotate({ 0.0f, boss.GetYawDeg() + GameConfig::kBossModelYaw, 0.0f });
-		body_->SetTranslate(boss.ToWorld({ 0.0f, 0.0f, 0.0f }));
-		body_->TransferMatrix();
+		UpdateBody(boss);
 
 		//拳
 		fist_->SetScale(CubeScale(kFistSize));
@@ -79,9 +123,12 @@ namespace App
 		punchTell_->TransferMatrix();
 
 
-		//突進のルートのマスに警告の板を置く
+		//突進のルートと地面パンチの十字のマスに警告の板を置く
 		const Rush& rush = boss.GetRush();
-		const std::vector<Vector3>& centers = rush.GetRouteCenters();
+		const GroundPunch& groundPunch = boss.GetGroundPunch();
+		std::vector<Vector3> centers = rush.GetRouteCenters();
+		const std::vector<Vector3>& punchCenters = groundPunch.GetWarningCenters();
+		centers.insert(centers.end(), punchCenters.begin(), punchCenters.end());
 		rushTellCount_ = static_cast<int32_t>(centers.size());
 
 		//足りない分だけ板を作る
@@ -92,7 +139,11 @@ namespace App
 			rushTells_.push_back(std::move(tell));
 		}
 
-		const Vector2& tileSize = rush.GetTileSize();
+		//突進を使っていなければ地面パンチのマスの大きさを使う
+		Vector2 tileSize = rush.GetTileSize();
+		if (!rush.IsActive()) {
+			tileSize = groundPunch.GetTileSize();
+		}
 		for (size_t i = 0; i < centers.size(); ++i) {
 			Model& tell = *rushTells_[i];
 			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
@@ -109,10 +160,20 @@ namespace App
 		{
 			return;
 		}
+		//透けきったら何も描かない
+		if (fade_ <= 0.0f)
+		{
+			return;
+		}
 		body_->Draw();
 		if (boss.IsPunching())
 		{
 			fist_->Draw();
+		}
+		//透けている間は床の予告を出さない
+		if (fade_ < 1.0f)
+		{
+			return;
 		}
 		if (boss.IsMeleeTellVisible())
 		{
@@ -126,5 +187,36 @@ namespace App
 		for (int32_t i = 0; i < rushTellCount_; ++i) {
 			rushTells_[static_cast<size_t>(i)]->Draw();
 		}
+	}
+
+	//体と拳をalphaの濃さに透かして、透けている間は影も落とさない
+	void BossView::SetFade(float alpha)
+	{
+		fade_ = std::clamp(alpha, 0.0f, 1.0f);
+		const bool isOpaque = fade_ >= 1.0f;
+		for (size_t i = 0; i < bodyColors_.size(); ++i)
+		{
+			Vector4 color = bodyColors_[i];
+			color.w *= fade_;
+			BlendMode blend = bodyBlends_[i];
+			if (!isOpaque)
+			{
+				blend = BlendMode::Normal;
+			}
+			body_->SetColor(color, static_cast<int32_t>(i));
+			body_->SetBlendMode(blend, static_cast<int32_t>(i));
+		}
+		body_->SetCastShadow(isOpaque);
+
+		Vector4 fistColor = GameConfig::kBossFistColor;
+		fistColor.w *= fade_;
+		fist_->SetColor(fistColor);
+		BlendMode fistBlend = BlendMode::None;
+		if (!isOpaque)
+		{
+			fistBlend = BlendMode::Normal;
+		}
+		fist_->SetBlendMode(fistBlend);
+		fist_->SetCastShadow(isOpaque);
 	}
 }

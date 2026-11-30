@@ -1,7 +1,10 @@
 #include "FloorView.h"
 #include "Floor.h"
-#include "../../Config/GameConfig.h"
+#include "../../Config/FloorConfig.h"
+#include "../../Config/LayerConfig.h"
+#include "../../Config/LightConfig.h"
 #include "../../Config/DirectionConfig.h"
+#include "../../Object/Tsumiki/Tsumiki.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -26,8 +29,9 @@ namespace App
 			{
 				continue;
 			}
-			models_[i] = Model::Create(GameConfig::kCubeModel);
+			models_[i] = Tsumiki::Create();
 			models_[i]->SetShader(shader);
+			models_[i]->SetCastShadow(LightConfig::kFloorCastsShadow);
 		}
 	}
 
@@ -36,16 +40,15 @@ namespace App
 	{
 		//予告のマスの光を弱い強いでゆっくりくり返す
 		previewGlowTime_ += GetDeltaTime();
-		const float wave = 0.5f + 0.5f * std::sin(previewGlowTime_ * GameConfig::kPreviewGlowSpeed * std::numbers::pi_v<float> * 2.0f);
-		const float glow = GameConfig::kPreviewGlowMin + (GameConfig::kPreviewGlowMax - GameConfig::kPreviewGlowMin) * wave;
+		const float wave = 0.5f + 0.5f * std::sin(previewGlowTime_ * FloorConfig::kPreviewGlowSpeed * std::numbers::pi_v<float> * 2.0f);
+		const float glow = FloorConfig::kPreviewGlowMin + (FloorConfig::kPreviewGlowMax - FloorConfig::kPreviewGlowMin) * wave;
 		const Vector4& previewColor = floor.GetPreviewColor();
 		const Vector3 glowColor = { previewColor.x, previewColor.y, previewColor.z };
 
 		//すき間の分だけ小さいタイルの大きさ
-		const float modelScale = 1.0f / GameConfig::kCubeModelSize;
-		const float sizeX = floor.GetTileSizeX() * (1.0f - GameConfig::kTileGap) * modelScale;
-		const float sizeY = GameConfig::kTileThickness * modelScale;
-		const float sizeZ = floor.GetTileSizeZ() * (1.0f - GameConfig::kTileGap) * modelScale;
+		const float sizeX = floor.GetTileSizeX() * (1.0f - FloorConfig::kTileGap);
+		const float sizeY = FloorConfig::kTileThickness;
+		const float sizeZ = floor.GetTileSizeZ() * (1.0f - FloorConfig::kTileGap);
 
 		//タイルごとに位置と向きと大きさと色を入れる
 		for (size_t i = 0; i < models_.size(); ++i)
@@ -64,13 +67,23 @@ namespace App
 			crumble.wear = wear_.Advance(i, tile.isSolid && floor.IsHoleAdjacent(cell), GetDeltaTime());
 			const FloorJiggle::Offset jiggle = jiggle_.Get(i);
 			const float scale = tile.scaleRate * crumble.scale;
-			model->SetTranslate(tile.position + crumble.shake + Vector3{ 0.0f, jiggle.offsetY, 0.0f });
-			model->SetRotate(tile.rotate);
-			model->SetScale({ sizeX * scale * jiggle.scaleXZ, sizeY * scale * jiggle.scaleY, sizeZ * scale * jiggle.scaleXZ });
-			model->SetColor(GetTileColor(floor, cell));
+			//積み木は原点が下にずれているので、まん中の位置と大きさで置いて、まん中で回す
+			const Vector3 center = tile.position + crumble.shake + Vector3{ 0.0f, jiggle.offsetY, 0.0f };
+			const Vector3 size = { sizeX * scale * jiggle.scaleXZ, sizeY * scale * jiggle.scaleY, sizeZ * scale * jiggle.scaleXZ };
+			Tsumiki::Place(*model, center, size, tile.rotate);
+			//床があるタイルだけ透かして、落ちていく途中のタイルはそのまま見せる
+			Vector4 color = GetTileColor(floor, cell);
+			BlendMode blend = BlendMode::None;
+			if (tile.isSolid && floor.GetFade() < 1.0f)
+			{
+				color.w *= std::max(floor.GetFade(), 0.0f);
+				blend = BlendMode::Normal;
+			}
+			model->SetColor(color);
+			model->SetBlendMode(blend);
 			crumble_.Apply(i, *model, crumble, floor, cell);
 
-			//予告のマスを予告の色で光らせてブルームでにじませる
+			//予告のマスの上の面のふちの枠を予告の色で光らせてブルームでにじませる
 			if (IsPreviewGlowing(floor, cell))
 			{
 				model->SetEmissive(glowColor, glow);
@@ -91,12 +104,23 @@ namespace App
 		jiggle_.Trigger(floor, center, power);
 	}
 
+	//地面パンチで、歩数だけ遅らせてマスを跳ねさせる
+	void FloorView::Bounce(const std::vector<int32_t>& steps, float height, float stepDelay, float speed, float damping) {
+		jiggle_.TriggerBounce(steps, height, stepDelay, speed, damping);
+	}
+
 	//見えているタイルを描く
 	void FloorView::Draw(const Floor& floor)
 	{
 		for (size_t i = 0; i < models_.size(); ++i)
 		{
-			if (models_[i] == nullptr || !floor.GetTile(floor.ToCell(i)).isVisible)
+			const FloorTile& tile = floor.GetTile(floor.ToCell(i));
+			if (models_[i] == nullptr || !tile.isVisible)
+			{
+				continue;
+			}
+			//透けきったタイルは描かない
+			if (tile.isSolid && floor.GetFade() <= 0.0f)
 			{
 				continue;
 			}
@@ -111,13 +135,13 @@ namespace App
 		//切り離された床、穴のとなり、ふつうの順に色を決める
 		if (floor.GetTile(cell).isIsolated)
 		{
-			return GameConfig::kIsolatedColor;
+			return FloorConfig::kIsolatedColor;
 		}
 		if (floor.IsHoleAdjacent(cell))
 		{
-			return GameConfig::kBonusColor;
+			return FloorConfig::kBonusColor;
 		}
-		return GameConfig::kFloorColor;
+		return FloorConfig::kFloorColor;
 	}
 
 	//予告で光らせるマスか
@@ -139,28 +163,16 @@ namespace App
 	//下の層と予告も入れた今の色
 	Vector4 FloorView::GetTileColor(const Floor& floor, const Cell& cell) const
 	{
-		const FloorTile& tile = floor.GetTile(cell);
 		const Vector4 baseColor = GetBaseColor(floor, cell);
 
 		//今いる層でなければ暗くする
 		if (!floor.IsForeground())
 		{
-			const float brightness = GameConfig::kLowerFloorBrightness;
+			const float brightness = LayerConfig::kLowerFloorBrightness;
 			return Vector4{ baseColor.x * brightness, baseColor.y * brightness, baseColor.z * brightness, baseColor.w };
 		}
 
-		//崩す予定でなければいつもの色に予告の色を混ぜる
-		if (!tile.isIsolated && tile.isPreview && tile.remaining < 0.0f)
-		{
-			const Vector4& previewColor = floor.GetPreviewColor();
-			const float t = floor.GetPreviewBlend();
-			return Vector4{
-				baseColor.x + (previewColor.x - baseColor.x) * t,
-				baseColor.y + (previewColor.y - baseColor.y) * t,
-				baseColor.z + (previewColor.z - baseColor.z) * t,
-				baseColor.w + (previewColor.w - baseColor.w) * t,
-			};
-		}
+		//予告のマスも中はいつもの色で、枠だけシェーダーで光らせる
 		return baseColor;
 	}
 }

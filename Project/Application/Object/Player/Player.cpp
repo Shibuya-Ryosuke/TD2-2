@@ -1,5 +1,7 @@
 #include "Player.h"
-#include "../../Config/GameConfig.h"
+#include "../../Config/DirectionConfig.h"
+#include "../../Direction/Player/PlayerParticles.h"
+#include "../../Config/PlayerConfig.h"
 #include "../../Stage/Floor/Floor.h"
 #include "../../Stage/Grid/GridDirection.h"
 #include "../ModelColor.h"
@@ -13,15 +15,19 @@ namespace App
 	//glbの色のままのアニメーションするプレイヤーのモデルとハンマーを作る
 	void Player::Initialize()
 	{
-		body_ = Model::Create(GameConfig::kPlayerModel);
-		ModelColor::Apply(*body_, GameConfig::kPlayerModel);
+		body_ = Model::Create(PlayerConfig::kPlayerModel);
+		ModelColor::Apply(*body_, PlayerConfig::kPlayerModel);
 
 		//待機から始めるアニメーションと、右手に持たせるハンマー
 		animation_.Initialize(*body_);
 		hammer_.Initialize(*body_);
 
-		//着地でピカッと光るシェーダーもつける着地の演出
+		//着地でピカッと光るシェーダーをつける着地の演出と、じたばたと尻もちで見せる分けたパーツ
 		bounce_.Initialize(*body_);
+		rig_.Initialize();
+
+		//体のシェーダーをつけたあとに、腕のメッシュだけ肩から大きくするシェーダーにする
+		arms_.Initialize(*body_, PlayerConfig::kPlayerModel);
 	}
 
 	//位置に置いて動きの状態を全部戻す
@@ -38,8 +44,27 @@ namespace App
 		isKnockbackOverFence_ = false;
 		isGrounded_ = true;
 		turnAround_.Reset(facingYawDeg_);
+		isDefeatPose_ = false;
 		isPosing_ = false;
+		pose_.Reset();
 		animation_.PlayIdle();
+		hammer_.Hide();
+	}
+
+	//落ちるときのじたばたや尻もちは待機の最初の姿勢で止めてから脚を動かす
+	void Player::SetPose(PlayerPose::Kind kind)
+	{
+		if (kind == pose_.Get())
+		{
+			return;
+		}
+		pose_.Set(kind);
+		if (kind == PlayerPose::Kind::Normal)
+		{
+			animation_.PlayIdle();
+			return;
+		}
+		animation_.Freeze();
 		hammer_.Hide();
 	}
 
@@ -105,7 +130,7 @@ namespace App
 		//床の高さと重力と今の位置とマス
 		const float floorHeight = floor.GetHeight();
 		floorHeight_ = floorHeight;
-		const float gravity = std::max(0.01f, GameConfig::kGravity);
+		const float gravity = std::max(0.01f, PlayerConfig::kGravity);
 		Vector3 position = position_;
 		Cell cell = floor.GetCellAt(position);
 
@@ -118,10 +143,12 @@ namespace App
 		//移動の入力で上下左右のとなりのマスへ跳び、押しっぱなしなら着地してすぐ次へ跳ぶ
 		if (isGrounded_ && knockbackTime_ <= 0.0f && hasMovement && !isJumping_)
 		{
-			//穴は飛び越えず、穴のマスへ跳んだら落ちる
+			//ふだんは見えない壁があって穴と床の外へは跳ばず、チュートリアルだけは飛び降りられる
 			const Cell destination = cell + GridDirection::FromInput(move);
-			if (floor.Contains(destination))
+			const bool isStandable = floor.Contains(destination) && !floor.IsHole(destination);
+			if (isStandable || canLeaveFloor_)
 			{
+				++jumpCount_;
 				jumpOrigin_ = position;
 				jumpDestination_ = destination;
 				jumpElapsed_ = 0.0f;
@@ -137,9 +164,9 @@ namespace App
 		if (isJumping_)
 		{
 			jumpElapsed_ += deltaTime;
-			const float t = std::clamp(jumpElapsed_ / GameConfig::kJumpDuration, 0.0f, 1.0f);
+			const float t = std::clamp(jumpElapsed_ / PlayerConfig::kJumpDuration, 0.0f, 1.0f);
 			Vector3 jumpPosition = Floor::AlongGrid(jumpOrigin_, floor.GetCellCenter(jumpDestination_), t);
-			jumpPosition.y += 4.0f * GameConfig::kJumpHeight * t * (1.0f - t);
+			jumpPosition.y += 4.0f * PlayerConfig::kJumpHeight * t * (1.0f - t);
 			position_ = jumpPosition;
 			if (t < 1.0f)
 			{
@@ -148,9 +175,13 @@ namespace App
 			//着地先が穴ならそのままの勢いで落ちていく
 			isJumping_ = false;
 			isGrounded_ = floor.IsSolid(jumpDestination_);
-			if (!isGrounded_)
+			if (isGrounded_)
 			{
-				verticalSpeed_ = -4.0f * GameConfig::kJumpHeight / GameConfig::kJumpDuration;
+				PlayLandingParticles();
+			}
+			else
+			{
+				verticalSpeed_ = -4.0f * PlayerConfig::kJumpHeight / PlayerConfig::kJumpDuration;
 			}
 			return false;
 		}
@@ -162,10 +193,10 @@ namespace App
 			knockbackTime_ = std::max(0.0f, knockbackTime_ - deltaTime);
 		}
 
-		//ボスに触れてはじかれたとき以外は床のふちで止める
-		if (!isKnockbackOverFence_)
+		//ボスに触れてはじかれたときと、飛び降りられるとき以外は床のふちで止める
+		if (!isKnockbackOverFence_ && !canLeaveFloor_)
 		{
-			position = floor.ClampToBoundary(position, GameConfig::kPlayerContactRadius);
+			position = floor.ClampToBoundary(position, PlayerConfig::kPlayerContactRadius);
 		}
 
 		//今のマスに床があるか
@@ -189,6 +220,7 @@ namespace App
 				verticalSpeed_ = 0.0f;
 				isGrounded_ = true;
 				isKnockbackOverFence_ = false;
+				PlayerParticles::Landing(position);
 			}
 		}
 
@@ -196,7 +228,32 @@ namespace App
 		position_ = position;
 
 		//床より下まで落ちたら落ちたことにする
-		return position.y < floorHeight - GameConfig::kFallThreshold;
+		return position.y < floorHeight - PlayerConfig::kFallThreshold;
+	}
+
+	//ハンマーが当たった位置からハートを出す
+	void Player::BurstHammerHearts(const Vector3& contact)
+	{
+		bounce_.Burst(contact, DirectionConfig::kHammerImpactHearts, DirectionConfig::kHammerHeartSizeScale);
+	}
+
+	//顔の前を空けて肩の外で淡いハートと白い星を弾けさせる
+	void Player::PlayVictoryParticles(const Vector3& center, const Vector3& right, const Vector3& up, const Vector3& forward)
+	{
+		const Vector3 foreground = center - forward * DirectionConfig::kVictoryForward + up * DirectionConfig::kVictoryLift;
+		const Vector3 left = right * -1.0f;
+		const Vector3 leftShoulder = foreground + left * DirectionConfig::kVictoryShoulder;
+		const Vector3 rightShoulder = foreground + right * DirectionConfig::kVictoryShoulder;
+		bounce_.BurstVictory(leftShoulder, left, up);
+		bounce_.BurstVictory(rightShoulder, right, up);
+		PlayerParticles::VictoryStars(leftShoulder + left * DirectionConfig::kVictoryStarOut);
+		PlayerParticles::VictoryStars(rightShoulder + right * DirectionConfig::kVictoryStarOut);
+	}
+
+	//足元からピンクの光を弾けさせる
+	void Player::PlayLandingParticles() const
+	{
+		PlayerParticles::Landing(position_);
 	}
 
 	//見た目
@@ -205,6 +262,7 @@ namespace App
 		//着地のピカッとほこりと、終わったアニメーションを待機に戻す
 		bounce_.Update(position_);
 		animation_.Update();
+		pose_.Update(GetDeltaTime());
 
 		//向いている向きへクルッと回る
 		float lookYawDeg = facingYawDeg_;
@@ -216,24 +274,49 @@ namespace App
 		turnAround_.Update(lookYawDeg);
 
 		//足の裏がposition_に来るように置いて、見た目の向きへ回す
-		const float scale = GameConfig::kPlayerModelScale;
-		const float yawDeg = turnAround_.GetYawDeg() + GameConfig::kPlayerModelYaw;
-		const float lift = GameConfig::kPlayerModelLift * scale;
+		const float scale = PlayerConfig::kPlayerModelScale;
+		const float yawDeg = turnAround_.GetYawDeg() + PlayerConfig::kPlayerModelYaw;
+		const float lift = PlayerConfig::kPlayerModelLift * scale;
 		body_->SetScale({ scale, scale, scale });
 		body_->SetRotate({ 0.0f, yawDeg, 0.0f });
 		body_->SetTranslate({ position_.x, position_.y + lift, position_.z });
 		body_->TransferMatrix();
+		arms_.Update();
+
+		//じたばたと尻もちの間は分けたパーツをコードで動かす
+		if (pose_.IsRigVisible())
+		{
+			rig_.Apply(pose_.MakeRigPose(), position_, turnAround_.GetYawDeg(), scale);
+		}
 
 		//右手について振り、頭が床より下に行かないようにするハンマー
-		hammer_.Update(animation_.IsSwinging(), floorHeight_);
+		hammer_.Update(animation_.IsSwinging(), floorHeight_, arms_);
+	}
+
+	//やられ演出の姿勢をパーツのモデルに反映する
+	void Player::ApplyDefeatPose(const RigPose& pose, const Vector3& position, float yaw)
+	{
+		isDefeatPose_ = true;
+		position_ = position;
+		rig_.Apply(pose, position_, yaw, PlayerConfig::kPlayerModelScale);
 	}
 
 	//点滅中以外の体とハンマーと、いつものほこりを描く
 	void Player::Draw()
 	{
-		bounce_.DrawDust();
+		bounce_.DrawHearts();
+		if (isDefeatPose_)
+		{
+			rig_.Draw();
+			return;
+		}
 		if (!isVisible_)
 		{
+			return;
+		}
+		if (pose_.IsRigVisible())
+		{
+			rig_.Draw();
 			return;
 		}
 		body_->Draw();

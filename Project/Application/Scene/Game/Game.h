@@ -7,11 +7,15 @@
 #include "../../Object/Boss/BossTuning.h"
 #include "GamePhase.h"
 #include "ClearPose.h"
+#include "DefeatSequence.h"
 #include "PauseMenu.h"
 //[アイテム] アイテムは一旦使わないのでコメントアウト
 // #include "../../Object/Item/ItemManager.h"
 #include "PlayerAction.h"
+#include "PlayerFallFlow.h"
+#include "BossWake.h"
 #include "../../Stage/Floor/LayerFloors.h"
+#include "../../Stage/Sky/SkyClouds.h"
 #include "../../Stage/Sky/SkyDome.h"
 #include "../../Object/Player/PlayerHealth.h"
 #include "../../Camera/NearFadeSwitch.h"
@@ -29,6 +33,17 @@ namespace App
 	class Game : public RyoEngine::BaseScene
 	{
 	public:
+		//シーンをどこから始めるか
+		enum class StartMode
+		{
+			Battle, //ボス戦の最初から
+			AfterTutorial, //チュートリアルで寝ているボスに足場を当てた続きから
+		};
+		//次にゲームシーンを始める所を決める
+		static void SetStartMode(StartMode mode) { startMode_ = mode; }
+		//チュートリアルから寝ているボスとプレイヤーの位置とダメージを受け取る
+		static void SetWakeStart(const WakeStart& start) { wakeStart_ = start; }
+
 		Game(); //PlayerとBossを作る
 		~Game() override;
 
@@ -52,12 +67,18 @@ namespace App
 		void ResetFloor(bool showBelow); //床を元に戻してやり直す
 		void PlaceActors(bool keepBossLanding); //プレイヤーとボスを最初の位置に置く
 		Cell GetPlayerCell() const; //プレイヤーのいるマス
-		BossTuning GetTuning() const { return GetBossTuning(floors_.GetLayer()); } //今の層のボスの強さ
+		BossTuning GetTuning() const; //今の層のボスの強さに、今の形態の速さなどを入れたもの
+
+		//チュートリアルの続きと穴に落ちたとき
+		void StartAfterTutorial(); //チュートリアルと同じ所に寝ているボスとプレイヤーを置く
+		void UpdateBossWake(float deltaTime); //ボスが起きたらボス戦を始める
+		void UpdatePlayerFall(float deltaTime); //穴に落ちて下の層へ行く流れを進める
 
 		//ダメージ
 		void FailFall(); //穴に落ちた
 		void DamageBoss(int32_t amount); //ボスのダメージ
 		void Defeat(); //HPが0になってゲームオーバー
+		void UpdateDefeat(); //やられ演出を進めて、終わったらゲームオーバーへ
 
 		//場面の切り替え
 		void StartBattle(); //すぐに戦闘を始める
@@ -72,24 +93,30 @@ namespace App
 		std::unique_ptr<Boss> boss_{};
 		StageCamera* camera_ = nullptr; //持ち主はCameraManager
 		SkyDome sky_; //背景の天球
+		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// ItemManager items_;                //アイテム
 		PlayerHealth health_; //プレイヤーのHPと無敵
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ
+		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
+		BossWake bossWake_; //チュートリアルのあとボスが起きる
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;
-		int32_t bossHealth_ = 0;
 		PauseMenu pauseMenu_; //TABかメニューボタンで開くポーズメニュー
 		bool isGameOver_ = false;
 		bool isCleared_ = false;
+		DefeatSequence defeatSequence_; //やられ演出でカメラとプレイヤーだけ進める
 		ClearPose clearPose_; //クリアのときにプレイヤーへ寄せてポーズを見せる
 
 		NearFadeSwitch nearFade_; //ゲーム中だけNearFadeを切る
 		ToneMapSwitch toneMap_; //ゲーム中だけACESを切り替える
 		BlockTransition transition_; //場面切り替えの積み木
-		GameDirection direction_; //画面の演出と着地のぷるるん
+		GameDirection direction_; //画面の演出と揺れと着地のぷるるん
+
+		static inline StartMode startMode_ = StartMode::Battle; //チュートリアルから来たときだけその続きから
+		static inline WakeStart wakeStart_{}; //チュートリアルから受け取った位置とダメージ
 	};
 }

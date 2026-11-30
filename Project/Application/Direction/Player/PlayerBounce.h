@@ -1,10 +1,10 @@
 #pragma once
 #include <RyoEngine.h>
-#include "PlayerDust.h"
+#include "HeartBurst.h"
 
 namespace App
 {
-	//着地でピカッと光ってほこりが出る見た目だけの着地
+	//着地で体を光らせて打撃でハートを描く
 	class PlayerBounce
 	{
 	public:
@@ -14,19 +14,23 @@ namespace App
 		PlayerBounce(const PlayerBounce&) = delete;
 		PlayerBounce& operator=(const PlayerBounce&) = delete;
 
-		//ほこりを作って体にシェーダーをつける
+		//ハートを作って体にシェーダーをつける
 		void Initialize(RyoEngine::Model& body);
-		//足元の位置から着地を見つけてピカッとほこりを出す
+		//足元の位置から着地を見つけて体を光らせる
 		void Update(const RyoEngine::Vector3& feet);
+		//好きな所からハートをはじけさせる
+		void Burst(const RyoEngine::Vector3& feet, float power, float sizeScale = 1.0f) { hearts_.Burst(feet, power, sizeScale); }
+		//ポーズが決まったときに肩の外側へハートを飛ばす
+		void BurstVictory(const RyoEngine::Vector3& origin, const RyoEngine::Vector3& outward, const RyoEngine::Vector3& up) { hearts_.BurstVictory(origin, outward, up); }
 		//着地の見つけ方を今の位置からやり直す
 		void Reset(const RyoEngine::Vector3& feet);
 
 		float GetLandingPower() const { return landingPower_; } //このフレームに着地した強さ
-		void DrawDust(); //ほこりを描く
+		void DrawHearts(); //ハートを描く
 
 	private:
 		RyoEngine::Model* body_ = nullptr;
-		PlayerDust dust_;
+		HeartBurst hearts_;
 
 		RyoEngine::Vector3 lastFeet_{};
 		bool hasLastFeet_ = false;

@@ -1,5 +1,6 @@
 #include "TileBarrage.h"
-#include "../../Config/GameConfig.h"
+#include "../../Config/BossConfig.h"
+#include "../../Config/BossFallConfig.h"
 #include "../../Stage/Floor/Floor.h"
 #include <algorithm>
 
@@ -14,6 +15,7 @@ namespace App
 		adjacentCount_ = 0;
 		timer_ = 0.0f;
 		arrived_ = 0;
+		arrivedNow_ = 0;
 		damageApplied_ = 0;
 		if (upper == nullptr)
 		{
@@ -34,12 +36,12 @@ namespace App
 					{
 						continue;
 					}
-					int32_t damage = GameConfig::kOrdinaryTileDamage;
+					int32_t damage = BossConfig::kOrdinaryTileDamage;
 					if (isAdjacentGroup)
 					{
-						damage = GameConfig::kAdjacentTileDamage;
+						damage = BossConfig::kAdjacentTileDamage;
 					}
-					tiles_.push_back(BarrageTile{ cell, std::max(0, damage) });
+					tiles_.push_back(BarrageTile{ cell, std::max(0, damage), upper->GetTile(cell).position });
 				}
 			}
 			if (isAdjacentGroup)
@@ -50,14 +52,13 @@ namespace App
 		return GetTileCount();
 	}
 
-	//穴のとなりの足場が全部届いて少し待ってからふつうの足場が飛び立つ
+	//穴のとなりの足場が飛び立ち終わったら続けてふつうの足場が飛び立つ
 	float TileBarrage::GetLaunchTime(int32_t index) const
 	{
-		const float flight = std::max(0.01f, GameConfig::kTileFlightDuration);
-		const float window = std::max(0.0f, GameConfig::kTileLaunchWindow);
+		const float window = std::max(0.0f, BossFallConfig::kBarrageWindow);
 		const int32_t count = GetTileCount();
 
-		//穴のとなりの足場が飛び終わるまでの秒数
+		//穴のとなりの足場が飛び立ち終わるまでの秒数で、テンポよく続けてふつうの足場が飛び立つ
 		float ordinaryStart = 0.0f;
 		if (adjacentCount_ > 0)
 		{
@@ -66,7 +67,7 @@ namespace App
 			{
 				adjacentWindow = window;
 			}
-			ordinaryStart = adjacentWindow + flight + std::max(0.0f, GameConfig::kTileBarrageGroupPause);
+			ordinaryStart = adjacentWindow + std::max(0.0f, BossFallConfig::kBarrageGroupPause);
 		}
 
 		//まとまりの中で少しずつ遅れて飛び立つ
@@ -83,10 +84,11 @@ namespace App
 	int32_t TileBarrage::Advance(Floor& upper, const Vector3& target, float deltaTime)
 	{
 		timer_ += deltaTime;
+		const int32_t arrivedBefore = arrived_;
 		arrived_ = 0;
 		int64_t damageUnits = 0;
 		const int32_t count = GetTileCount();
-		const float flight = std::max(0.01f, GameConfig::kTileFlightDuration);
+		const float flight = std::max(0.01f, BossFallConfig::kBarrageFlight);
 
 		for (int32_t i = 0; i < count; ++i)
 		{
@@ -107,7 +109,7 @@ namespace App
 			}
 
 			//山なりに飛んで小さくなりながら回る
-			Vector3 position = Lerp(upper.GetRestPosition(tile.cell), target, t * t);
+			Vector3 position = Lerp(tile.start, target, t * t);
 			position.y += 4.0f * t * (1.0f - t);
 			float spin = 1.0f;
 			if (i % 2 != 0)
@@ -117,8 +119,10 @@ namespace App
 			upper.SetTileMotion(tile.cell, position, { 180.0f * t, 90.0f * t * spin, 0.0f }, 1.0f + (0.25f - 1.0f) * t);
 		}
 
+		arrivedNow_ = std::max(0, arrived_ - arrivedBefore);
+
 		//上限ありで、前のフレームから増えたダメージを返す
-		const int64_t totalDamage = std::min(damageUnits, static_cast<int64_t>(GameConfig::kMaxTileDamage));
+		const int64_t totalDamage = std::min(damageUnits, static_cast<int64_t>(BossConfig::kMaxTileDamage));
 		const int32_t damage = static_cast<int32_t>(totalDamage);
 		int32_t added = 0;
 		if (damage > damageApplied_)
@@ -127,5 +131,18 @@ namespace App
 			damageApplied_ = damage;
 		}
 		return added;
+	}
+
+	//そのマスの足場が飛び立ったか、飛ばす足場がないか
+	bool TileBarrage::IsLaunched(const Cell& cell) const
+	{
+		for (int32_t i = 0; i < GetTileCount(); ++i)
+		{
+			if (tiles_[static_cast<size_t>(i)].cell == cell)
+			{
+				return timer_ > GetLaunchTime(i);
+			}
+		}
+		return true;
 	}
 }

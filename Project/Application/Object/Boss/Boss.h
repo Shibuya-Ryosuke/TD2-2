@@ -8,6 +8,9 @@
 #include "../../Stage/Floor/Floor.h"
 #include "BossView.h"
 #include "Attack/Rush.h"
+#include "Attack/GroundPunch.h"
+#include "Phase/BossPhaseController.h"
+#include "Phase/BossComboRunner.h"
 
 namespace App
 {
@@ -22,6 +25,8 @@ namespace App
 		Boss& operator=(const Boss&) = delete;
 
 		void Initialize(); //体と拳と攻撃の予告のモデルを作る
+		//ボスの調整する値をまとめてParamEditorに登録する
+		void RegisterParams();
 
 		//攻撃を全部やめて床の上に置く
 		void Place(const Floor& floor, const RyoEngine::Vector3& position);
@@ -64,6 +69,14 @@ namespace App
 		//倒したら描かない
 		void SetActive(bool isActive) { isActive_ = isActive; }
 		bool IsActive() const { return isActive_; }
+		//寝ている割合で、1なら横になって寝ている見た目
+		void SetSleep(float sleep) { sleep_ = sleep; }
+		float GetSleep() const { return sleep_; }
+		//足場が当たってむぎゅっとつぶれる
+		void Flinch(float power);
+		float GetFlinch() const { return flinch_; }
+		//やられ演出などで体と拳をalphaの濃さに透かして、0なら描かない
+		void SetFade(float alpha) { view_.SetFade(alpha); }
 
 		//BossViewが読む見た目の値
 		const RyoEngine::Vector3& GetFistLocal() const { return fistLocal_; } //ボスのローカルの拳の位置
@@ -77,6 +90,28 @@ namespace App
 
 		// 警告表示で使う
 		const Rush& GetRush() const { return rush_; }
+		const GroundPunch& GetGroundPunch() const { return groundPunch_; }
+
+		//HPと形態
+		//第1形態のHP満タンに戻す
+		void ResetHealth() { phaseController_.Reset(); }
+		//今の形態のHPを減らす。尽きたら次の形態へ進み、やりかけの攻撃はやめる
+		void Damage(int32_t amount);
+		//最後の形態まで倒したか
+		bool IsDefeated() const { return phaseController_.IsDefeated(); }
+		int32_t GetHp() const { return phaseController_.GetHp(); }
+		int32_t GetMaxHp() const { return phaseController_.GetMaxHp(); }
+		//今の形態の移動の速さと飛び越えをtuningに入れる
+		void ApplyPhaseTuning(BossTuning& tuning) const;
+		const BossPhaseController& GetPhaseController() const { return phaseController_; }
+		BossPhaseController& GetPhaseController() { return phaseController_; }
+		//試し用: 指定した形態にHP満タンで切り替える
+		void DebugForcePhase(int32_t index);
+
+		//コンボを始める。今の攻撃が終わったら上の段から順に出す
+		void StartCombo(const BossCombo& combo) { comboRunner_.Start(combo); }
+		//コンボの途中か
+		bool IsComboActive() const { return comboRunner_.IsActive(); }
 
 	private:
 		enum class PunchPhase
@@ -87,6 +122,10 @@ namespace App
 			Recovery, //拳が戻る
 		};
 
+		//やりかけの攻撃を全部やめる。位置やジャンプはそのまま
+		void CancelAttacks();
+		//コンボの攻撃を始める。skipRecoveryなら硬直を飛ばす
+		void StartComboAttack(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, BossAttackType type, bool skipRecovery);
 		//近接かパンチの攻撃を始める
 		bool StartAttack(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, BossActionKind kind);
 		int32_t AdvancePunch(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime); //パンチを進めて当たったらダメージを返す
@@ -94,11 +133,15 @@ namespace App
 		void StartJump(const Floor& floor, const Cell& landing, float duration, bool isEvacuation = false); //landingのマスへduration秒で跳び始める
 		void AdvanceJump(const Floor& floor, const BossTuning& tuning, float deltaTime); //跳んでいる途中を進める
 		void LookAt(const RyoEngine::Vector3& direction); //その向きを向く
+		//1層分の強さをParamEditorに登録する
+		static void RegisterTuningParams(BossTuning& tuning);
 
 		//状態
 		RyoEngine::Vector3 position_{}; //足元の位置
 		float yawDeg_ = 0.0f; //奥が0の向きの角度
 		bool isActive_ = true;
+		float sleep_ = 0.0f; //寝ている見た目の割合
+		float flinch_ = 0.0f; //足場が当たってつぶれている割合
 		Cell cell_{}; //今いるマス
 		Cell next_{}; //次に向かうマス
 		int32_t nextPatternTurn_ = 0; //移動と攻撃を交互にするための数
@@ -134,6 +177,16 @@ namespace App
 
 		// 突進
 		Rush rush_{};
+
+		// 地面パンチ
+		GroundPunch groundPunch_{};
+		bool isGroundPunchRequested_ = false; //試し用: 次に行動を選ぶときに地面パンチする
+
+		//HPと形態
+		BossPhaseController phaseController_;
+
+		//コンボ
+		BossComboRunner comboRunner_;
 
 		//見た目
 		BossView view_;

@@ -1,12 +1,13 @@
-//ハートが出てひびが入り、ぱっかーん割れてガラスみたいに砕け、穴のとなりでは細いヒビが入る床のタイル
+//ハートが出てひびが入り、ぱっかーん割れてガラスみたいに砕け、穴のとなりではピンクに光るヒビが入る積み木の床のタイル
 //params[0].xはハートの大きさ
 //params[0].yはハートのヒビ
 //params[0].zはぱっかーん
 //params[0].wはタイルのひび
-//params[1].xはプラスなら穴になってから砕けた割合で、マイナスなら穴のとなりの細いヒビの濃さ
+//params[1].xはプラスなら穴になってから砕けた割合で、マイナスなら穴のとなりのヒビの広がり
 //params[1].yはマスごとに模様をずらす値
 //params[1].zはガン！の光
 //params[1].wはプレイヤーの向きのハートの向き
+//SetEmissiveの光は正面1マスの予告で、上の面のふちだけに出す
 
 static const float3 kPink = float3(1.0f, 0.3f, 0.62f); //ハートとひびと光の色
 
@@ -24,11 +25,18 @@ static const float kCrackBrightness = 2.2f;
 static const float kShardBrightness = 1.2f;
 //ガン！
 static const float kFlashBrightness = 1.2f;
-//穴のとなりの細いヒビ
-static const float kWearScale = 2.6f; //ヒビの網目の細かさ
-static const float kWearWidth = 0.028f; //ヒビの太さ
-static const float kWearDarkness = 0.6f; //ヒビの所を床の色からどれだけ暗くするか
-static const float kWearKeep = 0.45f; //網目のうちヒビとして残す割合で、小さいほど途切れる
+//穴のとなりのヒビ
+static const float kWearReach = 0.8f; //ヒビがタイルのどこまで広がるかで、崩れるときのひびは1
+static const float kWearBrightness = 1.4f; //崩れるときより少し弱い光
+static const float kWearPulseSpeed = 3.0f; //ゆっくり明滅する速さ
+static const float kWearPulseDepth = 0.35f; //明滅で暗くなる割合
+//積み木の木目の画像の中で各面が使っている所で、エンジンが読むときにvを上下反転したあとの値
+static const float4 kTopRect = float4(0.273300f, 0.649503f, 0.356814f, 0.803030f); //上の面
+static const float4 kSideRects[5] = { float4(0.385782f, 0.649516f, 0.469296f, 0.803030f), float4(0.491492f, 0.366802f, 0.575024f, 0.466138f), float4(0.014484f, 0.831997f, 0.113793f, 0.985516f), float4(0.273300f, 0.359053f, 0.356832f, 0.458369f), float4(0.142761f, 0.831997f, 0.242070f, 0.985516f) }; //下の面と横の4つの面
+//正面1マスの予告の枠
+static const float kFrameWidth = 0.09f; //上の面に対する枠の太さ
+static const float kFrameSoftness = 0.05f; //枠の内側のぼかし
+static const float kFrameCoreBrightness = 0.6f; //枠のまん中の白っぽい線の明るさ
 
 //0から1のでたらめな値2つ
 float2 Hash22(float2 p)
@@ -82,6 +90,31 @@ float VoronoiEdge(float2 p, out float cellRandom)
     return second - nearest;
 }
 
+//uvがrectの中か
+bool IsInRect(float2 uv, float4 rect)
+{
+    return uv.x >= rect.x && uv.x <= rect.z && uv.y >= rect.y && uv.y <= rect.w;
+}
+
+//木目の画像のどこを使っているかから、面の中の0から1の位置に戻す
+float2 TileUv(SurfaceInput input)
+{
+    //上の面はタイルを上から見た位置にして、ハートをプレイヤーの向きに合わせる
+    if (IsInRect(input.uv, kTopRect))
+    {
+        return float2((kTopRect.w - input.uv.y) / (kTopRect.w - kTopRect.y), (kTopRect.z - input.uv.x) / (kTopRect.z - kTopRect.x));
+    }
+    //下の面と横の面は面の中の位置
+    for (int i = 0; i < 5; ++i)
+    {
+        if (IsInRect(input.uv, kSideRects[i]))
+        {
+            return (input.uv - kSideRects[i].xy) / (kSideRects[i].zw - kSideRects[i].xy);
+        }
+    }
+    return frac(input.uv);
+}
+
 //どの演出も同じものを使うひびの模様
 float CrackPattern(float2 uv, float seed, out float pieceRandom)
 {
@@ -91,14 +124,14 @@ float CrackPattern(float2 uv, float seed, out float pieceRandom)
 //面のUVと面ごとに模様をずらす値
 float2 FaceUv(SurfaceInput input)
 {
-    return frac(input.uv) + input.normal.xz * 3.1f;
+    return TileUv(input) + input.normal.xz * 3.1f;
 }
 
 //上の面だけのピンクのハート
 void DrawHeart(SurfaceInput input, inout SurfaceOutput output, float heartScale, float heartCrack, float heartBreak, float seed, float flash)
 {
     //上の面のUVはタイルを上から見た位置
-    float2 uv = frac(input.uv);
+    float2 uv = TileUv(input);
     float2 fromCenter = uv - 0.5f;
 
     //ぱっかーんで欠片が真ん中から外へ飛ぶ
@@ -139,7 +172,7 @@ void DrawTileCrack(SurfaceInput input, inout SurfaceOutput output, float tileCra
     float edge = CrackPattern(FaceUv(input), seed, pieceRandom);
     float crackLine = 1.0f - smoothstep(kCrackWidth * 0.5f, kCrackWidth, edge);
     //横の面は少し遅れて真ん中から外へ走る
-    float reach = tileCrack * 1.1f - length(frac(input.uv) - 0.5f) * 1.4f;
+    float reach = tileCrack * 1.1f - length(TileUv(input) - 0.5f) * 1.4f;
     crackLine *= saturate(reach * 10.0f);
     float pulse = 0.8f + 0.2f * sin(input.time * 14.0f + seed);
     output.color = lerp(output.color, kPink, crackLine * 0.7f);
@@ -163,31 +196,18 @@ void DrawShatter(SurfaceInput input, inout SurfaceOutput output, float shatter, 
     output.emissive += lightPink * (soon + glint * 0.8f) * kShardBrightness;
 }
 
-//穴のとなりの床に、床の色を暗くした細いヒビを1点から広げる
+//穴のとなりの床に、崩れるときと同じ模様のピンクのヒビを広げてゆっくり明滅させる
 void DrawWear(SurfaceInput input, inout SurfaceOutput output, float wear, float seed)
 {
-    //網目の一部だけ残して枝分かれしたヒビに見せる
-    float2 uv = FaceUv(input);
     float pieceRandom;
-    float edge = VoronoiEdge(uv * kWearScale + seed * 1.7f + 11.0f, pieceRandom);
-    float crackLine = 1.0f - smoothstep(kWearWidth * 0.5f, kWearWidth, edge);
-    crackLine *= step(pieceRandom, kWearKeep);
-
-    //マスごとに決めた1点から外へ広がる
-    float2 origin = Hash22(float2(seed, seed * 0.37f)) * 0.6f + 0.2f;
-    float reach = wear * 1.3f - length(frac(input.uv) - origin);
-    crackLine *= saturate(reach * 12.0f);
-    output.color *= 1.0f - crackLine * kWearDarkness;
-}
-
-#define USE_CUSTOM_VERTEX
-//ハートを向きに合わせるために上の面のUVを上から見た位置にする
-void Vertex(inout VertexInput v, ModelInstance instance)
-{
-    if (v.normal.y > 0.5f)
-    {
-        v.texcoord = v.position.xz * 0.5f + 0.5f;
-    }
+    float edge = CrackPattern(FaceUv(input), seed, pieceRandom);
+    float crackLine = 1.0f - smoothstep(kCrackWidth * 0.5f, kCrackWidth, edge);
+    //真ん中から外へ走り、崩れるときより手前で止まる
+    float reach = wear * kWearReach * 1.1f - length(TileUv(input) - 0.5f) * 1.4f;
+    crackLine *= saturate(reach * 10.0f);
+    float pulse = 1.0f - kWearPulseDepth * (0.5f + 0.5f * sin(input.time * kWearPulseSpeed + seed));
+    output.color = lerp(output.color, kPink, crackLine * 0.6f);
+    output.emissive += kPink * crackLine * pulse * kWearBrightness;
 }
 
 void Surface(SurfaceInput input, inout SurfaceOutput output)
@@ -201,7 +221,20 @@ void Surface(SurfaceInput input, inout SurfaceOutput output)
     float seed = input.params[1].y;
     float flash = input.params[1].z;
 
-    //穴のとなりの細いヒビは崩れる演出より先に描く
+    //予告の光は上の面のふちの枠だけにして、中はいつもの見た目のまま
+    float3 previewGlow = output.emissive;
+    output.emissive = float3(0.0f, 0.0f, 0.0f);
+    if (input.normal.y > 0.5f && dot(previewGlow, previewGlow) > 0.0f)
+    {
+        float2 tileUv = TileUv(input);
+        float2 fromEdge = min(tileUv, 1.0f - tileUv);
+        float edge = min(fromEdge.x, fromEdge.y);
+        float frame = 1.0f - smoothstep(kFrameWidth, kFrameWidth + kFrameSoftness, edge);
+        float core = 1.0f - smoothstep(0.0f, kFrameWidth * 0.5f, abs(edge - kFrameWidth * 0.5f));
+        output.emissive += previewGlow * frame + float3(1.0f, 1.0f, 1.0f) * core * kFrameCoreBrightness * frame;
+    }
+
+    //穴のとなりのヒビは崩れる演出より先に描く
     if (wear > 0.0f)
     {
         DrawWear(input, output, wear, seed);

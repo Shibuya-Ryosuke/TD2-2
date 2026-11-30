@@ -47,6 +47,8 @@ namespace App
 
 		//着地したマスから見た目だけぷるるんと揺らす
 		void Jiggle(const Cell& center, float power) { view_.Jiggle(*this, center, power); }
+		//地面パンチで、歩数だけ遅らせてマスを跳ねさせる
+		void Bounce(const std::vector<int32_t>& steps, float height, float stepDelay, float speed, float damping) { view_.Bounce(steps, height, stepDelay, speed, damping); }
 
 		//タイル
 		size_t GetTileCount() const { return tiles_.size(); }
@@ -80,6 +82,9 @@ namespace App
 		void ClearPreview();
 		const RyoEngine::Vector4& GetPreviewColor() const { return previewColor_; }
 		float GetPreviewBlend() const { return previewBlend_; }
+		//ボスやプレイヤーが落ちるのを見せるために、床があるタイルをalphaの濃さに透かし、0で描かない
+		void SetFade(float alpha) { fade_ = alpha; }
+		float GetFade() const { return fade_; }
 
 		//切り離し
 		//ボスの島がより大きい島から切り離されていたら切り離された床にしてtrue
@@ -88,10 +93,22 @@ namespace App
 		void Shake(float elapsed, float amplitude, float frequency);
 		//見た目を残して切り離された床を穴にする
 		void Release();
+		//切り離されて落ちていく床のマス
+		const std::vector<Cell>& GetDroppingCells() const { return dropping_; }
 		//切り離された床をdistanceだけ下げる
 		void AnimateDrop(float distance);
 		//穴になった床を全部消す
 		void FinishDrop();
+
+		//演出とチュートリアルから床を直接いじる
+		//見えているタイルを全部rateの大きさにして、0なら消す
+		void ShrinkAll(float rate);
+		//穴になったマスをCSVのときの床に戻して、戻せたらtrue
+		bool RestoreTile(const Cell& cell);
+		//崩す予定のマスの穴になるまでの残りを、ハンマーが当たった瞬間に合わせ直す
+		void SyncCollapse(const Cell& cell, float remaining);
+		//残っている床の崩れる予定を全部やめる
+		void CancelCollapses();
 
 	private:
 		void OpenHole(const Cell& cell); //穴にする
@@ -104,6 +121,7 @@ namespace App
 
 		RyoEngine::Vector4 previewColor_ = { 1.0f, 1.0f, 1.0f, 1.0f }; //光る色にも使う予告の色
 		float previewBlend_ = 0.0f; //予告の色をどれだけ混ぜるか
+		float fade_ = 1.0f; //床があるタイルの濃さで、1で透けていない
 
 		std::vector<FloorTile> tiles_; //手前の行から順に左から右へ並ぶタイル
 		std::vector<Cell> dropping_; //切り離されて落ちる床
