@@ -49,6 +49,8 @@ namespace App
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		steam_.Initialize(); //ボスの怒りの湯気を用意する
+		gameUi_.Initialize(); //ハートとボスのHPゲージを読み込んで、調整をParamEditorに出す
+		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
@@ -260,6 +262,8 @@ namespace App
 		steam_.Update(anger_.GetLevel(), anger_.ConsumeRise(), boss_->GetPosition(), isSteamVisible, GetDeltaTime());
 		boss_->SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
+		//ハートとボスのHPゲージ
+		gameUi_.Update(health_, *boss_, GetDeltaTime());
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);

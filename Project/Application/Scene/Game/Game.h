@@ -24,6 +24,7 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Direction/Boss/AngerSteam.h"
 #include "BossAnger.h"
+#include "../../UI/GameUi.h"
 
 namespace App
 {
@@ -108,6 +109,8 @@ namespace App
 		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
+
+		GameUi gameUi_;
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;
