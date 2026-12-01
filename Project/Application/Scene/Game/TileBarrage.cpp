@@ -1,4 +1,6 @@
 #include "TileBarrage.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Config/BossConfig.h"
 #include "../../Config/BossFallConfig.h"
 #include "../../Stage/Floor/Floor.h"
@@ -93,11 +95,24 @@ namespace App
 		for (int32_t i = 0; i < count; ++i)
 		{
 			const float t = std::clamp((timer_ - GetLaunchTime(i)) / flight, 0.0f, 1.0f);
-			const BarrageTile& tile = tiles_[static_cast<size_t>(i)];
+			BarrageTile& tile = tiles_[static_cast<size_t>(i)];
 
 			//届いたら消してダメージを数える
 			if (t >= 1.0f)
 			{
+				//初めて届いたフレームに、足場の種類に合う命中音を1回鳴らす
+				if (!tile.hasHit)
+				{
+					tile.hasHit = true;
+					if (i < adjacentCount_)
+					{
+						Audio::PlaySE(SoundConfig::kBossHit1, SoundConfig::kSeVolume);
+					}
+					else
+					{
+						Audio::PlaySE(SoundConfig::kBossHit2, SoundConfig::kSeVolume);
+					}
+				}
 				++arrived_;
 				damageUnits += tile.damage;
 				upper.HideTile(tile.cell);

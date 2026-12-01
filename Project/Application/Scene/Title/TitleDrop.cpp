@@ -1,4 +1,6 @@
 #include "TitleDrop.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "TitlePoses.h"
 #include "../../Config/ShowcaseConfig.h"
 #include "../../Config/TitleConfig.h"
@@ -111,7 +113,12 @@ namespace App
 			}
 
 			//少し宙で固まってから、目で追える速さまでで落ちていく
-			if (startTimer_ >= TitleConfig::kFloorDropTime + TitleConfig::kPlayerFallDelay)
+			const float fallStart = TitleConfig::kFloorDropTime + TitleConfig::kPlayerFallDelay;
+			if (before < fallStart && startTimer_ >= fallStart)
+			{
+				Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+			}
+			if (startTimer_ >= fallStart)
 			{
 				playerVelocityY_ = std::max(playerVelocityY_ - TitleConfig::kPlayerGravity * deltaTime, -TitleConfig::kPlayerMaxFallSpeed);
 				feet_.y += playerVelocityY_ * deltaTime;

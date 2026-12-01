@@ -1,4 +1,6 @@
 #include "PauseMenu.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Input/GameInput.h"
 #include <RyoEngine.h>
 #include <array>
@@ -28,6 +30,7 @@ namespace App
 	//いちばん上を選んだ状態で開く
 	void PauseMenu::Open()
 	{
+		RyoEngine::Audio::PlaySE(SoundConfig::kPauseScreen, SoundConfig::kSeVolume);
 		isOpen_ = true;
 		selected_ = 0;
 		//開いたときに倒していたスティックでは動かさない
@@ -77,6 +80,7 @@ namespace App
 		{
 			return Choice::None;
 		}
+		RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 		if (selected_ == 0)
 		{
 			return Choice::Resume;
@@ -92,6 +96,7 @@ namespace App
 	void PauseMenu::Move(int32_t step)
 	{
 		selected_ = (selected_ + step + kItemCount) % kItemCount;
+		RyoEngine::Audio::PlaySE(SoundConfig::kCursorMovement, SoundConfig::kSeVolume);
 	}
 
 	//開いている間だけメニューを描く

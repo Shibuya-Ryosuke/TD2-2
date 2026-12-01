@@ -1,4 +1,6 @@
 #include "GameOverMenu.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Input/GameInput.h"
 #include <RyoEngine.h>
 #include <array>
@@ -63,6 +65,7 @@ namespace App
 		{
 			return Choice::None;
 		}
+		RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 		if (selected_ == 0)
 		{
 			return Choice::Retry;
@@ -74,6 +77,7 @@ namespace App
 	void GameOverMenu::Move(int32_t step)
 	{
 		selected_ = (selected_ + step + kItemCount) % kItemCount;
+		RyoEngine::Audio::PlaySE(SoundConfig::kCursorMovement, SoundConfig::kSeVolume);
 	}
 
 	//メニューを描く

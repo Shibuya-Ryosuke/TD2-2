@@ -1,4 +1,6 @@
 #include "Boss.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Config/GameConfig.h"
 #include "../../Stage/Grid/FloorPathFinder.h"
 #include "BossPlanner.h"
@@ -100,7 +102,11 @@ namespace App
 
 	//今の形態のHPを減らす。次の形態に進んだらやりかけの攻撃はやめる
 	void Boss::Damage(int32_t amount) {
-		if (phaseController_.Damage(amount) == BossPhaseController::Event::PhaseChanged) {
+		if (amount <= 0 || phaseController_.IsDefeated()) {
+			return;
+		}
+		const BossPhaseController::Event event = phaseController_.Damage(amount);
+		if (event == BossPhaseController::Event::PhaseChanged) {
 			CancelAttacks();
 		}
 	}
@@ -266,6 +272,7 @@ namespace App
 			}
 			isWindingUp_ = false;
 			isMeleeTellVisible_ = false;
+			RyoEngine::Audio::PlaySE(SoundConfig::kBossStamp, SoundConfig::kSeVolume);
 			Vector3 toTarget = target - position_;
 			toTarget.y = 0.0f;
 			if (std::sqrt(LengthSquared(toTarget)) <= tuning.meleeRange && std::abs(target.y - floor.GetHeight()) <= tuning.meleeHeight)

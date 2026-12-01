@@ -1,4 +1,6 @@
 #include "PlayerHealth.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Config/PlayerConfig.h"
 #include <algorithm>
 #include <cmath>
@@ -28,6 +30,7 @@ namespace App
 		}
 		//ハートを減らして、0でなければ少しの間無敵
 		hearts_ = std::max(0, hearts_ - amount);
+		RyoEngine::Audio::PlaySE(SoundConfig::kPlayerDamage, SoundConfig::kSeVolume);
 		if (!IsDead())
 		{
 			StartInvincible();

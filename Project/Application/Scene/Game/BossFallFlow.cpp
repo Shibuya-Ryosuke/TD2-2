@@ -1,4 +1,6 @@
 #include "BossFallFlow.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossConfig.h"
 #include "../../Config/BossFallConfig.h"
@@ -251,6 +253,7 @@ namespace App
 		}
 		descent_.Begin(boss.GetPosition(), bossLanding_);
 		show_.StartFlail();
+		RyoEngine::Audio::PlaySE(SoundConfig::kBossFall, SoundConfig::kSeVolume);
 		SetStage(Stage::Drop);
 	}
 

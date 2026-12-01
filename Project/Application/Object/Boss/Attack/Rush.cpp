@@ -1,4 +1,6 @@
 #include "Rush.h"
+#include "../../../Config/SoundConfig.h"
+#include "../../../../Engine/Audio/Audio.h"
 #include <algorithm>
 
 using namespace RyoEngine;
@@ -38,6 +40,9 @@ namespace App {
             StoreRouteCenters(floor);
             // 予告時間の減少
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
+			if (phase_ == AttackPhase::Attack) {
+				RyoEngine::Audio::PlaySE(SoundConfig::kBossCharge, SoundConfig::kSeVolume);
+			}
 			break;
 
         case AttackPhase::Attack: {

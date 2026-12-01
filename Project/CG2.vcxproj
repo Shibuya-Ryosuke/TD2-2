@@ -607,6 +607,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Camera\NearFadeSwitch.h" />
     <ClInclude Include="Application\Camera\StageCamera.h" />
     <ClInclude Include="Application\Config\GameConfig.h" />
+    <ClInclude Include="Application\Config\SoundConfig.h" />
     <ClInclude Include="Application\Config\DirectionConfig.h" />
     <ClInclude Include="Application\Direction\GameDirection.h" />
     <ClInclude Include="Application\Direction\Floor\FloorCrumble.h" />

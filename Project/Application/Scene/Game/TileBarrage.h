@@ -33,6 +33,7 @@ namespace App
 			Cell cell{};
 			int32_t damage = 0; //届いたときのボスへのダメージ
 			RyoEngine::Vector3 start{}; //飛び立つときの位置で、ためて浮いた高さから飛ぶ
+			bool hasHit = false; //命中音を同じ足場で何度も鳴らさないための印
 		};
 
 		//i枚目が飛び立つ秒数
