@@ -31,9 +31,6 @@ namespace App
 	private:
 		void UpdateBody(const Boss& boss); //立っているか仰向けに寝ているかで体の行列を確定する
 		std::unique_ptr<RyoEngine::Model> body_{}; //ボスのモデル
-		std::unique_ptr<RyoEngine::Model> fist_{}; //パンチ中だけ出す箱の拳
-		std::unique_ptr<RyoEngine::Model> meleeTell_{}; //足元の板の近接攻撃の予告
-		std::unique_ptr<RyoEngine::Model> punchTell_{}; //前にのびる板のパンチの予告
 		float breath_ = 0.0f; //寝ているときの息の時間
 		std::vector<RyoEngine::Vector4> bodyColors_{}; //透かす前の体のメッシュごとの色
 		std::vector<RyoEngine::BlendMode> bodyBlends_{}; //透かす前の体のメッシュごとの混ぜ方
@@ -57,11 +54,6 @@ namespace App
 		int32_t missileCount_ = 0; //今描くミサイルの数
 		float missileSize_ = 0.6f; //1マスに対するミサイルの大きさ
 		RyoEngine::Vector4 missileColor_ = { 0.35f, 0.35f, 0.4f, 1.0f }; //ミサイルの色
-
-		//中央にいる間に光らせる上下左右のマス
-		std::vector<std::unique_ptr<RyoEngine::Model>> hintTells_{};
-		int32_t hintTellCount_ = 0; //今描く板の数
-		RyoEngine::Vector4 hintColor_ = { 1.0f, 0.9f, 0.15f, 1.0f }; //光らせる色
 
 		//槍
 		std::vector<std::unique_ptr<RyoEngine::Model>> spears_{};

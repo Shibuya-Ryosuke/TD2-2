@@ -23,6 +23,8 @@ namespace App {
 		static const std::vector<BossCombo>& GetCombos();
 		//名前で組み合わせ技を探す。なければnullptr
 		static const BossCombo* FindCombo(const std::string& name);
+		//全部の形態で共通の値
+		static const BossCommonSettings& GetCommon();
 
 		//エディタの画面を出す。bossを渡すとデバッグ用のボタンも出る
 		static void DrawEditor(Boss* boss);
@@ -51,8 +53,13 @@ namespace App {
 		void DrawPhaseBasic(BossPhaseData& phase);
 		void DrawPhaseMoves(BossPhaseData& phase);
 		void DrawPhaseAttackParams(BossPhaseData& phase);
+		void DrawPhaseAtoIchiMasu(BossPhaseData& phase);
 		void DrawPhaseDebug(Boss& boss);
 
+		//全部の形態で共通の値
+		void DrawCommon();
+
+		BossCommonSettings common_;
 		std::vector<BossPhaseData> phases_;
 		std::vector<BossCombo> combos_;
 		std::string folderPath_;

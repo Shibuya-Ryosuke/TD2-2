@@ -6,13 +6,6 @@ namespace App {
 	//長さは床の大きさの倍率をかける前の値
 	//初期値はUnity版のプロトタイプ(TD2_02_prototype3)の値に合わせている
 
-	//近接攻撃
-	struct MeleeParams {
-		float windup = 0.55f; //予告してから当たるまでの秒数
-		float range = 2.0f;   //届く距離
-		float height = 2.0f;  //上下にどこまで届くか
-	};
-
 	//突進
 	struct RushParams {
 		float windup = 2.0f;         //ためて警告を出す秒数
@@ -35,6 +28,8 @@ namespace App {
 		float bounceDamping = 7.0f;  //揺れが収まる速さ。大きいほど早く収まる
 		int32_t knockbackCells = 2;  //吹っ飛ばすマスの数
 		float useRange = 2.0f;       //プレイヤーが何マス以内に来たら撃つか
+		float knockbackDuration = 0.55f; //吹っ飛ばされている秒数
+		float knockbackLiftSpeed = 4.0f; //吹っ飛ばされるときに上へ浮く速さ
 	};
 
 	//スタンプ
@@ -70,6 +65,7 @@ namespace App {
 		float reflectWindow = 0.8f;     //床を崩してから槍を跳ね返せる秒数
 		int32_t reflectDamage = 20;     //跳ね返した槍がボスに当たったときのダメージ
 		float recovery = 0.0f;          //槍が全部終わってからの硬直の秒数
+		bool avoidIsolatedLanding = true; //着地した瞬間に切り離されるマスには跳ばない
 	};
 
 	//地面から突起が列で出る
@@ -88,7 +84,6 @@ namespace App {
 
 	//形態1つ分の全部の攻撃の変数
 	struct BossAttackParams {
-		MeleeParams melee;
 		RushParams rush;
 		GroundPunchParams groundPunch;
 		StampParams stamp;

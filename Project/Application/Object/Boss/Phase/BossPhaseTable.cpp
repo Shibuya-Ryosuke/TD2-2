@@ -20,14 +20,16 @@ namespace App {
 	namespace {
 		using json = nlohmann::json;
 
-		//攻撃の名前から種類にする。知らない名前ならfallback
-		BossAttackType AttackFromId(const std::string& id, BossAttackType fallback) {
+		//攻撃の名前から種類にする。知らない名前ならfalse
+		//消した攻撃の名前が前のファイルに残っていても、別の攻撃にならないように飛ばすのに使う
+		bool TryAttackFromId(const std::string& id, BossAttackType& attack) {
 			for (int32_t i = 0; i < kBossAttackTypeCount; ++i) {
 				if (id == kBossAttackIds[i]) {
-					return static_cast<BossAttackType>(i);
+					attack = static_cast<BossAttackType>(i);
+					return true;
 				}
 			}
-			return fallback;
+			return false;
 		}
 
 		// -----------------------------------------------------------------
@@ -36,7 +38,6 @@ namespace App {
 
 		json AttackParamsToJson(const BossAttackParams& p) {
 			json j;
-			j["melee"] = { { "windup", p.melee.windup }, { "range", p.melee.range }, { "height", p.melee.height } };
 			j["rush"] = {
 				{ "windup", p.rush.windup }, { "speed", p.rush.speed }, { "recovery", p.rush.recovery },
 				{ "maxDistance", p.rush.maxDistance }, { "bodyRadius", p.rush.bodyRadius }, { "hitRadius", p.rush.hitRadius },
@@ -47,7 +48,8 @@ namespace App {
 				{ "waveMaxSteps", p.groundPunch.waveMaxSteps }, { "waveStepDelay", p.groundPunch.waveStepDelay },
 				{ "bounceHeight", p.groundPunch.bounceHeight }, { "bounceSpeed", p.groundPunch.bounceSpeed },
 				{ "bounceDamping", p.groundPunch.bounceDamping }, { "knockbackCells", p.groundPunch.knockbackCells },
-				{ "useRange", p.groundPunch.useRange },
+				{ "useRange", p.groundPunch.useRange }, { "knockbackDuration", p.groundPunch.knockbackDuration },
+				{ "knockbackLiftSpeed", p.groundPunch.knockbackLiftSpeed },
 			};
 			j["stamp"] = {
 				{ "announcement", p.stamp.announcement }, { "riseDuration", p.stamp.riseDuration },
@@ -65,7 +67,7 @@ namespace App {
 				{ "spearOrbitSpeed", p.centerJump.spearOrbitSpeed }, { "spearInterval", p.centerJump.spearInterval },
 				{ "spearSpeed", p.centerJump.spearSpeed }, { "spearBlinkTime", p.centerJump.spearBlinkTime },
 				{ "reflectWindow", p.centerJump.reflectWindow }, { "reflectDamage", p.centerJump.reflectDamage },
-				{ "recovery", p.centerJump.recovery },
+				{ "recovery", p.centerJump.recovery }, { "avoidIsolatedLanding", p.centerJump.avoidIsolatedLanding },
 			};
 			j["spike"] = {
 				{ "warning", p.spike.warning }, { "riseDuration", p.spike.riseDuration },
@@ -79,12 +81,6 @@ namespace App {
 		//書いていない値は初期値のまま
 		BossAttackParams AttackParamsFromJson(const json& j) {
 			BossAttackParams p{};
-			if (j.contains("melee")) {
-				const json& m = j["melee"];
-				p.melee.windup = m.value("windup", p.melee.windup);
-				p.melee.range = m.value("range", p.melee.range);
-				p.melee.height = m.value("height", p.melee.height);
-			}
 			if (j.contains("rush")) {
 				const json& r = j["rush"];
 				p.rush.windup = r.value("windup", p.rush.windup);
@@ -106,6 +102,8 @@ namespace App {
 				p.groundPunch.bounceDamping = g.value("bounceDamping", p.groundPunch.bounceDamping);
 				p.groundPunch.knockbackCells = g.value("knockbackCells", p.groundPunch.knockbackCells);
 				p.groundPunch.useRange = g.value("useRange", p.groundPunch.useRange);
+				p.groundPunch.knockbackDuration = g.value("knockbackDuration", p.groundPunch.knockbackDuration);
+				p.groundPunch.knockbackLiftSpeed = g.value("knockbackLiftSpeed", p.groundPunch.knockbackLiftSpeed);
 			}
 			if (j.contains("stamp")) {
 				const json& s = j["stamp"];
@@ -138,6 +136,7 @@ namespace App {
 				p.centerJump.reflectWindow = c.value("reflectWindow", p.centerJump.reflectWindow);
 				p.centerJump.reflectDamage = c.value("reflectDamage", p.centerJump.reflectDamage);
 				p.centerJump.recovery = c.value("recovery", p.centerJump.recovery);
+				p.centerJump.avoidIsolatedLanding = c.value("avoidIsolatedLanding", p.centerJump.avoidIsolatedLanding);
 			}
 			if (j.contains("spike")) {
 				const json& s = j["spike"];
@@ -179,7 +178,10 @@ namespace App {
 			if (j.contains("steps") && j["steps"].is_array()) {
 				for (const json& s : j["steps"]) {
 					BossComboStep step{};
-					step.attack = AttackFromId(s.value("attack", std::string{}), step.attack);
+					//消した攻撃の段は飛ばす
+					if (!TryAttackFromId(s.value("attack", std::string{}), step.attack)) {
+						continue;
+					}
 					step.repeat = s.value("repeat", step.repeat);
 					step.interval = s.value("interval", step.interval);
 					combo.steps.push_back(step);
@@ -195,6 +197,11 @@ namespace App {
 			j["moveSpeed"] = phase.moveSpeed;
 			j["canJump"] = phase.canJump;
 			j["evacuateSmallIsland"] = phase.evacuateSmallIsland;
+			j["approachRange"] = phase.approachRange;
+			j["jumpHeight"] = phase.jumpHeight;
+			j["gapJumpDuration"] = phase.gapJumpDuration;
+			j["evacuateJumpDuration"] = phase.evacuateJumpDuration;
+			j["landingSafetyMargin"] = phase.landingSafetyMargin;
 			j["thinkInterval"] = phase.thinkInterval;
 			j["randomness"] = phase.randomness;
 			j["moves"] = json::array();
@@ -209,6 +216,11 @@ namespace App {
 				j["moves"].push_back(m);
 			}
 			j["attacks"] = AttackParamsToJson(phase.attacks);
+			j["atoIchiMasu"] = {
+				{ "isEnabled", phase.atoIchiMasu.isEnabled }, { "onGapJump", phase.atoIchiMasu.onGapJump },
+				{ "onRushWindup", phase.atoIchiMasu.onRushWindup }, { "onSpike", phase.atoIchiMasu.onSpike },
+				{ "onStampLock", phase.atoIchiMasu.onStampLock }, { "onCenterSpears", phase.atoIchiMasu.onCenterSpears },
+			};
 			return j;
 		}
 
@@ -219,6 +231,11 @@ namespace App {
 			phase.moveSpeed = j.value("moveSpeed", phase.moveSpeed);
 			phase.canJump = j.value("canJump", phase.canJump);
 			phase.evacuateSmallIsland = j.value("evacuateSmallIsland", phase.evacuateSmallIsland);
+			phase.approachRange = j.value("approachRange", phase.approachRange);
+			phase.jumpHeight = j.value("jumpHeight", phase.jumpHeight);
+			phase.gapJumpDuration = j.value("gapJumpDuration", phase.gapJumpDuration);
+			phase.evacuateJumpDuration = j.value("evacuateJumpDuration", phase.evacuateJumpDuration);
+			phase.landingSafetyMargin = j.value("landingSafetyMargin", phase.landingSafetyMargin);
 			phase.thinkInterval = j.value("thinkInterval", phase.thinkInterval);
 			phase.randomness = j.value("randomness", phase.randomness);
 			if (j.contains("moves") && j["moves"].is_array()) {
@@ -228,8 +245,9 @@ namespace App {
 					if (m.contains("combo")) {
 						move.isCombo = true;
 						move.comboName = m.value("combo", std::string{});
-					} else {
-						move.attack = AttackFromId(m.value("attack", std::string{}), move.attack);
+					} else if (!TryAttackFromId(m.value("attack", std::string{}), move.attack)) {
+						//消した攻撃は飛ばす
+						continue;
 					}
 					phase.moves.push_back(move);
 				}
@@ -246,6 +264,16 @@ namespace App {
 			}
 			if (j.contains("attacks")) {
 				phase.attacks = AttackParamsFromJson(j["attacks"]);
+			}
+			if (j.contains("atoIchiMasu")) {
+				const json& a = j["atoIchiMasu"];
+				AtoIchiMasuSettings& s = phase.atoIchiMasu;
+				s.isEnabled = a.value("isEnabled", s.isEnabled);
+				s.onGapJump = a.value("onGapJump", s.onGapJump);
+				s.onRushWindup = a.value("onRushWindup", s.onRushWindup);
+				s.onSpike = a.value("onSpike", s.onSpike);
+				s.onStampLock = a.value("onStampLock", s.onStampLock);
+				s.onCenterSpears = a.value("onCenterSpears", s.onCenterSpears);
 			}
 			return phase;
 		}
@@ -335,6 +363,8 @@ namespace App {
 		BossMoveEntry groundPunch{};
 		groundPunch.attack = BossAttackType::GroundPunch;
 		first.moves.push_back(groundPunch);
+		//1マス飛び越えの着地地点を落とせると気づかせる
+		first.atoIchiMasu.onGapJump = true;
 		phases_.push_back(first);
 
 		// 第2形態。プレイヤーを3秒追いかけてから突進する
@@ -347,6 +377,9 @@ namespace App {
 		lockOnMove.isCombo = true;
 		lockOnMove.comboName = lockOn.name;
 		second.moves.push_back(lockOnMove);
+		//止まっている間に周りを切り離せると気づかせる
+		second.atoIchiMasu.onRushWindup = true;
+		second.atoIchiMasu.onCenterSpears = true;
 		phases_.push_back(second);
 
 		// 第3形態。スタンプと突起をくり返す
@@ -357,6 +390,9 @@ namespace App {
 		stampSpikeMove.isCombo = true;
 		stampSpikeMove.comboName = stampSpike.name;
 		third.moves.push_back(stampSpikeMove);
+		//第1形態と第2形態で覚えたことを、スタンプと突起で使わせる
+		third.atoIchiMasu.onStampLock = true;
+		third.atoIchiMasu.onSpike = true;
 		phases_.push_back(third);
 
 		selected_ = 0;
@@ -393,6 +429,12 @@ namespace App {
 				instance.combos_ = std::move(combos);
 				instance.phases_ = std::move(phases);
 			}
+			//全部の形態で共通の値。書いていなければ初期値のまま
+			if (j.contains("common")) {
+				const json& c = j["common"];
+				instance.common_.damage = c.value("damage", instance.common_.damage);
+				instance.common_.hitHeight = c.value("hitHeight", instance.common_.hitHeight);
+			}
 		} catch (const json::exception& e) {
 			Logger::LogError("[BossPhaseTable] Load: 読めませんでした: {}\n", e.what());
 			instance.CreateDefault();
@@ -412,6 +454,7 @@ namespace App {
 		std::filesystem::create_directories(instance.folderPath_, error);
 
 		json j;
+		j["common"] = { { "damage", instance.common_.damage }, { "hitHeight", instance.common_.hitHeight } };
 		j["combos"] = json::array();
 		for (const BossCombo& combo : instance.combos_) {
 			j["combos"].push_back(ComboToJson(combo));
@@ -427,6 +470,11 @@ namespace App {
 		}
 		file << j.dump(4);
 		instance.isDirty_ = false;
+	}
+
+	//全部の形態で共通の値
+	const BossCommonSettings& BossPhaseTable::GetCommon() {
+		return GetInstance().common_;
 	}
 
 	const std::vector<BossPhaseData>& BossPhaseTable::GetPhases() {
@@ -467,7 +515,7 @@ namespace App {
 #ifdef NRELEASE
 		BossPhaseTable& instance = GetInstance();
 		//保存していない変更があればタイトルに*を付ける。###の後ろで窓を見分ける
-		const char* title = instance.isDirty_ ? "ボス技エディタ *###BossPhaseEditor" : "ボス技エディタ###BossPhaseEditor";
+		const char* title = instance.isDirty_ ? "ボス調整 *###BossPhaseEditor" : "ボス調整###BossPhaseEditor";
 		if (!ImGui::Begin(title)) {
 			ImGui::End();
 			return;
@@ -485,6 +533,11 @@ namespace App {
 			boss->GetPhaseController().Sync();
 		}
 		ImGui::Separator();
+
+		//全部の形態で共通の値
+		if (ImGui::CollapsingHeader("全形態共通")) {
+			instance.DrawCommon();
+		}
 
 		if (ImGui::BeginTabBar("BossPhaseTabs")) {
 			if (ImGui::BeginTabItem("技一覧")) {
@@ -737,6 +790,9 @@ namespace App {
 		if (ImGui::CollapsingHeader("各攻撃の変数")) {
 			DrawPhaseAttackParams(phase);
 		}
+		if (ImGui::CollapsingHeader("アトイチマス")) {
+			DrawPhaseAtoIchiMasu(phase);
+		}
 		if (boss != nullptr) {
 			DrawPhaseDebug(*boss);
 		}
@@ -828,6 +884,18 @@ namespace App {
 #endif
 	}
 
+	//全部の形態で共通の値
+	void BossPhaseTable::DrawCommon() {
+#ifdef NRELEASE
+		bool changed = false;
+		changed |= ImGui::DragInt("ダメージ", &common_.damage, 0.1f, 0, 10);
+		changed |= ImGui::DragFloat("攻撃が上下に届く距離", &common_.hitHeight, 0.01f, 0.0f, 10.0f);
+		if (changed) {
+			isDirty_ = true;
+		}
+#endif
+	}
+
 	//形態の名前・HP・移動と判断
 	void BossPhaseTable::DrawPhaseBasic(BossPhaseData& phase) {
 #ifdef NRELEASE
@@ -836,6 +904,11 @@ namespace App {
 		changed |= ImGui::DragInt("HP", &phase.maxHp, 1.0f, 1, 100000);
 		changed |= ImGui::DragFloat("移動の速さ", &phase.moveSpeed, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::Checkbox("1マス飛び越え", &phase.canJump);
+		changed |= ImGui::DragFloat("1マス飛び越えの秒数 0なら速さで決まる", &phase.gapJumpDuration, 0.01f, 0.0f, 10.0f);
+		changed |= ImGui::DragFloat("跳ぶ高さ", &phase.jumpHeight, 0.01f, 0.0f, 10.0f);
+		changed |= ImGui::DragFloat("どこまで近づいたら止まるか", &phase.approachRange, 0.01f, 0.0f, 20.0f);
+		changed |= ImGui::DragFloat("逃げるときに跳ぶ秒数", &phase.evacuateJumpDuration, 0.01f, 0.05f, 5.0f);
+		changed |= ImGui::DragFloat("着地の余裕の秒数", &phase.landingSafetyMargin, 0.01f, 0.0f, 5.0f);
 		changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
 		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
@@ -913,12 +986,6 @@ namespace App {
 		bool changed = false;
 		BossAttackParams& p = phase.attacks;
 
-		if (ImGui::TreeNode("近接攻撃")) {
-			changed |= ImGui::DragFloat("予告の秒数", &p.melee.windup, 0.01f, 0.0f, 5.0f);
-			changed |= ImGui::DragFloat("届く距離", &p.melee.range, 0.01f, 0.0f, 10.0f);
-			changed |= ImGui::DragFloat("上下に届く距離", &p.melee.height, 0.01f, 0.0f, 10.0f);
-			ImGui::TreePop();
-		}
 		if (ImGui::TreeNode("突進")) {
 			changed |= ImGui::DragFloat("ためる秒数", &p.rush.windup, 0.01f, 0.0f, 5.0f);
 			changed |= ImGui::DragFloat("速さ", &p.rush.speed, 0.1f, 0.0f, 50.0f);
@@ -939,6 +1006,8 @@ namespace App {
 			changed |= ImGui::DragFloat("揺れが収まる速さ", &p.groundPunch.bounceDamping, 0.1f, 0.0f, 50.0f);
 			changed |= ImGui::DragInt("吹っ飛ばすマスの数", &p.groundPunch.knockbackCells, 0.1f, 0, 10);
 			changed |= ImGui::DragFloat("何マス以内に来たら撃つか", &p.groundPunch.useRange, 0.05f, 0.0f, 50.0f);
+			changed |= ImGui::DragFloat("吹っ飛ばされている秒数", &p.groundPunch.knockbackDuration, 0.01f, 0.05f, 5.0f);
+			changed |= ImGui::DragFloat("吹っ飛ばされるときに浮く速さ", &p.groundPunch.knockbackLiftSpeed, 0.1f, 0.0f, 20.0f);
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("スタンプ")) {
@@ -977,6 +1046,7 @@ namespace App {
 			changed |= ImGui::DragFloat("床を崩してから跳ね返せる秒数", &p.centerJump.reflectWindow, 0.01f, 0.0f, 5.0f);
 			changed |= ImGui::DragInt("跳ね返した槍のダメージ", &p.centerJump.reflectDamage, 0.5f, 0, 10000);
 			changed |= ImGui::DragFloat("硬直の秒数", &p.centerJump.recovery, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::Checkbox("切り離されるマスには着地しない", &p.centerJump.avoidIsolatedLanding);
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("突起")) {
@@ -992,6 +1062,30 @@ namespace App {
 			changed |= ImGui::DragFloat("硬直の秒数", &p.spike.recovery, 0.01f, 0.0f, 5.0f);
 			ImGui::TreePop();
 		}
+		if (changed) {
+			isDirty_ = true;
+		}
+#else
+		(void)phase;
+#endif
+	}
+
+	//アトイチマスを出す状況のチェック
+	void BossPhaseTable::DrawPhaseAtoIchiMasu(BossPhaseData& phase) {
+#ifdef NRELEASE
+		bool changed = false;
+		AtoIchiMasuSettings& s = phase.atoIchiMasu;
+		changed |= ImGui::Checkbox("アトイチマスを出す", &s.isEnabled);
+		//全体を出さないときは、状況のチェックを触れないようにする
+		ImGui::BeginDisabled(!s.isEnabled);
+		ImGui::TextUnformatted("着地地点を光らせる");
+		changed |= ImGui::Checkbox("1マス飛び越えのジャンプ", &s.onGapJump);
+		changed |= ImGui::Checkbox("スタンプの直前予告", &s.onStampLock);
+		ImGui::TextUnformatted("あと1マスで切り離せるマスを光らせる");
+		changed |= ImGui::Checkbox("突進の予備動作", &s.onRushWindup);
+		changed |= ImGui::Checkbox("突起を出している間", &s.onSpike);
+		changed |= ImGui::Checkbox("中央で槍を撃っている間", &s.onCenterSpears);
+		ImGui::EndDisabled();
 		if (changed) {
 			isDirty_ = true;
 		}

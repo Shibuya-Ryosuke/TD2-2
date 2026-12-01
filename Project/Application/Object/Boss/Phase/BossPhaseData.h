@@ -9,7 +9,6 @@ namespace App {
 	enum class BossAttackType : int32_t {
 		Rush,        //突進
 		GroundPunch, //地面パンチ
-		Melee,       //近接攻撃
 		Stamp,       //スタンプ
 		Missile,     //ミサイル
 		CenterJump,  //中央へ跳んで槍
@@ -22,9 +21,9 @@ namespace App {
 	inline constexpr int32_t kBossAttackTypeCount = static_cast<int32_t>(BossAttackType::Count);
 
 	//エディタに出す攻撃の名前
-	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "近接攻撃", "スタンプ", "ミサイル", "中央へ跳んで槍", "突起" };
+	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "スタンプ", "ミサイル", "中央へ跳んで槍", "突起" };
 	//JSONに書く攻撃の名前
-	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Melee", "Stamp", "Missile", "CenterJump", "Spike" };
+	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Stamp", "Missile", "CenterJump", "Spike" };
 
 	//組み合わせ技の1段
 	struct BossComboStep {
@@ -47,6 +46,22 @@ namespace App {
 		float weight = 1.0f; //選ばれやすさ
 	};
 
+	//アトイチマスを出すかどうか。状況ごとに決める
+	struct AtoIchiMasuSettings {
+		bool isEnabled = true;       //アトイチマスを出すか
+		bool onGapJump = false;      //1マス飛び越えのジャンプの着地地点
+		bool onRushWindup = false;   //突進の予備動作で止まっている間の、あと1マスで切り離せるマス
+		bool onSpike = false;        //突起を出して止まっている間の、あと1マスで切り離せるマス
+		bool onStampLock = false;    //スタンプの直前予告の間の着地地点
+		bool onCenterSpears = false; //中央で槍を撃っている間の、あと1マスで切り離せるマス
+	};
+
+	//全部の形態で共通の値
+	struct BossCommonSettings {
+		int32_t damage = 1;      //攻撃が当たったときに減るハート
+		float hitHeight = 2.0f;  //攻撃が上下にどこまで届くか
+	};
+
 	//形態1つ分の設定
 	struct BossPhaseData {
 		std::string name = "形態";
@@ -55,12 +70,20 @@ namespace App {
 		//移動・判断
 		float moveSpeed = 1.5f; //移動の速さ。床の大きさの倍率をかける前の値
 		bool canJump = true; //1マス飛び越える
+		float approachRange = 2.0f; //プレイヤーにどこまで近づいたら止まるか。床の大きさの倍率をかける前の値
+		float jumpHeight = 1.25f; //跳ぶ高さ。床の大きさの倍率をかける前の値
+		float gapJumpDuration = 0.0f; //1マス飛び越えの秒数。0なら移動の速さで決まる
+		float evacuateJumpDuration = 0.7f; //崩れる床から逃げるときに跳ぶ秒数
+		float landingSafetyMargin = 0.0f; //着地してから崩れるまでに欲しい余裕の秒数
 		bool evacuateSmallIsland = false; //今いる島が小さいと大きい島へ先回りして移る
 		float thinkInterval = 0.0f; //考える間隔の秒数
 		float randomness = 0.0f; //迷い。大きいほど点数の低い行動も選ぶ
 
 		//選ばれる技
 		std::vector<BossMoveEntry> moves;
+
+		//アトイチマスを出す状況
+		AtoIchiMasuSettings atoIchiMasu;
 
 		//この形態の攻撃の変数
 		BossAttackParams attacks;

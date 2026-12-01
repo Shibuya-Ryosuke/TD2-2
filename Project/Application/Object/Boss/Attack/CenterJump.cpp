@@ -1,5 +1,6 @@
 #include "CenterJump.h"
 #include "../BossPlanner.h"
+#include "../../../Stage/Grid/FloorPathFinder.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -17,6 +18,7 @@ namespace App {
 		isLandedThisTick_ = false;
 		jumpDuration_ = std::max(0.1f, tuning.centerJumpDuration);
 		jumpHeight_ = tuning.centerJumpHeight;
+		avoidIsolated_ = tuning.centerJumpAvoidIsolated;
 		tileSize_ = { floor.GetTileSizeX(), floor.GetTileSizeZ() };
 		hintCenters_.clear();
 		spears_.Cancel();
@@ -113,6 +115,16 @@ namespace App {
 
 	//中央にいちばん近い、time秒後に着地できるマスを探す
 	bool CenterJump::FindLanding(const Floor& floor, float time, Cell& landing) const {
+		// 切り離されるマスを避ける設定なら、まず避けて探す
+		if (avoidIsolated_ && FindNearestToCenter(floor, time, true, landing)) {
+			return true;
+		}
+		// 避けると跳べるマスがなければ、今まで通り避けずに探す
+		return FindNearestToCenter(floor, time, false, landing);
+	}
+
+	//中央にいちばん近い、time秒後に着地できるマスを探す。skipIsolatedなら切り離されるマスは外す
+	bool CenterJump::FindNearestToCenter(const Floor& floor, float time, bool skipIsolated, Cell& landing) const {
 		const Cell center = { floor.GetWidth() / 2, floor.GetDepth() / 2 };
 		const Vector3 centerPos = floor.GetCellCenter(center);
 		float bestDistance = std::numeric_limits<float>::max();
@@ -125,6 +137,9 @@ namespace App {
 				if (!BossPlanner::CanLand(floor, cell, time)) {
 					continue;
 				}
+				if (skipIsolated && IsIsolatedLanding(floor, cell)) {
+					continue;
+				}
 				const Vector3 toCenter = floor.GetCellCenter(cell) - centerPos;
 				const float distance = toCenter.x * toCenter.x + toCenter.z * toCenter.z;
 				if (distance < bestDistance) {
@@ -135,6 +150,13 @@ namespace App {
 			}
 		}
 		return isFound;
+	}
+
+	//そのマスに着地したら、その瞬間に切り離されるか
+	//ゲーム本体の切り離しと同じ判定を使う。上下左右に床がないマスや、小さい島の上は切り離される
+	bool CenterJump::IsIsolatedLanding(const Floor& floor, const Cell& cell) const {
+		std::vector<Cell> region;
+		return FloorPathFinder::FindIsolatedRegion(floor, cell, region);
 	}
 
 	//ボスの上下左右の、崩れていないマスを光らせる

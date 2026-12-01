@@ -31,8 +31,21 @@
             ]
         }
     ],
+    "common": {
+        "damage": 1,
+        "hitHeight": 2.0
+    },
     "phases": [
         {
+            "approachRange": 2.0,
+            "atoIchiMasu": {
+                "isEnabled": true,
+                "onCenterSpears": false,
+                "onGapJump": true,
+                "onRushWindup": false,
+                "onSpike": false,
+                "onStampLock": false
+            },
             "attacks": {
                 "centerJump": {
                     "jumpDuration": 1.600000023841858,
@@ -53,15 +66,12 @@
                     "bounceHeight": 3.180000066757202,
                     "bounceSpeed": 16.5,
                     "knockbackCells": 2,
+                    "knockbackDuration": 0.550000011920929,
+                    "knockbackLiftSpeed": 4.0,
                     "recovery": 1.0,
                     "useRange": 2.0,
                     "waveMaxSteps": 2,
                     "waveStepDelay": 0.11999999731779099
-                },
-                "melee": {
-                    "height": 2.0,
-                    "range": 2.0,
-                    "windup": 0.550000011920929
                 },
                 "missile": {
                     "count": 3,
@@ -102,9 +112,13 @@
                 }
             },
             "canJump": true,
+            "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
+            "gapJumpDuration": 0.0,
+            "jumpHeight": 1.25,
+            "landingSafetyMargin": 0.0,
             "maxHp": 1000,
-            "moveSpeed": 1.5,
+            "moveSpeed": 1.0,
             "moves": [
                 {
                     "attack": "GroundPunch",
@@ -116,6 +130,15 @@
             "thinkInterval": 0.30000001192092896
         },
         {
+            "approachRange": 2.0,
+            "atoIchiMasu": {
+                "isEnabled": true,
+                "onCenterSpears": true,
+                "onGapJump": false,
+                "onRushWindup": true,
+                "onSpike": false,
+                "onStampLock": false
+            },
             "attacks": {
                 "centerJump": {
                     "jumpDuration": 1.600000023841858,
@@ -136,15 +159,12 @@
                     "bounceHeight": 0.3499999940395355,
                     "bounceSpeed": 32.0,
                     "knockbackCells": 2,
+                    "knockbackDuration": 0.550000011920929,
+                    "knockbackLiftSpeed": 4.0,
                     "recovery": 1.0,
                     "useRange": 2.0,
                     "waveMaxSteps": 5,
                     "waveStepDelay": 0.11999999731779099
-                },
-                "melee": {
-                    "height": 2.0,
-                    "range": 2.0,
-                    "windup": 0.550000011920929
                 },
                 "missile": {
                     "count": 3,
@@ -185,7 +205,11 @@
                 }
             },
             "canJump": true,
+            "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
+            "gapJumpDuration": 0.0,
+            "jumpHeight": 1.25,
+            "landingSafetyMargin": 0.0,
             "maxHp": 1000,
             "moveSpeed": 1.5,
             "moves": [
@@ -199,6 +223,15 @@
             "thinkInterval": 0.0
         },
         {
+            "approachRange": 2.0,
+            "atoIchiMasu": {
+                "isEnabled": true,
+                "onCenterSpears": false,
+                "onGapJump": false,
+                "onRushWindup": false,
+                "onSpike": true,
+                "onStampLock": true
+            },
             "attacks": {
                 "centerJump": {
                     "jumpDuration": 1.600000023841858,
@@ -219,15 +252,12 @@
                     "bounceHeight": 0.3499999940395355,
                     "bounceSpeed": 32.0,
                     "knockbackCells": 2,
+                    "knockbackDuration": 0.550000011920929,
+                    "knockbackLiftSpeed": 4.0,
                     "recovery": 1.0,
                     "useRange": 2.0,
                     "waveMaxSteps": 5,
                     "waveStepDelay": 0.11999999731779099
-                },
-                "melee": {
-                    "height": 2.0,
-                    "range": 2.0,
-                    "windup": 0.550000011920929
                 },
                 "missile": {
                     "count": 3,
@@ -268,7 +298,11 @@
                 }
             },
             "canJump": true,
+            "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
+            "gapJumpDuration": 0.0,
+            "jumpHeight": 1.25,
+            "landingSafetyMargin": 0.0,
             "maxHp": 1500,
             "moveSpeed": 1.5,
             "moves": [

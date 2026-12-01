@@ -22,6 +22,8 @@ namespace App {
 		const RyoEngine::Vector3& GetPosition() const { return position_; }
 		//中央へ跳んでいる途中か
 		bool IsAirborne() const { return phase_ == AttackPhase::Attack && step_ == Step::Jump; }
+		//着地して槍を撃っている間か。アトイチマスで使う
+		bool IsShootingSpears() const { return phase_ == AttackPhase::Attack && step_ == Step::Spears; }
 		//このフレームで着地したか。穴なら落ちる、切り離しの判定に使う
 		bool IsLandedThisTick() const { return isLandedThisTick_; }
 		//このフレームで跳ね返した槍がボスに当たったダメージ
@@ -42,7 +44,12 @@ namespace App {
 		};
 
 		//中央にいちばん近い、time秒後に着地できるマスを探す
+		//切り離されるマスを避ける設定なら、まず避けて探し、見つからなければ避けずに探す
 		bool FindLanding(const Floor& floor, float time, Cell& landing) const;
+		//中央にいちばん近い、time秒後に着地できるマスを探す。skipIsolatedなら切り離されるマスは外す
+		bool FindNearestToCenter(const Floor& floor, float time, bool skipIsolated, Cell& landing) const;
+		//そのマスに着地したら、その瞬間に切り離されるか
+		bool IsIsolatedLanding(const Floor& floor, const Cell& cell) const;
 		//跳ぶのを進める。着地したら槍を始める
 		void UpdateJump(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime);
 		//槍を始める
@@ -59,6 +66,7 @@ namespace App {
 		float elapsed_ = 0.0f;              // 跳び始めてからの秒数
 		float jumpDuration_ = 1.0f;         // 跳ぶ秒数。Startで今の形態の値を写す
 		float jumpHeight_ = 1.0f;           // 跳ぶ高さ。Startで今の形態の値を写す
+		bool avoidIsolated_ = true;         // 切り離されるマスを避けるか。Startで今の形態の値を写す
 		bool isLandedThisTick_ = false;     // このフレームで着地したか
 
 		LockOnSpears spears_;               // 槍

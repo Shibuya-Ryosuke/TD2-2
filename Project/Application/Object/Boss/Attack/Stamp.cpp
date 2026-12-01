@@ -127,7 +127,7 @@ namespace App {
 		// プレイヤーが9マスの中にいて、床の高さにいたら当たり
 		const Cell playerCell = floor.GetCellAt(target);
 		const bool isInside = std::find(warningCells_.begin(), warningCells_.end(), playerCell) != warningCells_.end();
-		const bool isOnFloor = std::abs(target.y - floor.GetHeight()) <= tuning.meleeHeight;
+		const bool isOnFloor = std::abs(target.y - floor.GetHeight()) <= tuning.hitHeight;
 		if (isInside && isOnFloor) {
 			return tuning.damage;
 		}
@@ -155,6 +155,22 @@ namespace App {
 	//プレイヤーの頭上の位置。高さは床から滞空の高さぶん上
 	Vector3 Stamp::AbovePlayer(const Floor& floor, const Vector3& target) const {
 		return Vector3{ target.x, floor.GetHeight() + hoverHeight_, target.z };
+	}
+
+	//着地するまでの残り秒数
+	float Stamp::GetRemainingLandingTime(const BossTuning& tuning) const {
+		if (phase_ != AttackPhase::Attack) {
+			return -1.0f;
+		}
+		// 直前予告の残りと落下の時間
+		if (step_ == Step::Lock) {
+			return (tuning.stampLockDuration - stepTimer_) + tuning.stampFallDuration;
+		}
+		// 落下の残り
+		if (step_ == Step::Fall) {
+			return tuning.stampFallDuration - stepTimer_;
+		}
+		return -1.0f;
 	}
 
 	//スタンプをやめて警告を消す

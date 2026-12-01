@@ -19,7 +19,6 @@ namespace App
 	{
 		//体と拳と攻撃の予告のモデルはBossViewが作る
 		view_.Initialize();
-		fistLocal_ = kFistRest;
 		RegisterParams();
 	}
 
@@ -28,42 +27,6 @@ namespace App
 		ParamEditor::BeginGroup("Boss");
 		view_.RegisterParams();
 
-		//層ごとの強さ。6層目からは1層目に戻る
-		ParamEditor::BeginGroup("層ごとの強さ");
-		std::array<BossTuning, kBossTuningLayerCount>& table = GetBossTuningTable();
-		for (int32_t i = 0; i < kBossTuningLayerCount; ++i) {
-			ParamEditor::BeginGroup(std::to_string(i + 1) + "層目");
-			RegisterTuningParams(table[static_cast<size_t>(i)]);
-			ParamEditor::EndGroup();
-		}
-		ParamEditor::EndGroup();
-
-		ParamEditor::EndGroup();
-	}
-
-	//1層分の強さをParamEditorに登録する
-	//長さと速さは床の大きさの倍率をかける前の値
-	void Boss::RegisterTuningParams(BossTuning& tuning) {
-		ParamEditor::RegisterValue("移動の速さ", &tuning.moveSpeed, 0.01f, 0.0f, 20.0f);
-		ParamEditor::RegisterValue("ダメージ", &tuning.damage, 1.0f, 0, 10);
-
-		ParamEditor::BeginGroup("ジャンプ");
-		ParamEditor::RegisterFlag("穴を飛び越える", &tuning.canJump);
-		ParamEditor::RegisterValue("跳ぶ高さ", &tuning.jumpHeight, 0.01f, 0.0f, 10.0f);
-		ParamEditor::RegisterValue("逃げるときに跳ぶ秒数", &tuning.jumpDuration, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("着地の余裕の秒数", &tuning.landingSafetyMargin, 0.01f, 0.0f, 5.0f);
-		ParamEditor::EndGroup();
-
-		ParamEditor::BeginGroup("パンチ");
-		ParamEditor::RegisterFlag("使う", &tuning.punch);
-		ParamEditor::RegisterValue("届く距離", &tuning.punchRange, 0.01f, 0.0f, 20.0f);
-		ParamEditor::RegisterValue("横の幅", &tuning.punchWidth, 0.01f, 0.0f, 20.0f);
-		ParamEditor::RegisterValue("予告の秒数", &tuning.punchWindup, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("拳が伸びる秒数", &tuning.punchStrikeDuration, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("拳が戻る秒数", &tuning.punchRecovery, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("はじく速さ", &tuning.punchPushSpeed, 0.1f, 0.0f, 50.0f);
-		ParamEditor::RegisterValue("はじかれる秒数", &tuning.punchPushDuration, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("浮く速さ", &tuning.punchLiftSpeed, 0.1f, 0.0f, 20.0f);
 		ParamEditor::EndGroup();
 	}
 
@@ -75,7 +38,6 @@ namespace App
 		next_ = cell_;
 		position_ = position;
 		yawDeg_ = 0.0f;
-		nextPatternTurn_ = 0;
 	}
 
 	//今の形態のHPを減らす。次の形態に進んだらやりかけの攻撃はやめる
@@ -88,15 +50,21 @@ namespace App
 	//今の形態の移動の速さと飛び越えと、攻撃の変数をtuningに入れる
 	void Boss::ApplyPhaseTuning(BossTuning& tuning) const {
 		const BossPhaseData& phase = phaseController_.GetPhase();
-		//層の強さと同じく床の大きさの倍率をかける
+		//速さと長さは床の大きさの倍率をかける
 		tuning.moveSpeed = phase.moveSpeed * GameConfig::kWorldScale;
 		tuning.canJump = phase.canJump;
+		tuning.approachRange = phase.approachRange * GameConfig::kWorldScale;
+		tuning.jumpHeight = phase.jumpHeight * GameConfig::kWorldScale;
+		tuning.gapJumpDuration = phase.gapJumpDuration;
+		tuning.jumpDuration = phase.evacuateJumpDuration;
+		tuning.landingSafetyMargin = phase.landingSafetyMargin;
+
+		//全部の形態で共通の値
+		const BossCommonSettings& common = BossPhaseTable::GetCommon();
+		tuning.damage = common.damage;
+		tuning.hitHeight = common.hitHeight;
 
 		const BossAttackParams& attacks = phase.attacks;
-		//近接攻撃。届く距離は層の強さと同じく床の大きさの倍率をかける
-		tuning.meleeWindup = attacks.melee.windup;
-		tuning.meleeRange = attacks.melee.range * GameConfig::kWorldScale;
-		tuning.meleeHeight = attacks.melee.height;
 		//突進
 		tuning.rushWindup = attacks.rush.windup;
 		tuning.rushSpeed = attacks.rush.speed;
@@ -115,6 +83,8 @@ namespace App
 		tuning.groundPunchBounceDamping = attacks.groundPunch.bounceDamping;
 		tuning.groundPunchKnockbackCells = attacks.groundPunch.knockbackCells;
 		tuning.groundPunchUseRange = attacks.groundPunch.useRange;
+		tuning.groundPunchKnockbackDuration = attacks.groundPunch.knockbackDuration;
+		tuning.groundPunchKnockbackLiftSpeed = attacks.groundPunch.knockbackLiftSpeed;
 		//スタンプ
 		tuning.stampAnnouncement = attacks.stamp.announcement;
 		tuning.stampRiseDuration = attacks.stamp.riseDuration;
@@ -141,6 +111,7 @@ namespace App
 		tuning.spearReflectWindow = attacks.centerJump.reflectWindow;
 		tuning.spearReflectDamage = attacks.centerJump.reflectDamage;
 		tuning.centerJumpRecovery = attacks.centerJump.recovery;
+		tuning.centerJumpAvoidIsolated = attacks.centerJump.avoidIsolatedLanding;
 		//突起
 		tuning.spikeWarning = attacks.spike.warning;
 		tuning.spikeRiseDuration = attacks.spike.riseDuration;
@@ -162,9 +133,6 @@ namespace App
 
 	//やりかけの攻撃を全部やめる。位置やジャンプはそのまま
 	void Boss::CancelAttacks() {
-		isWindingUp_ = false;
-		isMeleeTellVisible_ = false;
-		CancelPunch();
 		rush_.Cancel();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
@@ -218,13 +186,6 @@ namespace App
 			spike_.SetSkipRecovery(skipRecovery);
 			spike_.Start(floor, position_, target, tuning);
 			break;
-		case BossAttackType::Melee: {
-			//近接攻撃はStartAttackの中でStopが呼ばれてコンボも止まるので、残りを覚えておいて戻す
-			const BossComboRunner runner = comboRunner_;
-			StartAttack(floor, target, tuning, BossActionKind::Melee);
-			comboRunner_ = runner;
-			break;
-		}
 		default:
 			break;
 		}
@@ -233,14 +194,14 @@ namespace App
 	//今の形態の技から1つ選んで始める
 	bool Boss::TryStartPhaseMove(const Floor& floor, const Vector3& target, const BossTuning& tuning) {
 		// 考える間隔の途中なら選ばない
-		if (!moveSelector_.CanThink()) {
+		if (!attackSelector_.CanThink()) {
 			return false;
 		}
 
 		// 技を選ぶ
 		BossMoveEntry move{};
 		const float tileSize = std::min(floor.GetTileSizeX(), floor.GetTileSizeZ());
-		if (!moveSelector_.Choose(phaseController_.GetPhase(), position_, target, tuning, tileSize, move)) {
+		if (!attackSelector_.Choose(phaseController_.GetPhase(), position_, target, tuning, tileSize, move)) {
 			return false;
 		}
 
@@ -273,9 +234,7 @@ namespace App
 	void Boss::Stop()
 	{
 		isEvacuating_ = false;
-		isWindingUp_ = false;
 		isJumping_ = false;
-		CancelPunch();
 		rush_.Cancel();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
@@ -283,7 +242,6 @@ namespace App
 		centerJump_.Cancel();
 		spike_.Cancel();
 		comboRunner_.Cancel();
-		isMeleeTellVisible_ = false;
 	}
 
 	//足元が崩れたらとなりの床へ跳んで逃げる
@@ -299,7 +257,6 @@ namespace App
 			return false;
 		}
 		StartJump(floor, landing, tuning.jumpDuration);
-		++nextPatternTurn_;
 		return true;
 	}
 
@@ -321,17 +278,65 @@ namespace App
 		return true;
 	}
 
+	//アトイチマスに使う今の状況。上にあるほど優先する
+	BossHintSituation Boss::GetHintSituation() const {
+		if (centerJump_.IsShootingSpears()) {
+			return BossHintSituation::CenterSpears;
+		}
+		if (stamp_.IsLockedInAir()) {
+			return BossHintSituation::StampLock;
+		}
+		if (spike_.IsActive()) {
+			return BossHintSituation::Spike;
+		}
+		if (rush_.IsAnnouncing()) {
+			return BossHintSituation::RushWindup;
+		}
+		//跳び始めたマスから着地するマスまで2マス以上なら、1マス飛び越えている
+		if (isJumping_) {
+			const int32_t distance = std::abs(next_.x - cell_.x) + std::abs(next_.z - cell_.z);
+			if (distance >= 2) {
+				return BossHintSituation::GapJump;
+			}
+		}
+		return BossHintSituation::None;
+	}
+
+	//着地する予定のマス
+	Cell Boss::GetHintLandingCell() const {
+		if (stamp_.IsLockedInAir()) {
+			return stamp_.GetTargetCell();
+		}
+		return next_;
+	}
+
+	//今の状況が終わるまでの残り秒数。分からないときは-1
+	float Boss::GetHintRemainingTime(const BossTuning& tuning) const {
+		switch (GetHintSituation()) {
+		case BossHintSituation::GapJump:
+			return jumpDuration_ - jumpElapsed_;
+		case BossHintSituation::StampLock:
+			return stamp_.GetRemainingLandingTime(tuning);
+		case BossHintSituation::RushWindup:
+			return rush_.GetAnnouncementRemaining();
+		case BossHintSituation::Spike:
+			return spike_.GetRemainingTime();
+		default:
+			//槍は撃ち終わるまでの時間が決まっていないので分からない
+			return -1.0f;
+		}
+	}
+
 	//跳んでいるか攻撃中か
 	bool Boss::IsBusy() const
 	{
-		return isJumping_ || isWindingUp_ || punchPhase_ != PunchPhase::None || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || comboRunner_.IsActive();
+		return isJumping_ || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || comboRunner_.IsActive();
 	}
 
 	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime)
 	{
 		//このフレームの結果を消す
 		landedThisTick_ = false;
-		punchHitThisTick_ = false;
 
 		//プレイヤーが床を崩した直後は槍を跳ね返せる
 		if (hasPlayerSwung_) {
@@ -427,33 +432,10 @@ namespace App
 			return spike_.Update(floor, position_, target, tuning, deltaTime);
 		}
 
-		//やりかけのパンチとジャンプはそれだけ進める
-		if (punchPhase_ != PunchPhase::None)
-		{
-			return AdvancePunch(floor, target, tuning, deltaTime);
-		}
+		//やりかけのジャンプはそれだけ進める
 		if (isJumping_)
 		{
 			AdvanceJump(floor, tuning, deltaTime);
-			return 0;
-		}
-
-		//近接攻撃の予告が終わったら当てる
-		if (isWindingUp_)
-		{
-			windup_ -= deltaTime;
-			if (windup_ > 0.0f)
-			{
-				return 0;
-			}
-			isWindingUp_ = false;
-			isMeleeTellVisible_ = false;
-			Vector3 toTarget = target - position_;
-			toTarget.y = 0.0f;
-			if (std::sqrt(LengthSquared(toTarget)) <= tuning.meleeRange && std::abs(target.y - floor.GetHeight()) <= tuning.meleeHeight)
-			{
-				return tuning.damage;
-			}
 			return 0;
 		}
 
@@ -497,16 +479,11 @@ namespace App
 			return 0;
 		}
 
-		//形態に選ばれる技があるときは、攻撃はmoveSelector_に選ばせる
-		//BossPlannerにはパンチを選ばせず、移動と逃げるのだけ任せる
+		//攻撃はattackSelector_が形態の技から選び、BossPlannerには移動と逃げるのだけ任せる
 		const bool hasPhaseMoves = !phaseController_.GetPhase().moves.empty();
-		BossTuning planTuning = tuning;
-		if (hasPhaseMoves) {
-			planTuning.punch = false;
-		}
 
 		//BossPlannerで何をするか決める
-		const BossPlannedAction action = BossPlanner::Choose(floor, position_, target, planTuning, moveSpeed, nextPatternTurn_, 0.0f,
+		const BossPlannedAction action = BossPlanner::Choose(floor, position_, target, tuning, moveSpeed, 0.0f,
 			isEvacuating_, floor.GetCellCenter(evacuationDestination_));
 		if (action.kind == BossActionKind::Fall)
 		{
@@ -516,13 +493,8 @@ namespace App
 		//逃げている途中でなければ、形態の技を選ぶ
 		const bool isEscaping = isEvacuating_ || (action.kind == BossActionKind::Move && action.isEvading);
 		if (hasPhaseMoves && !isEscaping) {
-			moveSelector_.Update(deltaTime);
+			attackSelector_.Update(deltaTime);
 			if (TryStartPhaseMove(floor, target, tuning)) {
-				++nextPatternTurn_;
-				return 0;
-			}
-			//技を選ばなかったときは、近づく移動だけする。BossPlannerの攻撃は使わない
-			if (action.kind != BossActionKind::Move) {
 				return 0;
 			}
 		}
@@ -536,17 +508,19 @@ namespace App
 					isEvacuating_ = true;
 					evacuationDestination_ = floor.GetCellAt(action.to);
 				}
-				StartJump(floor, floor.GetCellAt(action.to), action.duration, isEvacuating_);
+				//1マス飛び越えるときは、形態で決めた秒数で跳ぶ。0なら移動の速さのまま
+				const Cell landing = floor.GetCellAt(action.to);
+				const Cell from = floor.GetCellAt(position_);
+				const int32_t cellDistance = std::abs(landing.x - from.x) + std::abs(landing.z - from.z);
+				float duration = action.duration;
+				if (cellDistance >= 2 && tuning.gapJumpDuration > 0.0f)
+				{
+					duration = tuning.gapJumpDuration;
+				}
+				StartJump(floor, landing, duration, isEvacuating_);
 				AdvanceJump(floor, tuning, deltaTime);
 			}
 		}
-		else if (!StartAttack(floor, target, tuning, action.kind))
-		{
-			return 0;
-		}
-
-		//1回動いた
-		++nextPatternTurn_;
 		return 0;
 	}
 
@@ -582,14 +556,11 @@ namespace App
 			isEvacuating_ = false;
 		}
 		//攻撃をやめて行き先と時間と始まりの位置を決める
-		CancelPunch();
 		groundPunch_.Cancel();
 		stamp_.Cancel();
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
-		isWindingUp_ = false;
-		isMeleeTellVisible_ = false;
 		isJumping_ = true;
 		next_ = landing;
 		jumpElapsed_ = 0.0f;

@@ -97,7 +97,7 @@ namespace App {
 		int32_t damage = 0;
 		const Cell playerCell = floor.GetCellAt(target);
 		const bool isOnRow = std::find(rows_.begin(), rows_.end(), playerCell.z) != rows_.end();
-		const bool isOnFloor = std::abs(target.y - floor.GetHeight()) <= tuning.meleeHeight;
+		const bool isOnFloor = std::abs(target.y - floor.GetHeight()) <= tuning.hitHeight;
 		if (!hasHit_ && isOnRow && isOnFloor) {
 			// ミサイルの通った範囲にプレイヤーの体が入っていたら当たり
 			const float halfWidth = tileSize_.x * 0.5f;

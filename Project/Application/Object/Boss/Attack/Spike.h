@@ -26,6 +26,8 @@ namespace App {
 		float GetRise() const { return rise_; }
 		//予告の板を出すか。出る直前は点滅する
 		bool IsWarningVisible() const;
+		//全部沈み終わるまでの残り秒数。アトイチマスで使う
+		float GetRemainingTime() const { return warning_ + lifetime_ + sinkDuration_ - elapsed_; }
 		//プレイヤーが入れないマス
 		const std::vector<Cell>& GetBlockingCells() const { return blockingCells_; }
 		//見た目に使う大きさ

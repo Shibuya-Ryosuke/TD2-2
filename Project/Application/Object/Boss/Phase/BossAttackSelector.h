@@ -8,7 +8,7 @@
 namespace App {
 	//今の形態の「選ばれる技」から、次に出す技を1つ選ぶ
 	//選ぶだけで、技を始めるのはBossがやる
-	class BossMoveSelector {
+	class BossAttackSelector {
 	public:
 		//考える間隔の時間を進める
 		void Update(float deltaTime);
@@ -25,8 +25,8 @@ namespace App {
 
 	private:
 		//今その技を出せるか
-		//distanceはボスとプレイヤーの距離、distanceInTilesはそれを何マスかにしたもの
-		bool IsUsable(const BossMoveEntry& move, float distance, float distanceInTiles, const BossTuning& tuning) const;
+		//distanceInTilesはボスとプレイヤーが何マス離れているか
+		bool IsUsable(const BossMoveEntry& move, float distanceInTiles, const BossTuning& tuning) const;
 
 	private:
 		float thinkTimer_ = 0.0f;                         // 次に考えるまでの残り秒数

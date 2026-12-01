@@ -14,12 +14,6 @@ namespace App
 {
 	namespace
 	{
-		//予告の大きさと位置
-		constexpr float kMeleeTellHeight = 0.025f; //近接攻撃の予告の厚さ
-		constexpr float kMeleeTellY = 0.035f;
-		constexpr float kPunchTellHeight = 0.035f; //パンチの予告の厚さ
-		constexpr float kPunchTellY = 0.05f;
-
 		//1辺2のcube.objを1辺sizeの箱にする大きさ
 		Vector3 CubeScale(const Vector3& size)
 		{
@@ -39,20 +33,6 @@ namespace App
 			bodyColors_.push_back(body_->GetColor(i));
 			bodyBlends_.push_back(body_->GetBlendMode(i));
 		}
-
-		//モデルの手と同じ緑の箱の拳
-		fist_ = Model::Create(GameConfig::kCubeModel);
-		fist_->SetColor(GameConfig::kBossFistColor);
-
-		//足元の板の近接攻撃の予告
-		meleeTell_ = Model::Create(GameConfig::kCubeModel);
-		meleeTell_->SetColor(GameConfig::kAttackColor);
-		meleeTell_->SetCastShadow(false);
-
-		//前にのびる板のパンチの予告
-		punchTell_ = Model::Create(GameConfig::kCubeModel);
-		punchTell_->SetColor(GameConfig::kWarningColor);
-		punchTell_->SetCastShadow(false);
 	}
 
 	//立っているか仰向けに寝ているかで体の行列を確定する
@@ -100,7 +80,6 @@ namespace App
 		ParamEditor::EndGroup();
 
 		ParamEditor::BeginGroup("中央へ跳んで槍");
-		ParamEditor::RegisterColor("光らせるマスの色", &hintColor_);
 		ParamEditor::RegisterValue("槍の大きさ", &spearSize_, 0.01f, 0.01f, 5.0f);
 		ParamEditor::RegisterColor("槍の色", &spearColor_);
 		ParamEditor::RegisterColor("撃つ前の点滅の色", &spearBlinkColor_);
@@ -118,20 +97,6 @@ namespace App
 	//中央の光るマスと槍の行列を確定する
 	void BossView::UpdateCenterJump(const Boss& boss) {
 		const CenterJump& centerJump = boss.GetCenterJump();
-		const Vector2& tileSize = centerJump.GetTileSize();
-
-		//光らせるマス
-		const std::vector<Vector3>& hints = centerJump.GetHintCenters();
-		hintTellCount_ = static_cast<int32_t>(hints.size());
-		EnsureTells(hintTells_, hints.size(), hintColor_);
-		for (size_t i = 0; i < hints.size(); ++i) {
-			Model& tell = *hintTells_[i];
-			tell.SetColor(hintColor_);
-			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
-			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
-			tell.SetTranslate(hints[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
-			tell.TransferMatrix();
-		}
 
 		//槍。向きに合わせて縦と横に回す
 		const std::vector<LockOnSpears::Spear>& spears = centerJump.GetSpears().GetSpears();
@@ -217,31 +182,7 @@ namespace App
 	//ボスの位置と向きと攻撃に合わせて行列を確定する
 	void BossView::Update(const Boss& boss)
 	{
-		//Y軸だけ回すボスの向き
-		const Vector3 rotate = { 0.0f, boss.GetYawDeg(), 0.0f };
-
 		UpdateBody(boss);
-
-		//拳
-		fist_->SetScale(CubeScale(kFistSize));
-		fist_->SetRotate(rotate);
-		fist_->SetTranslate(boss.ToWorld(boss.GetFistLocal()));
-		fist_->TransferMatrix();
-
-		//近接攻撃の予告
-		const float meleeSize = boss.GetMeleeTellSize();
-		meleeTell_->SetScale(CubeScale({ meleeSize, kMeleeTellHeight, meleeSize }));
-		meleeTell_->SetRotate(rotate);
-		meleeTell_->SetTranslate(boss.ToWorld({ 0.0f, kMeleeTellY, 0.0f }));
-		meleeTell_->TransferMatrix();
-
-		//パンチの予告
-		const float punchRange = boss.GetPunchTellRange();
-		punchTell_->SetScale(CubeScale({ boss.GetPunchTellWidth(), kPunchTellHeight, punchRange }));
-		punchTell_->SetRotate(rotate);
-		punchTell_->SetTranslate(boss.ToWorld({ 0.0f, kPunchTellY, punchRange * 0.5f }));
-		punchTell_->TransferMatrix();
-
 
 		//突進のルートと地面パンチの十字とスタンプの9マスとミサイルの行に警告の板を置く
 		const Rush& rush = boss.GetRush();
@@ -335,22 +276,10 @@ namespace App
 			return;
 		}
 		body_->Draw();
-		if (boss.IsPunching())
-		{
-			fist_->Draw();
-		}
 		//透けている間は床の予告を出さない
 		if (fade_ < 1.0f)
 		{
 			return;
-		}
-		if (boss.IsMeleeTellVisible())
-		{
-			meleeTell_->Draw();
-		}
-		if (boss.IsPunchTellVisible())
-		{
-			punchTell_->Draw();
 		}
 		//突進の警告
 		for (int32_t i = 0; i < rushTellCount_; ++i) {
@@ -364,9 +293,6 @@ namespace App
 			missiles_[static_cast<size_t>(i)]->Draw();
 		}
 		//中央で光らせるマスと槍
-		for (int32_t i = 0; i < hintTellCount_; ++i) {
-			hintTells_[static_cast<size_t>(i)]->Draw();
-		}
 		for (int32_t i = 0; i < spearCount_; ++i) {
 			spears_[static_cast<size_t>(i)]->Draw();
 		}
@@ -398,16 +324,5 @@ namespace App
 			body_->SetBlendMode(blend, static_cast<int32_t>(i));
 		}
 		body_->SetCastShadow(isOpaque);
-
-		Vector4 fistColor = GameConfig::kBossFistColor;
-		fistColor.w *= fade_;
-		fist_->SetColor(fistColor);
-		BlendMode fistBlend = BlendMode::None;
-		if (!isOpaque)
-		{
-			fistBlend = BlendMode::Normal;
-		}
-		fist_->SetBlendMode(fistBlend);
-		fist_->SetCastShadow(isOpaque);
 	}
 }

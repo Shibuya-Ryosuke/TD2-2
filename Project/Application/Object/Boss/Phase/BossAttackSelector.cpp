@@ -1,4 +1,4 @@
-#include "BossMoveSelector.h"
+#include "BossAttackSelector.h"
 #include "BossPhaseTable.h"
 #include <cmath>
 
@@ -6,24 +6,24 @@ using namespace RyoEngine;
 
 namespace App {
 	//考える間隔の時間を進める
-	void BossMoveSelector::Update(float deltaTime) {
+	void BossAttackSelector::Update(float deltaTime) {
 		if (thinkTimer_ > 0.0f) {
 			thinkTimer_ -= deltaTime;
 		}
 	}
 
 	//考える間隔が終わって、技を選んでよいか
-	bool BossMoveSelector::CanThink() const {
+	bool BossAttackSelector::CanThink() const {
 		return thinkTimer_ <= 0.0f;
 	}
 
 	//考える間隔を最初に戻す
-	void BossMoveSelector::Reset() {
+	void BossAttackSelector::Reset() {
 		thinkTimer_ = 0.0f;
 	}
 
 	//使える技の中から選ばれやすさで1つ選ぶ
-	bool BossMoveSelector::Choose(const BossPhaseData& phase, const Vector3& bossPos, const Vector3& playerPos,
+	bool BossAttackSelector::Choose(const BossPhaseData& phase, const Vector3& bossPos, const Vector3& playerPos,
 		const BossTuning& tuning, float tileSize, BossMoveEntry& result) {
 		// ボスとプレイヤーの横の距離
 		const float dx = playerPos.x - bossPos.x;
@@ -36,7 +36,7 @@ namespace App {
 		std::vector<BossMoveEntry> candidates;
 		float totalWeight = 0.0f;
 		for (const BossMoveEntry& move : phase.moves) {
-			if (!IsUsable(move, distance, distanceInTiles, tuning)) {
+			if (!IsUsable(move, distanceInTiles, tuning)) {
 				continue;
 			}
 			candidates.push_back(move);
@@ -67,7 +67,7 @@ namespace App {
 	}
 
 	//今その技を出せるか
-	bool BossMoveSelector::IsUsable(const BossMoveEntry& move, float distance, float distanceInTiles, const BossTuning& tuning) const {
+	bool BossAttackSelector::IsUsable(const BossMoveEntry& move, float distanceInTiles, const BossTuning& tuning) const {
 		// 選ばれやすさが0以下なら選ばない
 		if (move.weight <= 0.0f) {
 			return false;
@@ -77,11 +77,6 @@ namespace App {
 		if (move.isCombo) {
 			const BossCombo* combo = BossPhaseTable::FindCombo(move.comboName);
 			return combo != nullptr && !combo->steps.empty();
-		}
-
-		// 近接攻撃は届く距離のときだけ
-		if (move.attack == BossAttackType::Melee) {
-			return distance <= tuning.meleeRange;
 		}
 
 		// 地面パンチはプレイヤーが近くに来たときだけ

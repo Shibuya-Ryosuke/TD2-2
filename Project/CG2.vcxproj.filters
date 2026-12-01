@@ -190,6 +190,9 @@
     <Filter Include="Application\Object\Boss\Phase">
       <UniqueIdentifier>{d091ded9-2a76-4496-8dce-6adb9e876951}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\Support">
+      <UniqueIdentifier>{f365859c-2c55-42f3-b92d-1339dbe22578}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -382,9 +385,6 @@
     <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Object\Boss\Phase\BossMoveSelector.cpp">
-      <Filter>Application\Object\Boss\Phase</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Object\Boss\Attack\CenterJump.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClCompile>
@@ -393,6 +393,15 @@
     </ClCompile>
     <ClCompile Include="Application\Object\Boss\Attack\Spike.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Support\AtoIchiMasu.cpp">
+      <Filter>Application\Support</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Support\AtoIchiMasuView.cpp">
+      <Filter>Application\Support</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Object\Boss\Phase\BossAttackSelector.cpp">
+      <Filter>Application\Object\Boss\Phase</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -627,9 +636,6 @@
     <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h">
       <Filter>Application\Object\Boss\Phase</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Object\Boss\Phase\BossMoveSelector.h">
-      <Filter>Application\Object\Boss\Phase</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Object\Boss\Attack\CenterJump.h">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClInclude>
@@ -638,6 +644,15 @@
     </ClInclude>
     <ClInclude Include="Application\Object\Boss\Attack\Spike.h">
       <Filter>Application\Object\Boss\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Support\AtoIchiMasu.h">
+      <Filter>Application\Support</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Support\AtoIchiMasuView.h">
+      <Filter>Application\Support</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\Boss\Phase\BossAttackSelector.h">
+      <Filter>Application\Object\Boss\Phase</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -771,9 +786,6 @@
     <ClInclude Include="Application\Config\GameConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
-    <ClCompile Include="Application\Object\Boss\BossAttack.cpp">
-      <Filter>Application\Object\Boss</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Object\Boss\BossPlanner.cpp">
       <Filter>Application\Object\Boss</Filter>
     </ClCompile>

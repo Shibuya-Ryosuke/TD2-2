@@ -1,41 +1,25 @@
 #pragma once
-#include <array>
 #include <cstdint>
 #include "../../Config/GameConfig.h"
 
 namespace App
 {
-	//層ごとのボスの強さ
+	//今の形態のボスの強さ。Boss::ApplyPhaseTuningで形態の値を入れて使う
 	struct BossTuning
 	{
 		//移動
 		float moveSpeed = 1.5f;
-
-		//足元の範囲への近接攻撃
-		float meleeRange = 2.0f; //届く距離
-		float meleeInterval = 2.0f; //今は使っていない間隔
-		float meleeWindup = 0.55f; //予告してから当たるまでの秒数
-		float meleeHeight = 2.0f; //上下にどこまで届くか
+		float approachRange = 2.0f; //プレイヤーにどこまで近づいたら止まるか
 
 		int32_t damage = 1; //当たったときに減るハート
+		float hitHeight = 2.0f; //攻撃が上下にどこまで届くか
 
 		//いつも1マスずつ跳び、canJumpなら穴を1つ飛び越えて崩れる床から逃げる
 		bool canJump = true;
 		float jumpHeight = 1.25f; //跳ぶ高さで、0にすると上下に動かず歩く
 		float jumpDuration = 0.7f; //崩れる床から逃げるときに跳ぶ秒数
+		float gapJumpDuration = 0.0f; //1マス飛び越えの秒数。0なら移動の速さで決まる
 		float landingSafetyMargin = 0.0f; //着地してから崩れるまでに欲しい余裕の秒数
-
-		//パンチ
-		bool punch = false;
-		float punchRange = 4.0f; //前にどこまで届くか
-		float punchWidth = 2.5f; //横の幅
-		float punchWindup = 0.475f; //予告の秒数
-		float punchStrikeDuration = 0.16f; //拳が伸びる秒数
-		float punchRecovery = 0.65f; //拳が戻る秒数
-		float punchInterval = 5.0f; //今は使っていない間隔
-		float punchPushSpeed = 14.0f; //はじかれる速さ
-		float punchPushDuration = 0.55f; //はじかれている秒数
-		float punchLiftSpeed = 4.0f; //上へ浮く速さ
 
 		//突進
 		float rushWindup = 2.0f;        //ためて警告を出す秒数
@@ -56,6 +40,8 @@ namespace App
 		float groundPunchBounceDamping = 7.0f;  //揺れが収まる速さ
 		int32_t groundPunchKnockbackCells = 2;  //吹っ飛ばすマスの数
 		float groundPunchUseRange = 2.0f;       //プレイヤーが何マス以内に来たら撃つか
+		float groundPunchKnockbackDuration = 0.55f; //吹っ飛ばされている秒数
+		float groundPunchKnockbackLiftSpeed = 4.0f; //吹っ飛ばされるときに上へ浮く速さ
 
 		//スタンプ
 		float stampAnnouncement = 0.0f;  //予告の秒数
@@ -85,6 +71,7 @@ namespace App
 		float spearReflectWindow = 0.8f;      //床を崩してから跳ね返せる秒数
 		int32_t spearReflectDamage = 20;      //跳ね返した槍のボスへのダメージ
 		float centerJumpRecovery = 0.0f;      //槍が全部終わってからの硬直の秒数
+		bool centerJumpAvoidIsolated = true;  //着地した瞬間に切り離されるマスには跳ばない
 
 		//突起
 		float spikeWarning = 2.0f;       //予告の秒数
@@ -98,85 +85,4 @@ namespace App
 		float spikeWidth = 0.6f;         //1マスに対する太さ
 		float spikeRecovery = 0.0f;      //全部沈んでからの硬直の秒数
 	};
-
-	//何層目のボスの強さを長さの倍率をかける前の数字で作る
-	inline BossTuning MakeBossTuning(int32_t layerIndex)
-	{
-		BossTuning tuning{};
-		int32_t index = layerIndex % 5;
-		if (index < 0)
-		{
-			index = 0;
-		}
-
-		//1層目は近接攻撃だけ
-		if (index == 0)
-		{
-			tuning.moveSpeed = 1.5f;
-			return tuning;
-		}
-		//2層目は少し速い
-		if (index == 1)
-		{
-			tuning.moveSpeed = 1.625f;
-			return tuning;
-		}
-		//3層目はもう少し速い
-		if (index == 2)
-		{
-			tuning.moveSpeed = 1.75f;
-			return tuning;
-		}
-		//4層目はパンチが出る
-		if (index == 3)
-		{
-			tuning.moveSpeed = 1.875f;
-			tuning.meleeInterval = 1.6f;
-			tuning.punch = true;
-			return tuning;
-		}
-
-		//5層目はいちばん速い
-		tuning.moveSpeed = 2.0f;
-		tuning.meleeInterval = 1.35f;
-		tuning.meleeWindup = 0.45f;
-		tuning.punch = true;
-		return tuning;
-	}
-
-	//層ごとの強さの数。6層目からは1層目に戻る
-	inline constexpr int32_t kBossTuningLayerCount = 5;
-
-	//ParamEditorで変えられるように、層ごとの強さをしまっておく表
-	//最初はMakeBossTuningの値で埋める
-	inline std::array<BossTuning, kBossTuningLayerCount>& GetBossTuningTable() {
-		static std::array<BossTuning, kBossTuningLayerCount> table = [] {
-			std::array<BossTuning, kBossTuningLayerCount> result{};
-			for (int32_t i = 0; i < kBossTuningLayerCount; ++i) {
-				result[static_cast<size_t>(i)] = MakeBossTuning(i);
-			}
-			return result;
-		}();
-		return table;
-	}
-
-	//床の大きさに合わせて速さと届く距離を長さの倍率で大きくした何層目のボスの強さ
-	inline BossTuning GetBossTuning(int32_t layerIndex)
-	{
-		//表から読むので、ParamEditorで変えた値がそのまま使われる
-		int32_t index = layerIndex % kBossTuningLayerCount;
-		if (index < 0)
-		{
-			index = 0;
-		}
-		BossTuning tuning = GetBossTuningTable()[static_cast<size_t>(index)];
-		const float scale = GameConfig::kWorldScale;
-		tuning.moveSpeed *= scale;
-		tuning.meleeRange *= scale;
-		tuning.jumpHeight *= scale;
-		tuning.punchRange *= scale;
-		tuning.punchWidth *= scale;
-		tuning.punchPushSpeed *= scale;
-		return tuning;
-	}
 }

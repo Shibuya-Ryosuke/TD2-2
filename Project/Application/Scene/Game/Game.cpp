@@ -45,6 +45,7 @@ namespace App
 		direction_.Initialize(); //UpdateVisualsより先に画面の演出を用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
+		atoIchiMasuView_.Initialize(); //アトイチマスの光る板の調整をParamEditorに出す
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
 
@@ -202,7 +203,10 @@ namespace App
 				BeginBossDrop();
 				return;
 			}
-			HandleBattleEvent(battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime));
+			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime);
+			//ボスを動かしたあとの状況で、アトイチマスを決め直す
+			atoIchiMasu_.Update(floor, *boss_);
+			HandleBattleEvent(event);
 			return;
 		}
 		if (phase_ == GamePhase::Escape)
@@ -252,6 +256,8 @@ namespace App
 		floors_.UpdateVisuals();
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
+		//アトイチマスは戦闘中だけ出す
+		atoIchiMasuView_.Update(floors_.GetCurrent(), atoIchiMasu_, phase_ == GamePhase::Battle);
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
@@ -264,6 +270,7 @@ namespace App
 		sky_.Draw();
 		clouds_.Draw();
 		floors_.Draw();
+		atoIchiMasuView_.Draw();
 		player_->Draw();
 		boss_->Draw();
 		bossFall_.Draw();
@@ -352,9 +359,9 @@ namespace App
 		clouds_.Update(*camera_, 0.0f);
 	}
 
-	//今の層のボスの強さに、今の形態の速さなどを入れたもの
+	//今の形態のボスの強さ。速さや攻撃の変数は全部形態から入れる
 	BossTuning Game::GetTuning() const {
-		BossTuning tuning = GetBossTuning(floors_.GetLayer());
+		BossTuning tuning{};
 		boss_->ApplyPhaseTuning(tuning);
 		return tuning;
 	}

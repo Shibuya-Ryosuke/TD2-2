@@ -15,10 +15,20 @@
 #include "Attack/Spike.h"
 #include "Phase/BossPhaseController.h"
 #include "Phase/BossComboRunner.h"
-#include "Phase/BossMoveSelector.h"
+#include "Phase/BossAttackSelector.h"
 
 namespace App
 {
+	//アトイチマスを出すかを決めるのに使う、今のボスの状況
+	enum class BossHintSituation {
+		None,         //アトイチマスを出す状況ではない
+		GapJump,      //1マス飛び越えのジャンプ中
+		StampLock,    //スタンプの直前予告と落下の間
+		RushWindup,   //突進の予備動作で止まっている
+		Spike,        //突起を出して止まっている
+		CenterSpears, //中央で槍を撃っている
+	};
+
 	//プレイヤーと同時に動き、BossPlannerで近づくか攻撃するか逃げるかを決めるボス
 	class Boss
 	{
@@ -56,10 +66,6 @@ namespace App
 		bool IsBusy() const;
 		//このフレームでジャンプから着地したか
 		bool LandedThisTick() const { return landedThisTick_; }
-		//このフレームでパンチが当たったか
-		bool PunchHitThisTick() const { return punchHitThisTick_; }
-		//パンチではじく向き
-		const RyoEngine::Vector3& GetPunchPushDirection() const { return punchPushDirection_; }
 
 		const RyoEngine::Vector3& GetPosition() const { return position_; }
 		void SetPosition(const RyoEngine::Vector3& position) { position_ = position; }
@@ -84,16 +90,6 @@ namespace App
 		//やられ演出などで体と拳をalphaの濃さに透かして、0なら描かない
 		void SetFade(float alpha) { view_.SetFade(alpha); }
 
-		//BossViewが読む見た目の値
-		const RyoEngine::Vector3& GetFistLocal() const { return fistLocal_; } //ボスのローカルの拳の位置
-		bool IsPunching() const { return punchPhase_ != PunchPhase::None; } //拳を引いてから戻るまでのパンチ中か
-		bool IsMeleeTellVisible() const { return isMeleeTellVisible_; } //近接攻撃の予告を出すか
-		float GetMeleeTellSize() const { return meleeTellSize_; } //近接攻撃の予告の大きさ
-		bool IsPunchTellVisible() const { return isPunchTellVisible_; } //パンチの予告を出すか
-		float GetPunchTellRange() const { return punchTellRange_; } //パンチの予告の長さ
-		float GetPunchTellWidth() const { return punchTellWidth_; } //パンチの予告の幅
-
-
 		// 警告表示で使う
 		const Rush& GetRush() const { return rush_; }
 		const GroundPunch& GetGroundPunch() const { return groundPunch_; }
@@ -109,7 +105,7 @@ namespace App
 		//第1形態のHP満タンに戻す
 		void ResetHealth() {
 			phaseController_.Reset();
-			moveSelector_.Reset();
+			attackSelector_.Reset();
 		}
 		//今の形態のHPを減らす。尽きたら次の形態へ進み、やりかけの攻撃はやめる
 		void Damage(int32_t amount);
@@ -129,15 +125,15 @@ namespace App
 		//コンボの途中か
 		bool IsComboActive() const { return comboRunner_.IsActive(); }
 
-	private:
-		enum class PunchPhase
-		{
-			None, //パンチしていない
-			Windup, //拳を後ろに引く予告
-			Strike, //拳が伸びる
-			Recovery, //拳が戻る
-		};
+		//アトイチマス
+		//今の状況
+		BossHintSituation GetHintSituation() const;
+		//着地する予定のマス。スタンプなら落ちるマス、ジャンプなら跳んでいく先
+		Cell GetHintLandingCell() const;
+		//今の状況が終わるまでの残り秒数。分からないときは-1。あとで間に合うかの判定に使う
+		float GetHintRemainingTime(const BossTuning& tuning) const;
 
+	private:
 		//やりかけの攻撃を全部やめる。位置やジャンプはそのまま
 		void CancelAttacks();
 		//スタンプを始めて、プレイヤーの方を向く
@@ -148,15 +144,9 @@ namespace App
 		bool TryStartPhaseMove(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning);
 		//コンボの攻撃を始める。skipRecoveryなら硬直を飛ばす
 		void StartComboAttack(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, BossAttackType type, bool skipRecovery);
-		//近接かパンチの攻撃を始める
-		bool StartAttack(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, BossActionKind kind);
-		int32_t AdvancePunch(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime); //パンチを進めて当たったらダメージを返す
-		void CancelPunch(); //パンチをやめて拳を戻す
 		void StartJump(const Floor& floor, const Cell& landing, float duration, bool isEvacuation = false); //landingのマスへduration秒で跳び始める
 		void AdvanceJump(const Floor& floor, const BossTuning& tuning, float deltaTime); //跳んでいる途中を進める
 		void LookAt(const RyoEngine::Vector3& direction); //その向きを向く
-		//1層分の強さをParamEditorに登録する
-		static void RegisterTuningParams(BossTuning& tuning);
 
 		//状態
 		RyoEngine::Vector3 position_{}; //足元の位置
@@ -166,17 +156,10 @@ namespace App
 		float flinch_ = 0.0f; //足場が当たってつぶれている割合
 		Cell cell_{}; //今いるマス
 		Cell next_{}; //次に向かうマス
-		int32_t nextPatternTurn_ = 0; //移動と攻撃を交互にするための数
 
 		//崩れそうな床から逃げる
 		bool isEvacuating_ = false; //逃げている途中か
 		Cell evacuationDestination_{}; //逃げ先のマス
-
-		//近接攻撃
-		bool isWindingUp_ = false; //予告中か
-		float windup_ = 0.0f; //当たるまでの残り時間
-		bool isMeleeTellVisible_ = false;
-		float meleeTellSize_ = 4.0f; //届く距離の2倍の予告の大きさ
 
 		//跳ぶ
 		bool isJumping_ = false;
@@ -184,18 +167,6 @@ namespace App
 		float jumpDuration_ = 0.0f;
 		RyoEngine::Vector3 jumpOrigin_{};
 		bool landedThisTick_ = false;
-
-		//パンチ
-		PunchPhase punchPhase_ = PunchPhase::None;
-		RyoEngine::Vector3 punchDirection_{};
-		float punchTimer_ = 0.0f;
-		bool isPunchResolved_ = false; //このパンチの当たり判定を済ませたか
-		bool punchHitThisTick_ = false;
-		RyoEngine::Vector3 punchPushDirection_{};
-		bool isPunchTellVisible_ = false;
-		float punchTellRange_ = 4.0f;
-		float punchTellWidth_ = 2.5f;
-		RyoEngine::Vector3 fistLocal_{}; //ボスのローカルの拳の今の位置
 
 		// 突進
 		Rush rush_{};
@@ -228,7 +199,7 @@ namespace App
 		BossComboRunner comboRunner_;
 
 		//今の形態の技から次の技を選ぶ
-		BossMoveSelector moveSelector_;
+		BossAttackSelector attackSelector_;
 
 		//見た目
 		BossView view_;

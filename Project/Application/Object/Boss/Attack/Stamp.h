@@ -20,6 +20,12 @@ namespace App {
 		bool IsLandedThisTick() const { return isLandedThisTick_; }
 		//空中にいるか。上昇から落下まで
 		bool IsAirborne() const { return phase_ == AttackPhase::Attack; }
+		//空中で落ちる場所を決めたあとか。直前予告と落下の間。アトイチマスで使う
+		bool IsLockedInAir() const { return phase_ == AttackPhase::Attack && (step_ == Step::Lock || step_ == Step::Fall); }
+		//落ちるマス
+		const Cell& GetTargetCell() const { return targetCell_; }
+		//着地するまでの残り秒数。直前予告と落下の間だけ分かり、ほかは-1
+		float GetRemainingLandingTime(const BossTuning& tuning) const;
 		//落ちる場所を決めたか。警告の色を変えるのに使う
 		bool IsLocked() const { return step_ == Step::Lock || step_ == Step::Fall || phase_ == AttackPhase::Recovery; }
 
