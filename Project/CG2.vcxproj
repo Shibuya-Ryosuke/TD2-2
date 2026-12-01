@@ -27,8 +27,6 @@
     <ClCompile Include="Application\Object\Boss\Phase\BossComboRunner.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseController.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseTable.cpp" />
-    <ClCompile Include="Application\Support\AtoIchiMasu.cpp" />
-    <ClCompile Include="Application\Support\AtoIchiMasuView.cpp" />
     <ClCompile Include="Application\UI\GameUi.cpp" />
     <ClCompile Include="Application\UI\PauseUi.cpp" />
     <ClCompile Include="Application\UI\UiSprite.cpp" />
@@ -106,8 +104,6 @@
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseController.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseData.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseTable.h" />
-    <ClInclude Include="Application\Support\AtoIchiMasu.h" />
-    <ClInclude Include="Application\Support\AtoIchiMasuView.h" />
     <ClInclude Include="Application\UI\GameUi.h" />
     <ClInclude Include="Application\UI\PauseUi.h" />
     <ClInclude Include="Application\UI\UiSprite.h" />
@@ -534,7 +530,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\GameDirection.cpp" />
     <ClCompile Include="Application\Direction\Floor\FloorCrumble.cpp" />
     <ClCompile Include="Application\Direction\Floor\FloorJiggle.cpp" />
-    <ClCompile Include="Application\Direction\Floor\FloorWear.cpp" />
     <ClCompile Include="Application\Direction\Floor\FloorShards.cpp" />
     <ClCompile Include="Application\Direction\Player\PlayerBounce.cpp" />
     <ClCompile Include="Application\Direction\Player\PlayerParticles.cpp" />
@@ -595,7 +590,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\BossFall\BossFallRig.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossFallShow.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossFallParticles.cpp" />
-    <ClCompile Include="Application\Direction\BossFall\TileLift.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerDive.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerEdgeHop.cpp" />
@@ -648,7 +642,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\GameDirection.h" />
     <ClInclude Include="Application\Direction\Floor\FloorCrumble.h" />
     <ClInclude Include="Application\Direction\Floor\FloorJiggle.h" />
-    <ClInclude Include="Application\Direction\Floor\FloorWear.h" />
     <ClInclude Include="Application\Direction\Floor\FloorShards.h" />
     <ClInclude Include="Application\Direction\Player\PlayerBounce.h" />
     <ClInclude Include="Application\Direction\Player\PlayerParticles.h" />
@@ -721,7 +714,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\BossFall\BossFallRig.h" />
     <ClInclude Include="Application\Direction\BossFall\BossFallShow.h" />
     <ClInclude Include="Application\Direction\BossFall\BossFallParticles.h" />
-    <ClInclude Include="Application\Direction\BossFall\TileLift.h" />
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h" />
     <ClInclude Include="Application\Scene\Game\PlayerDive.h" />
     <ClInclude Include="Application\Scene\Game\PlayerEdgeHop.h" />

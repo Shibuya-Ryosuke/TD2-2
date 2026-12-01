@@ -11,8 +11,6 @@ namespace App
 		RyoEngine::Vector2 look{}; //向き
 		bool hasLook = false; //向きの入力があるか
 		bool isBreak = false; //床を崩すボタンを押した瞬間か
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// bool isBomb = false;        //十字爆弾のボタンを押した瞬間か
 	};
 
 	//キーボードとコントローラーの入力をまとめる
@@ -30,10 +28,6 @@ namespace App
 
 		//床を崩すを押した瞬間か
 		static bool IsBreakTriggered();
-
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// //EかBボタンの十字爆弾を押した瞬間か
-		// static bool IsBombTriggered();
 
 		//ポーズを押した瞬間か
 		static bool IsPauseTriggered();

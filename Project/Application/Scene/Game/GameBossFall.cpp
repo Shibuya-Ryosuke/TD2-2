@@ -18,12 +18,6 @@ namespace App
 	{
 		const BossFallFlow::Result result = bossFall_.Update(deltaTime, floors_, *player_, *boss_, *camera_, direction_);
 		DamageBoss(result.bossDamage);
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// //ボスが落ち始めたら置いてあるアイテムを消して持っているものは持ち越す
-		// if (result.isDropStarted)
-		// {
-			// items_.ClearFieldItem();
-		// }
 		phase_ = bossFall_.GetPhase();
 		if (result.isArrived)
 		{
@@ -75,8 +69,6 @@ namespace App
 	{
 		//ボスを止める
 		boss_->Stop();
-		//[アイテム] 置いてあるアイテムを消して持っているものは持ち越すのでコメントアウト
-		// items_.ClearFieldItem();
 		//壊した数で決まった怒りの倍率で落下ダメージが変わる
 		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate());
 		phase_ = bossFall_.GetPhase();
@@ -85,8 +77,6 @@ namespace App
 	//ボスが下の層に着いたらハートを少し回復して、ボスを置き直してプレイヤーが尻もちをつく所を決める
 	void Game::OnArrivedBelow()
 	{
-		//[アイテム] 新しい層でアイテムがまた出るようにするのでコメントアウト
-		// items_.ResetForNewLayer();
 		health_.Heal(PlayerConfig::kDescentHeal);
 		health_.ClearInvincible();
 		const Floor& floor = floors_.GetCurrent();

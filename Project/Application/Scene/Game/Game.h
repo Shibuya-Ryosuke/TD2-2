@@ -9,8 +9,6 @@
 #include "ClearPose.h"
 #include "DefeatSequence.h"
 #include "PauseMenu.h"
-//[アイテム] アイテムは一旦使わないのでコメントアウト
-// #include "../../Object/Item/ItemManager.h"
 #include "PlayerAction.h"
 #include "PlayerFallFlow.h"
 #include "BossWake.h"
@@ -99,8 +97,6 @@ namespace App
 		SkyDome sky_; //背景の天球
 		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// ItemManager items_;                //アイテム
 		PlayerHealth health_; //プレイヤーのHPと無敵
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ

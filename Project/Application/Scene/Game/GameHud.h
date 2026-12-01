@@ -22,9 +22,6 @@ namespace App
 		bool isPaused = false;
 		float stuckTimer = 0.0f; //詰んだプレイヤーの島が落ちるまで
 		int32_t fallDamage = 0; //怒りの倍率をかけた今回の落下ダメージ
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// bool hasBomb = false;        //十字爆弾を持っているか
-		// bool hasJumpBoost = false;   //2マス乗り越えを持っているか
 	};
 
 	//Debugのときだけ出るゲームシーンのデバッグ表示

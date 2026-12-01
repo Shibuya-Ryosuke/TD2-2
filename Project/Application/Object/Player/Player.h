@@ -92,11 +92,6 @@ namespace App
 		//無敵の間の点滅で描くか
 		void SetVisible(bool isVisible) { isVisible_ = isVisible; }
 
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		//ジャンプ強化中は穴を2マスまで飛び越える
-		// void SetJumpBoost(bool hasJumpBoost) { hasJumpBoost_ = hasJumpBoost; }
-		// bool HasJumpBoost() const { return hasJumpBoost_; }
-
 	private:
 		//見た目
 		std::unique_ptr<RyoEngine::Model> body_{}; //ボーンつきのプレイヤーのモデル
@@ -136,7 +131,5 @@ namespace App
 		bool IsBlocked(const Cell& cell) const;
 		bool canLeaveFloor_ = false; //穴と床の外へも跳べるか
 		int32_t jumpCount_ = 0; //跳び始めた回数
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// bool hasJumpBoost_ = false;              //2マス乗り越えを持っているか
 	};
 }

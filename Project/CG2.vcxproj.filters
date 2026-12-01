@@ -196,9 +196,6 @@
     <Filter Include="Application\Object\Boss\Phase">
       <UniqueIdentifier>{d091ded9-2a76-4496-8dce-6adb9e876951}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Application\Support">
-      <UniqueIdentifier>{f365859c-2c55-42f3-b92d-1339dbe22578}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Application\UI">
       <UniqueIdentifier>{070b4901-f4fb-493c-a2e0-fe762d428ef3}</UniqueIdentifier>
     </Filter>
@@ -402,12 +399,6 @@
     </ClCompile>
     <ClCompile Include="Application\Object\Boss\Attack\Spike.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Support\AtoIchiMasu.cpp">
-      <Filter>Application\Support</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Support\AtoIchiMasuView.cpp">
-      <Filter>Application\Support</Filter>
     </ClCompile>
     <ClCompile Include="Application\Object\Boss\Phase\BossAttackSelector.cpp">
       <Filter>Application\Object\Boss\Phase</Filter>
@@ -666,12 +657,6 @@
     <ClInclude Include="Application\Object\Boss\Attack\Spike.h">
       <Filter>Application\Object\Boss\Attack</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Support\AtoIchiMasu.h">
-      <Filter>Application\Support</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Support\AtoIchiMasuView.h">
-      <Filter>Application\Support</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Object\Boss\Phase\BossAttackSelector.h">
       <Filter>Application\Object\Boss\Phase</Filter>
     </ClInclude>
@@ -889,12 +874,6 @@
       <Filter>Application\Direction\Floor</Filter>
     </ClCompile>
     <ClInclude Include="Application\Direction\Floor\FloorJiggle.h">
-      <Filter>Application\Direction\Floor</Filter>
-    </ClInclude>
-    <ClCompile Include="Application\Direction\Floor\FloorWear.cpp">
-      <Filter>Application\Direction\Floor</Filter>
-    </ClCompile>
-    <ClInclude Include="Application\Direction\Floor\FloorWear.h">
       <Filter>Application\Direction\Floor</Filter>
     </ClInclude>
     <ClCompile Include="Application\Direction\Floor\FloorShards.cpp">
@@ -1278,9 +1257,6 @@
     <ClCompile Include="Application\Direction\BossFall\BossFallParticles.cpp">
       <Filter>Application\Direction\BossFall</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Direction\BossFall\TileLift.cpp">
-      <Filter>Application\Direction\BossFall</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1318,9 +1294,6 @@
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossFall\BossFallParticles.h">
-      <Filter>Application\Direction\BossFall</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Direction\BossFall\TileLift.h">
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h">

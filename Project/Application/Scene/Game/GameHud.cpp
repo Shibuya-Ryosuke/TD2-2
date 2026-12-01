@@ -28,9 +28,6 @@ namespace App
 		info.isPaused = isPaused;
 		info.stuckTimer = stuckTimer;
 		info.fallDamage = bossFall.GetFallDamage();
-		//[アイテム] 持っているアイテムはGameから入れていたのでコメントアウト
-		// info.hasBomb = items_.HasBomb();
-		// info.hasJumpBoost = player_->HasJumpBoost();
 		return info;
 	}
 
@@ -41,20 +38,6 @@ namespace App
 		PrintText("HP {}/{}   LAYER {}   BOSS HP {}/{}   FORM {}/{}", { 20.0f, 20.0f },
 			info.hearts, GameConfig::kMaxHearts, info.layer + 1, info.bossHealth, info.bossMaxHealth,
 			info.bossPhase + 1, info.bossPhaseCount);
-
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// //持っているアイテム
-		// const char* bombText = "-";
-		// if (info.hasBomb)
-		// {
-			// bombText = "BOMB (E / B)";
-		// }
-		// const char* jumpText = "-";
-		// if (info.hasJumpBoost)
-		// {
-			// jumpText = "JUMP+";
-		// }
-		// PrintText("ITEM  {}   {}", { 20.0f, 50.0f }, bombText, jumpText);
 
 		//ポーズ中はポーズメニューが出るのでお知らせは出さない
 		if (!info.isPaused)
