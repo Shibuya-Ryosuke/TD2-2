@@ -204,14 +204,13 @@ namespace App
 				BeginBossDrop();
 				return;
 			}
-			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, deltaTime);
+			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime);
 			//ボスの島を調べたあとで、ボスのいない小さい島を崩す
 			if (isFloorChanged && (event == BossBattle::Event::None || event == BossBattle::Event::BossIsolated))
 			{
 				IslandCollapse::Schedule(floor);
 			}
 			HandleBattleEvent(event);
-			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime);
 			//ボスを動かしたあとの状況で、アトイチマスを決め直す
 			atoIchiMasu_.Update(floor, *boss_);
 			HandleBattleEvent(event);
