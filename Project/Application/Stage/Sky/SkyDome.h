@@ -6,7 +6,7 @@ namespace App
 {
 	class StageCamera;
 
-	//カメラについてきて画面の上がピンク、下が水色に見えるゲームシーンの背景の天球
+	//床と雲をつつんでカメラについてくるまんまるの天球で、画面の上がピンク、下が水色に見える背景
 	class SkyDome
 	{
 	public:
@@ -26,8 +26,8 @@ namespace App
 		void Draw();
 
 	private:
-		//カメラの向きと位置と画面の縦の半分の長さと縦横比に合わせて置き、雲を流す
-		void Place(const RyoEngine::Vector3& rotate, const RyoEngine::Vector3& position, float halfHeight, float aspectRatio, float deltaTime);
+		//半径radiusのまんまるの球をカメラの向きに合わせてcenterに置き、画面のはしに見える縦と横の角度と画面に入れる画像の割合でUVを合わせて雲を流す
+		void Place(const RyoEngine::Vector3& rotate, const RyoEngine::Vector3& center, float radius, float angleV, float angleU, float aspectRatio, float fill, float deltaTime);
 
 		std::unique_ptr<RyoEngine::Model> model_{}; //天球のモデル
 		float scroll_ = 0.0f; //横に流れた量

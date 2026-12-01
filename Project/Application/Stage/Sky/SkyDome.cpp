@@ -1,6 +1,7 @@
 #include "SkyDome.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/SkyConfig.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace RyoEngine;
@@ -27,38 +28,38 @@ namespace App
 		scroll_ = 0.0f;
 	}
 
-	//カメラの位置と向きに合わせて置き、雲をゆっくり横に流す
+	//正射影のカメラは、カメラの正面の先に中心を置いた大きい球で床と雲をつつみ、画面のはしに見える球の角度を求める
 	void SkyDome::Update(const StageCamera& camera, float deltaTime)
 	{
-		Place(camera.GetViewRotate(), camera.GetViewPosition(), camera.GetOrthoSize(), camera.GetAspectRatio(), deltaTime);
+		//正射影は奥行きで見た目が変わらないので、中心がカメラの正面の線の上にあれば画面に映る空は同じ
+		const float radius = SkyConfig::kSkyDomeGameRadius;
+		const Vector3 center = camera.GetViewPosition() + camera.GetViewForward() * SkyConfig::kSkyDomeGameCenter;
+		const float halfHeight = camera.GetOrthoSize();
+		const float halfWidth = halfHeight * camera.GetAspectRatio();
+		const float angleV = std::asin(std::min(halfHeight / radius, 1.0f));
+		const float angleU = std::asin(std::min(halfWidth / radius, 1.0f));
+		Place(camera.GetViewRotate(), center, radius, angleV, angleU, camera.GetAspectRatio(), SkyConfig::kSkyTextureFill, deltaTime);
 	}
 
-	//遠近法のカメラは天球の奥の深さで見える縦の半分の長さに合わせる
+	//遠近法のカメラは、まんまるの球のまん中から見るので、画面のはしに見える角度は画角そのまま
 	void SkyDome::UpdatePerspective(const Camera& camera)
 	{
-		const float halfHeight = SkyConfig::kSkyDomeDepth * std::tan(camera.GetFovY() * 0.5f);
-		Place(camera.GetRotate(), camera.GetTranslate(), halfHeight, camera.GetAspectRatio(), GetDeltaTime());
+		const float angleV = camera.GetFovY() * 0.5f;
+		const float angleU = std::atan(std::tan(angleV) * camera.GetAspectRatio());
+		Place(camera.GetRotate(), camera.GetTranslate(), SkyConfig::kSkyDomeDepth, angleV, angleU, camera.GetAspectRatio(), SkyConfig::kSkyPerspectiveFill, GetDeltaTime());
 	}
 
-	//カメラの向きと位置と画面の縦の半分の長さと縦横比に合わせて置き、雲を流す
-	void SkyDome::Place(const Vector3& rotate, const Vector3& position, float halfHeight, float aspectRatio, float deltaTime)
+	//まんまるの球をカメラの向きに合わせてcenterに置き、画面の縦に画像の上から下のfillの割合が入るようにUVを合わせて、雲を流す
+	void SkyDome::Place(const Vector3& rotate, const Vector3& center, float radius, float angleV, float angleU, float aspectRatio, float fill, float deltaTime)
 	{
 		//カメラと同じ向きにすると天球の上が画面の上、奥が画面の奥になる
 		model_->SetRotate({ rotate.x * kRadToDeg, rotate.y * kRadToDeg, rotate.z * kRadToDeg });
-		model_->SetTranslate(position);
+		model_->SetTranslate(center);
+		model_->SetScale({ radius, radius, radius });
 
-		//画面の四すみまで覆う楕円にして、縦にピンクから水色まで映す
-		const float halfWidth = halfHeight * aspectRatio;
-		const float span = SkyConfig::kSkyDomeSpan;
-		model_->SetScale({ halfWidth * span, halfHeight * span, SkyConfig::kSkyDomeDepth });
-
-		//画面に映るのは画像の横のこの割合と縦のこの2倍の割合だけ
-		const float visible = std::asin(1.0f / span) / kPi;
-
-		//縦は画像の上から下までが画面に入り、横は画面の縦横比に合わせて引き伸ばされないようにUVを広げる
-		const float fill = SkyConfig::kSkyTextureFill;
-		const float scaleV = fill / (visible * 2.0f);
-		const float scaleU = aspectRatio * fill / (kImageAspect * visible);
+		//画面の縦に見えるのは画像の縦のこの割合で、横は画面の縦横比に合わせて引き伸ばされないようにUVを広げる
+		const float scaleV = fill / (angleV * 2.0f / kPi);
+		const float scaleU = aspectRatio * fill * kPi / (kImageAspect * angleU);
 		model_->SetUVScale({ scaleU, scaleV });
 
 		//真ん中を画像の真ん中に合わせ、テクスチャを横にずらして雲を流す

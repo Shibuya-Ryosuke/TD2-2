@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <array>
 #include <cstdint>
 
 //床の大きさと崩れ方と色
@@ -25,8 +26,23 @@ namespace App::FloorConfig
 	inline constexpr float kShakeFrequency = 13.0f; //切り離された床が1秒に揺れる回数
 	inline constexpr float kIslandCollapseStagger = 0.06f; //ボスのいない小さい島を崩すとき、切れ目から1マス離れるごとに遅らせる秒数
 
-	//仮のモデルにかける色
-	inline constexpr RyoEngine::Vector4 kFloorColor = { 0.329f, 0.435f, 0.557f, 1.0f }; //ふつうの床
-	inline constexpr RyoEngine::Vector4 kIsolatedColor = { 0.925f, 0.349f, 0.459f, 1.0f }; //切り離された床
-	inline constexpr RyoEngine::Vector4 kBonusColor = { 0.05f, 0.74f, 0.91f, 1.0f }; //ヒビが入って飛ばすと1ダメージの穴のとなりの床
+	//カラフルな積み木の画像にかける色
+	inline constexpr RyoEngine::Vector4 kFloorColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //ふつうの床で、画像の色そのまま
+	inline constexpr RyoEngine::Vector4 kIsolatedColor = { 1.0f, 0.55f, 0.62f, 1.0f }; //切り離された床を赤っぽくする
+	inline constexpr RyoEngine::Vector4 kBonusColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //穴のとなりの床で、色は変えずにヒビだけで知らせる
+
+	//マスごとに選ぶ積み木の画像と、選ばれやすさ
+	struct TileTexture
+	{
+		const char* path; //画像
+		uint32_t weight; //選ばれやすさ
+	};
+	inline constexpr std::array<TileTexture, 7> kTileTextures = { {
+		{ "Model/Tsumiki/pink.png", 3 },
+		{ "Model/Tsumiki/purple.png", 3 },
+		{ "Model/Tsumiki/white.png", 3 },
+		{ "Model/Tsumiki/yellow.png", 2 },
+		{ "Model/Tsumiki/blue.png", 1 },
+		{ "Model/Tsumiki/rightgreen.png", 1 },
+		{ "Model/Tsumiki/red.png", 1 } } };
 }

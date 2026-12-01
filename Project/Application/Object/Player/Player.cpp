@@ -84,6 +84,14 @@ namespace App
 		hammer_.Hide();
 	}
 
+	//クリアの演出で、回らずにすぐyawDeg度の向きにする
+	void Player::SnapPoseYaw(float yawDeg)
+	{
+		isPosing_ = true;
+		poseYawDeg_ = yawDeg;
+		turnAround_.Reset(yawDeg);
+	}
+
 	//クリアのポーズを1回する
 	void Player::StartPose()
 	{
