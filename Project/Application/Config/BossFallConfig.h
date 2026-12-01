@@ -12,7 +12,7 @@ namespace App::BossFallConfig
 	inline constexpr float kWideReturnTime = 0.5f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
 	inline constexpr float kSettleTime = 0.2f; //跳んでいる途中だったプレイヤーが近くの足場へ着地しなおす秒数
 	inline constexpr float kSettleHop = 0.3f; //着地しなおすときの山の高さ
-	inline constexpr float kHopTotalTime = 0.6f; //穴のふちまでぴょんぴょん跳ぶ秒数で、遠くても近くても同じ
+	inline constexpr float kChaseHopTime = 0.3f; //ボスを追いかけて穴のふちまで1マスぴょこっと進む秒数
 	inline constexpr float kHopHeight = 0.9f; //ぴょんの山の高さ
 	inline constexpr int32_t kHopMaxCount = 6; //穴のふちまでのいちばん多い跳ぶ回数
 	inline constexpr float kCrouchTime = 0.25f; //穴のふちでぐっとためる秒数
@@ -20,8 +20,8 @@ namespace App::BossFallConfig
 	inline constexpr float kDiveHopTime = 0.3f; //えいっと穴の上まで飛ぶ秒数で、ためる間からここまででカメラがプレイヤーへ寄る
 	inline constexpr float kDiveHopHeight = 1.2f; //えいっと飛ぶ山の高さ
 	inline constexpr float kDiveFallTime = 0.85f; //穴の上から下の層までじたばた落ちる秒数
-	inline constexpr float kLandPause = 0.15f; //着地してからハンマーを振り始めるまでの秒数
-	inline constexpr float kHammerTimeout = 1.0f; //ハンマーを振り始めてから、当たった合図が来なくても先へ進む秒数
+	inline constexpr float kDiveFadeTime = 0.7f; //飛びこんでから上の層のタイルが透けて消えきるまでの秒数
+	inline constexpr float kLandPause = 0.45f; //きれいに着地したのを見せてからボスが起き上がり始めるまでの秒数
 	inline constexpr float kLiftTime = 0.5f; //ドンのあとカメラが引いて、上の足場がふわっと浮く秒数
 	inline constexpr float kBarrageWindow = 0.15f; //穴のとなりの足場とふつうの足場が、それぞれ全部飛び立ち終わるまでの秒数
 	inline constexpr float kBarrageFlight = 0.45f; //足場が1枚ボスまで飛ぶ秒数

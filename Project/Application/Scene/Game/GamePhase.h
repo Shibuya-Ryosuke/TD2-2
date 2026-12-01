@@ -7,10 +7,9 @@ namespace App
 	enum class GamePhase : int32_t
 	{
 		Battle, //戦闘中
-		Escape, //ボスの島が切り離されて揺れている
-		Descent, //ボスが落ちてプレイヤーも下の層へ
-		LandingImpact, //ボスが着地した直後の待ち
-		TileBarrage, //上の層の足場がボスへ飛んでいく
+		StuckShake, //壊しすぎて詰んだのでプレイヤーの島が揺れている
+		Descent, //ボスが落ちてカメラがボスを追う
+		LandingImpact, //プレイヤーがボスを追いかけて下の層へ飛びこみ、ボスが起き上がるまで
 		PlayerFall, //プレイヤーが穴に落ちて下の層へ
 		BossWake, //チュートリアルのあと寝ていたボスが起きる
 	};

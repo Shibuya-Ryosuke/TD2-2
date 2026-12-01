@@ -89,6 +89,8 @@ namespace App
 		//切り離し
 		//ボスの島がより大きい島から切り離されていたら切り離された床にしてtrue
 		bool TryIsolate(const Cell& bossCell);
+		//regionのマスを切り離された床にして、揺らして落とせるようにする
+		void IsolateRegion(const std::vector<Cell>& region);
 		//揺れ始めてからの時間で切り離された床を揺らす
 		void Shake(float elapsed, float amplitude, float frequency);
 		//見た目を残して切り離された床を穴にする

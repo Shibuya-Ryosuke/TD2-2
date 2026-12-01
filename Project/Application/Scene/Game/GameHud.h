@@ -20,9 +20,8 @@ namespace App
 		int32_t bossPhaseCount = 0; //形態の数
 		GamePhase phase = GamePhase::Battle;
 		bool isPaused = false;
-		float escapeTimer = 0.0f; //切り離された床が落ちるまで
-		int32_t barrageTiles = 0; //飛ばす足場の数
-		int32_t barrageDamage = 0; //足場のダメージ
+		float stuckTimer = 0.0f; //詰んだプレイヤーの島が落ちるまで
+		int32_t fallDamage = 0; //怒りの倍率をかけた今回の落下ダメージ
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// bool hasBomb = false;        //十字爆弾を持っているか
 		// bool hasJumpBoost = false;   //2マス乗り越えを持っているか
@@ -34,7 +33,7 @@ namespace App
 	public:
 		//ゲームシーンの状態から出すものを集める
 		static GameHudInfo MakeInfo(const PlayerHealth& health, const LayerFloors& floors, const Boss& boss,
-			GamePhase phase, bool isPaused, const BossFallFlow& bossFall);
+			GamePhase phase, bool isPaused, const BossFallFlow& bossFall, float stuckTimer);
 
 		static void Draw(const GameHudInfo& info);
 

@@ -25,6 +25,8 @@ namespace App
 		model_->SetCastShadow(false);
 		//カメラについてくるので画面外で省かない
 		model_->SetFrustumCulling(false);
+		//画面に映らない所で画像が縦にくり返して縞にならないように、上と下の色をのばす
+		model_->SetShader(ShaderManager::Load(SkyConfig::kSkyDomeShader));
 		scroll_ = 0.0f;
 	}
 

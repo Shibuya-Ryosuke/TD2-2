@@ -8,6 +8,7 @@ namespace App::SkyConfig
 {
 	//天球
 	inline constexpr const char* kSkyDomeModel = "Model/SkyDome/SkyDome.obj"; //内側から見る天球のモデル
+	inline constexpr const char* kSkyDomeShader = "SkyClamp"; //画像を縦にくり返さず上と下の色をのばす天球のシェーダー
 	inline constexpr float kSkyDomeGameRadius = 84.0f; //ゲームの正射影のカメラで、床と奥の雲までつつむ天球の半径
 	inline constexpr float kSkyDomeGameCenter = 15.5f; //ゲームの正射影のカメラで、カメラから天球の中心までの長さで、半径と足してカメラの遠い面100より手前
 	inline constexpr float kSkyDomeDepth = 60.0f; //遠近法のカメラで使う天球の半径で、カメラの遠い面より手前
@@ -96,8 +97,7 @@ namespace App::SkyConfig
 		{ 0.62f, -0.45f, 0.090f, 2, 1.6f, 2.4f },
 	} };
 
-	//タイトルとクリアで足元に並べる雲の島
-	inline constexpr const char* kRoadShader = "CloudRoad"; //タイトルの雲の道で、こけた所に穴をあけられる雲のシェーダー
+	//タイトルとゲームオーバーで足元に並べる雲の島
 	inline constexpr float kIslandCloudTop = 1.45f; //雲のモデルの原点からいちばん上の面までの高さ
 	inline constexpr float kIslandBobHeight = 0.03f; //雲の島の1つずつがふわふわ上下する幅
 	inline constexpr float kIslandBobSpeed = 0.8f; //雲の島のふわふわの1秒のラジアン

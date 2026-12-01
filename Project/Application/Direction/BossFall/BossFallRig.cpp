@@ -1,4 +1,5 @@
 #include "BossFallRig.h"
+#include "../../Config/AngerConfig.h"
 #include "../../Config/BossFallConfig.h"
 #include "../../Config/ClearConfig.h"
 #include "../../Object/ModelColor.h"
@@ -51,6 +52,7 @@ namespace App
 			ModelColor::Apply(*part, setups[i].model);
 			part->SetParent(&joints_[static_cast<size_t>(setups[i].joint)]);
 			part->SetTranslate({ -setups[i].pivot.x, -setups[i].pivot.y, -setups[i].pivot.z });
+			part->SetShader(ShaderManager::Load(AngerConfig::kBossShader));
 			parts_[i] = std::move(part);
 		}
 
@@ -105,6 +107,16 @@ namespace App
 		for (std::unique_ptr<Model>& part : parts_)
 		{
 			part->SetEmissive(BossFallConfig::kHitFlashColor, std::max(flash, 0.0f));
+		}
+	}
+
+	//怒りの強さをパーツに渡す
+	void BossFallRig::SetAnger(float level, float puff)
+	{
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			part->SetShaderParam(0, level);
+			part->SetShaderParam(1, puff);
 		}
 	}
 

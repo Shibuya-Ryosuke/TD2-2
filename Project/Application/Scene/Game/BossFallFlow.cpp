@@ -30,18 +30,11 @@ namespace App
 	//プレイヤーを動かせない場面か
 	bool BossFallFlow::IsLockedPhase(GamePhase phase)
 	{
-		if (phase == GamePhase::Descent || phase == GamePhase::LandingImpact || phase == GamePhase::TileBarrage)
+		if (phase == GamePhase::Descent || phase == GamePhase::LandingImpact)
 		{
 			return true;
 		}
 		return false;
-	}
-
-	//ボスの島が切り離されたら揺れ始める
-	void BossFallFlow::BeginEscape()
-	{
-		phase_ = GamePhase::Escape;
-		timer_ = FloorConfig::kEscapeDelay;
 	}
 
 	//段階を変えて、その段階の場面にする
@@ -53,13 +46,9 @@ namespace App
 		{
 			phase_ = GamePhase::Descent;
 		}
-		else if (stage == Stage::Hop || stage == Stage::Dive || stage == Stage::Hammer)
-		{
-			phase_ = GamePhase::LandingImpact;
-		}
 		else
 		{
-			phase_ = GamePhase::TileBarrage;
+			phase_ = GamePhase::LandingImpact;
 		}
 	}
 
@@ -86,12 +75,14 @@ namespace App
 	}
 
 	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる
-	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera)
+	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate)
 	{
+		fallDamage_ = static_cast<int32_t>(std::lround(static_cast<float>(BossConfig::kBossFallDamage) * damageRate));
 		floors.EnsureBelow();
 		const Floor& current = floors.GetCurrent();
 		const Floor& below = *floors.GetBelow();
 		upperHeight_ = current.GetHeight();
+		bossHole_ = current.GetCellAt(boss.GetPosition());
 		lowerHeight_ = below.GetHeight();
 		isAdvanced_ = false;
 
@@ -112,7 +103,6 @@ namespace App
 		boss.SetFade(0.0f);
 
 		camera_.Begin(camera);
-		isSwingStarted_ = false;
 		isPlayerZoomStarted_ = false;
 		playerZoomTimer_ = 0.0f;
 		hitStop_ = 0.0f;
@@ -126,12 +116,6 @@ namespace App
 	BossFallFlow::Result BossFallFlow::Update(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera, GameDirection& direction)
 	{
 		Result result{};
-		if (phase_ == GamePhase::Escape)
-		{
-			UpdateEscape(deltaTime, floors, player, boss, camera, result);
-			show_.Update(deltaTime);
-			return result;
-		}
 
 		//一瞬止めている間は何も進めない
 		if (hitStop_ > 0.0f)
@@ -169,17 +153,9 @@ namespace App
 		{
 			UpdateDive(deltaTime, floors, player, boss, camera, direction);
 		}
-		else if (stage_ == Stage::Hammer)
+		else if (stage_ == Stage::Land)
 		{
-			UpdateHammer(floors, player, camera, direction);
-		}
-		else if (stage_ == Stage::Lift)
-		{
-			UpdateLift(deltaTime, floors, camera);
-		}
-		else if (stage_ == Stage::Barrage)
-		{
-			UpdateBarrage(deltaTime, floors, camera, direction, result);
+			UpdateLand(floors, player, camera);
 		}
 		else
 		{
@@ -187,37 +163,6 @@ namespace App
 		}
 		show_.Update(deltaTime);
 		return result;
-	}
-
-	//揺れて時間が来たらボスごと落とす
-	void BossFallFlow::UpdateEscape(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, Result& result)
-	{
-		Floor& floor = floors.GetCurrent();
-		timer_ -= deltaTime;
-		if (timer_ > 0.0f)
-		{
-			//切り離された床が揺れる
-			floor.Shake(FloorConfig::kEscapeDelay - timer_, FloorConfig::kShakeDistance, FloorConfig::kShakeFrequency);
-			return;
-		}
-
-		//プレイヤーが切り離された床か穴の上にいたら一緒に落ちる
-		Cell playerCell = floor.GetCellAt(player.GetPosition());
-		if (player.IsJumping())
-		{
-			playerCell = player.GetJumpDestination();
-		}
-		if (!floor.IsSolid(playerCell) || floor.IsIsolated(playerCell) || player.GetPosition().y < floor.GetHeight())
-		{
-			result.isPlayerCaught = true;
-			return;
-		}
-
-		//切り離された床を穴にしてボスを落とす
-		floor.Release();
-		boss.Stop();
-		BeginDrop(floors, player, boss, camera);
-		result.isDropStarted = true;
 	}
 
 	//ボスへ寄りながら今の層のタイルを透かして、ボスは足元がなくなって「えっ」となる
@@ -268,8 +213,8 @@ namespace App
 			return;
 		}
 
-		//着いたら落下ダメージを入れて層を1つ進める
-		result.bossDamage += BossConfig::kBossFallDamage;
+		//着いたら怒りの倍率をかけた落下ダメージを入れて層を1つ進める
+		result.bossDamage += fallDamage_;
 		floors.AdvanceLayer();
 		isAdvanced_ = true;
 		result.isArrived = true;
@@ -307,14 +252,17 @@ namespace App
 		}
 		SetTopFade(floors, 1.0f);
 
-		//いちばん近い穴のふちまで跳んでから、その穴へ飛びこむ
+		//ボスが落ちた穴のふちまで追いかけてから、その穴へ飛びこみ、ふちがなければいちばん近い穴へ
 		Vector3 edge = settleTo_;
 		diveHole_ = settleTo_;
 		float tileSize = 1.0f;
 		const Floor* top = GetTopFloor(floors);
 		if (top != nullptr)
 		{
-			FindDiveEdge(*top, player.GetPosition(), edge, diveHole_);
+			if (!FindChaseEdge(*top, player.GetPosition(), bossHole_, edge, diveHole_))
+			{
+				FindDiveEdge(*top, player.GetPosition(), edge, diveHole_);
+			}
 			tileSize = top->GetTileSizeX();
 		}
 		hop_.Begin(player.GetPosition(), edge, tileSize, player);

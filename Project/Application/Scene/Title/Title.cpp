@@ -1,7 +1,7 @@
 #include "Title.h"
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
-#include "../Tutorial/Tutorial.h"
+#include "../Game/Game.h"
 #include "../../Config/TitleConfig.h"
 #include "../../Input/GameInput.h"
 #include <algorithm>
@@ -26,13 +26,12 @@ namespace App
 		}
 	}
 
-	//カメラと空と雲の島とお城とプレイヤーを用意する
+	//カメラと空と雲のフィールドとお城とプレイヤーを用意する
 	void Title::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameTitle, SoundConfig::kBgmVolume);
-		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget);
 		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget, false);
-		island_.Initialize(TitleConfig::kIsland, SkyConfig::kRoadShader);
+		island_.Initialize(TitleConfig::kIsland);
 		castle_.Initialize(TitleConfig::kCastle);
 		drop_.Initialize();
 		isTransitionStarted_ = false;
@@ -46,12 +45,11 @@ namespace App
 		stage_.Finalize();
 	}
 
-	//EnterかAで雲の道を歩き始めて、こけた所の雲の穴から落ちていくところで場面切り替えへ
+	//EnterかAでお城へ歩き始めて、雲のふちから落ちていくところでボス戦へ場面切り替え
 	void Title::Update()
 	{
 		const float deltaTime = GetDeltaTime();
 		drop_.Update(deltaTime);
-		island_.SetHole(drop_.GetHoleCenter(), drop_.GetHoleRadius());
 		island_.Update(deltaTime);
 		castle_.Update(deltaTime);
 		UpdateCamera();
@@ -76,11 +74,13 @@ namespace App
 		if (!isTransitionStarted_ && drop_.GetStartTime() >= TitleDrop::GetFallStartTime() + TitleConfig::kTransitionDelay)
 		{
 			isTransitionStarted_ = true;
-			transition_.Start(&Tutorial::EnterFromTitle);
+			//チュートリアルはいったんお休みなので、ボス戦の最初へ
+			Game::SetStartMode(Game::StartMode::Battle);
+			transition_.Start<Game>();
 		}
 	}
 
-	//待つのは引き、歩き始めたら雲の道の外の横から追い、落ち始めたら同じ横から少し遅れて下りて見下ろしていく
+	//待つのは引き、歩き始めたら横から追い、落ち始めたら雲のふちの外へ前に出ながら少し遅れて下りて見下ろしていく
 	void Title::UpdateCamera()
 	{
 		Vector3 eye = TitleConfig::kEye;
@@ -99,6 +99,7 @@ namespace App
 			Vector3 sideEye = ground + right * kSideDistance + up * kSideUp;
 			const Vector3 sideTarget = feet + forward * kSideLead + up * kSideLook;
 			sideEye.y += std::min(feet.y, 0.0f) * kFallFollowRatio;
+			sideEye += forward * (kFallAhead * Smooth(-feet.y / kFallAheadDepth));
 			const float side = Smooth(drop_.GetStartTime() / kSideBlendTime);
 			eye = Mix(eye, sideEye, side);
 			target = Mix(target, sideTarget, side);
@@ -106,7 +107,7 @@ namespace App
 		stage_.LookAt(eye, target);
 	}
 
-	//空とお城と雲の島とプレイヤーと文字を描く
+	//空とお城と雲のフィールドとプレイヤーと文字を描く
 	void Title::Draw()
 	{
 		stage_.Draw();

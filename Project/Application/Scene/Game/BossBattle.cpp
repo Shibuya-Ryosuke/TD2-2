@@ -5,7 +5,7 @@
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
 #include "../../Stage/Floor/Floor.h"
-#include "../../Stage/Grid/FloorPathFinder.h"
+#include "StuckCheck.h"
 
 using namespace RyoEngine;
 
@@ -30,18 +30,12 @@ namespace App
 
 	//戦闘中の1フレーム
 	BossBattle::Event BossBattle::Update(Floor& floor, Player& player, Boss& boss, PlayerHealth& health, const BossTuning& tuning,
-		bool isFloorChanged, const Cell& bossCell, float deltaTime)
+		bool isFloorChanged, float deltaTime)
 	{
-		//床が変わったらあとでたどり着けるか調べ直す
+		//床が変わったらあとで詰んだか調べ直す
 		if (isFloorChanged)
 		{
 			separationNeedsCheck_ = true;
-		}
-
-		//ボスのいる島を切り離した
-		if (isFloorChanged && !boss.IsJumping() && floor.TryIsolate(bossCell))
-		{
-			return Event::BossIsolated;
 		}
 
 		//床が減るほど速くなるボスをプレイヤーと同時に動かして、攻撃が当たったらダメージ
@@ -68,17 +62,13 @@ namespace App
 			player.ApplyKnockback(floor, push, distance / tuning.groundPunchKnockbackDuration, tuning.groundPunchKnockbackDuration, tuning.groundPunchKnockbackLiftSpeed, false);
 		}
 
-		//ボスの着地した所が穴か切り離された島なら落ちる
+		//ボスの着地した所が穴なら落ちる
 		if (boss.LandedThisTick())
 		{
 			const Cell landedCell = floor.GetCellAt(boss.GetPosition());
 			if (floor.IsHole(landedCell))
 			{
 				return Event::BossFell;
-			}
-			if (floor.TryIsolate(landedCell))
-			{
-				return Event::BossIsolated;
 			}
 		}
 
@@ -88,36 +78,39 @@ namespace App
 		{
 			return Event::PlayerDefeated;
 		}
-		if (IsSeparated(floor, player, boss, tuning))
+		if (IsStuck(floor, player, boss, tuning))
 		{
-			return Event::Separated;
+			return Event::Stuck;
 		}
 		return Event::None;
 	}
 
-	//おたがいにたどり着けなくなったか
-	bool BossBattle::IsSeparated(const Floor& floor, const Player& player, const Boss& boss, const BossTuning& tuning)
+	//床が変わったあと2人とも床に立って、崩れる予定のマスもなくなったら1回だけ調べる
+	bool BossBattle::IsStuck(const Floor& floor, const Player& player, const Boss& boss, const BossTuning& tuning)
 	{
-		if (!separationNeedsCheck_ || !player.IsGrounded() || boss.IsJumping())
+		if (!separationNeedsCheck_ || !player.IsGrounded() || player.IsJumping() || boss.IsJumping())
 		{
 			return false;
 		}
-
-		//2人とも床の上に立っているときだけ調べる
 		const Cell playerCell = floor.GetCellAt(player.GetPosition());
 		const Cell bossCell = floor.GetCellAt(boss.GetPosition());
-		if (!floor.IsSolid(playerCell) || !floor.IsSolid(bossCell))
+		if (!floor.IsSolid(playerCell) || !floor.IsSolid(bossCell) || StuckCheck::IsSettling(floor))
 		{
 			return false;
 		}
 		separationNeedsCheck_ = false;
 
-		//プレイヤーは穴を飛び越えられないので、ボスが穴を越えて来られるかで調べる
-		bool canCrossGaps = false;
-		if (tuning.canJump && tuning.moveSpeed > 0.0f)
+		//プレイヤーは穴を飛び越えられないので、ボスが動けて穴を越えられるかで調べる
+		bool canBossMove = false;
+		if (tuning.moveSpeed > 0.0f)
 		{
-			canCrossGaps = true;
+			canBossMove = true;
 		}
-		return !FloorPathFinder::CanReach(floor, bossCell, playerCell, canCrossGaps);
+		bool canBossJump = false;
+		if (tuning.canJump && canBossMove)
+		{
+			canBossJump = true;
+		}
+		return StuckCheck::Find(floor, playerCell, bossCell, canBossMove, canBossJump) != StuckCheck::Reason::None;
 	}
 }

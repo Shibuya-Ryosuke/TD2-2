@@ -22,6 +22,8 @@ namespace App
 		void Apply(const BossPose& pose, const RyoEngine::Vector3& feet, float yawDeg, float squash);
 		//当たった瞬間の白い光の強さを入れる
 		void SetFlash(float flash);
+		//怒りの強さlevelとプンプンpuffでパーツを赤くする
+		void SetAnger(float level, float puff);
 		void Draw(); //6つのパーツを描く
 
 	private:

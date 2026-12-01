@@ -1,6 +1,7 @@
 #include "BossView.h"
 #include "Boss.h"
 #include "../../Config/GameConfig.h"
+#include "../../Config/AngerConfig.h"
 #include "BossDetail.h"
 #include "../ModelColor.h"
 #include <algorithm>
@@ -337,5 +338,17 @@ namespace App
 			body_->SetBlendMode(blend, static_cast<int32_t>(i));
 		}
 		body_->SetCastShadow(isOpaque);
+	}
+
+	//はじめて呼ばれたときに体へ怒りのシェーダーを入れて、怒りの強さを渡す
+	void BossView::SetAnger(float level, float puff)
+	{
+		if (!isAngerShaderSet_)
+		{
+			body_->SetShader(ShaderManager::Load(AngerConfig::kBossShader));
+			isAngerShaderSet_ = true;
+		}
+		body_->SetShaderParam(0, level);
+		body_->SetShaderParam(1, puff);
 	}
 }

@@ -4,10 +4,13 @@
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
 #include "SpawnPlanner.h"
+#include "StuckCheck.h"
+#include "../../Config/FloorConfig.h"
+#include <vector>
 
 using namespace RyoEngine;
 
-//Gameのうちボスが切り離されて下の層へ落ちていく流れ
+//Gameのうちボスが下の層へ落ちていく流れと、詰んだプレイヤーの島が落ちる流れ
 namespace App
 {
 	//ボスを落とす流れを進める
@@ -15,13 +18,6 @@ namespace App
 	{
 		const BossFallFlow::Result result = bossFall_.Update(deltaTime, floors_, *player_, *boss_, *camera_, direction_);
 		DamageBoss(result.bossDamage);
-
-		//揺れ終わったとき切り離された床にいたらプレイヤーも落ちる
-		if (result.isPlayerCaught)
-		{
-			FailFall();
-			return;
-		}
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// //ボスが落ち始めたら置いてあるアイテムを消して持っているものは持ち越す
 		// if (result.isDropStarted)
@@ -39,12 +35,39 @@ namespace App
 		}
 	}
 
-	//ボスの島が切り離されたら揺れ始める
-	void Game::BeginEscape()
+	//詰んだらプレイヤーの島を切り離して揺らし始め、ボスも同じ島にいるならプレイヤーの足元だけにする
+	void Game::BeginStuckFall()
 	{
 		boss_->Stop();
-		bossFall_.BeginEscape();
-		phase_ = bossFall_.GetPhase();
+		Floor& floor = floors_.GetCurrent();
+		const Cell playerCell = GetPlayerCell();
+		std::vector<Cell> region;
+		StuckCheck::CollectRegion(floor, playerCell, false, region);
+		for (const Cell& cell : region)
+		{
+			if (cell == floor.GetCellAt(boss_->GetPosition()))
+			{
+				region = { playerCell };
+				break;
+			}
+		}
+		floor.IsolateRegion(region);
+		stuckTimer_ = FloorConfig::kEscapeDelay;
+		phase_ = GamePhase::StuckShake;
+	}
+
+	//島を揺らして、時間が来たら穴にしてプレイヤーごと落とす
+	void Game::UpdateStuckFall(float deltaTime)
+	{
+		Floor& floor = floors_.GetCurrent();
+		stuckTimer_ -= deltaTime;
+		if (stuckTimer_ > 0.0f)
+		{
+			floor.Shake(FloorConfig::kEscapeDelay - stuckTimer_, FloorConfig::kShakeDistance, FloorConfig::kShakeFrequency);
+			return;
+		}
+		floor.Release();
+		FailFall();
 	}
 
 	//ボスが下の層へ落ち始める
@@ -54,7 +77,8 @@ namespace App
 		boss_->Stop();
 		//[アイテム] 置いてあるアイテムを消して持っているものは持ち越すのでコメントアウト
 		// items_.ClearFieldItem();
-		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_);
+		//壊した数で決まった怒りの倍率で落下ダメージが変わる
+		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate());
 		phase_ = bossFall_.GetPhase();
 	}
 
@@ -73,7 +97,7 @@ namespace App
 		bossFall_.SetPlayerLanding(SpawnPlanner::FindPlayerPosition(floor, bossPosition));
 	}
 
-	//足場を飛ばし終わったらクリアか次の戦闘へ
+	//ボスが起き上がりきったらクリアか次の戦闘へ
 	void Game::FinishBossFall()
 	{
 		if (boss_->IsDefeated())

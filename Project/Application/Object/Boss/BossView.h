@@ -27,6 +27,8 @@ namespace App
 		void Draw(const Boss& boss);
 		//体と拳をalphaの濃さに透かして、0なら描かない
 		void SetFade(float alpha);
+		//怒りの強さlevelとプンプンpuffで体を赤くする
+		void SetAnger(float level, float puff);
 
 	private:
 		void UpdateBody(const Boss& boss); //立っているか仰向けに寝ているかで体の行列を確定する
@@ -35,6 +37,7 @@ namespace App
 		std::vector<RyoEngine::Vector4> bodyColors_{}; //透かす前の体のメッシュごとの色
 		std::vector<RyoEngine::BlendMode> bodyBlends_{}; //透かす前の体のメッシュごとの混ぜ方
 		float fade_ = 1.0f; //体と拳の濃さで、1で透けていない
+		bool isAngerShaderSet_ = false; //体に怒りのシェーダーを入れたか
 
 		std::vector<std::unique_ptr<RyoEngine::Model>> rushTells_{}; //突進のルートのマスに置く板
 		int32_t rushTellCount_ = 0; //今描く板の数

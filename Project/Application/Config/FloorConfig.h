@@ -16,15 +16,14 @@ namespace App::FloorConfig
 	inline constexpr float kCollapseDelay = 1.5f; //崩してから穴になるまでの秒数
 	inline constexpr float kShapePreviewBlend = 0.6f; //床に出す正面1マスの予告の色の濃さ
 	inline constexpr RyoEngine::Vector4 kBreakPreviewColor = { 0.2f, 0.9f, 0.95f, 1.0f }; //正面1マスの予告の水色
-	inline constexpr float kPreviewGlowMin = 0.8f; //予告のマスの光のいちばん弱いとき
-	inline constexpr float kPreviewGlowMax = 1.8f; //予告のマスの光のいちばん強いとき
+	inline constexpr float kPreviewGlowMin = 0.16f; //予告のマスの光のいちばん弱いとき
+	inline constexpr float kPreviewGlowMax = 0.36f; //予告のマスの光のいちばん強いとき
 	inline constexpr float kPreviewGlowSpeed = 1.5f; //予告のマスが1秒に明滅する回数
 
-	//切り離し
+	//詰んで切り離したプレイヤーの島
 	inline constexpr float kEscapeDelay = 2.0f; //切り離されてから落ちるまでの秒数
 	inline constexpr float kShakeDistance = 0.12f; //切り離された床の揺れ幅
 	inline constexpr float kShakeFrequency = 13.0f; //切り離された床が1秒に揺れる回数
-	inline constexpr float kIslandCollapseStagger = 0.06f; //ボスのいない小さい島を崩すとき、切れ目から1マス離れるごとに遅らせる秒数
 
 	//カラフルな積み木の画像にかける色
 	inline constexpr RyoEngine::Vector4 kFloorColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //ふつうの床で、画像の色そのまま

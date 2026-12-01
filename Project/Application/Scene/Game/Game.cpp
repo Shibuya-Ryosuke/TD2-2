@@ -14,7 +14,6 @@
 #include "../../Stage/Light/SunLight.h"
 #include "BossContact.h"
 #include "GameHud.h"
-#include "IslandCollapse.h"
 #include "SpawnPlanner.h"
 #include <algorithm>
 #include <imgui.h>
@@ -49,7 +48,8 @@ namespace App
 		direction_.Initialize(); //UpdateVisualsより先に画面の演出を用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
-		atoIchiMasuView_.Initialize(); //アトイチマスの光る板の調整をParamEditorに出す
+		steam_.Initialize(); //ボスの怒りの湯気を用意する
+		anger_.Reset();
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
 
@@ -163,7 +163,14 @@ namespace App
 			return;
 		}
 
-		//ボスが落ちて足場が飛んでいく間はプレイヤーは動かせない
+		//詰んで島が揺れている間はプレイヤーもボスも動かさない
+		if (phase_ == GamePhase::StuckShake)
+		{
+			UpdateStuckFall(deltaTime);
+			return;
+		}
+
+		//ボスが落ちてプレイヤーが追いかける間はプレイヤーは動かせない
 		if (BossFallFlow::IsLockedPhase(phase_))
 		{
 			UpdateBossFall(deltaTime);
@@ -191,6 +198,11 @@ namespace App
 			FailFall();
 			return;
 		}
+		//ハンマーで壊せたらボスが怒る
+		if (action_.WasBreakSucceeded())
+		{
+			anger_.AddBroken(1);
+		}
 		//床を崩したらボスに知らせる。崩した直後は槍を跳ね返せる
 		const Cell facing = player_->GetFacing();
 		boss_->SetPlayerSwing(action_.WasBreakSucceeded(), { static_cast<float>(facing.x), 0.0f, static_cast<float>(facing.z) });
@@ -209,50 +221,20 @@ namespace App
 				BeginBossDrop();
 				return;
 			}
-			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime);
-			//ボスの島を調べたあとで、ボスのいない小さい島を崩す
-			if (isFloorChanged && (event == BossBattle::Event::None || event == BossBattle::Event::BossIsolated))
-			{
-				IslandCollapse::Schedule(floor);
-			}
-			HandleBattleEvent(event);
-			//ボスを動かしたあとの状況で、アトイチマスを決め直す
-			atoIchiMasu_.Update(floor, *boss_);
-			HandleBattleEvent(event);
-			return;
-		}
-		if (phase_ == GamePhase::Escape)
-		{
-			//揺れている間に崩して小さい島ができても崩す
-			if (isFloorChanged)
-			{
-				IslandCollapse::Schedule(floor);
-			}
-			//揺れている間もプレイヤーは動けてボスに触れるとハートが減り、時間が来たらボスごと落ちる
-			BossContact::Check(*player_, *boss_, health_);
-			if (health_.IsDead())
-			{
-				Defeat();
-				return;
-			}
-			UpdateBossFall(deltaTime);
+			HandleBattleEvent(battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, scaledDeltaTime));
 		}
 	}
 
 	//戦闘中に起きたことに合わせて場面を変える
 	void Game::HandleBattleEvent(BossBattle::Event event)
 	{
-		if (event == BossBattle::Event::BossIsolated)
-		{
-			BeginEscape();
-		}
-		else if (event == BossBattle::Event::BossFell)
+		if (event == BossBattle::Event::BossFell)
 		{
 			BeginBossDrop();
 		}
-		else if (event == BossBattle::Event::Separated)
+		else if (event == BossBattle::Event::Stuck)
 		{
-			ResetFloor(true);
+			BeginStuckFall();
 		}
 		else if (event == BossBattle::Event::PlayerDefeated)
 		{
@@ -273,8 +255,11 @@ namespace App
 		floors_.UpdateVisuals();
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
-		//アトイチマスは戦闘中だけ出す
-		atoIchiMasuView_.Update(floors_.GetCurrent(), atoIchiMasu_, phase_ == GamePhase::Battle);
+		//怒りの赤さを近づけ、戦っている間だけ頭の上に湯気を出して、普段のボスにも落ちていくパーツのボスにも渡す
+		const bool isSteamVisible = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake;
+		steam_.Update(anger_.GetLevel(), anger_.ConsumeRise(), boss_->GetPosition(), isSteamVisible, GetDeltaTime());
+		boss_->SetAnger(steam_.GetLevel(), steam_.GetPuff());
+		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
@@ -287,9 +272,12 @@ namespace App
 		sky_.Draw();
 		clouds_.Draw();
 		floors_.Draw();
-		atoIchiMasuView_.Draw();
 		player_->Draw();
 		boss_->Draw();
+		if (!isGameOver_)
+		{
+			steam_.Draw();
+		}
 		bossFall_.Draw();
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Draw();
@@ -297,7 +285,7 @@ namespace App
 		transition_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
-			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_));
+			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
 			pauseMenu_.Draw();
 		}
 	}
@@ -391,10 +379,11 @@ namespace App
 		boss_->Damage(amount);
 	}
 
-	//すぐに戦闘を始める
+	//すぐに戦闘を始めて、新しい層なので怒りを0に戻す
 	void Game::StartBattle()
 	{
 		battle_.ClearSeparationCheck();
+		anger_.Reset();
 		phase_ = GamePhase::Battle;
 	}
 }

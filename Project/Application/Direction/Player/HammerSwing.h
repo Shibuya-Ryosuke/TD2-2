@@ -26,6 +26,8 @@ namespace App
 		void Update(bool isSwinging, float floorY, const PlayerArms& arms);
 		//出ている間だけ描く
 		void Draw();
+		//振り始めてからしゅっと消えるまで出ているか
+		bool IsShown() const { return isShown_; }
 
 	private:
 		//床にめり込むのを直すために柄の持つ所を中心にangle度起こしたときの右手から見たハンマーの行列
