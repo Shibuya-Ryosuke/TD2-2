@@ -12,7 +12,7 @@ namespace App
 	class PlayerAction
 	{
 	public:
-		//向きの入力か移動の入力の向きを向く
+		//ハンマーを出していなければ、向きの入力か移動の入力の向きを向く
 		void ApplyLook(const PlayerCommand& command, Player& player) const;
 
 		//床を崩して移動し、落ちたらtrue
@@ -34,6 +34,8 @@ namespace App
 
 	private:
 		bool IsTarget(const Cell& cell) const; //壊してよいマスか
+		//正面を崩す元のマスで、跳んでいる途中ならハンマーが当たるときに立っている着地のマス
+		Cell GetBaseCell(const Player& player, const Floor& floor) const;
 		void UpdateReject(Floor& floor, float deltaTime); //はじかれたマスにハンマーが当たったら揺らす
 		void UpdateImpact(Player& player, Floor& floor); //ハンマーが当たった瞬間に足場のハートと崩れ始めをそろえる
 

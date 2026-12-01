@@ -38,6 +38,8 @@ namespace App
 		//姿勢とつぶれと光を進めて行列を確定する
 		void Update(float deltaTime);
 		void Draw(); //見えているときだけパーツを描く
+		//怒りの強さlevelとプンプンpuffでパーツを赤くする
+		void SetAnger(float level, float puff) { rig_.SetAnger(level, puff); }
 
 		//カメラで映すときの胸のあたり
 		RyoEngine::Vector3 GetFocus() const;

@@ -6,7 +6,7 @@ namespace App
 {
 	class Player;
 
-	//ボスが落ちた穴のふちまで、決まった秒数の中で速くぴょんぴょん跳んでいき、ふちでぐっとためる
+	//ボスを追いかけて落ちた穴のふちまで1マスずつぴょこぴょこ進み、ふちでぐっとためる
 	class PlayerEdgeHop
 	{
 	public:

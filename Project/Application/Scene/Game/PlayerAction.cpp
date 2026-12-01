@@ -10,9 +10,13 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//向きの入力があればいちばん近い上下左右へ、なければ跳ぶ上下左右の向きをまっすぐ向く
+	//向きの入力があればいちばん近い上下左右へ、なければ跳ぶ上下左右の向きをまっすぐ向き、ハンマーを出している間は向きを変えない
 	void PlayerAction::ApplyLook(const PlayerCommand& command, Player& player) const
 	{
+		if (player.IsHammerOut())
+		{
+			return;
+		}
 		if (command.hasLook)
 		{
 			const Cell look = GridDirection::FromInput(command.look);
@@ -29,10 +33,12 @@ namespace App
 	//床を崩して移動する
 	bool PlayerAction::Apply(const PlayerCommand& command, Player& player, Floor& floor, float deltaTime)
 	{
-		//床の上か跳んでいる途中なら、今いるマスの正面を崩せる
-		const Cell playerCell = floor.GetCellAt(player.GetPosition());
+		//床の上か跳んでいる途中なら、ハンマーが当たるときに立っているマスの正面を崩せる
+		const Cell playerCell = GetBaseCell(player, floor);
 		bool canBreak = player.IsGrounded() || player.IsJumping();
-		if (player.IsKnockedBack() || !floor.IsSolid(playerCell) || !isBreakEnabled_)
+		//ハンマーを出している間は、しまい終わるまで次を振らない
+		const bool isHammerOut = player.IsHammerOut();
+		if (player.IsKnockedBack() || !floor.IsSolid(playerCell) || !isBreakEnabled_ || isHammerOut)
 		{
 			canBreak = false;
 		}
@@ -65,8 +71,13 @@ namespace App
 			isWaitingImpact_ = true;
 		}
 
-		//はじかれていなければ押している間となりのマスへ跳び続ける
-		return player.Advance(command.move, command.hasMovement, floor, deltaTime);
+		//押している間となりのマスへ跳び続け、ハンマーを出している間は今の跳びを終えるだけで次へは跳ばない
+		bool hasMovement = command.hasMovement;
+		if (player.IsHammerOut())
+		{
+			hasMovement = false;
+		}
+		return player.Advance(command.move, hasMovement, floor, deltaTime);
 	}
 
 	//壊せるマスをtargetsだけにする
@@ -81,6 +92,16 @@ namespace App
 	{
 		targets_.clear();
 		isLimited_ = false;
+	}
+
+	//跳んでいる途中は、ハンマーが当たるときには着いている着地のマスを元にする
+	Cell PlayerAction::GetBaseCell(const Player& player, const Floor& floor) const
+	{
+		if (player.IsJumping())
+		{
+			return player.GetJumpDestination();
+		}
+		return floor.GetCellAt(player.GetPosition());
 	}
 
 	//壊してよいマスか
@@ -128,9 +149,9 @@ namespace App
 		}
 	}
 
-	//床に正面の1マスの予告を出す
+	//床に、ハンマーが当たるときに立っているマスの正面の1マスの予告を出す
 	void PlayerAction::UpdatePreview(Floor& floor, const Player& player, bool isVisible)
 	{
-		frontBreak_.UpdatePreview(floor, floor.GetCellAt(player.GetPosition()), player.GetFacing(), isVisible);
+		frontBreak_.UpdatePreview(floor, GetBaseCell(player, floor), player.GetFacing(), isVisible);
 	}
 }

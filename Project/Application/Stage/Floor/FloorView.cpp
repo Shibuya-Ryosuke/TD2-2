@@ -20,7 +20,6 @@ namespace App
 		models_.resize(floor.GetTileCount());
 		crumble_.Initialize(floor.GetTileCount());
 		jiggle_.Initialize(floor.GetTileCount());
-		wear_.Initialize(floor.GetTileCount());
 		const uint32_t shader = ShaderManager::Load(DirectionConfig::kFloorTileShader); //ハートと砕ける崩れる演出
 		for (size_t i = 0; i < models_.size(); ++i)
 		{
@@ -64,8 +63,6 @@ namespace App
 			//崩れる演出はFloorCrumbleに任せる
 			//着地のぷるるんで沈んだりふくらんだりする
 			FloorCrumble::State crumble = crumble_.Compute(floor, cell);
-			//穴のとなりの床に細いヒビを広げる
-			crumble.wear = wear_.Advance(i, tile.isSolid && floor.IsHoleAdjacent(cell), GetDeltaTime());
 			const FloorJiggle::Offset jiggle = jiggle_.Get(i);
 			const float scale = tile.scaleRate * crumble.scale;
 			//積み木は原点が下にずれているので、まん中の位置と大きさで置いて、まん中で回す
@@ -156,17 +153,13 @@ namespace App
 		return FloorConfig::kTileTextures[0].path;
 	}
 
-	//切り離しと穴のとなりとふつうのいつもの色
+	//切り離しとふつうのいつもの色
 	Vector4 FloorView::GetBaseColor(const Floor& floor, const Cell& cell) const
 	{
-		//切り離された床、穴のとなり、ふつうの順に色を決める
+		//詰んで落ちる切り離された床だけ色を変える
 		if (floor.GetTile(cell).isIsolated)
 		{
 			return FloorConfig::kIsolatedColor;
-		}
-		if (floor.IsHoleAdjacent(cell))
-		{
-			return FloorConfig::kBonusColor;
 		}
 		return FloorConfig::kFloorColor;
 	}

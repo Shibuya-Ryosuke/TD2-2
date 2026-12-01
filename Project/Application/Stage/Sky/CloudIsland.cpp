@@ -24,15 +24,6 @@ namespace App
 		}
 	}
 
-	//centerのまわりの半径radiusの雲をけずって穴をあけ、0で穴をふさぐ
-	void CloudIsland::SetHole(const Vector3& center, float radius)
-	{
-		for (Cloud& cloud : clouds_)
-		{
-			cloud.model->SetShaderParams(1, { center.x, center.y, center.z, radius });
-		}
-	}
-
 	//雲を1つずつずらしてふわふわさせる
 	void CloudIsland::Update(float deltaTime)
 	{

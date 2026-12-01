@@ -9,7 +9,7 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//fromからedgeまで跳び始めて、遠いほど1回の跳びを速くして回数を決める
+	//fromからedgeまで、1マスに1回ぴょこっと進む回数を決めて始める
 	void PlayerEdgeHop::Begin(const Vector3& from, const Vector3& edge, float tileSize, Player& player)
 	{
 		from_ = from;
@@ -27,24 +27,26 @@ namespace App
 		}
 	}
 
-	//1回ずつ山なりに跳んで、着いたらぐっと沈んでためる
+	//ゲーム中の移動と同じように1マスずつ山なりにぴょこっと進んで、着いたらぐっと沈んでためる
 	bool PlayerEdgeHop::Update(float deltaTime, Player& player)
 	{
 		if (!isActive_)
 		{
 			return false;
 		}
+		const float hopTime = BossFallConfig::kChaseHopTime * static_cast<float>(count_);
+		const float previousHop = std::floor(timer_ / BossFallConfig::kChaseHopTime);
 		timer_ += deltaTime;
-		float hopTime = 0.0f;
-		if (count_ > 0)
-		{
-			hopTime = BossFallConfig::kHopTotalTime;
-		}
 		if (timer_ < hopTime)
 		{
 			const float progress = timer_ / hopTime * static_cast<float>(count_);
 			const float hop = std::floor(progress);
 			const float t = progress - hop;
+			//1マス進み始めるたびに跳ぶアニメーションを流す
+			if (timer_ - deltaTime <= 0.0f || hop > previousHop)
+			{
+				player.PlayHopAnimation();
+			}
 			const float along = (hop + t) / static_cast<float>(count_);
 			Vector3 position = from_ + (edge_ - from_) * along;
 			position.y += 4.0f * BossFallConfig::kHopHeight * t * (1.0f - t);

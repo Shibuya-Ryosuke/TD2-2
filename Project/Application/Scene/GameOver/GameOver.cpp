@@ -17,7 +17,7 @@ namespace App
 		Audio::PlayBGM(SoundConfig::kGameOver, SoundConfig::kBgmVolume);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget, false);
-		island_.Initialize(GameOverConfig::kIsland);
+		island_.Initialize(GameOverConfig::kIsland, GameOverConfig::kFloorShader);
 		bury_.Initialize();
 		menuTimer_ = 0.0f;
 		transition_.Initialize(stage_.GetCamera());

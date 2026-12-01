@@ -22,8 +22,8 @@
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
-#include "../../Support/AtoIchiMasu.h"
-#include "../../Support/AtoIchiMasuView.h"
+#include "../../Direction/Boss/AngerSteam.h"
+#include "BossAnger.h"
 
 namespace App
 {
@@ -83,11 +83,12 @@ namespace App
 		void UpdateDefeat(); //やられ演出を進めて、終わったらゲームオーバーへ
 
 		//場面の切り替え
-		void StartBattle(); //すぐに戦闘を始める
-		void BeginEscape(); //ボスの島が切り離された
+		void StartBattle(); //すぐに戦闘を始めて、新しい層なので怒りを0に戻す
+		void BeginStuckFall(); //詰んだのでプレイヤーの島を揺らし始める
+		void UpdateStuckFall(float deltaTime); //揺らし終えたら島ごと落とす
 		void BeginBossDrop(); //ボスが落ち始める
 		void OnArrivedBelow(); //下の層に着いた
-		void FinishBossFall(); //足場を飛ばし終わった
+		void FinishBossFall(); //ボスが起き上がりきった
 
 		//持ち物
 		LayerFloors floors_; //今いる層と下の層と上の層
@@ -104,8 +105,9 @@ namespace App
 		BossFallFlow bossFall_; //ボスを落とす流れ
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
 		BossWake bossWake_; //チュートリアルのあとボスが起きる
-		AtoIchiMasu atoIchiMasu_; //ここを落とせば決まるマスを決める
-		AtoIchiMasuView atoIchiMasuView_; //そのマスを光らせる
+		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
+		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
+		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;

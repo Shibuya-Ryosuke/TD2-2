@@ -15,7 +15,7 @@ namespace App
 {
 	//ゲームシーンの状態から出すものを集める
 	GameHudInfo GameHud::MakeInfo(const PlayerHealth& health, const LayerFloors& floors, const Boss& boss,
-		GamePhase phase, bool isPaused, const BossFallFlow& bossFall)
+		GamePhase phase, bool isPaused, const BossFallFlow& bossFall, float stuckTimer)
 	{
 		GameHudInfo info{};
 		info.hearts = health.GetHearts();
@@ -26,9 +26,8 @@ namespace App
 		info.bossPhaseCount = static_cast<int32_t>(BossPhaseTable::GetPhases().size());
 		info.phase = phase;
 		info.isPaused = isPaused;
-		info.escapeTimer = bossFall.GetEscapeTimer();
-		info.barrageTiles = bossFall.GetBarrage().GetTileCount();
-		info.barrageDamage = bossFall.GetBarrage().GetDamageApplied();
+		info.stuckTimer = stuckTimer;
+		info.fallDamage = bossFall.GetFallDamage();
 		//[アイテム] 持っているアイテムはGameから入れていたのでコメントアウト
 		// info.hasBomb = items_.HasBomb();
 		// info.hasJumpBoost = player_->HasJumpBoost();
@@ -72,9 +71,9 @@ namespace App
 	void GameHud::DrawNotice(const GameHudInfo& info)
 	{
 		const Vector2 noticePosition = { 20.0f, 80.0f };
-		if (info.phase == GamePhase::Escape)
+		if (info.phase == GamePhase::StuckShake)
 		{
-			PrintText("SEPARATED! GET TO SAFE GROUND  {:.1f}", noticePosition, std::max(0.0f, info.escapeTimer));
+			PrintText("STUCK! YOUR ISLAND IS FALLING  {:.1f}", noticePosition, std::max(0.0f, info.stuckTimer));
 		}
 		else if (info.phase == GamePhase::Descent)
 		{
@@ -82,11 +81,7 @@ namespace App
 		}
 		else if (info.phase == GamePhase::LandingImpact)
 		{
-			PrintText("FALL DAMAGE {}", noticePosition, BossConfig::kBossFallDamage);
-		}
-		else if (info.phase == GamePhase::TileBarrage)
-		{
-			PrintText("TILES {}   TILE DAMAGE {}", noticePosition, info.barrageTiles, info.barrageDamage);
+			PrintText("FALL DAMAGE {}", noticePosition, info.fallDamage);
 		}
 	}
 }

@@ -34,20 +34,20 @@ namespace App {
 		float frameWidth_ = 0.18f;   // 枠の太さ
 		float frameHeight_ = 0.06f;  // 枠の厚さ
 		float frameY_ = 0.05f;       // 床からの高さ
-		RyoEngine::Vector4 frameColor_ = { 0.6f, 1.0f, 0.2f, 1.0f }; // 枠の色
+		RyoEngine::Vector4 frameColor_ = { 0.2f, 0.3333f, 0.0667f, 1.0f }; // 枠の色
 
 		// 中の塗り
 		float fillScale_ = 0.9f;     // 1マスに対する塗りの大きさ
 		float fillMinAlpha_ = 0.15f; // いちばん薄いときの濃さ
 		float fillMaxAlpha_ = 0.55f; // いちばん濃いときの濃さ
 		float pulseSpeed_ = 4.0f;    // 濃さが変わる速さ
-		RyoEngine::Vector4 fillColor_ = { 0.6f, 1.0f, 0.2f, 1.0f }; // 塗りの色。濃さはふわふわで変える
+		RyoEngine::Vector4 fillColor_ = { 0.2f, 0.3333f, 0.0667f, 1.0f }; // 塗りの色。濃さはふわふわで変える
 
 		// 目印の球
 		float markerRadius_ = 0.3f;  // 球の半径
 		float markerHeight_ = 2.2f;  // 床からの高さ
 		float bobAmount_ = 0.25f;    // 上下にゆれる幅
 		float bobSpeed_ = 3.0f;      // ゆれる速さ
-		RyoEngine::Vector4 markerColor_ = { 1.0f, 0.95f, 0.3f, 1.0f }; // 球の色
+		RyoEngine::Vector4 markerColor_ = { 0.3333f, 0.3167f, 0.1f, 1.0f }; // 球の色
 	};
 }

@@ -61,6 +61,10 @@ namespace App
 		void PlayLandingParticles() const;
 		//このフレームでハンマーが床に当たったか
 		bool WasHammerImpact() const { return animation_.WasImpact(); }
+		//演出で1マス進むときに、跳ぶアニメーションを流す
+		void PlayHopAnimation() { animation_.PlayJump(); }
+		//ハンマーを振り始めてからしまい終わるまでの間か
+		bool IsHammerOut() const { return animation_.IsSwinging() || hammer_.IsShown(); }
 		//trueなら見えない壁がなくなり、穴にも床の外へも跳べて落ちる
 		void SetCanLeaveFloor(bool canLeave) { canLeaveFloor_ = canLeave; }
 		//跳び始めた回数

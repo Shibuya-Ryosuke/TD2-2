@@ -90,6 +90,8 @@ namespace App
 		float GetFlinch() const { return flinch_; }
 		//やられ演出などで体と拳をalphaの濃さに透かして、0なら描かない
 		void SetFade(float alpha) { view_.SetFade(alpha); }
+		//怒りの強さlevelとプンプンpuffで体を赤くする
+		void SetAnger(float level, float puff) { view_.SetAnger(level, puff); }
 
 		// 警告表示で使う
 		const Rush& GetRush() const { return rush_; }

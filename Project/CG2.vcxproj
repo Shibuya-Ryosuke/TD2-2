@@ -594,7 +594,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\PlayerDive.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerEdgeHop.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp" />
-    <ClCompile Include="Application\Scene\Game\IslandCollapse.cpp" />
+    <ClCompile Include="Application\Scene\Game\StuckCheck.cpp" />
+    <ClCompile Include="Application\Scene\Game\BossAnger.cpp" />
+    <ClCompile Include="Application\Stage\Floor\FloorIsolate.cpp" />
+    <ClCompile Include="Application\Direction\Boss\AngerSteam.cpp" />
     <ClCompile Include="Application\Scene\Game\DescentSequence.cpp" />
     <ClCompile Include="Application\Scene\Game\Game.cpp" />
     <ClCompile Include="Application\Scene\Game\PauseMenu.cpp" />
@@ -720,7 +723,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\BossFallConfig.h" />
     <ClInclude Include="Application\Scene\Game\DescentSequence.h" />
     <ClInclude Include="Application\Scene\Game\Game.h" />
-    <ClInclude Include="Application\Scene\Game\IslandCollapse.h" />
+    <ClInclude Include="Application\Scene\Game\StuckCheck.h" />
+    <ClInclude Include="Application\Scene\Game\BossAnger.h" />
+    <ClInclude Include="Application\Direction\Boss\AngerSteam.h" />
+    <ClInclude Include="Application\Config\AngerConfig.h" />
     <ClInclude Include="Application\Scene\Game\PauseMenu.h" />
     <ClInclude Include="Application\Scene\Game\ClearPose.h" />
     <ClInclude Include="Application\Scene\Game\DefeatBossFade.h" />
