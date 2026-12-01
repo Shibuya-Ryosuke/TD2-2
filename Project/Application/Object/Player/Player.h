@@ -41,6 +41,8 @@ namespace App
 		void StartSwing();
 		//クリアのときにyawDeg度の向きを向いて待機する
 		void TurnForPose(float yawDeg);
+		//クリアの演出で、回らずにすぐyawDeg度の向きにする
+		void SnapPoseYaw(float yawDeg);
 		//クリアのポーズを1回する
 		void StartPose();
 		//クリアのポーズが終わったか

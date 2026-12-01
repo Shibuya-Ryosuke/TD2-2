@@ -24,10 +24,12 @@ namespace App
 		}
 	}
 
-	//カメラと空と床とプレイヤーを用意する
+	//カメラと空と雲の島とお城とプレイヤーを用意する
 	void Title::Initialize()
 	{
-		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget);
+		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget, false);
+		island_.Initialize(TitleConfig::kIsland, SkyConfig::kRoadShader);
+		castle_.Initialize(TitleConfig::kCastle);
 		drop_.Initialize();
 		isTransitionStarted_ = false;
 		transition_.Initialize(stage_.GetCamera());
@@ -39,19 +41,14 @@ namespace App
 		stage_.Finalize();
 	}
 
-	//EnterかAで積み木を落として、床ごと落ちたらチュートリアルへ
+	//EnterかAで雲の道を歩き始めて、こけた所の雲の穴から落ちていくところで場面切り替えへ
 	void Title::Update()
 	{
 		const float deltaTime = GetDeltaTime();
-		const TitleDrop::Result result = drop_.Update(deltaTime);
-		if (result.isRumbleNow)
-		{
-			stage_.RumbleFloor(drop_.GetFeet());
-		}
-		if (result.isFloorDropNow)
-		{
-			stage_.DropFloor(drop_.GetFeet());
-		}
+		drop_.Update(deltaTime);
+		island_.SetHole(drop_.GetHoleCenter(), drop_.GetHoleRadius());
+		island_.Update(deltaTime);
+		castle_.Update(deltaTime);
 		UpdateCamera();
 		stage_.Update(deltaTime);
 
@@ -70,49 +67,45 @@ namespace App
 		}
 
 		//落ちていくところで場面切り替えの積み木がふさぐ
-		if (!isTransitionStarted_ && drop_.GetStartTime() >= TitleConfig::kTransitionTime)
+		if (!isTransitionStarted_ && drop_.GetStartTime() >= TitleDrop::GetFallStartTime() + TitleConfig::kTransitionDelay)
 		{
 			isTransitionStarted_ = true;
 			transition_.Start(&Tutorial::EnterFromTitle);
 		}
 	}
 
-	//ゆらゆらは引き、落としたら顔と積み木に寄り、がたがたで床ごと引いて、落ちたら見下ろしながら追う
+	//待つのは引き、歩き始めたら雲の道の外の横から追い、落ち始めたら同じ横から少し遅れて下りて見下ろしていく
 	void Title::UpdateCamera()
 	{
 		Vector3 eye = TitleConfig::kEye;
 		Vector3 target = TitleConfig::kTarget;
 		if (drop_.IsStarted())
 		{
-			const float time = drop_.GetStartTime();
-			const Vector3& start = TitleConfig::kPlayer;
+			using namespace TitleConfig;
+			const Vector3 up = { 0.0f, 1.0f, 0.0f };
+			const Vector3& forward = drop_.GetWalkDirection();
+			const Vector3 right = { forward.z, 0.0f, -forward.x };
 
-			//あせる顔と、はねる積み木のあいだに寄る
-			const float close = Smooth(time / TitleConfig::kCloseTime);
-			const Vector3 face = start + Vector3{ 0.0f, TitleConfig::kFaceHeight, 0.0f };
-			const Vector3 faceAndBlock = face + (drop_.GetBlockPosition() - face) * 0.15f;
-			eye = Mix(eye, TitleConfig::kCloseEye, close);
-			target = Mix(target, faceAndBlock, close);
-
-			//床ががたがたし始めたら、床ごと見える引きにする
-			const float wide = Smooth((time - TitleConfig::kRumbleTime) / TitleConfig::kWideTime);
-			eye = Mix(eye, TitleConfig::kWideEye, wide);
-			target = Mix(target, start + Vector3{ 0.0f, TitleConfig::kWideHeight, 0.0f }, wide);
-
-			//落ち始めたら見る所はプレイヤーにぴったり、カメラは少し遅れて下りて見下ろしていく
-			const float fallStart = TitleConfig::kFloorDropTime + TitleConfig::kPlayerFallDelay;
-			const float follow = Smooth((time - fallStart) / 0.6f);
-			eye = Mix(eye, TitleConfig::kFallEye, follow);
-			target = Mix(target, drop_.GetFeet() + Vector3{ 0.0f, TitleConfig::kFollowHeight, 0.0f }, follow);
-			eye.y += std::min(drop_.GetFeet().y, 0.0f) * TitleConfig::kFollowRatio;
+			//歩く向きの右から見るので、プレイヤーは画面の右へ歩いていく
+			const Vector3& feet = drop_.GetFeet();
+			Vector3 ground = feet;
+			ground.y = 0.0f;
+			Vector3 sideEye = ground + right * kSideDistance + up * kSideUp;
+			const Vector3 sideTarget = feet + forward * kSideLead + up * kSideLook;
+			sideEye.y += std::min(feet.y, 0.0f) * kFallFollowRatio;
+			const float side = Smooth(drop_.GetStartTime() / kSideBlendTime);
+			eye = Mix(eye, sideEye, side);
+			target = Mix(target, sideTarget, side);
 		}
 		stage_.LookAt(eye, target);
 	}
 
-	//床とプレイヤーと文字を描く
+	//空とお城と雲の島とプレイヤーと文字を描く
 	void Title::Draw()
 	{
 		stage_.Draw();
+		castle_.Draw();
+		island_.Draw();
 		drop_.Draw();
 
 		if (!transition_.IsBusy())

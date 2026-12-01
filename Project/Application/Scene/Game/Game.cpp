@@ -12,6 +12,7 @@
 #include "../../Stage/Light/SunLight.h"
 #include "BossContact.h"
 #include "GameHud.h"
+#include "IslandCollapse.h"
 #include "SpawnPlanner.h"
 #include <algorithm>
 
@@ -183,11 +184,22 @@ namespace App
 				BeginBossDrop();
 				return;
 			}
-			HandleBattleEvent(battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, deltaTime));
+			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, deltaTime);
+			//ボスの島を調べたあとで、ボスのいない小さい島を崩す
+			if (isFloorChanged && (event == BossBattle::Event::None || event == BossBattle::Event::BossIsolated))
+			{
+				IslandCollapse::Schedule(floor);
+			}
+			HandleBattleEvent(event);
 			return;
 		}
 		if (phase_ == GamePhase::Escape)
 		{
+			//揺れている間に崩して小さい島ができても崩す
+			if (isFloorChanged)
+			{
+				IslandCollapse::Schedule(floor);
+			}
 			//揺れている間もプレイヤーは動けてボスに触れるとハートが減り、時間が来たらボスごと落ちる
 			BossContact::Check(*player_, *boss_, health_);
 			if (health_.IsDead())

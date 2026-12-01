@@ -576,6 +576,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\PlayerDive.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerEdgeHop.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp" />
+    <ClCompile Include="Application\Scene\Game\IslandCollapse.cpp" />
     <ClCompile Include="Application\Scene\Game\DescentSequence.cpp" />
     <ClCompile Include="Application\Scene\Game\Game.cpp" />
     <ClCompile Include="Application\Scene\Game\PauseMenu.cpp" />
@@ -597,6 +598,14 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Grid\GridDirection.cpp" />
     <ClCompile Include="Application\Stage\Floor\LayerFloors.cpp" />
     <ClCompile Include="Application\Stage\Sky\SkyClouds.cpp" />
+    <ClCompile Include="Application\Stage\Sky\CloudIsland.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\HeartBlast.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\CastleDebris.cpp" />
+    <ClCompile Include="Application\Scene\Showcase\ShowcasePoses.cpp" />
+    <ClCompile Include="Application\Scene\Clear\ClearShowShot.cpp" />
+    <ClCompile Include="Application\Stage\Sky\FloatingCastle.cpp" />
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp" />
     <ClCompile Include="Application\Stage\Light\SunLight.cpp" />
     <ClCompile Include="Application\Object\ModelColor.cpp" />
@@ -692,6 +701,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\BossFallConfig.h" />
     <ClInclude Include="Application\Scene\Game\DescentSequence.h" />
     <ClInclude Include="Application\Scene\Game\Game.h" />
+    <ClInclude Include="Application\Scene\Game\IslandCollapse.h" />
     <ClInclude Include="Application\Scene\Game\PauseMenu.h" />
     <ClInclude Include="Application\Scene\Game\ClearPose.h" />
     <ClInclude Include="Application\Scene\Game\DefeatBossFade.h" />
@@ -713,6 +723,16 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Stage\Grid\GridDirection.h" />
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h" />
     <ClInclude Include="Application\Stage\Sky\SkyClouds.h" />
+    <ClInclude Include="Application\Config\CastleConfig.h" />
+    <ClInclude Include="Application\Config\ShowcaseFxConfig.h" />
+    <ClInclude Include="Application\Stage\Sky\CloudIsland.h" />
+    <ClInclude Include="Application\Direction\Showcase\Billboard.h" />
+    <ClInclude Include="Application\Direction\Showcase\HeartBlast.h" />
+    <ClInclude Include="Application\Direction\Showcase\BlastRings.h" />
+    <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h" />
+    <ClInclude Include="Application\Direction\Showcase\CastleDebris.h" />
+    <ClInclude Include="Application\Scene\Showcase\ShowcasePoses.h" />
+    <ClInclude Include="Application\Stage\Sky\FloatingCastle.h" />
     <ClInclude Include="Application\Stage\Sky\SkyDome.h" />
     <ClInclude Include="Application\Stage\Light\SunLight.h" />
     <ClInclude Include="Application\Object\ModelColor.h" />

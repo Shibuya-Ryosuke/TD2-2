@@ -35,6 +35,7 @@ namespace App
 		void Draw(const Floor& floor);
 
 	private:
+		const char* PickTexture(const Floor& floor, const Cell& cell) const; //マスの位置からいつも同じに決まる積み木の画像
 		RyoEngine::Vector4 GetBaseColor(const Floor& floor, const Cell& cell) const; //いつもの色
 		RyoEngine::Vector4 GetTileColor(const Floor& floor, const Cell& cell) const; //下の層と予告も入れた今の色
 		bool IsPreviewGlowing(const Floor& floor, const Cell& cell) const; //予告で光らせるマスか

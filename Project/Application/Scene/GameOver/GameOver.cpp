@@ -9,10 +9,11 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//カメラと空と床とプレイヤーと積み木を用意する
+	//カメラと空と雲の島とプレイヤーと積み木を用意する
 	void GameOver::Initialize()
 	{
-		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget);
+		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget, false);
+		island_.Initialize(GameOverConfig::kIsland);
 		bury_.Initialize();
 		menuTimer_ = 0.0f;
 		transition_.Initialize(stage_.GetCamera());
@@ -28,6 +29,7 @@ namespace App
 	void GameOver::Update()
 	{
 		stage_.Update(GetDeltaTime());
+		island_.Update(GetDeltaTime());
 		bury_.Update(GetDeltaTime());
 
 		//演出の間と、埋もれてメニューが出るまでは操作させない
@@ -56,10 +58,11 @@ namespace App
 		}
 	}
 
-	//積み木とプレイヤーと文字を描く
+	//空と雲の島と積み木とプレイヤーと文字を描く
 	void GameOver::Draw()
 	{
 		stage_.Draw();
+		island_.Draw();
 		bury_.Draw();
 
 		//埋もれてから1920x1080が基準の画面の真ん中あたりにメニュー

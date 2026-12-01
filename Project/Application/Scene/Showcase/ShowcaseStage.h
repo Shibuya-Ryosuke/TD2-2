@@ -19,8 +19,8 @@ namespace App
 		ShowcaseStage(const ShowcaseStage&) = delete;
 		ShowcaseStage& operator=(const ShowcaseStage&) = delete;
 
-		//eyeからtargetを見るカメラと空と床を作る
-		void Initialize(const RyoEngine::Vector3& eye, const RyoEngine::Vector3& target);
+		//eyeからtargetを見るカメラと空を作って、hasTileFloorならピンクの床も並べる
+		void Initialize(const RyoEngine::Vector3& eye, const RyoEngine::Vector3& target, bool hasTileFloor = true);
 		void Finalize(); //ACESとNearFadeを元に戻す
 		void Update(float deltaTime); //揺れる床と落ちる床を進めて、空をカメラに合わせて雲を流す
 		void Draw(); //空と床を描く

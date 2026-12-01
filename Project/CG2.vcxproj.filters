@@ -25,6 +25,9 @@
     <Filter Include="Application\Direction\Screen">
       <UniqueIdentifier>{462e38f8-6548-46e1-9386-a08a5ea8233b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\Direction\Showcase">
+      <UniqueIdentifier>{7c3d2a91-5e4b-4f6a-9d1e-2b8c6f0a4e13}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Application\Direction\Transition">
       <UniqueIdentifier>{bee1f5dc-d0cb-4e9a-8792-2a3cb229cd32}</UniqueIdentifier>
     </Filter>
@@ -1206,6 +1209,9 @@
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\IslandCollapse.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClInclude Include="Application\Scene\Game\BossFallFlow.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
@@ -1249,6 +1255,9 @@
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
     <ClInclude Include="Application\Scene\Game\Game.h">
+      <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\IslandCollapse.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
     <ClCompile Include="Application\Scene\Game\GameHud.cpp">
@@ -1329,6 +1338,30 @@
     <ClCompile Include="Application\Stage\Sky\SkyClouds.cpp">
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Stage\Sky\CloudIsland.cpp">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\HeartBlast.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\CastleDebris.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Showcase\ShowcasePoses.cpp">
+      <Filter>Application\Scene\Showcase</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\ClearShowShot.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Stage\Sky\FloatingCastle.cpp">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp">
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
@@ -1339,6 +1372,36 @@
       <Filter>Application\Stage\Floor</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Sky\SkyClouds.h">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\CastleConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\ShowcaseFxConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Sky\CloudIsland.h">
+      <Filter>Application\Stage\Sky</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\Billboard.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\HeartBlast.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\BlastRings.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\CastleDebris.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Showcase\ShowcasePoses.h">
+      <Filter>Application\Scene\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Sky\FloatingCastle.h">
       <Filter>Application\Stage\Sky</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Sky\SkyDome.h">

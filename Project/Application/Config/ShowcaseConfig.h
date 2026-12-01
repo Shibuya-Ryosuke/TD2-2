@@ -9,6 +9,8 @@ namespace App::ShowcaseConfig
 	//3つの画面で共通
 	inline constexpr float kCameraFovY = 0.6f; //遠近法のカメラの縦の画角のラジアン
 	inline constexpr float kPlayerScale = 0.75f; //プレイヤーの大きさの倍率
+	inline constexpr float kBreathSpeed = 2.4f; //ハンマーをかついで待つときの呼吸の1秒のラジアン
+	inline constexpr float kSkipSpeed = 9.0f; //ハンマーをかついでスキップする1秒のラジアン
 	inline constexpr float kTileSize = 2.5f; //床のタイルの1辺
 	inline constexpr int32_t kFloorTilesX = 5; //床のタイルの横の数
 	inline constexpr int32_t kFloorTilesZ = 4; //床のタイルの奥の数
