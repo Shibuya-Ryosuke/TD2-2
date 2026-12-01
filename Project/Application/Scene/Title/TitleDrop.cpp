@@ -1,4 +1,6 @@
 #include "TitleDrop.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "TitlePoses.h"
 #include "../Showcase/ShowcasePoses.h"
 #include "../../Config/ShowcaseConfig.h"
@@ -180,7 +182,12 @@ namespace App
 		timer_ += deltaTime;
 		if (isStarted_)
 		{
+			const float before = startTimer_;
 			startTimer_ += deltaTime;
+			if (before < kFallStart && startTimer_ >= kFallStart)
+			{
+				Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+			}
 			UpdateFeet(deltaTime);
 		}
 		float yaw = 0.0f;

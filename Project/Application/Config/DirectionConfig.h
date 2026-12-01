@@ -44,7 +44,7 @@ namespace App::DirectionConfig
 	inline constexpr const char* kFloorTileShader = "FloorTile";
 	inline constexpr RyoEngine::Vector3 kHeartColor = { 1.0f, 0.3f, 0.62f }; //飛び散る欠片の光の色
 	inline constexpr float kHeartPopTime = 0.3f; //ハートがポンっと出て落ち着くまでの秒数
-	inline constexpr std::array<float, 2> kHammerHits = { 0.35f, 0.62f }; //崩れるまでの時間に対するガン！2回のタイミング
+	inline constexpr std::array<float, 2> kHammerHits = { { 0.35f, 0.62f } }; //崩れるまでの時間に対するガン！2回のタイミング
 	inline constexpr float kHeartCrackTime = 0.15f; //1回目のガン！でヒビが走りきるまでの秒数
 	inline constexpr float kHeartBreakTime = 0.3f; //2回目のガン！でハートが割れて消えるまでの秒数
 	inline constexpr float kTileCrackTime = 0.12f; //2回目のガン！でひびがタイル全体へ走りきるまでの秒数

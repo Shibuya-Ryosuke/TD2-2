@@ -1,4 +1,6 @@
 #include "Floor.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "FloorCsv.h"
 #include "../Grid/FloorPathFinder.h"
 #include "../../Config/FloorConfig.h"
@@ -239,6 +241,11 @@ namespace App
 				isChanged = true;
 			}
 		}
+		//同じフレームに複数のタイルが崩れても音は1回だけ鳴らす
+		if (isChanged)
+		{
+			RyoEngine::Audio::PlaySE(SoundConfig::kTileBreak, SoundConfig::kSeVolume);
+		}
 		return isChanged;
 	}
 
@@ -323,6 +330,7 @@ namespace App
 			return false;
 		}
 
+		RyoEngine::Audio::PlaySE(SoundConfig::kTileSeparation, SoundConfig::kSeVolume);
 		//ボスの島を切り離された床にする
 		for (const Cell& cell : region)
 		{
@@ -350,6 +358,10 @@ namespace App
 	//切り離された床を穴にする
 	void Floor::Release()
 	{
+		if (!dropping_.empty())
+		{
+			RyoEngine::Audio::PlaySE(SoundConfig::kTileFall, SoundConfig::kSeVolume);
+		}
 		for (const Cell& cell : dropping_)
 		{
 			if (IsSolid(cell))

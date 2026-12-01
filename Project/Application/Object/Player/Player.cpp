@@ -1,4 +1,6 @@
 #include "Player.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Config/DirectionConfig.h"
 #include "../../Direction/Player/PlayerParticles.h"
 #include "../../Config/PlayerConfig.h"
@@ -59,6 +61,16 @@ namespace App
 			return;
 		}
 		pose_.Set(kind);
+		//通常の移動の着地では鳴らさず、尻もち姿勢になった瞬間だけ鳴らす
+		if (kind == PlayerPose::Kind::Sit)
+		{
+			Audio::PlaySE(SoundConfig::kPlayerLanding, SoundConfig::kSeVolume);
+		}
+		//落下中のじたばた姿勢に切り替わったときだけ、落下音を1回鳴らす
+		if (kind == PlayerPose::Kind::Flail)
+		{
+			Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+		}
 		if (kind == PlayerPose::Kind::Normal)
 		{
 			animation_.PlayIdle();
@@ -71,6 +83,7 @@ namespace App
 	//足場を壊すときにハンマーを持って振り下ろす
 	void Player::StartSwing()
 	{
+		RyoEngine::Audio::PlaySE(SoundConfig::kPlayerHummer, SoundConfig::kSeVolume);
 		animation_.PlaySwing();
 		hammer_.Start();
 	}
@@ -112,6 +125,7 @@ namespace App
 	//上下左右の向きにはじく
 	void Player::ApplyKnockback(const Floor& floor, const Vector3& direction, float speed, float duration, float liftSpeed, bool overFence)
 	{
+		RyoEngine::Audio::PlaySE(SoundConfig::kPlayerGetHit, SoundConfig::kSeVolume);
 		isJumping_ = false;
 
 		//ふちを越えてはじかれたら床の上に戻るまでふちで止めない
@@ -170,6 +184,7 @@ namespace App
 			//ボスの突起が出ているマスへは跳べない
 			if ((isStandable || canLeaveFloor_) && !IsBlocked(destination))
 			{
+				RyoEngine::Audio::PlaySE(SoundConfig::kPlayerMove, SoundConfig::kSeVolume);
 				++jumpCount_;
 				jumpOrigin_ = position;
 				jumpDestination_ = destination;

@@ -792,6 +792,9 @@
     <ClInclude Include="Application\Camera\StageCamera.h">
       <Filter>Application\Camera</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Config\SoundConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Config\GameConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>

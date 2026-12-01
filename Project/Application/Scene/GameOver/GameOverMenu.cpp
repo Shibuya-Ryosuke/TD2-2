@@ -1,4 +1,6 @@
 #include "GameOverMenu.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Input/GameInput.h"
 #include <RyoEngine.h>
 #include <array>
@@ -19,10 +21,10 @@ namespace App
 		constexpr float kItemSpacing = 40.0f; //項目と項目の間
 
 		//上から順の項目の文字
-		constexpr std::array<const char*, kItemCount> kItemTexts = {
+		constexpr std::array<const char*, kItemCount> kItemTexts = {{
 			"RETRY FROM THE BOSS BATTLE",
 			"BACK TO TITLE",
-		};
+		}};
 	}
 
 	//上下で選んで決定したものを返す
@@ -63,6 +65,7 @@ namespace App
 		{
 			return Choice::None;
 		}
+		RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 		if (selected_ == 0)
 		{
 			return Choice::Retry;
@@ -74,6 +77,7 @@ namespace App
 	void GameOverMenu::Move(int32_t step)
 	{
 		selected_ = (selected_ + step + kItemCount) % kItemCount;
+		RyoEngine::Audio::PlaySE(SoundConfig::kCursorMovement, SoundConfig::kSeVolume);
 	}
 
 	//メニューを描く

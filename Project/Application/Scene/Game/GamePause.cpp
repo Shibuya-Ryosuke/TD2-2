@@ -1,4 +1,6 @@
 #include "Game.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Title/Title.h"
 #include "../../Input/GameInput.h"
 
@@ -12,6 +14,7 @@ namespace App
 		//TABかメニューボタンでもゲームにもどる
 		if (GameInput::IsPauseTriggered())
 		{
+			RyoEngine::Audio::PlaySE(SoundConfig::kCancel, SoundConfig::kSeVolume);
 			choice = PauseMenu::Choice::Resume;
 		}
 		if (choice == PauseMenu::Choice::None)
@@ -19,6 +22,7 @@ namespace App
 			return;
 		}
 		pauseMenu_.Close();
+		RyoEngine::Audio::SetBGMVolume(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		//タイトルとリトライは積み木で画面を埋めてから切り替える
 		if (choice == PauseMenu::Choice::Title)
 		{

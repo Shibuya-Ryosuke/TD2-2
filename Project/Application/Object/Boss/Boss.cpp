@@ -1,4 +1,6 @@
 #include "Boss.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Config/GameConfig.h"
 #include "../../Stage/Grid/FloorPathFinder.h"
 #include "BossPlanner.h"
@@ -42,7 +44,11 @@ namespace App
 
 	//今の形態のHPを減らす。次の形態に進んだらやりかけの攻撃はやめる
 	void Boss::Damage(int32_t amount) {
-		if (phaseController_.Damage(amount) == BossPhaseController::Event::PhaseChanged) {
+		if (amount <= 0 || phaseController_.IsDefeated()) {
+			return;
+		}
+		const BossPhaseController::Event event = phaseController_.Damage(amount);
+		if (event == BossPhaseController::Event::PhaseChanged) {
 			CancelAttacks();
 		}
 	}
@@ -445,6 +451,7 @@ namespace App
 			position_ = centerJump_.GetPosition();
 			//着地したら、穴なら落ちる・切り離しの判定をBossBattleにしてもらう
 			if (centerJump_.IsLandedThisTick()) {
+				RyoEngine::Audio::PlaySE(SoundConfig::kBossStamp, SoundConfig::kSeVolume);
 				landedThisTick_ = true;
 				cell_ = floor.GetCellAt(position_);
 				next_ = cell_;

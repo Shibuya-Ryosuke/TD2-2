@@ -1,4 +1,6 @@
 #include "Game.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Clear/Clear.h"
 #include "../GameOver/GameOver.h"
 #include "../../Camera/StageCamera.h"
@@ -27,6 +29,7 @@ namespace App
 
 	void Game::Initialize()
 	{
+		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		//最初に作ったカメラが自動でアクティブになる
 		const uint32_t cameraIndex = CameraManager::CreateCamera<StageCamera>("Stage");
 		camera_ = CameraManager::GetCamera<StageCamera>(cameraIndex);
@@ -72,6 +75,7 @@ namespace App
 	//シーンを出るとき
 	void Game::Finalize()
 	{
+		Audio::StopBGM(SoundConfig::kGameScene);
 		//ほかのシーンのために元に戻す
 		defeatSequence_.RestoreTime();
 		bossFall_.RestoreTime();
@@ -115,6 +119,7 @@ namespace App
 		if (GameInput::IsPauseTriggered())
 		{
 			pauseMenu_.Open();
+			Audio::SetBGMVolume(SoundConfig::kGameScene, SoundConfig::kPausedBgmVolume);
 			UpdateVisuals();
 			return;
 		}
@@ -347,6 +352,8 @@ namespace App
 		health_.Damage(PlayerConfig::kFallDamage);
 		if (health_.IsDead())
 		{
+			//HPが尽きるとじたばた姿勢へ進まないので、ここで落下音を鳴らす
+			Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
 			Defeat();
 			return;
 		}
