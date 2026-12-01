@@ -52,8 +52,6 @@ namespace App
 		gameUi_.Initialize(); //ハートとボスのHPゲージを読み込んで、調整をParamEditorに出す
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// items_.Initialize();
 
 		//チュートリアルから来たらその続きから、リトライならボス戦の最初から
 		health_.Reset();
@@ -188,11 +186,6 @@ namespace App
 
 		//ボスと同時に正面の床を崩して移動する
 		Floor& floor = floors_.GetCurrent();
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// if (command.isBomb)
-		// {
-			// items_.TryUseBomb(floor, GetPlayerCell());
-		// }
 		//ボスの突起が出ているマスへは跳べない
 		player_->SetBlockedCells(boss_->GetSpike().GetBlockingCells());
 		if (action_.Apply(command, *player_, floor, scaledDeltaTime))
@@ -212,8 +205,6 @@ namespace App
 		//崩す予定のタイルの時間を進める
 		const bool isFloorChanged = floor.Tick(deltaTime);
 		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
-		//[アイテム] 戦闘中だけ降ってきて触れたら取るのでコメントアウト
-		// items_.Update(floor, phase_ == GamePhase::Battle, health_.GetHearts(), *player_, boss_->GetPosition(), deltaTime);
 
 		if (phase_ == GamePhase::Battle)
 		{
@@ -264,8 +255,6 @@ namespace App
 		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		//ハートとボスのHPゲージ
 		gameUi_.Update(health_, *boss_, GetDeltaTime());
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
 		clouds_.Update(*camera_);
 	}
@@ -283,8 +272,6 @@ namespace App
 			steam_.Draw();
 		}
 		bossFall_.Draw();
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// items_.Draw();
 		//いちばん手前に場面切り替えの積み木
 		transition_.Draw();
 		//ハートとボスのHPゲージはずっと出す。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
@@ -310,10 +297,6 @@ namespace App
 		health_.ClearInvincible();
 		player_->SetVisible(true);
 
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// //やり直しなので置いてあるアイテムも持っているアイテムも消える
-		// items_.ResetForRetry();
-		// player_->SetJumpBoost(false);
 		StartBattle();
 	}
 

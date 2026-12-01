@@ -39,26 +39,4 @@ namespace App::PlayerConfig
 	inline constexpr const char* kSleeveMaterialLeft = "マテリアル.014"; //そのノードの中の左の袖のマテリアルの名前
 	inline constexpr const char* kSleeveMaterialRight = "マテリアル.025"; //そのノードの中の右の袖のマテリアルの名前
 	inline constexpr std::array<const char*, 4> kArmMeshNames = { { "UpperArm_Block", "Forearm_Block", "Hand_Block", "Simple_" } }; //glbの中の腕のメッシュのノードの名前の頭
-
-	//[アイテム] アイテムは一旦使わないのでコメントアウト
-	// //HPが少ないとき1層に1個だけ降ってくるアイテム
-	// inline constexpr int32_t kItemSpawnHearts = 3;          //HPがこれ以下になったら降ってくる
-	// inline constexpr float kItemSize = 0.5f;                //箱の1辺
-	// inline constexpr float kItemHover = 0.35f;              //床から箱の下の面まで浮かせる高さ
-	// inline constexpr float kItemDropHeight = 10.0f;         //床から降ってくる高さ
-	// inline constexpr float kItemDropDuration = 0.7f;        //降ってくる秒数
-	// inline constexpr float kItemSpinSpeed = 120.0f;         //1秒に回る度数
-	// inline constexpr float kItemTilt = 30.0f;               //度の傾き
-	// inline constexpr float kItemFallTime = 0.5f;            //足場と一緒に落ちて消えるまでの秒数
-	// inline constexpr RyoEngine::Vector4 kCrossBombColor = { 1.0f, 0.25f, 0.75f, 1.0f }; //ピンクの十字爆弾
-	// inline constexpr RyoEngine::Vector4 kJumpBoostColor = { 0.45f, 1.0f, 0.35f, 1.0f }; //黄緑の2マス乗り越え
-
-	// //十字爆弾
-	// inline constexpr float kBombStepDelay = 0.1f;           //1マス外へ行くごとに崩れるのが遅れる秒数
-
-	//2マス乗り越え
-	//[アイテム] アイテムは一旦使わないのでコメントアウト
-	// inline constexpr int32_t kBoostedJumpGap = 2;           //アイテムを取ったあと飛び越えられる穴の数
-	// //trueなら次のジャンプで使い切り、falseなら穴2つを飛び越えたときだけ使い切る
-	// inline constexpr bool kJumpBoostUseOnNextJump = false;
 }

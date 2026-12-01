@@ -73,8 +73,6 @@ namespace App
 		command.look = GetLook();
 		command.hasLook = command.look.x * command.look.x + command.look.y * command.look.y > 0.0001f;
 		command.isBreak = IsBreakTriggered();
-		//[アイテム] アイテムは一旦使わないのでコメントアウト
-		// command.isBomb = IsBombTriggered();
 		return command;
 	}
 
@@ -106,21 +104,6 @@ namespace App
 		wasRightTriggerDown_ = isDown;
 		return isPressed;
 	}
-
-	//[アイテム] アイテムは一旦使わないのでコメントアウト
-	// //EかBボタンの十字爆弾
-	// bool GameInput::IsBombTriggered()
-	// {
-		// if (Input::TriggerKey(DIK_E))
-		// {
-			// return true;
-		// }
-		// if (Input::GetJoystickTrigger(XINPUT_GAMEPAD_B))
-		// {
-			// return true;
-		// }
-		// return false;
-	// }
 
 	//ポーズはTABかメニューボタン
 	bool GameInput::IsPauseTriggered()
