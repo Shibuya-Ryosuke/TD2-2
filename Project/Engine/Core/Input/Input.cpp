@@ -82,6 +82,16 @@ namespace RyoEngine {
 		DWORD dwResult = XInputGetState(0, &instance->joyState_);
 		instance->isConnected_ = (dwResult == ERROR_SUCCESS);
 
+		// 弾いて離した直後の戻りを無視する
+		if (instance->isConnected_) {
+			Vector2 left = ApplyDeadZone(instance->joyState_.Gamepad.sThumbLX, instance->joyState_.Gamepad.sThumbLY, instance->leftStickDeadZone_);
+			Vector2 right = ApplyDeadZone(instance->joyState_.Gamepad.sThumbRX, instance->joyState_.Gamepad.sThumbRY, instance->rightStickDeadZone_);
+			UpdateSnapback(instance->leftStickPrev_, instance->leftStickIgnoreFrames_, left,
+				instance->stickSnapbackFrames_, instance->stickSnapbackThreshold_);
+			UpdateSnapback(instance->rightStickPrev_, instance->rightStickIgnoreFrames_, right,
+				instance->stickSnapbackFrames_, instance->stickSnapbackThreshold_);
+		}
+
 		// デバイスタイプ判定ロジック
 		// 1. ゲームパッドの入力判定（ボタンが押された、またはスティックが倒されたか）
 		if (instance->isConnected_) {

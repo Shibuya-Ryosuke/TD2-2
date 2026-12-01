@@ -14,16 +14,16 @@
 #pragma comment(lib,"xinput.lib")
 
 namespace RyoEngine {
-	class Input {
-	public:
+    class Input {
+    public:
         enum class DeviceType {
             Keyboard,
             Gamepad,
         };
 
-		static void Initialize(HINSTANCE hInstance, HWND hwnd);
+        static void Initialize(HINSTANCE hInstance, HWND hwnd);
 
-		static void Update();
+        static void Update();
 
         // --- キーボード ---
         static bool PushKey(BYTE keyNumber) {
@@ -83,57 +83,98 @@ namespace RyoEngine {
         }
 
         // --- コントローラー (スティック) ---
-        static float GetLeftStickX() {
-            if (!GetInstance()->isConnected_) return 0.0f;
-            float val = (float)GetInstance()->joyState_.Gamepad.sThumbLX / 32768.0f;
-            return (std::abs(val) < 0.1f) ? 0.0f : val;
+        static float GetLeftStickX() { return GetLeftStick().x; }
+        static float GetLeftStickY() { return GetLeftStick().y; }
+        static float GetRightStickX() { return GetRightStick().x; }
+        static float GetRightStickY() { return GetRightStick().y; }
+
+        // X と Y をまとめて取る (デッドゾーンより内側なら {0, 0})
+        static Vector2 GetLeftStick() {
+            Input* instance = GetInstance();
+            if (!instance->isConnected_) return { 0.0f, 0.0f };
+            // 弾いて離した直後の戻りは無視する
+            if (instance->leftStickIgnoreFrames_ > 0) return { 0.0f, 0.0f };
+            return ApplyDeadZone(instance->joyState_.Gamepad.sThumbLX, instance->joyState_.Gamepad.sThumbLY, instance->leftStickDeadZone_);
+        }
+        static Vector2 GetRightStick() {
+            Input* instance = GetInstance();
+            if (!instance->isConnected_) return { 0.0f, 0.0f };
+            // 弾いて離した直後の戻りは無視する
+            if (instance->rightStickIgnoreFrames_ > 0) return { 0.0f, 0.0f };
+            return ApplyDeadZone(instance->joyState_.Gamepad.sThumbRX, instance->joyState_.Gamepad.sThumbRY, instance->rightStickDeadZone_);
         }
 
-        static float GetLeftStickY() {
-            if (!GetInstance()->isConnected_) return 0.0f;
-            float val = (float)GetInstance()->joyState_.Gamepad.sThumbLY / 32768.0f;
-            return (std::abs(val) < 0.1f) ? 0.0f : val;
-        }
+        // デッドゾーンの変更 (0〜1。スティックを倒した距離がこれより小さいと反応しない)
+        static void SetLeftStickDeadZone(float value) { GetInstance()->leftStickDeadZone_ = value; }
+        static void SetRightStickDeadZone(float value) { GetInstance()->rightStickDeadZone_ = value; }
 
-        static float GetRightStickX() {
-            if (!GetInstance()->isConnected_) return 0.0f;
-            float val = (float)GetInstance()->joyState_.Gamepad.sThumbRX / 32768.0f;
-            return (std::abs(val) < 0.1f) ? 0.0f : val;
-        }
-
-        static float GetRightStickY() {
-            if (!GetInstance()->isConnected_) return 0.0f;
-            float val = (float)GetInstance()->joyState_.Gamepad.sThumbRY / 32768.0f;
-            return (std::abs(val) < 0.1f) ? 0.0f : val;
-        }
+        // 弾いて離した直後に、反対側への戻りを何フレーム無視するか
+        static void SetStickSnapbackFrames(int frames) { GetInstance()->stickSnapbackFrames_ = frames; }
 
         // デバイスタイプ
         static DeviceType GetDeviceType() {
             return GetInstance()->deviceType_;
         }
 
-	private:
-		Input() = default;
-		~Input() = default;
-		Input(const Input&) = delete;
-		Input& operator=(const Input&) = delete;
+    private:
+        Input() = default;
+        ~Input() = default;
+        Input(const Input&) = delete;
+        Input& operator=(const Input&) = delete;
 
-		static Input* GetInstance();
+        static Input* GetInstance();
 
-		Microsoft::WRL::ComPtr<IDirectInput8> directInput_;
+        Microsoft::WRL::ComPtr<IDirectInput8> directInput_;
 
-		Microsoft::WRL::ComPtr<IDirectInputDevice8> keyboard_;
-		BYTE keys_[256] = {};
-		BYTE preKeys_[256] = {};
+        Microsoft::WRL::ComPtr<IDirectInputDevice8> keyboard_;
+        BYTE keys_[256] = {};
+        BYTE preKeys_[256] = {};
 
-		Microsoft::WRL::ComPtr<IDirectInputDevice8> mouse_;
-		DIMOUSESTATE mouseState_ = {};
+        Microsoft::WRL::ComPtr<IDirectInputDevice8> mouse_;
+        DIMOUSESTATE mouseState_ = {};
         DIMOUSESTATE preMouseState_ = {};
 
-		XINPUT_STATE joyState_ = {};
-		XINPUT_STATE joyStatePrevious_ = {};
-		bool isConnected_ = false;
+        XINPUT_STATE joyState_ = {};
+        XINPUT_STATE joyStatePrevious_ = {};
+        bool isConnected_ = false;
+
+        // スティックのデッドゾーン (倒した距離がこれより小さいと 0 にする)
+        float leftStickDeadZone_ = 0.25f;
+        float rightStickDeadZone_ = 0.25f;
+
+        // 弾いて離した直後の、反対側への戻りを無視するための状態
+        Vector2 leftStickPrev_ = { 0.0f, 0.0f };
+        Vector2 rightStickPrev_ = { 0.0f, 0.0f };
+        int leftStickIgnoreFrames_ = 0;
+        int rightStickIgnoreFrames_ = 0;
+        // 反対側に向いたとき、何フレーム無視するか
+        int stickSnapbackFrames_ = 3;
+        // 前のフレームでこれ以上倒していたら「しっかり倒していた」とみなす
+        float stickSnapbackThreshold_ = 0.5f;
+
+        // スティックの値を -1〜1 にして、デッドゾーンを当てる
+        static Vector2 ApplyDeadZone(SHORT rawX, SHORT rawY, float deadZone) {
+            Vector2 stick = { (float)rawX / 32768.0f, (float)rawY / 32768.0f };
+            float length = std::sqrt(stick.x * stick.x + stick.y * stick.y);
+            if (length < deadZone) {
+                return { 0.0f, 0.0f };
+            }
+            return stick;
+        }
+
+        // 前のフレームでしっかり倒していて、今のフレームで反対側を向いていたら、しばらく無視する
+        static void UpdateSnapback(Vector2& prev, int& ignoreFrames, Vector2 now, int snapbackFrames, float threshold) {
+            if (ignoreFrames > 0) {
+                --ignoreFrames;
+            }
+            float prevLength = std::sqrt(prev.x * prev.x + prev.y * prev.y);
+            float dot = prev.x * now.x + prev.y * now.y;
+            if (prevLength >= threshold && dot < 0.0f) {
+                ignoreFrames = snapbackFrames;
+            }
+            prev = now;
+        }
 
         DeviceType deviceType_ = DeviceType::Keyboard;
-	};
+    };
 }
