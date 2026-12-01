@@ -196,6 +196,9 @@
     <Filter Include="Application\Support">
       <UniqueIdentifier>{f365859c-2c55-42f3-b92d-1339dbe22578}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\UI">
+      <UniqueIdentifier>{070b4901-f4fb-493c-a2e0-fe762d428ef3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
@@ -408,6 +411,15 @@
     </ClCompile>
     <ClCompile Include="Application\Object\Boss\Attack\SpearVolley.cpp">
       <Filter>Application\Object\Boss\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\UI\GameUi.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\UI\PauseUi.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\UI\UiSprite.cpp">
+      <Filter>Application\UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -662,6 +674,15 @@
     </ClInclude>
     <ClInclude Include="Application\Object\Boss\Attack\SpearVolley.h">
       <Filter>Application\Object\Boss\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\GameUi.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\PauseUi.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\UiSprite.h">
+      <Filter>Application\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

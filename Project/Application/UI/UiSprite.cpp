@@ -1,0 +1,87 @@
+#include "UiSprite.h"
+#include <algorithm>
+
+using namespace RyoEngine;
+
+namespace App {
+	//画像を読み込む
+	void UiSprite::Load(const std::string& filePath, const Vector2& position, Anchor anchor) {
+		position_ = position;
+		anchor_ = anchor;
+		sprite_.Initialize(filePath, position, anchor);
+	}
+
+	//真っ白な1ピクセルの画像を使う
+	void UiSprite::LoadWhite(const Vector2& position, const Vector2& size, const Vector4& color) {
+		position_ = position;
+		scale_ = size;
+		color_ = color;
+		sprite_.Initialize(TextureManager::GetWhiteTex(), position, anchor_);
+	}
+
+	//調整する値をParamEditorに出す
+	void UiSprite::RegisterParams(const std::string& name) {
+		ParamEditor::BeginGroup(name);
+		ParamEditor::RegisterFlag("表示する", &isVisible_);
+		ParamEditor::RegisterValue("位置", &position_, 1.0f, -1000.0f, 3000.0f);
+		ParamEditor::RegisterValue("回転", &rotate_, 0.01f, -6.3f, 6.3f);
+		ParamEditor::RegisterValue("スケール", &scale_, 0.01f, -3000.0f, 3000.0f);
+		ParamEditor::RegisterValue("UVの位置", &uvTranslate_, 0.001f, -10.0f, 10.0f);
+		ParamEditor::RegisterValue("UVの回転", &uvRotate_, 0.01f, -6.3f, 6.3f);
+		ParamEditor::RegisterValue("UVのスケール", &uvScale_, 0.001f, -10.0f, 10.0f);
+		ParamEditor::RegisterColor("色", &color_);
+		ParamEditor::RegisterAnchor("アンカー", &anchor_);
+		ParamEditor::EndGroup();
+	}
+
+	//見た目だけをほかのUiSpriteからまねる
+	void UiSprite::CopyLook(const UiSprite& other) {
+		isVisible_ = other.isVisible_;
+		rotate_ = other.rotate_;
+		scale_ = other.scale_;
+		uvTranslate_ = other.uvTranslate_;
+		uvRotate_ = other.uvRotate_;
+		uvScale_ = other.uvScale_;
+		color_ = other.color_;
+		anchor_ = other.anchor_;
+	}
+
+	//ゲージとして使う
+	void UiSprite::SetFill(float rate, float startX, float endX) {
+		isFill_ = true;
+		fillRate_ = std::clamp(rate, 0.0f, 1.0f);
+		fillStartX_ = startX;
+		fillEndX_ = endX;
+	}
+
+	//調整した値をスプライトに写す
+	void UiSprite::Update() {
+		// ゲージなら、見せる範囲だけ画像を切り出す。スプライトの大きさも切り出した幅になる
+		if (isFill_) {
+			const float height = sprite_.GetSourceTexSize().y;
+			const float endX = fillStartX_ + (fillEndX_ - fillStartX_) * fillRate_;
+			// 幅が1ピクセルもないときは切り出せないので描かない
+			if (endX - fillStartX_ >= 1.0f) {
+				sprite_.SetTextureRect(static_cast<uint32_t>(fillStartX_), 0, static_cast<uint32_t>(endX), static_cast<uint32_t>(height));
+			}
+		}
+
+		sprite_.SetAnchor(anchor_);
+		sprite_.SetTransform2D({ scale_, rotate_, position_ });
+		sprite_.SetUVTransform({ uvScale_, uvRotate_, uvTranslate_ });
+		sprite_.SetColor(color_);
+		sprite_.TransferMatrix();
+	}
+
+	//表示するときだけ描く
+	void UiSprite::Draw() {
+		if (!isVisible_) {
+			return;
+		}
+		// ゲージが空のときは描かない
+		if (isFill_ && (fillEndX_ - fillStartX_) * fillRate_ < 1.0f) {
+			return;
+		}
+		sprite_.Draw();
+	}
+}

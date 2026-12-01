@@ -50,6 +50,8 @@ namespace App
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		atoIchiMasuView_.Initialize(); //アトイチマスの光る板の調整をParamEditorに出す
+		gameUi_.Initialize(); //ハートとボスのHPゲージを読み込んで、調整をParamEditorに出す
+		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
 
@@ -275,6 +277,8 @@ namespace App
 		boss_->UpdateVisuals();
 		//アトイチマスは戦闘中だけ出す
 		atoIchiMasuView_.Update(floors_.GetCurrent(), atoIchiMasu_, phase_ == GamePhase::Battle);
+		//ハートとボスのHPゲージ
+		gameUi_.Update(health_, *boss_, GetDeltaTime());
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
@@ -295,6 +299,8 @@ namespace App
 		// items_.Draw();
 		//いちばん手前に場面切り替えの積み木
 		transition_.Draw();
+		//ハートとボスのHPゲージはずっと出す。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
+		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
 			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_));

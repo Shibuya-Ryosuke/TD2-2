@@ -61,6 +61,7 @@ namespace App
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		health_.Reset();
 		flow_.Initialize();
+		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 
 		//チュートリアルの床から始めて、ボスは下の1層目で寝ている
 		floors_.StartTutorial();

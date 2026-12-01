@@ -24,6 +24,7 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Support/AtoIchiMasu.h"
 #include "../../Support/AtoIchiMasuView.h"
+#include "../../UI/GameUi.h"
 
 namespace App
 {
@@ -106,6 +107,7 @@ namespace App
 		BossWake bossWake_; //チュートリアルのあとボスが起きる
 		AtoIchiMasu atoIchiMasu_; //ここを落とせば決まるマスを決める
 		AtoIchiMasuView atoIchiMasuView_; //そのマスを光らせる
+		GameUi gameUi_; //ハートとボスのHPゲージ
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;

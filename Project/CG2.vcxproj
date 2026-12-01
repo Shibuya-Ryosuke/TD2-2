@@ -29,6 +29,9 @@
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseTable.cpp" />
     <ClCompile Include="Application\Support\AtoIchiMasu.cpp" />
     <ClCompile Include="Application\Support\AtoIchiMasuView.cpp" />
+    <ClCompile Include="Application\UI\GameUi.cpp" />
+    <ClCompile Include="Application\UI\PauseUi.cpp" />
+    <ClCompile Include="Application\UI\UiSprite.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
     <ClCompile Include="Engine\Graphics\3D\SkinningManager.cpp" />
     <ClCompile Include="Engine\Graphics\Particle\ParticleCommon.cpp" />
@@ -105,6 +108,9 @@
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseTable.h" />
     <ClInclude Include="Application\Support\AtoIchiMasu.h" />
     <ClInclude Include="Application\Support\AtoIchiMasuView.h" />
+    <ClInclude Include="Application\UI\GameUi.h" />
+    <ClInclude Include="Application\UI\PauseUi.h" />
+    <ClInclude Include="Application\UI\UiSprite.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleCommon.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleEmitter.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleManager.h" />
