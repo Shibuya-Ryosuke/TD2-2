@@ -1,4 +1,6 @@
 #include "Tutorial.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Game/Game.h"
 #include "../Title/Title.h"
 #include "../../Camera/StageCamera.h"
@@ -40,6 +42,7 @@ namespace App
 	//カメラとチュートリアルの床と寝ているボスを用意する
 	void Tutorial::Initialize()
 	{
+		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		//最初に作ったカメラが自動でアクティブになる
 		const uint32_t cameraIndex = CameraManager::CreateCamera<StageCamera>("Stage");
 		camera_ = CameraManager::GetCamera<StageCamera>(cameraIndex);
@@ -84,6 +87,7 @@ namespace App
 	//シーンを出るとき
 	void Tutorial::Finalize()
 	{
+		Audio::StopBGM(SoundConfig::kGameScene);
 		//ほかのシーンのために元に戻す
 		camera_->ResetShot();
 		nearFade_.Restore();
@@ -114,6 +118,7 @@ namespace App
 		if (GameInput::IsPauseTriggered())
 		{
 			pauseMenu_.Open();
+			Audio::SetBGMVolume(SoundConfig::kGameScene, SoundConfig::kPausedBgmVolume);
 			UpdateVisuals();
 			return;
 		}
@@ -141,6 +146,11 @@ namespace App
 	void Tutorial::UpdateIntro(float deltaTime)
 	{
 		const float before = introTime_;
+		//画面切り替えが終わり、実際に落下を動かし始めたときだけ鳴らす
+		if (before == 0.0f && deltaTime > 0.0f)
+		{
+			Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+		}
 		introTime_ += deltaTime;
 		if (introTime_ < TutorialConfig::kIntroFallTime)
 		{
@@ -198,6 +208,7 @@ namespace App
 		//TABかメニューボタンでもチュートリアルにもどる
 		if (GameInput::IsPauseTriggered())
 		{
+			RyoEngine::Audio::PlaySE(SoundConfig::kCancel, SoundConfig::kSeVolume);
 			choice = PauseMenu::Choice::Resume;
 		}
 		if (choice == PauseMenu::Choice::None)
@@ -205,6 +216,7 @@ namespace App
 			return;
 		}
 		pauseMenu_.Close();
+		RyoEngine::Audio::SetBGMVolume(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		if (choice == PauseMenu::Choice::Title)
 		{
 			transition_.Start<Title>();

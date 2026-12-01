@@ -1,4 +1,6 @@
 #include "Title.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Tutorial/Tutorial.h"
 #include "../../Config/TitleConfig.h"
 #include "../../Input/GameInput.h"
@@ -27,6 +29,8 @@ namespace App
 	//カメラと空と雲の島とお城とプレイヤーを用意する
 	void Title::Initialize()
 	{
+		Audio::PlayBGM(SoundConfig::kGameTitle, SoundConfig::kBgmVolume);
+		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget);
 		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget, false);
 		island_.Initialize(TitleConfig::kIsland, SkyConfig::kRoadShader);
 		castle_.Initialize(TitleConfig::kCastle);
@@ -38,6 +42,7 @@ namespace App
 	//ACESとNearFadeを元に戻す
 	void Title::Finalize()
 	{
+		Audio::StopBGM(SoundConfig::kGameTitle);
 		stage_.Finalize();
 	}
 
@@ -61,6 +66,7 @@ namespace App
 		{
 			if (GameInput::IsEnterTriggered())
 			{
+				RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 				drop_.Start();
 			}
 			return;

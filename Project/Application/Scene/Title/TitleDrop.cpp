@@ -1,4 +1,6 @@
 #include "TitleDrop.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "TitlePoses.h"
 #include "../Showcase/ShowcasePoses.h"
 #include "../../Config/ShowcaseConfig.h"
@@ -166,6 +168,28 @@ namespace App
 		feet_ = start + walkDirection_ * distance;
 		feet_.y = y;
 
+			//あせっている間に床ががたがたし始めて、そのあと床が落ちる
+			if (before < TitleConfig::kRumbleTime && startTimer_ >= TitleConfig::kRumbleTime)
+			{
+				result.isRumbleNow = true;
+			}
+			if (!isFloorDropped_ && startTimer_ >= TitleConfig::kFloorDropTime)
+			{
+				isFloorDropped_ = true;
+				result.isFloorDropNow = true;
+			}
+
+			//少し宙で固まってから、目で追える速さまでで落ちていく
+			const float fallStart = TitleConfig::kFloorDropTime + TitleConfig::kPlayerFallDelay;
+			if (before < fallStart && startTimer_ >= fallStart)
+			{
+				Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+			}
+			if (startTimer_ >= fallStart)
+			{
+				playerVelocityY_ = std::max(playerVelocityY_ - TitleConfig::kPlayerGravity * deltaTime, -TitleConfig::kPlayerMaxFallSpeed);
+				feet_.y += playerVelocityY_ * deltaTime;
+			}
 		//雲の穴が広がってきたら、目で追える速さまでで落ちていく
 		if (time >= kFallStart)
 		{

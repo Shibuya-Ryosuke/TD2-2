@@ -1,4 +1,6 @@
 #include "GroundPunch.h"
+#include "../../../Config/SoundConfig.h"
+#include "../../../../Engine/Audio/Audio.h"
 #include <deque>
 #include <algorithm>
 #include <cmath>
@@ -154,6 +156,7 @@ namespace App {
 		if (!isFirstFrameChecked_) {
 			isFirstFrameChecked_ = true;
 			isImpactThisTick_ = true;
+			RyoEngine::Audio::PlaySE(SoundConfig::kBossGroundPunch, SoundConfig::kSeVolume);
 			maxStep_ = BuildWaveSteps(floor, origin_, steps_);
 			// 叩いたら警告は消す
 			warningCenters_.clear();

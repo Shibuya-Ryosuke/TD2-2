@@ -1,4 +1,6 @@
 #include "GameOver.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Title/Title.h"
 #include "../Game/Game.h"
 #include "../../Config/GameOverConfig.h"
@@ -12,6 +14,8 @@ namespace App
 	//カメラと空と雲の島とプレイヤーと積み木を用意する
 	void GameOver::Initialize()
 	{
+		Audio::PlayBGM(SoundConfig::kGameOver, SoundConfig::kBgmVolume);
+		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget, false);
 		island_.Initialize(GameOverConfig::kIsland);
 		bury_.Initialize();
@@ -22,6 +26,7 @@ namespace App
 	//ACESを元に戻す
 	void GameOver::Finalize()
 	{
+		Audio::StopBGM(SoundConfig::kGameOver);
 		stage_.Finalize();
 	}
 

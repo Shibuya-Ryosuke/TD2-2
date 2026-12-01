@@ -1,4 +1,6 @@
 #include "Clear.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../Title/Title.h"
 #include "../../Config/ClearConfig.h"
 #include "../../Input/GameInput.h"
@@ -10,6 +12,9 @@ namespace App
 	//カメラと空と雲の島とお城とプレイヤーとボスを用意する
 	void Clear::Initialize()
 	{
+		Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
+		stage_.Initialize(ClearConfig::kWideEye, ClearConfig::kWideTarget);
+		show_.Initialize();
 		stage_.Initialize(ClearConfig::kWalkEye, ClearConfig::kWalkTarget, false);
 		island_.Initialize(ClearConfig::kIsland);
 		castle_.Initialize(ClearConfig::kCastle);
@@ -20,6 +25,7 @@ namespace App
 	//ACESとNearFadeを元に戻す
 	void Clear::Finalize()
 	{
+		Audio::StopBGM(SoundConfig::kGameClear);
 		stage_.Finalize();
 	}
 
@@ -43,6 +49,7 @@ namespace App
 		}
 		if (show_.IsFinished() && GameInput::IsEnterTriggered())
 		{
+			RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 			transition_.Start<Title>();
 		}
 	}
