@@ -22,6 +22,8 @@
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
+#include "../../Support/AtoIchiMasu.h"
+#include "../../Support/AtoIchiMasuView.h"
 
 namespace App
 {
@@ -67,7 +69,7 @@ namespace App
 		void ResetFloor(bool showBelow); //床を元に戻してやり直す
 		void PlaceActors(bool keepBossLanding); //プレイヤーとボスを最初の位置に置く
 		Cell GetPlayerCell() const; //プレイヤーのいるマス
-		BossTuning GetTuning() const; //今の層のボスの強さに、今の形態の速さなどを入れたもの
+		BossTuning GetTuning() const; //今の形態のボスの強さ
 
 		//チュートリアルの続きと穴に落ちたとき
 		void StartAfterTutorial(); //チュートリアルと同じ所に寝ているボスとプレイヤーを置く
@@ -102,6 +104,8 @@ namespace App
 		BossFallFlow bossFall_; //ボスを落とす流れ
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
 		BossWake bossWake_; //チュートリアルのあとボスが起きる
+		AtoIchiMasu atoIchiMasu_; //ここを落とせば決まるマスを決める
+		AtoIchiMasuView atoIchiMasuView_; //そのマスを光らせる
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;
@@ -118,5 +122,7 @@ namespace App
 
 		static inline StartMode startMode_ = StartMode::Battle; //チュートリアルから来たときだけその続きから
 		static inline WakeStart wakeStart_{}; //チュートリアルから受け取った位置とダメージ
+
+		bool isStoped_ = false; //試し用: 一時停止しているか
 	};
 }

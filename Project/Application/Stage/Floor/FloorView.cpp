@@ -30,6 +30,7 @@ namespace App
 				continue;
 			}
 			models_[i] = Tsumiki::Create();
+			models_[i]->SetTex(PickTexture(floor, floor.ToCell(i)));
 			models_[i]->SetShader(shader);
 			models_[i]->SetCastShadow(LightConfig::kFloorCastsShadow);
 		}
@@ -127,6 +128,32 @@ namespace App
 			models_[i]->Draw();
 		}
 		crumble_.Draw();
+	}
+
+	//マスの位置から乱数を作って、選ばれやすさに合わせて画像を選ぶので、同じマスはいつも同じ色
+	const char* FloorView::PickTexture(const Floor& floor, const Cell& cell) const
+	{
+		const Vector3& position = floor.GetTile(cell).position;
+		uint32_t hash = static_cast<uint32_t>(cell.x) * 73856093u ^ static_cast<uint32_t>(cell.z) * 19349663u ^ static_cast<uint32_t>(std::lround(position.y * 10.0f)) * 83492791u;
+		hash ^= hash >> 13;
+		hash *= 0x5bd1e995u;
+		hash ^= hash >> 15;
+
+		uint32_t total = 0;
+		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
+		{
+			total += texture.weight;
+		}
+		uint32_t pick = hash % total;
+		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
+		{
+			if (pick < texture.weight)
+			{
+				return texture.path;
+			}
+			pick -= texture.weight;
+		}
+		return FloorConfig::kTileTextures[0].path;
 	}
 
 	//切り離しと穴のとなりとふつうのいつもの色

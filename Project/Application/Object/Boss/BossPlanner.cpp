@@ -49,7 +49,7 @@ namespace App
 
 	//次の1回の行動を決める
 	BossPlannedAction BossPlanner::Choose(const Floor& floor, const Vector3& from, const Vector3& player,
-		const BossTuning& tuning, float speed, int32_t turn, float elapsed, bool isEvacuating, const Vector3& evacuationTarget)
+		const BossTuning& tuning, float speed, float elapsed, bool isEvacuating, const Vector3& evacuationTarget)
 	{
 		BossPlannedAction action{};
 		action.to = from;
@@ -73,10 +73,10 @@ namespace App
 			return action;
 		}
 
-		//遠ければ2回に1回は近づき、逃げている途中なら逃げ先へ
+		//逃げている途中なら逃げ先へ、遠ければプレイヤーへ近づく
+		//攻撃はBossAttackSelectorが選ぶので、ここでは移動だけ決める
 		const float distance = HorizontalDistance(player, from);
-		const bool isMoveTurn = isEvacuating || turn % 2 == 0;
-		if (isMoveTurn && speed > 0.0f && (isEvacuating || distance > tuning.meleeRange))
+		if (speed > 0.0f && (isEvacuating || distance > tuning.approachRange))
 		{
 			Vector3 goal = player;
 			bool canJump = tuning.canJump;
@@ -90,58 +90,12 @@ namespace App
 			action.to = NextStep(floor, from, goal, canJump, speed, elapsed, tuning.landingSafetyMargin);
 			action.duration = std::max(0.05f, HorizontalDistance(from, action.to) / speed);
 			action.isBlocked = HorizontalDistance(from, action.to) < 0.001f;
-			if (!action.isBlocked || isEvacuating)
-			{
-				return action;
-			}
-		}
-
-		//パンチと近接を順番に、届くものを選ぶ
-		std::vector<BossActionKind> attacks;
-		if (tuning.punch)
-		{
-			attacks.push_back(BossActionKind::Punch);
-		}
-		attacks.push_back(BossActionKind::Melee);
-		const size_t first = static_cast<size_t>(turn / 2) % attacks.size();
-		action.isBlocked = false;
-		action.to = from;
-		for (size_t i = 0; i < attacks.size(); ++i)
-		{
-			const BossActionKind kind = attacks[(first + i) % attacks.size()];
-			if (kind == BossActionKind::Melee && distance > tuning.meleeRange)
-			{
-				continue;
-			}
-			if (kind == BossActionKind::Punch && distance > tuning.punchRange)
-			{
-				continue;
-			}
-			action.kind = kind;
-			if (kind == BossActionKind::Punch)
-			{
-				action.duration = tuning.punchWindup + tuning.punchStrikeDuration + tuning.punchRecovery;
-				return action;
-			}
-			action.duration = tuning.meleeWindup + 0.15f;
 			return action;
 		}
 
-		//どれも届かなければ近づき、行けなければその場で近接攻撃
-		Vector3 step = from;
-		if (speed > 0.0f)
-		{
-			step = NextStep(floor, from, player, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin);
-		}
-		if (DistanceSquared(step, from) > 0.001f)
-		{
-			action.kind = BossActionKind::Move;
-			action.to = step;
-			action.duration = std::max(0.05f, HorizontalDistance(from, step) / speed);
-			return action;
-		}
-		action.kind = BossActionKind::Melee;
-		action.duration = tuning.meleeWindup + 0.15f;
+		//十分近いか動けないときは、その場で待つ
+		action.kind = BossActionKind::Move;
+		action.isBlocked = true;
 		return action;
 	}
 

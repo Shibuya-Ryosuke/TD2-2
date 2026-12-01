@@ -97,6 +97,14 @@ namespace App
 		hammer_.Hide();
 	}
 
+	//クリアの演出で、回らずにすぐyawDeg度の向きにする
+	void Player::SnapPoseYaw(float yawDeg)
+	{
+		isPosing_ = true;
+		poseYawDeg_ = yawDeg;
+		turnAround_.Reset(yawDeg);
+	}
+
 	//クリアのポーズを1回する
 	void Player::StartPose()
 	{
@@ -139,6 +147,19 @@ namespace App
 	}
 
 	//1フレーム動かす
+	//cellが跳んで入れないマスか
+	bool Player::IsBlocked(const Cell& cell) const
+	{
+		for (const Cell& blocked : blockedCells_)
+		{
+			if (blocked == cell)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	bool Player::Advance(const Vector2& move, bool hasMovement, const Floor& floor, float deltaTime)
 	{
 		//床の高さと重力と今の位置とマス
@@ -160,7 +181,8 @@ namespace App
 			//ふだんは見えない壁があって穴と床の外へは跳ばず、チュートリアルだけは飛び降りられる
 			const Cell destination = cell + GridDirection::FromInput(move);
 			const bool isStandable = floor.Contains(destination) && !floor.IsHole(destination);
-			if (isStandable || canLeaveFloor_)
+			//ボスの突起が出ているマスへは跳べない
+			if ((isStandable || canLeaveFloor_) && !IsBlocked(destination))
 			{
 				RyoEngine::Audio::PlaySE(SoundConfig::kPlayerMove, SoundConfig::kSeVolume);
 				++jumpCount_;
@@ -190,11 +212,7 @@ namespace App
 			//着地先が穴ならそのままの勢いで落ちていく
 			isJumping_ = false;
 			isGrounded_ = floor.IsSolid(jumpDestination_);
-			if (isGrounded_)
-			{
-				PlayLandingParticles();
-			}
-			else
+			if (!isGrounded_)
 			{
 				verticalSpeed_ = -4.0f * PlayerConfig::kJumpHeight / PlayerConfig::kJumpDuration;
 			}
@@ -235,7 +253,6 @@ namespace App
 				verticalSpeed_ = 0.0f;
 				isGrounded_ = true;
 				isKnockbackOverFence_ = false;
-				PlayerParticles::Landing(position);
 			}
 		}
 

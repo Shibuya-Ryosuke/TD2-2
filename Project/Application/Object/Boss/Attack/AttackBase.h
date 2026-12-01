@@ -26,6 +26,11 @@ namespace App {
         //次のStartだけ硬直を飛ばす。コンボの途中の攻撃で使う
         void SetSkipRecovery(bool skipRecovery) { skipRecovery_ = skipRecovery; }
 
+        //予告中か。アトイチマスで使う
+        bool IsAnnouncing() const { return phase_ == AttackPhase::Announcement; }
+        //予告の残り秒数
+        float GetAnnouncementRemaining() const { return announcementTime_; }
+
         /// <summary>
         /// 任意のタイム減少（ScaleTimeで減算）
         /// </summary>

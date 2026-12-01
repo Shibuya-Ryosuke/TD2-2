@@ -21,5 +21,5 @@ namespace App::LightConfig
 	inline constexpr float kAmbientIntensity = 0.35f; //前は0.1でまっ暗だった
 
 	//上の層の床の影で下の層がまっ暗にならないように、床のタイルは影を落とさない
-	inline constexpr bool kFloorCastsShadow = false;
+	inline constexpr bool kFloorCastsShadow = true;
 }

@@ -80,7 +80,7 @@ namespace App::DirectionConfig
 	inline constexpr float kPlayerLandMinSpeed = 3.0f; //これより遅い着地はピカッとしない
 	inline constexpr float kPlayerStopSpeed = 2.0f; //着地したとみなす止まった速さ
 	inline constexpr float kPlayerTeleportDistance = 2.0f; //1フレームでこれより動いたら置き直しとみなす
-	inline constexpr float kPlayerLandGlow = 1.0f; //着地のピカッの強さ
+	inline constexpr float kPlayerLandGlow = 0.0f; //着地のピカッの強さで、移動で光らないように0
 	inline constexpr float kPlayerLandGlowDecay = 7.0f; //ピカッが消える速さ
 	//向きが変わったときにクルッと回る
 	inline constexpr float kPlayerTurnSpeed = 1800.0f; //1秒に回る度数で、半回転が0.1秒

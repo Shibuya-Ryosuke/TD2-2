@@ -9,12 +9,16 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//カメラと空と床とプレイヤーとボスを用意する
+	//カメラと空と雲の島とお城とプレイヤーとボスを用意する
 	void Clear::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
 		stage_.Initialize(ClearConfig::kWideEye, ClearConfig::kWideTarget);
 		show_.Initialize();
+		stage_.Initialize(ClearConfig::kWalkEye, ClearConfig::kWalkTarget, false);
+		island_.Initialize(ClearConfig::kIsland);
+		castle_.Initialize(ClearConfig::kCastle);
+		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
 	}
 
@@ -25,10 +29,12 @@ namespace App
 		stage_.Finalize();
 	}
 
-	//流れを進めて、踊り始めたらEnterかAでタイトルへ
+	//流れを進めて、お城がはじけ終わったらEnterかAでタイトルへ
 	void Clear::Update()
 	{
 		const float deltaTime = GetDeltaTime();
+		island_.Update(deltaTime);
+		castle_.Update(deltaTime);
 		show_.Update(deltaTime);
 		Vector3 eye{};
 		Vector3 target{};
@@ -36,26 +42,28 @@ namespace App
 		stage_.LookAt(eye, target);
 		stage_.Update(deltaTime);
 
-		//演出の間と、踊り始めるまでは操作させない
+		//演出の間と、お城がはじけ終わるまでは操作させない
 		if (transition_.Update())
 		{
 			return;
 		}
-		if (show_.IsDancing() && GameInput::IsEnterTriggered())
+		if (show_.IsFinished() && GameInput::IsEnterTriggered())
 		{
 			RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 			transition_.Start<Title>();
 		}
 	}
 
-	//床とキャラと文字を描く
+	//空とお城と雲の島とキャラと爆発と文字を描く
 	void Clear::Draw()
 	{
 		stage_.Draw();
+		castle_.Draw();
+		island_.Draw();
 		show_.Draw();
 
-		//踊り始めたら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー
-		if (!transition_.IsBusy() && show_.IsDancing())
+		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー
+		if (!transition_.IsBusy() && show_.IsFinished())
 		{
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());

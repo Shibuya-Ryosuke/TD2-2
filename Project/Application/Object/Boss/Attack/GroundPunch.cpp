@@ -14,17 +14,15 @@ namespace App {
 		// 開始位置はボスの位置
 		origin_ = floor.GetCellAt(bossPos);
 
-		// 足元と上下左右の5マスを警告
+		// 足元と上下左右の5マスは直撃の判定に使う
 		const Cell cross[5] = { {0,0,},{0,1},{1,0},{0,-1},{-1,0} };
 		warningCells_.clear();
-		warningCenters_.clear();
 		for (const Cell& offset : cross) {
 			const Cell cell = origin_ + offset;
 			if (!floor.Contains(cell)) {
 				continue;
 			}
 			warningCells_.push_back(cell);
-			warningCenters_.push_back(floor.GetCellCenter(cell));
 		}
 		tileSize_ = { floor.GetTileSizeX(),floor.GetTileSizeZ() };
 
@@ -37,6 +35,17 @@ namespace App {
 		hasWaveHit_ = false;
 		isHitThisTick_ = false;
 		isImpactThisTick_ = false;
+
+		// この攻撃で使う今の形態の変数を写す
+		waveMaxSteps_ = tuning.groundPunchWaveMaxSteps;
+		waveStepDelay_ = std::max(0.001f, tuning.groundPunchWaveStepDelay);
+		bounceHeight_ = tuning.groundPunchBounceHeight;
+		bounceSpeed_ = tuning.groundPunchBounceSpeed;
+		bounceDamping_ = tuning.groundPunchBounceDamping;
+		knockbackCells_ = tuning.groundPunchKnockbackCells;
+
+		// 揺らすマスの数が決まってから、十字と揺れる範囲に警告を出す
+		UpdateWarning(floor);
 
 		// 予備動作から始める
 		announcementTime_ = tuning.groundPunchAnnouncement;
@@ -57,6 +66,8 @@ namespace App {
 
 		switch (phase_) {
 		case AttackPhase::Announcement:
+			// 予告中に穴があいたら、揺れる範囲も変わるので出し直す
+			UpdateWarning(floor);
 			// 予告時間の減少
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
 			break;
@@ -74,18 +85,6 @@ namespace App {
 			break;
 		}
 		return damage;
-	}
-
-	//調整する値をParamEditorに登録する
-	void GroundPunch::RegisterParams() {
-		ParamEditor::BeginGroup("地面パンチ");
-		ParamEditor::RegisterValue("揺らすマスの数", &waveMaxSteps_, 1.0f, 1, 50);
-		ParamEditor::RegisterValue("1マス伝わる秒数", &waveStepDelay_, 0.005f, 0.01f, 1.0f);
-		ParamEditor::RegisterValue("跳ねる高さ", &bounceHeight_, 0.01f, 0.0f, 5.0f);
-		ParamEditor::RegisterValue("跳ねる速さ", &bounceSpeed_, 0.5f, 0.0f, 100.0f);
-		ParamEditor::RegisterValue("揺れが収まる速さ", &bounceDamping_, 0.1f, 0.0f, 50.0f);
-		ParamEditor::RegisterValue("吹っ飛ばすマスの数", &knockbackCells_, 1.0f, 0, 10);
-		ParamEditor::EndGroup();
 	}
 
 	//地面パンチをやめて警告を消す
@@ -189,6 +188,33 @@ namespace App {
 			phase_ = AttackPhase::Recovery;
 		}
 		return damage;
+	}
+
+	//十字と揺れる範囲のマスに警告を出す
+	void GroundPunch::UpdateWarning(const Floor& floor) {
+		warningCenters_.clear();
+
+		// 十字の5マス。穴でも警告は出す
+		for (const Cell& cell : warningCells_) {
+			warningCenters_.push_back(floor.GetCellCenter(cell));
+		}
+
+		// 波が届くマス。叩いたときに数え直すので、ここでは別の入れ物で数える
+		std::vector<int32_t> steps;
+		BuildWaveSteps(floor, origin_, steps);
+		for (int32_t z = 0; z < floor.GetDepth(); ++z) {
+			for (int32_t x = 0; x < floor.GetWidth(); ++x) {
+				const Cell cell = { x, z };
+				// 届かないマスと、十字に入っているマスは飛ばす
+				if (steps[floor.ToIndex(cell)] < 0) {
+					continue;
+				}
+				if (std::find(warningCells_.begin(), warningCells_.end(), cell) != warningCells_.end()) {
+					continue;
+				}
+				warningCenters_.push_back(floor.GetCellCenter(cell));
+			}
+		}
 	}
 
 	//当たったことを覚えて、パンチしたマスから外へ向かう向きを決める

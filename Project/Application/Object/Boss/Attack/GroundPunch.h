@@ -33,9 +33,6 @@ namespace App {
 		//揺れが収まる速さ
 		float GetBounceDamping() const { return bounceDamping_; }
 
-		//調整する値をParamEditorに登録する
-		void RegisterParams();
-
 	private:
 		// originから各マスまでの歩数を数える
 		int32_t BuildWaveSteps(const Floor& floor, const Cell& origin, std::vector<int32_t>& steps);
@@ -46,10 +43,14 @@ namespace App {
 		//当たったことを覚えて、吹っ飛ばす向きを決める
 		void Hit(const Cell& playerCell);
 
+		//十字と揺れる範囲のマスに警告を出す。予告中に穴があいたら出し直す
+		void UpdateWarning(const Floor& floor);
+
 	private:
 		// 最初の１フレームだけ当たり判定
 		bool isFirstFrameChecked_ = false;
 
+		// Startのときに今の形態の変数を写して使う
 		float waveStepDelay_ = 0.05f;  // 隣のマスに伝播する速度
 		int32_t waveMaxSteps_ = 4;     // 中心から何マス先まで揺らすか
 		float bounceHeight_ = 0.36f;   // マスがどれほど跳ねるのか

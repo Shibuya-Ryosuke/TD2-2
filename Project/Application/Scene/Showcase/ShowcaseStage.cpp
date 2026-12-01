@@ -11,8 +11,8 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//eyeからtargetを見るカメラと空と床を作る
-	void ShowcaseStage::Initialize(const Vector3& eye, const Vector3& target)
+	//eyeからtargetを見るカメラと空を作って、hasTileFloorならピンクの床も並べる
+	void ShowcaseStage::Initialize(const Vector3& eye, const Vector3& target, bool hasTileFloor)
 	{
 		//最初に作ったカメラが自動でアクティブになる
 		const uint32_t cameraIndex = CameraManager::CreateCamera<TransitionCamera>("Showcase");
@@ -31,6 +31,10 @@ namespace App
 		rumbleTimer_ = 0.0f;
 		isDropping_ = false;
 		dropTimer_ = 0.0f;
+		if (!hasTileFloor)
+		{
+			return;
+		}
 		const float size = ShowcaseConfig::kTileSize;
 		for (int32_t z = 0; z < ShowcaseConfig::kFloorTilesZ; ++z)
 		{
