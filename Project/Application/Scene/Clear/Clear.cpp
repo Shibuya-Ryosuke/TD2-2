@@ -13,8 +13,6 @@ namespace App
 	void Clear::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
-		stage_.Initialize(ClearConfig::kWideEye, ClearConfig::kWideTarget);
-		show_.Initialize();
 		stage_.Initialize(ClearConfig::kWalkEye, ClearConfig::kWalkTarget, false);
 		island_.Initialize(ClearConfig::kIsland);
 		castle_.Initialize(ClearConfig::kCastle);
