@@ -451,18 +451,11 @@ namespace App
 			position_ = centerJump_.GetPosition();
 			//着地したら、穴なら落ちる・切り離しの判定をBossBattleにしてもらう
 			if (centerJump_.IsLandedThisTick()) {
+				RyoEngine::Audio::PlaySE(SoundConfig::kBossStamp, SoundConfig::kSeVolume);
 				landedThisTick_ = true;
 				cell_ = floor.GetCellAt(position_);
 				next_ = cell_;
 			}
-			isWindingUp_ = false;
-			isMeleeTellVisible_ = false;
-			RyoEngine::Audio::PlaySE(SoundConfig::kBossStamp, SoundConfig::kSeVolume);
-			Vector3 toTarget = target - position_;
-			toTarget.y = 0.0f;
-			if (std::sqrt(LengthSquared(toTarget)) <= tuning.meleeRange && std::abs(target.y - floor.GetHeight()) <= tuning.meleeHeight)
-			{
-				return tuning.damage;
 			//跳ね返した槍が当たったらボスのHPを減らす
 			const int32_t reflectedDamage = centerJump_.GetReflectedDamageThisTick();
 			if (reflectedDamage > 0) {

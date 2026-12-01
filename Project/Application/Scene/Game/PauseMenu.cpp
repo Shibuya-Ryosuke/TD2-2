@@ -20,11 +20,11 @@ namespace App
 		constexpr float kItemSpacing = 40.0f; //項目と項目の間
 
 		//上から順の項目の文字
-		constexpr std::array<const char*, kItemCount> kItemTexts = {
+		constexpr std::array<const char*, kItemCount> kItemTexts = {{
 			"BACK TO GAME",
 			"BACK TO TITLE",
 			"RETRY FROM THE START",
-		};
+		}};
 	}
 
 	//いちばん上を選んだ状態で開く
