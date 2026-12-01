@@ -133,6 +133,19 @@ namespace App
 	}
 
 	//1フレーム動かす
+	//cellが跳んで入れないマスか
+	bool Player::IsBlocked(const Cell& cell) const
+	{
+		for (const Cell& blocked : blockedCells_)
+		{
+			if (blocked == cell)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	bool Player::Advance(const Vector2& move, bool hasMovement, const Floor& floor, float deltaTime)
 	{
 		//床の高さと重力と今の位置とマス
@@ -154,7 +167,8 @@ namespace App
 			//ふだんは見えない壁があって穴と床の外へは跳ばず、チュートリアルだけは飛び降りられる
 			const Cell destination = cell + GridDirection::FromInput(move);
 			const bool isStandable = floor.Contains(destination) && !floor.IsHole(destination);
-			if (isStandable || canLeaveFloor_)
+			//ボスの突起が出ているマスへは跳べない
+			if ((isStandable || canLeaveFloor_) && !IsBlocked(destination))
 			{
 				++jumpCount_;
 				jumpOrigin_ = position;

@@ -53,12 +53,6 @@ namespace App
 			return Event::PlayerDefeated;
 		}
 
-		//パンチが当たったらはじかれる
-		if (wasVulnerable && boss.PunchHitThisTick())
-		{
-			player.ApplyKnockback(floor, boss.GetPunchPushDirection(), tuning.punchPushSpeed, tuning.punchPushDuration, tuning.punchLiftSpeed, false);
-		}
-
 		//地面パンチが地面を叩いたら、歩数だけ遅らせて盤面を跳ねさせる
 		const GroundPunch& groundPunch = boss.GetGroundPunch();
 		if (groundPunch.IsImpactThisTick()) {
@@ -71,7 +65,7 @@ namespace App
 			const Vector3 push = { static_cast<float>(direction.x), 0.0f, static_cast<float>(direction.z) };
 			const float tileSize = (direction.x != 0) ? floor.GetTileSizeX() : floor.GetTileSizeZ();
 			const float distance = tileSize * static_cast<float>(groundPunch.GetKnockbackCells());
-			player.ApplyKnockback(floor, push, distance / tuning.punchPushDuration, tuning.punchPushDuration, tuning.punchLiftSpeed, false);
+			player.ApplyKnockback(floor, push, distance / tuning.groundPunchKnockbackDuration, tuning.groundPunchKnockbackDuration, tuning.groundPunchKnockbackLiftSpeed, false);
 		}
 
 		//ボスの着地した所が穴か切り離された島なら落ちる

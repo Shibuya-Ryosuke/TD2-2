@@ -15,6 +15,7 @@
 #include "IslandCollapse.h"
 #include "SpawnPlanner.h"
 #include <algorithm>
+#include <imgui.h>
 
 using namespace RyoEngine;
 
@@ -45,6 +46,7 @@ namespace App
 		direction_.Initialize(); //UpdateVisualsより先に画面の演出を用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
+		atoIchiMasuView_.Initialize(); //アトイチマスの光る板の調整をParamEditorに出す
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.Initialize();
 
@@ -79,6 +81,16 @@ namespace App
 
 	void Game::Update()
 	{
+#ifdef NRELEASE
+		//試し用: 押すたびに一時停止と再開を切り替える
+		ImGui::Begin("デバッグ用一時停止");
+		if (ImGui::Button(isStoped_ ? "再開" : "一時停止")) {
+			isStoped_ = !isStoped_;
+			RyoEngine::SetTimeScale(isStoped_ ? 0.0f : 1.0f);
+		}
+		ImGui::End();
+#endif
+
 		if (isGameOver_)
 		{
 			UpdateDefeat();
@@ -153,6 +165,9 @@ namespace App
 			return;
 		}
 
+		//プレイヤーとボスは時間の速さをかけた時間で動かす。ボス停止で時間の速さを0にすると止まる
+		const float scaledDeltaTime = GetScaleTime();
+
 		//入力を読んで、向きの入力か進む方を向く
 		const PlayerCommand command = GameInput::ReadCommand();
 		action_.ApplyLook(command, *player_);
@@ -164,11 +179,16 @@ namespace App
 		// {
 			// items_.TryUseBomb(floor, GetPlayerCell());
 		// }
-		if (action_.Apply(command, *player_, floor, deltaTime))
+		//ボスの突起が出ているマスへは跳べない
+		player_->SetBlockedCells(boss_->GetSpike().GetBlockingCells());
+		if (action_.Apply(command, *player_, floor, scaledDeltaTime))
 		{
 			FailFall();
 			return;
 		}
+		//床を崩したらボスに知らせる。崩した直後は槍を跳ね返せる
+		const Cell facing = player_->GetFacing();
+		boss_->SetPlayerSwing(action_.WasBreakSucceeded(), { static_cast<float>(facing.x), 0.0f, static_cast<float>(facing.z) });
 
 		//崩す予定のタイルの時間を進める
 		const bool isFloorChanged = floor.Tick(deltaTime);
@@ -190,6 +210,10 @@ namespace App
 			{
 				IslandCollapse::Schedule(floor);
 			}
+			HandleBattleEvent(event);
+			const BossBattle::Event event = battle_.Update(floor, *player_, *boss_, health_, GetTuning(), isFloorChanged, bossCell, scaledDeltaTime);
+			//ボスを動かしたあとの状況で、アトイチマスを決め直す
+			atoIchiMasu_.Update(floor, *boss_);
 			HandleBattleEvent(event);
 			return;
 		}
@@ -245,6 +269,8 @@ namespace App
 		floors_.UpdateVisuals();
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
+		//アトイチマスは戦闘中だけ出す
+		atoIchiMasuView_.Update(floors_.GetCurrent(), atoIchiMasu_, phase_ == GamePhase::Battle);
 		//[アイテム] アイテムは一旦使わないのでコメントアウト
 		// items_.UpdateVisuals();
 		sky_.Update(*camera_);
@@ -257,6 +283,7 @@ namespace App
 		sky_.Draw();
 		clouds_.Draw();
 		floors_.Draw();
+		atoIchiMasuView_.Draw();
 		player_->Draw();
 		boss_->Draw();
 		bossFall_.Draw();
@@ -345,9 +372,9 @@ namespace App
 		clouds_.Update(*camera_, 0.0f);
 	}
 
-	//今の層のボスの強さに、今の形態の速さなどを入れたもの
+	//今の形態のボスの強さ。速さや攻撃の変数は全部形態から入れる
 	BossTuning Game::GetTuning() const {
-		BossTuning tuning = GetBossTuning(floors_.GetLayer());
+		BossTuning tuning{};
 		boss_->ApplyPhaseTuning(tuning);
 		return tuning;
 	}

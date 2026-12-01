@@ -16,7 +16,7 @@ namespace App
 	public:
 		//次の1回の行動を決める
 		static BossPlannedAction Choose(const Floor& floor, const RyoEngine::Vector3& from, const RyoEngine::Vector3& player,
-			const BossTuning& tuning, float speed, int32_t turn, float elapsed, bool isEvacuating, const RyoEngine::Vector3& evacuationTarget);
+			const BossTuning& tuning, float speed, float elapsed, bool isEvacuating, const RyoEngine::Vector3& evacuationTarget);
 
 		//足元が崩れそうなときに逃げる先を探す
 		static bool TryFindSafetyStep(const Floor& floor, const RyoEngine::Vector3& from, float speed, float elapsed, float margin, RyoEngine::Vector3& destination);

@@ -33,12 +33,15 @@ namespace App {
 	private:
 		//route_のマスの位置と大きさを覚える
 		void StoreRouteCenters(const Floor& floor);
+		//プレイヤーの方を向いて、進む距離をプレイヤーの位置までにする
+		void Aim(const RyoEngine::Vector3& target, const BossTuning& tuning);
 
 	private:
 		RyoEngine::Vector3 origin_{};   //突進を始めた位置
 		RyoEngine::Vector3 forward_{};  //進む向き
 		RyoEngine::Vector3 position_{}; //今の位置
 		float reach_ = 0.0f;            //進める距離
+		float limit_ = 0.0f;            //進む距離の上限。プレイヤーの位置まで
 		float traveled_ = 0.0f;         //進んだ距離
 		bool hasHit_ = false;           //この突進でもう当たったか
 
