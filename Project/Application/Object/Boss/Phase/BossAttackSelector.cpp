@@ -1,5 +1,6 @@
 #include "BossAttackSelector.h"
 #include "BossPhaseTable.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace RyoEngine;
@@ -20,6 +21,22 @@ namespace App {
 	//考える間隔を最初に戻す
 	void BossAttackSelector::Reset() {
 		thinkTimer_ = 0.0f;
+		cooldowns_.fill(0.0f);
+	}
+
+	//単発技ごとの、次に選べるようになるまでの時間を進める
+	void BossAttackSelector::TickCooldowns(float deltaTime) {
+		for (float& cooldown : cooldowns_) {
+			cooldown = std::max(0.0f, cooldown - deltaTime);
+		}
+	}
+
+	//単発技を選んだあと、次に選べるようになるまでの秒数
+	float BossAttackSelector::GetCooldown(BossAttackType attack, const BossTuning& tuning) const {
+		if (attack == BossAttackType::SpearVolley) {
+			return tuning.volleyCooldown;
+		}
+		return 0.0f;
 	}
 
 	//使える技の中から選ばれやすさで1つ選ぶ
@@ -61,7 +78,12 @@ namespace App {
 			pick -= move.weight;
 		}
 
-		// 3. 次に考えるまで待つ
+		// 3. 単発技なら、決まった時間その技を選べないようにする
+		if (!result.isCombo) {
+			cooldowns_[static_cast<size_t>(result.attack)] = GetCooldown(result.attack, tuning);
+		}
+
+		// 4. 次に考えるまで待つ
 		thinkTimer_ = phase.thinkInterval;
 		return true;
 	}
@@ -70,6 +92,11 @@ namespace App {
 	bool BossAttackSelector::IsUsable(const BossMoveEntry& move, float distanceInTiles, const BossTuning& tuning) const {
 		// 選ばれやすさが0以下なら選ばない
 		if (move.weight <= 0.0f) {
+			return false;
+		}
+
+		// 単発技で、次に選べるようになるまでの時間が残っていたら選ばない
+		if (!move.isCombo && cooldowns_[static_cast<size_t>(move.attack)] > 0.0f) {
 			return false;
 		}
 

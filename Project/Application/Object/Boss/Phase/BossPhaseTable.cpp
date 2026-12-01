@@ -71,9 +71,17 @@ namespace App {
 			};
 			j["spike"] = {
 				{ "warning", p.spike.warning }, { "riseDuration", p.spike.riseDuration },
-				{ "lifetime", p.spike.lifetime }, { "sinkDuration", p.spike.sinkDuration },
+				{ "holdDuration", p.spike.holdDuration }, { "sinkDuration", p.spike.sinkDuration },
 				{ "spacing", p.spike.spacing }, { "offset", p.spike.offset }, { "isAlongZ", p.spike.isAlongZ },
+				{ "isCross", p.spike.isCross }, { "crossDelay", p.spike.crossDelay },
 				{ "height", p.spike.height }, { "width", p.spike.width }, { "recovery", p.spike.recovery },
+			};
+			j["volley"] = {
+				{ "spearCount", p.volley.spearCount }, { "spearDistance", p.volley.spearDistance },
+				{ "orbitSpeed", p.volley.orbitSpeed }, { "interval", p.volley.interval },
+				{ "speed", p.volley.speed }, { "blinkTime", p.volley.blinkTime },
+				{ "reflectWindow", p.volley.reflectWindow }, { "reflectDamage", p.volley.reflectDamage },
+				{ "cooldown", p.volley.cooldown }, { "recovery", p.volley.recovery },
 			};
 			return j;
 		}
@@ -142,14 +150,29 @@ namespace App {
 				const json& s = j["spike"];
 				p.spike.warning = s.value("warning", p.spike.warning);
 				p.spike.riseDuration = s.value("riseDuration", p.spike.riseDuration);
-				p.spike.lifetime = s.value("lifetime", p.spike.lifetime);
+				p.spike.holdDuration = s.value("holdDuration", p.spike.holdDuration);
 				p.spike.sinkDuration = s.value("sinkDuration", p.spike.sinkDuration);
 				p.spike.spacing = s.value("spacing", p.spike.spacing);
 				p.spike.offset = s.value("offset", p.spike.offset);
 				p.spike.isAlongZ = s.value("isAlongZ", p.spike.isAlongZ);
+				p.spike.isCross = s.value("isCross", p.spike.isCross);
+				p.spike.crossDelay = s.value("crossDelay", p.spike.crossDelay);
 				p.spike.height = s.value("height", p.spike.height);
 				p.spike.width = s.value("width", p.spike.width);
 				p.spike.recovery = s.value("recovery", p.spike.recovery);
+			}
+			if (j.contains("volley")) {
+				const json& v = j["volley"];
+				p.volley.spearCount = v.value("spearCount", p.volley.spearCount);
+				p.volley.spearDistance = v.value("spearDistance", p.volley.spearDistance);
+				p.volley.orbitSpeed = v.value("orbitSpeed", p.volley.orbitSpeed);
+				p.volley.interval = v.value("interval", p.volley.interval);
+				p.volley.speed = v.value("speed", p.volley.speed);
+				p.volley.blinkTime = v.value("blinkTime", p.volley.blinkTime);
+				p.volley.reflectWindow = v.value("reflectWindow", p.volley.reflectWindow);
+				p.volley.reflectDamage = v.value("reflectDamage", p.volley.reflectDamage);
+				p.volley.cooldown = v.value("cooldown", p.volley.cooldown);
+				p.volley.recovery = v.value("recovery", p.volley.recovery);
 			}
 			return p;
 		}
@@ -219,7 +242,7 @@ namespace App {
 			j["atoIchiMasu"] = {
 				{ "isEnabled", phase.atoIchiMasu.isEnabled }, { "onGapJump", phase.atoIchiMasu.onGapJump },
 				{ "onRushWindup", phase.atoIchiMasu.onRushWindup }, { "onSpike", phase.atoIchiMasu.onSpike },
-				{ "onStampLock", phase.atoIchiMasu.onStampLock }, { "onCenterSpears", phase.atoIchiMasu.onCenterSpears },
+				{ "onStampLock", phase.atoIchiMasu.onStampLock }, { "onSpears", phase.atoIchiMasu.onSpears },
 			};
 			return j;
 		}
@@ -273,7 +296,9 @@ namespace App {
 				s.onRushWindup = a.value("onRushWindup", s.onRushWindup);
 				s.onSpike = a.value("onSpike", s.onSpike);
 				s.onStampLock = a.value("onStampLock", s.onStampLock);
-				s.onCenterSpears = a.value("onCenterSpears", s.onCenterSpears);
+				//前の名前で保存したJSONも読めるようにする
+				s.onSpears = a.value("onCenterSpears", s.onSpears);
+				s.onSpears = a.value("onSpears", s.onSpears);
 			}
 			return phase;
 		}
@@ -379,7 +404,7 @@ namespace App {
 		second.moves.push_back(lockOnMove);
 		//止まっている間に周りを切り離せると気づかせる
 		second.atoIchiMasu.onRushWindup = true;
-		second.atoIchiMasu.onCenterSpears = true;
+		second.atoIchiMasu.onSpears = true;
 		phases_.push_back(second);
 
 		// 第3形態。スタンプと突起をくり返す
@@ -909,7 +934,7 @@ namespace App {
 		changed |= ImGui::DragFloat("どこまで近づいたら止まるか", &phase.approachRange, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("逃げるときに跳ぶ秒数", &phase.evacuateJumpDuration, 0.01f, 0.05f, 5.0f);
 		changed |= ImGui::DragFloat("着地の余裕の秒数", &phase.landingSafetyMargin, 0.01f, 0.0f, 5.0f);
-		changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
+		//changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
 		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
 		if (changed) {
@@ -1052,14 +1077,29 @@ namespace App {
 		if (ImGui::TreeNode("突起")) {
 			changed |= ImGui::DragFloat("予告の秒数", &p.spike.warning, 0.01f, 0.0f, 10.0f);
 			changed |= ImGui::DragFloat("せり上がる秒数", &p.spike.riseDuration, 0.01f, 0.01f, 5.0f);
-			changed |= ImGui::DragFloat("出ている秒数", &p.spike.lifetime, 0.01f, 0.05f, 20.0f);
+			changed |= ImGui::DragFloat("全部出きってから出続ける秒数", &p.spike.holdDuration, 0.01f, 0.0f, 20.0f);
 			changed |= ImGui::DragFloat("沈む秒数", &p.spike.sinkDuration, 0.01f, 0.05f, 5.0f);
 			changed |= ImGui::DragInt("何マスおきの列", &p.spike.spacing, 0.1f, 1, 20);
 			changed |= ImGui::DragInt("最初の列の番号", &p.spike.offset, 0.1f, 0, 20);
 			changed |= ImGui::Checkbox("zの方向に伸びる列", &p.spike.isAlongZ);
+			changed |= ImGui::Checkbox("格子にする", &p.spike.isCross);
+			changed |= ImGui::DragFloat("反対向きの列が遅れる秒数", &p.spike.crossDelay, 0.01f, 0.0f, 5.0f);
 			changed |= ImGui::DragFloat("高さ", &p.spike.height, 0.01f, 0.1f, 20.0f);
 			changed |= ImGui::DragFloat("1マスに対する太さ", &p.spike.width, 0.01f, 0.05f, 1.0f);
 			changed |= ImGui::DragFloat("硬直の秒数", &p.spike.recovery, 0.01f, 0.0f, 5.0f);
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNode("一斉射撃")) {
+			changed |= ImGui::DragInt("槍の本数", &p.volley.spearCount, 0.1f, 1, 20);
+			changed |= ImGui::DragFloat("プレイヤーから何マス離れて回るか", &p.volley.spearDistance, 0.01f, 0.5f, 20.0f);
+			changed |= ImGui::DragFloat("回る速さ 1秒に何度", &p.volley.orbitSpeed, 0.5f, 0.0f, 360.0f);
+			changed |= ImGui::DragFloat("射撃の間隔の秒数", &p.volley.interval, 0.01f, 0.1f, 10.0f);
+			changed |= ImGui::DragFloat("槍の速さ", &p.volley.speed, 0.1f, 0.1f, 100.0f);
+			changed |= ImGui::DragFloat("撃つ前に点滅する秒数", &p.volley.blinkTime, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("床を崩してから跳ね返せる秒数", &p.volley.reflectWindow, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragInt("跳ね返した槍のダメージ", &p.volley.reflectDamage, 0.5f, 0, 10000);
+			changed |= ImGui::DragFloat("次に選べるまでの秒数", &p.volley.cooldown, 0.1f, 0.0f, 60.0f);
+			changed |= ImGui::DragFloat("硬直の秒数", &p.volley.recovery, 0.01f, 0.0f, 5.0f);
 			ImGui::TreePop();
 		}
 		if (changed) {
@@ -1084,7 +1124,7 @@ namespace App {
 		ImGui::TextUnformatted("あと1マスで切り離せるマスを光らせる");
 		changed |= ImGui::Checkbox("突進の予備動作", &s.onRushWindup);
 		changed |= ImGui::Checkbox("突起を出している間", &s.onSpike);
-		changed |= ImGui::Checkbox("中央で槍を撃っている間", &s.onCenterSpears);
+		changed |= ImGui::Checkbox("槍を撃っている間", &s.onSpears);
 		ImGui::EndDisabled();
 		if (changed) {
 			isDirty_ = true;

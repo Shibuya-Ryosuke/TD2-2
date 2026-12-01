@@ -49,7 +49,7 @@ namespace App {
 				break;
 			}
 			// 槍を進めて、ボスの上下左右を光らせる
-			damage = spears_.Update(target, position_, guard_, tuning, deltaTime);
+			damage = spears_.Update(target, position_, guard_, tuning.damage, deltaTime);
 			UpdateHints(floor);
 			// 槍が全部終わったら硬直へ
 			if (!spears_.IsActive()) {
@@ -109,7 +109,17 @@ namespace App {
 	//槍を始める
 	void CenterJump::StartSpears(const Floor& floor, const Vector3& target, const BossTuning& tuning) {
 		step_ = Step::Spears;
-		spears_.Start(target, std::min(tileSize_.x, tileSize_.y), tuning);
+		// 今の形態の中央へ跳んで槍の値で、1本ずつ撃つ
+		LockOnSpears::Settings settings{};
+		settings.count = tuning.spearCount;
+		settings.distance = tuning.spearDistance;
+		settings.orbitSpeed = tuning.spearOrbitSpeed;
+		settings.interval = tuning.spearInterval;
+		settings.speed = tuning.spearSpeed;
+		settings.blinkTime = tuning.spearBlinkTime;
+		settings.reflectDamage = tuning.spearReflectDamage;
+		settings.isVolley = false;
+		spears_.Start(target, std::min(tileSize_.x, tileSize_.y), settings);
 		UpdateHints(floor);
 	}
 

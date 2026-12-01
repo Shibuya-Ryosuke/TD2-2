@@ -7,12 +7,16 @@
 namespace App {
 	//決まった列のマスから突起をせり上げる
 	//予告 → せり上がる → 出たまま → 沈む。出ている間は壁になり、重なったプレイヤーにダメージ
+	//格子にするときは、縦の列と横の列の両方に出して、あとの方の列を少し遅らせる
 	class Spike : public AttackBase {
 	public:
 		//1本の突起
 		struct Tower {
 			Cell cell{};                  // 出るマス
 			RyoEngine::Vector3 center{};  // マスの真ん中の位置
+			float delay = 0.0f;           // 予告が終わってから何秒遅れてせり上がるか
+			float rise = 0.0f;            // 出ている割合。0で出ていない、1で出きっている
+			bool isWarningVisible = false; // 予告の板を出すか。出る直前は点滅する
 		};
 
 		void Start(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& target, const BossTuning& tuning) override;
@@ -22,12 +26,8 @@ namespace App {
 
 		//今ある突起
 		const std::vector<Tower>& GetTowers() const { return towers_; }
-		//突起が出ている割合。0で出ていない、1で出きっている
-		float GetRise() const { return rise_; }
-		//予告の板を出すか。出る直前は点滅する
-		bool IsWarningVisible() const;
 		//全部沈み終わるまでの残り秒数。アトイチマスで使う
-		float GetRemainingTime() const { return warning_ + lifetime_ + sinkDuration_ - elapsed_; }
+		float GetRemainingTime() const { return endTime_ - elapsed_; }
 		//プレイヤーが入れないマス
 		const std::vector<Cell>& GetBlockingCells() const { return blockingCells_; }
 		//見た目に使う大きさ
@@ -36,25 +36,32 @@ namespace App {
 		float GetWidth() const { return width_; }
 
 	private:
-		//決まった列の、崩れていないマスに突起を置く
+		//決まった列の、崩れていないマスに突起を置く。格子なら反対向きの列も遅らせて置く
 		void BuildTowers(const Floor& floor, const BossTuning& tuning);
+		//1つの向きの列に突起を置く。isAlongZならxを決めてzの方向に伸びる列
+		void AddLines(const Floor& floor, bool isAlongZ, int32_t offset, int32_t spacing, float delay);
+		//そのマスにもう突起があるか
+		bool HasTower(const Cell& cell) const;
 		//崩れたマスと切り離されたマスの突起を消す
 		void RemoveBrokenTowers(const Floor& floor);
-		//今の時刻で突起が出ている割合
-		float CalculateRise() const;
-		//プレイヤーが突起に重なっているか
+		//今の時刻で、delay秒遅れて出る突起が出ている割合
+		float CalculateRise(float delay) const;
+		//delay秒遅れて出る突起の予告の板を出すか
+		bool CalculateWarningVisible(float delay) const;
+		//プレイヤーが出ている突起に重なっているか
 		bool IsTouching(const Floor& floor, const RyoEngine::Vector3& target) const;
 
 	private:
 		std::vector<Tower> towers_;       // 今ある突起
 		std::vector<Cell> blockingCells_; // プレイヤーが入れないマス
 		float elapsed_ = 0.0f;            // 始めてからの秒数
-		float rise_ = 0.0f;               // 突起が出ている割合
+		float sinkStart_ = 0.0f;          // 全部の突起が沈み始める時刻
+		float endTime_ = 0.0f;            // 全部沈み終わる時刻
 
 		// Startで今の形態の値を写す
 		float warning_ = 0.0f;            // 予告の秒数
 		float riseDuration_ = 0.0f;       // せり上がる秒数
-		float lifetime_ = 0.0f;           // 出てから沈み始めるまでの秒数
+		float holdDuration_ = 0.0f;       // 全部出きってから沈み始めるまでの秒数
 		float sinkDuration_ = 0.0f;       // 沈む秒数
 		float height_ = 0.0f;             // 突起の高さ
 		float width_ = 0.0f;              // 突起の太さ

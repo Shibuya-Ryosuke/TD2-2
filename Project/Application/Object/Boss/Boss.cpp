@@ -115,14 +115,27 @@ namespace App
 		//突起
 		tuning.spikeWarning = attacks.spike.warning;
 		tuning.spikeRiseDuration = attacks.spike.riseDuration;
-		tuning.spikeLifetime = attacks.spike.lifetime;
+		tuning.spikeHoldDuration = attacks.spike.holdDuration;
 		tuning.spikeSinkDuration = attacks.spike.sinkDuration;
 		tuning.spikeSpacing = attacks.spike.spacing;
 		tuning.spikeOffset = attacks.spike.offset;
 		tuning.spikeIsAlongZ = attacks.spike.isAlongZ;
+		tuning.spikeIsCross = attacks.spike.isCross;
+		tuning.spikeCrossDelay = attacks.spike.crossDelay;
 		tuning.spikeHeight = attacks.spike.height;
 		tuning.spikeWidth = attacks.spike.width;
 		tuning.spikeRecovery = attacks.spike.recovery;
+		//一斉射撃
+		tuning.volleySpearCount = attacks.volley.spearCount;
+		tuning.volleySpearDistance = attacks.volley.spearDistance;
+		tuning.volleyOrbitSpeed = attacks.volley.orbitSpeed;
+		tuning.volleyInterval = attacks.volley.interval;
+		tuning.volleySpeed = attacks.volley.speed;
+		tuning.volleyBlinkTime = attacks.volley.blinkTime;
+		tuning.volleyReflectWindow = attacks.volley.reflectWindow;
+		tuning.volleyReflectDamage = attacks.volley.reflectDamage;
+		tuning.volleyCooldown = attacks.volley.cooldown;
+		tuning.volleyRecovery = attacks.volley.recovery;
 	}
 
 	//試し用: 指定した形態にHP満タンで切り替える
@@ -139,6 +152,7 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		spearVolley_.Cancel();
 		comboRunner_.Cancel();
 	}
 
@@ -185,6 +199,10 @@ namespace App
 		case BossAttackType::Spike:
 			spike_.SetSkipRecovery(skipRecovery);
 			spike_.Start(floor, position_, target, tuning);
+			break;
+		case BossAttackType::SpearVolley:
+			spearVolley_.SetSkipRecovery(skipRecovery);
+			spearVolley_.Start(floor, position_, target, tuning);
 			break;
 		default:
 			break;
@@ -241,6 +259,7 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		spearVolley_.Cancel();
 		comboRunner_.Cancel();
 	}
 
@@ -267,6 +286,11 @@ namespace App
 		{
 			return false;
 		}
+		//アトイチマスの状況では逃げない。逃げるとプレイヤーが切り離せなくなる
+		if (GetHintSituation() != BossHintSituation::None)
+		{
+			return false;
+		}
 		Vector3 destination{};
 		if (!BossPlanner::TryFindSafetyStep(floor, position_, tuning.moveSpeed, 0.0f, tuning.landingSafetyMargin, destination))
 		{
@@ -280,8 +304,8 @@ namespace App
 
 	//アトイチマスに使う今の状況。上にあるほど優先する
 	BossHintSituation Boss::GetHintSituation() const {
-		if (centerJump_.IsShootingSpears()) {
-			return BossHintSituation::CenterSpears;
+		if (centerJump_.IsShootingSpears() || spearVolley_.IsActive()) {
+			return BossHintSituation::Spears;
 		}
 		if (stamp_.IsLockedInAir()) {
 			return BossHintSituation::StampLock;
@@ -330,7 +354,7 @@ namespace App
 	//跳んでいるか攻撃中か
 	bool Boss::IsBusy() const
 	{
-		return isJumping_ || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || comboRunner_.IsActive();
+		return isJumping_ || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || spearVolley_.IsActive() || comboRunner_.IsActive();
 	}
 
 	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime)
@@ -338,12 +362,18 @@ namespace App
 		//このフレームの結果を消す
 		landedThisTick_ = false;
 
-		//プレイヤーが床を崩した直後は槍を跳ね返せる
+		//プレイヤーが床を崩した直後は槍を跳ね返せる。跳ね返せる秒数は一斉射撃中ならそちらの値を使う
 		if (hasPlayerSwung_) {
 			guardTimer_ = tuning.spearReflectWindow;
+			if (spearVolley_.IsActive()) {
+				guardTimer_ = tuning.volleyReflectWindow;
+			}
 			hasPlayerSwung_ = false;
 		}
 		guardTimer_ = std::max(0.0f, guardTimer_ - deltaTime);
+
+		//一斉射撃などの、次に選べるようになるまでの時間を進める
+		attackSelector_.TickCooldowns(deltaTime);
 
 		//攻撃中に足元が崩れそうならやめて逃げることにする
 		TryInterruptUnsafeFooting(floor, tuning);
@@ -430,6 +460,21 @@ namespace App
 		//突起を出している間はそれだけ進める。ボスはその場から動かない
 		if (spike_.IsActive()) {
 			return spike_.Update(floor, position_, target, tuning, deltaTime);
+		}
+
+		//一斉射撃の間はそれだけ進める。ボスはその場から動かない
+		if (spearVolley_.IsActive()) {
+			LockOnSpears::Guard guard{};
+			guard.isActive = guardTimer_ > 0.0f;
+			guard.forward = playerForward_;
+			spearVolley_.SetGuard(guard);
+			const int32_t damage = spearVolley_.Update(floor, position_, target, tuning, deltaTime);
+			//跳ね返した槍が当たったらボスのHPを減らす
+			const int32_t reflectedDamage = spearVolley_.GetReflectedDamageThisTick();
+			if (reflectedDamage > 0) {
+				DamageBySpear(reflectedDamage);
+			}
+			return damage;
 		}
 
 		//やりかけのジャンプはそれだけ進める
@@ -561,6 +606,7 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		spearVolley_.Cancel();
 		isJumping_ = true;
 		next_ = landing;
 		jumpElapsed_ = 0.0f;

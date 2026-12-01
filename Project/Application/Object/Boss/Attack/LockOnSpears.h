@@ -21,6 +21,18 @@ namespace App {
 			bool isBlinking = false;        // 撃つ前の点滅で光っているか
 		};
 
+		//槍の数や速さ。使う攻撃が今の形態の値から作って渡す
+		struct Settings {
+			int32_t count = 5;            // 槍の本数
+			float distance = 7.0f;        // プレイヤーから何マス離れて回るか
+			float orbitSpeed = 45.0f;     // 回る速さ。1秒に何度
+			float interval = 1.0f;        // 撃つ間隔の秒数
+			float speed = 14.0f;          // 飛ぶ速さ
+			float blinkTime = 0.65f;      // 撃つ前に点滅する秒数
+			int32_t reflectDamage = 20;   // 跳ね返した槍がボスに当たったときのダメージ
+			bool isVolley = false;        // trueなら1回目は奇数番号、2回目は偶数番号の槍をまとめて撃つ
+		};
+
 		//プレイヤーが槍を跳ね返せるか
 		struct Guard {
 			bool isActive = false;        // 床を崩した直後で跳ね返せるか
@@ -28,9 +40,10 @@ namespace App {
 		};
 
 		//槍をプレイヤーの周りに並べて始める。tileSizeは1マスの大きさ
-		void Start(const RyoEngine::Vector3& player, float tileSize, const BossTuning& tuning);
+		void Start(const RyoEngine::Vector3& player, float tileSize, const Settings& settings);
 		//槍を回して撃って進める。プレイヤーに当たったらダメージを返す
-		int32_t Update(const RyoEngine::Vector3& player, const RyoEngine::Vector3& bossPos, const Guard& guard, const BossTuning& tuning, float deltaTime);
+		//damageはプレイヤーに当たったときのダメージ
+		int32_t Update(const RyoEngine::Vector3& player, const RyoEngine::Vector3& bossPos, const Guard& guard, int32_t damage, float deltaTime);
 		//槍を全部消してやめる
 		void Cancel();
 
@@ -43,9 +56,15 @@ namespace App {
 
 	private:
 		//まだ撃っていない槍をプレイヤーの周りで回す
-		void UpdateFollowers(const RyoEngine::Vector3& player, const BossTuning& tuning);
+		void UpdateFollowers(const RyoEngine::Vector3& player);
 		//槍をプレイヤーの体のまん中へ向けて撃つ
-		void Fire(Spear& spear, const RyoEngine::Vector3& player, const BossTuning& tuning);
+		void Fire(Spear& spear, const RyoEngine::Vector3& player);
+		//次に撃つ槍を撃つ。一斉射撃なら番号の奇数か偶数の槍をまとめて撃つ
+		void FireNext(const RyoEngine::Vector3& player);
+		//一斉射撃で次に撃つ槍の番号が奇数なら1、偶数なら0
+		int32_t GetVolleyParity() const;
+		//次に撃つ槍か。撃つ前の点滅に使う
+		bool IsNextShot(const Spear& spear) const;
 		//プレイヤーの正面の箱に当たったら跳ね返す。当たった位置をpointに入れる
 		bool TryReflect(const RyoEngine::Vector3& start, const RyoEngine::Vector3& end, const RyoEngine::Vector3& direction,
 			const RyoEngine::Vector3& player, const Guard& guard, RyoEngine::Vector3& point) const;
@@ -60,10 +79,12 @@ namespace App {
 		static bool ClipAxis(float start, float delta, float half, float& enter, float& exit);
 
 	private:
+		Settings settings_{};                // 槍の数や速さ。Startで受け取る
 		std::vector<Spear> spears_;          // 今ある槍
 		float clock_ = 0.0f;                 // 始めてからの秒数
 		float nextShot_ = 0.0f;              // 次に撃つ時刻
 		int32_t fired_ = 0;                  // 撃った本数
+		int32_t shotCount_ = 0;              // 撃った回数。一斉射撃でどちらの組を撃つかに使う
 		int32_t count_ = 0;                  // 全部の本数
 		float tileSize_ = 1.0f;              // 1マスの大きさ
 		bool isActive_ = false;              // 槍が残っているか

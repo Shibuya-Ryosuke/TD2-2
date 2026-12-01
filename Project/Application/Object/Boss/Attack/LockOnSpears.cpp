@@ -10,13 +10,15 @@ using namespace RyoEngine;
 
 namespace App {
 	//槍をプレイヤーの周りに並べて始める
-	void LockOnSpears::Start(const Vector3& player, float tileSize, const BossTuning& tuning) {
+	void LockOnSpears::Start(const Vector3& player, float tileSize, const Settings& settings) {
 		Cancel();
+		settings_ = settings;
 		isActive_ = true;
 		clock_ = 0.0f;
 		fired_ = 0;
-		count_ = std::max(1, tuning.spearCount);
-		nextShot_ = std::max(0.1f, tuning.spearInterval);
+		shotCount_ = 0;
+		count_ = std::max(1, settings_.count);
+		nextShot_ = std::max(0.1f, settings_.interval);
 		tileSize_ = tileSize;
 
 		// 全部の槍を作って、並び順を決める
@@ -25,20 +27,20 @@ namespace App {
 			spear.index = i;
 			spears_.push_back(spear);
 		}
-		UpdateFollowers(player, tuning);
+		UpdateFollowers(player);
 	}
 
 	//槍を回して撃って進める
-	int32_t LockOnSpears::Update(const Vector3& player, const Vector3& bossPos, const Guard& guard, const BossTuning& tuning, float deltaTime) {
+	int32_t LockOnSpears::Update(const Vector3& player, const Vector3& bossPos, const Guard& guard, int32_t damage, float deltaTime) {
 		reflectedDamageThisTick_ = 0;
 		if (!isActive_) {
 			return 0;
 		}
 		clock_ += deltaTime;
-		UpdateFollowers(player, tuning);
+		UpdateFollowers(player);
 
 		// 1. 撃った槍を進める。消す槍があるので後ろから見る
-		const float speed = std::max(0.1f, tuning.spearSpeed);
+		const float speed = std::max(0.1f, settings_.speed);
 		int32_t playerHits = 0;
 		for (int32_t i = static_cast<int32_t>(spears_.size()) - 1; i >= 0; --i) {
 			Spear& spear = spears_[static_cast<size_t>(i)];
@@ -65,7 +67,7 @@ namespace App {
 			// 跳ね返した槍はボスに、そうでない槍はプレイヤーに当たる
 			bool isHit = false;
 			if (spear.isReflected && HitsBoss(start, end, spear.direction, bossPos)) {
-				reflectedDamageThisTick_ += tuning.spearReflectDamage;
+				reflectedDamageThisTick_ += settings_.reflectDamage;
 				isHit = true;
 			}
 			if (!spear.isReflected) {
@@ -82,16 +84,10 @@ namespace App {
 			}
 		}
 
-		// 2. 時間が来たら、まだ撃っていない最初の槍を撃つ
+		// 2. 時間が来たら次の槍を撃つ
 		if (fired_ < count_ && clock_ >= nextShot_) {
-			for (Spear& spear : spears_) {
-				if (!spear.isFired) {
-					Fire(spear, player, tuning);
-					break;
-				}
-			}
-			++fired_;
-			nextShot_ = clock_ + std::max(0.1f, tuning.spearInterval);
+			FireNext(player);
+			nextShot_ = clock_ + std::max(0.1f, settings_.interval);
 		}
 
 		// 3. 全部撃って全部消えたら終わり
@@ -100,7 +96,7 @@ namespace App {
 		}
 
 		if (playerHits > 0) {
-			return tuning.damage;
+			return damage;
 		}
 		return 0;
 	}
@@ -113,12 +109,12 @@ namespace App {
 	}
 
 	//まだ撃っていない槍をプレイヤーの周りで回す
-	void LockOnSpears::UpdateFollowers(const Vector3& player, const BossTuning& tuning) {
-		const float radius = std::max(0.5f, tuning.spearDistance) * tileSize_;
+	void LockOnSpears::UpdateFollowers(const Vector3& player) {
+		const float radius = std::max(0.5f, settings_.distance) * tileSize_;
 		const float twoPi = 2.0f * std::numbers::pi_v<float>;
 		const float degToRad = std::numbers::pi_v<float> / 180.0f;
 		// 次に撃つ槍だけ、撃つ少し前から点滅させる
-		const bool isBlinkTime = nextShot_ - clock_ <= tuning.spearBlinkTime;
+		const bool isBlinkTime = nextShot_ - clock_ <= settings_.blinkTime;
 		const bool isBlinkOn = std::fmod(clock_ * 6.0f, 1.0f) < 0.5f;
 
 		for (Spear& spear : spears_) {
@@ -126,19 +122,19 @@ namespace App {
 				continue;
 			}
 			// 並び順で等間隔に並べて、時間で回す
-			const float angle = twoPi * static_cast<float>(spear.index) / static_cast<float>(count_) + clock_ * tuning.spearOrbitSpeed * degToRad;
+			const float angle = twoPi * static_cast<float>(spear.index) / static_cast<float>(count_) + clock_ * settings_.orbitSpeed * degToRad;
 			spear.position = player + Vector3{ std::cos(angle) * radius, orbitHeight_, std::sin(angle) * radius };
 			// プレイヤーの方を向く
 			const Vector3 toPlayer = player + Vector3{ 0.0f, aimHeight_, 0.0f } - spear.position;
 			if (Dot(toPlayer, toPlayer) > 0.0001f) {
 				spear.direction = Normalize(toPlayer);
 			}
-			spear.isBlinking = spear.index == fired_ && isBlinkTime && isBlinkOn;
+			spear.isBlinking = IsNextShot(spear) && isBlinkTime && isBlinkOn;
 		}
 	}
 
 	//槍をプレイヤーの体のまん中へ向けて撃つ
-	void LockOnSpears::Fire(Spear& spear, const Vector3& player, const BossTuning& tuning) {
+	void LockOnSpears::Fire(Spear& spear, const Vector3& player) {
 		spear.isFired = true;
 		spear.isBlinking = false;
 		spear.origin = spear.position;
@@ -148,8 +144,52 @@ namespace App {
 			spear.direction = Normalize(toAim);
 		}
 		// プレイヤーを通り過ぎても少し飛んでから消える
-		const float speed = std::max(0.1f, tuning.spearSpeed);
+		const float speed = std::max(0.1f, settings_.speed);
 		spear.lifetime = std::max(4.0f, Length(toAim) / speed + 2.0f);
+	}
+
+	//次に撃つ槍を撃つ
+	void LockOnSpears::FireNext(const Vector3& player) {
+		if (settings_.isVolley) {
+			// 一斉射撃。番号の奇数か偶数の、まだ撃っていない槍を全部まとめて撃つ
+			const int32_t parity = GetVolleyParity();
+			for (Spear& spear : spears_) {
+				if (!spear.isFired && spear.index % 2 == parity) {
+					Fire(spear, player);
+					++fired_;
+				}
+			}
+		} else {
+			// 1本ずつ。まだ撃っていない最初の槍を撃つ
+			for (Spear& spear : spears_) {
+				if (!spear.isFired) {
+					Fire(spear, player);
+					++fired_;
+					break;
+				}
+			}
+		}
+		++shotCount_;
+	}
+
+	//一斉射撃で次に撃つ槍の番号。1回目は奇数、2回目は偶数、と交互にする
+	int32_t LockOnSpears::GetVolleyParity() const {
+		if (shotCount_ % 2 == 0) {
+			return 1;
+		}
+		return 0;
+	}
+
+	//次に撃つ槍か
+	bool LockOnSpears::IsNextShot(const Spear& spear) const {
+		if (spear.isFired) {
+			return false;
+		}
+		if (settings_.isVolley) {
+			return spear.index % 2 == GetVolleyParity();
+		}
+		// 1本ずつのときは、撃った本数と同じ番号の槍が次
+		return spear.index == fired_;
 	}
 
 	//プレイヤーの正面の箱に当たったら跳ね返す

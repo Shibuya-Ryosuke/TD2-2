@@ -13,6 +13,7 @@
 #include "Attack/Missile.h"
 #include "Attack/CenterJump.h"
 #include "Attack/Spike.h"
+#include "Attack/SpearVolley.h"
 #include "Phase/BossPhaseController.h"
 #include "Phase/BossComboRunner.h"
 #include "Phase/BossAttackSelector.h"
@@ -26,7 +27,7 @@ namespace App
 		StampLock,    //スタンプの直前予告と落下の間
 		RushWindup,   //突進の予備動作で止まっている
 		Spike,        //突起を出して止まっている
-		CenterSpears, //中央で槍を撃っている
+		Spears,       //槍を撃っている。中央へ跳んで槍と一斉射撃のどちらでも
 	};
 
 	//プレイヤーと同時に動き、BossPlannerで近づくか攻撃するか逃げるかを決めるボス
@@ -97,6 +98,7 @@ namespace App
 		const Missile& GetMissile() const { return missile_; }
 		const CenterJump& GetCenterJump() const { return centerJump_; }
 		const Spike& GetSpike() const { return spike_; }
+		const SpearVolley& GetSpearVolley() const { return spearVolley_; }
 
 		//プレイヤーが床を崩したか(swung)と正面の向きを毎フレーム渡す。崩した直後は槍を跳ね返せる
 		void SetPlayerSwing(bool swung, const RyoEngine::Vector3& forward);
@@ -191,6 +193,9 @@ namespace App
 
 		// 突起
 		Spike spike_{};
+
+		// 一斉射撃
+		SpearVolley spearVolley_{};
 
 		//HPと形態
 		BossPhaseController phaseController_;

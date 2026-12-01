@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <array>
 #include <random>
 #include <vector>
 #include "BossPhaseData.h"
@@ -16,6 +17,8 @@ namespace App {
 		bool CanThink() const;
 		//考える間隔を最初に戻す。すぐ技を選べるようになる
 		void Reset();
+		//単発技ごとの、次に選べるようになるまでの時間を進める。ボスが何をしていても毎フレーム呼ぶ
+		void TickCooldowns(float deltaTime);
 
 		//使える技の中から選ばれやすさで1つ選んでresultに入れる。選べなかったらfalse
 		//選べたら、次に考えるまでの時間を形態の考える間隔にする
@@ -27,9 +30,12 @@ namespace App {
 		//今その技を出せるか
 		//distanceInTilesはボスとプレイヤーが何マス離れているか
 		bool IsUsable(const BossMoveEntry& move, float distanceInTiles, const BossTuning& tuning) const;
+		//単発技を選んだあと、次に選べるようになるまでの秒数。決まっていない技は0
+		float GetCooldown(BossAttackType attack, const BossTuning& tuning) const;
 
 	private:
 		float thinkTimer_ = 0.0f;                         // 次に考えるまでの残り秒数
+		std::array<float, kBossAttackTypeCount> cooldowns_{}; // 単発技ごとの、次に選べるようになるまでの残り秒数
 		std::mt19937 random_{ std::random_device{}() };   // 抽選に使う乱数
 	};
 }

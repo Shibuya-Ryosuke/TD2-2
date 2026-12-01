@@ -13,6 +13,7 @@ namespace App {
 		Missile,     //ミサイル
 		CenterJump,  //中央へ跳んで槍
 		Spike,       //突起
+		SpearVolley, //一斉射撃
 
 		Count,
 	};
@@ -21,9 +22,9 @@ namespace App {
 	inline constexpr int32_t kBossAttackTypeCount = static_cast<int32_t>(BossAttackType::Count);
 
 	//エディタに出す攻撃の名前
-	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "スタンプ", "ミサイル", "中央へ跳んで槍", "突起" };
+	inline constexpr const char* kBossAttackNames[kBossAttackTypeCount] = { "突進", "地面パンチ", "スタンプ", "ミサイル", "中央へ跳んで槍", "突起", "一斉射撃" };
 	//JSONに書く攻撃の名前
-	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Stamp", "Missile", "CenterJump", "Spike" };
+	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Stamp", "Missile", "CenterJump", "Spike", "SpearVolley" };
 
 	//組み合わせ技の1段
 	struct BossComboStep {
@@ -53,7 +54,7 @@ namespace App {
 		bool onRushWindup = false;   //突進の予備動作で止まっている間の、あと1マスで切り離せるマス
 		bool onSpike = false;        //突起を出して止まっている間の、あと1マスで切り離せるマス
 		bool onStampLock = false;    //スタンプの直前予告の間の着地地点
-		bool onCenterSpears = false; //中央で槍を撃っている間の、あと1マスで切り離せるマス
+		bool onSpears = false;       //槍を撃っている間の、あと1マスで切り離せるマス
 	};
 
 	//全部の形態で共通の値

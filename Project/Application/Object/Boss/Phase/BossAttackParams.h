@@ -72,14 +72,30 @@ namespace App {
 	struct SpikeParams {
 		float warning = 2.0f;       //予告の秒数
 		float riseDuration = 0.25f; //せり上がる秒数
-		float lifetime = 3.0f;      //出てから沈み始めるまでの秒数
+		float holdDuration = 2.75f; //全部出きってから沈み始めるまでの秒数
 		float sinkDuration = 0.5f;  //沈む秒数
 		int32_t spacing = 3;        //何マスおきの列に出すか
 		int32_t offset = 0;         //最初の列の番号
 		bool isAlongZ = true;       //trueならxを決めてzの方向に伸びる列、falseならzを決めてxの方向に伸びる列
+		bool isCross = false;       //trueなら反対向きの列にも出して格子にする
+		float crossDelay = 0.3f;    //格子のとき、反対向きの列が遅れてせり上がる秒数
 		float height = 3.8f;        //突起の高さ
 		float width = 0.6f;         //1マスに対する突起の太さ
 		float recovery = 0.0f;      //全部沈んでからの硬直の秒数
+	};
+
+	//一斉射撃。その場から槍を何本かずつまとめて撃つ
+	struct SpearVolleyParams {
+		int32_t spearCount = 6;       //槍の本数。1回目に奇数番号、2回目に偶数番号を撃つ
+		float spearDistance = 7.0f;   //プレイヤーから何マス離れて回るか
+		float orbitSpeed = 45.0f;     //回る速さ。1秒に何度
+		float interval = 1.8f;        //射撃の間隔の秒数
+		float speed = 14.0f;          //槍の速さ
+		float blinkTime = 0.65f;      //撃つ前に点滅する秒数
+		float reflectWindow = 0.8f;   //床を崩してから跳ね返せる秒数
+		int32_t reflectDamage = 20;   //跳ね返した槍がボスに当たったときのダメージ
+		float cooldown = 8.0f;        //撃ち始めてから、次に一斉射撃を選べるようになるまでの秒数
+		float recovery = 0.0f;        //槍が全部終わってからの硬直の秒数
 	};
 
 	//形態1つ分の全部の攻撃の変数
@@ -90,5 +106,6 @@ namespace App {
 		MissileParams missile;
 		CenterJumpParams centerJump;
 		SpikeParams spike;
+		SpearVolleyParams volley;
 	};
 }

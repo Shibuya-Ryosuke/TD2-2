@@ -76,13 +76,27 @@ namespace App
 		//突起
 		float spikeWarning = 2.0f;       //予告の秒数
 		float spikeRiseDuration = 0.25f; //せり上がる秒数
-		float spikeLifetime = 3.0f;      //出てから沈み始めるまでの秒数
+		float spikeHoldDuration = 2.75f; //全部出きってから沈み始めるまでの秒数
 		float spikeSinkDuration = 0.5f;  //沈む秒数
 		int32_t spikeSpacing = 3;        //何マスおきの列に出すか
 		int32_t spikeOffset = 0;         //最初の列の番号
 		bool spikeIsAlongZ = true;       //trueならzの方向に伸びる列
+		bool spikeIsCross = false;       //trueなら反対向きの列にも出して格子にする
+		float spikeCrossDelay = 0.3f;    //格子のとき、反対向きの列が遅れる秒数
 		float spikeHeight = 3.8f;        //突起の高さ
 		float spikeWidth = 0.6f;         //1マスに対する太さ
 		float spikeRecovery = 0.0f;      //全部沈んでからの硬直の秒数
+
+		//一斉射撃
+		int32_t volleySpearCount = 6;   //槍の本数
+		float volleySpearDistance = 7.0f; //プレイヤーから何マス離れて回るか
+		float volleyOrbitSpeed = 45.0f;  //回る速さ。1秒に何度
+		float volleyInterval = 1.8f;     //射撃の間隔の秒数
+		float volleySpeed = 14.0f;       //槍の速さ
+		float volleyBlinkTime = 0.65f;   //撃つ前に点滅する秒数
+		float volleyReflectWindow = 0.8f; //床を崩してから跳ね返せる秒数
+		int32_t volleyReflectDamage = 20; //跳ね返した槍のボスへのダメージ
+		float volleyCooldown = 8.0f;     //次に一斉射撃を選べるようになるまでの秒数
+		float volleyRecovery = 0.0f;     //槍が全部終わってからの硬直の秒数
 	};
 }

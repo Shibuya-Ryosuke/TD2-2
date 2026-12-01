@@ -98,8 +98,12 @@ namespace App
 	void BossView::UpdateCenterJump(const Boss& boss) {
 		const CenterJump& centerJump = boss.GetCenterJump();
 
-		//槍。向きに合わせて縦と横に回す
-		const std::vector<LockOnSpears::Spear>& spears = centerJump.GetSpears().GetSpears();
+		//槍。中央へ跳んで槍と一斉射撃の槍をまとめて描く
+		std::vector<LockOnSpears::Spear> spears = centerJump.GetSpears().GetSpears();
+		for (const LockOnSpears::Spear& spear : boss.GetSpearVolley().GetSpears().GetSpears()) {
+			spears.push_back(spear);
+		}
+		//向きに合わせて縦と横に回す
 		spearCount_ = static_cast<int32_t>(spears.size());
 		EnsureTells(spears_, spears.size(), spearColor_);
 		const float radToDeg = 180.0f / std::numbers::pi_v<float>;
@@ -130,28 +134,37 @@ namespace App
 		const Vector2& tileSize = spike.GetTileSize();
 		const std::vector<Spike::Tower>& towers = spike.GetTowers();
 
-		//予告の板
-		spikeTellCount_ = spike.IsWarningVisible() ? static_cast<int32_t>(towers.size()) : 0;
+		//予告の板。出す突起の分だけ前から詰めて使う
+		spikeTellCount_ = 0;
 		EnsureTells(spikeTells_, towers.size(), spikeTellColor_);
-		for (size_t i = 0; i < towers.size(); ++i) {
-			Model& tell = *spikeTells_[i];
+		for (const Spike::Tower& tower : towers) {
+			if (!tower.isWarningVisible) {
+				continue;
+			}
+			Model& tell = *spikeTells_[static_cast<size_t>(spikeTellCount_)];
+			++spikeTellCount_;
 			tell.SetColor(spikeTellColor_);
 			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
 			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
-			tell.SetTranslate(towers[i].center + Vector3{ 0.0f, rushTellY_, 0.0f });
+			tell.SetTranslate(tower.center + Vector3{ 0.0f, rushTellY_, 0.0f });
 			tell.TransferMatrix();
 		}
 
-		//突起。出ている割合だけ床から上に伸ばす
-		const float height = spike.GetHeight() * spike.GetRise();
-		spikeCount_ = (height > 0.001f) ? static_cast<int32_t>(towers.size()) : 0;
+		//突起。突起ごとに出ている割合だけ床から上に伸ばす
+		spikeCount_ = 0;
 		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_);
 		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_);
 		const float width = spike.GetWidth();
-		const float roofHeight = height * spikeRoofRate_;
-		const float bodyHeight = height - roofHeight;
-		for (size_t i = 0; i < towers.size(); ++i) {
-			const Vector3& center = towers[i].center;
+		for (const Spike::Tower& tower : towers) {
+			const float height = spike.GetHeight() * tower.rise;
+			if (height <= 0.001f) {
+				continue;
+			}
+			const float roofHeight = height * spikeRoofRate_;
+			const float bodyHeight = height - roofHeight;
+			const Vector3& center = tower.center;
+			const size_t i = static_cast<size_t>(spikeCount_);
+			++spikeCount_;
 			Model& body = *spikeBodies_[i];
 			body.SetColor(spikeBodyColor_);
 			body.SetScale(CubeScale({ width, std::max(0.001f, bodyHeight), width }));

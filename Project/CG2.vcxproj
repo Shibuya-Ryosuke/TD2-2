@@ -20,6 +20,7 @@
     <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Rush.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\GroundPunch.cpp" />
+    <ClCompile Include="Application\Object\Boss\Attack\SpearVolley.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Spike.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Stamp.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossAttackSelector.cpp" />
@@ -93,6 +94,7 @@
     <ClInclude Include="Application\Object\Boss\Attack\Missile.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Rush.h" />
     <ClInclude Include="Application\Object\Boss\Attack\GroundPunch.h" />
+    <ClInclude Include="Application\Object\Boss\Attack\SpearVolley.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Spike.h" />
     <ClInclude Include="Application\Object\Boss\Attack\Stamp.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossAttackParams.h" />

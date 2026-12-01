@@ -39,8 +39,8 @@ namespace App {
 			return settings.onRushWindup;
 		case BossHintSituation::Spike:
 			return settings.onSpike;
-		case BossHintSituation::CenterSpears:
-			return settings.onCenterSpears;
+		case BossHintSituation::Spears:
+			return settings.onSpears;
 		default:
 			return false;
 		}

@@ -27,6 +27,9 @@ namespace App
 		//ブルームとトーンマッピングを最初からオンにする
 		PostProcess::SetBloomEnabled(true);
 		PostProcess::SetACESEnabled(true);
+
+		// デバッグカメラ初期オフ
+		CameraManager::GetDebugCamera().SetAvailable(false);
 	}
 
 	void Application::Finalize()
