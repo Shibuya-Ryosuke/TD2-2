@@ -1,9 +1,10 @@
 #pragma once
 #include <cstdint>
+#include "../../UI/PauseUi.h"
 
 namespace App
 {
-	//デバッグ表示で出すゲームに戻る、タイトルに戻る、リトライのポーズメニュー
+	//ゲームに戻る、リトライ、タイトルに戻るのポーズメニュー。並びは画像に合わせている
 	class PauseMenu
 	{
 	public:
@@ -12,10 +13,12 @@ namespace App
 		{
 			None, //まだ選んでいない
 			Resume, //ゲームにもどる
-			Title, //タイトルにもどる
 			Retry, //インゲームの最初からやり直す
+			Title, //タイトルにもどる
 		};
 
+		//ポーズの絵を読み込む
+		void Initialize();
 		//いちばん上を選んだ状態で開く
 		void Open();
 		//閉じる
@@ -25,14 +28,17 @@ namespace App
 		//上下で選んで決定したものを返す
 		Choice Update();
 		//開いている間だけメニューを描く
-		void Draw() const;
+		void Draw();
 
 	private:
+		//入力で選んでいる項目を動かして、決定したものを返す
+		Choice UpdateInput();
 		//選んでいる項目をstepだけ上下にずらしてはしで回り込む
 		void Move(int32_t step);
 
 		bool isOpen_ = false;
 		int32_t selected_ = 0; //上から数えた選んでいる項目
 		bool isStickHeld_ = false; //右スティックを倒したままか
+		PauseUi ui_; //ポーズの絵
 	};
 }

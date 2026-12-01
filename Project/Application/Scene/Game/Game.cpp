@@ -283,6 +283,8 @@ namespace App
 		// items_.Draw();
 		//いちばん手前に場面切り替えの積み木
 		transition_.Draw();
+		//ハートとボスのHPゲージはずっと出す。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
+		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
 			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
