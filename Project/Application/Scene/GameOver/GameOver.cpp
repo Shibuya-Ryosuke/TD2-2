@@ -5,19 +5,28 @@
 #include "../Game/Game.h"
 #include "../../Config/GameOverConfig.h"
 #include "../../Config/ShowcaseConfig.h"
+#include "../../Config/SkyConfig.h"
 #include "../../Input/GameInput.h"
 
 using namespace RyoEngine;
 
 namespace App
 {
-	//カメラと空と雲の島とプレイヤーと積み木を用意する
+	//カメラと空と足元の雲とプレイヤーと積み木を用意する
 	void GameOver::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameOver, SoundConfig::kBgmVolume);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget, false);
-		island_.Initialize(GameOverConfig::kIsland, GameOverConfig::kFloorShader);
+		//いつもの雲を1つ大きく置き、平らな上の面にもこもこを描いて、ふちにいつもの雲を少し足す
+		ground_ = Model::Create(SkyConfig::kCloudModel);
+		ground_->SetShader(ShaderManager::Load(GameOverConfig::kGroundShader));
+		ground_->SetCastShadow(false);
+		ground_->SetScale(GameOverConfig::kGroundScale);
+		ground_->SetRotate({ 0.0f, SkyConfig::kCloudFaceYawDeg, 0.0f });
+		ground_->SetTranslate(GameOverConfig::kGroundPosition);
+		ground_->TransferMatrix();
+		edgeClouds_.Initialize(GameOverConfig::kEdgeClouds);
 		bury_.Initialize();
 		menuTimer_ = 0.0f;
 		transition_.Initialize(stage_.GetCamera());
@@ -34,8 +43,8 @@ namespace App
 	void GameOver::Update()
 	{
 		stage_.Update(GetDeltaTime());
-		island_.Update(GetDeltaTime());
 		bury_.Update(GetDeltaTime());
+		edgeClouds_.Update(GetDeltaTime());
 
 		//演出の間と、埋もれてメニューが出るまでは操作させない
 		if (transition_.Update())
@@ -63,11 +72,12 @@ namespace App
 		}
 	}
 
-	//空と雲の島と積み木とプレイヤーと文字を描く
+	//空と足元の雲と積み木とプレイヤーと文字を描く
 	void GameOver::Draw()
 	{
 		stage_.Draw();
-		island_.Draw();
+		ground_->Draw();
+		edgeClouds_.Draw();
 		bury_.Draw();
 
 		//埋もれてから1920x1080が基準の画面の真ん中あたりにメニュー

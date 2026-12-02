@@ -1,7 +1,8 @@
 #pragma once
 #include <RyoEngine.h>
-#include <array>
 #include <memory>
+#include <span>
+#include <vector>
 #include "../../Config/CastleConfig.h"
 
 namespace App
@@ -19,8 +20,8 @@ namespace App
 		FloatingCastle(FloatingCastle&&) = delete;
 		FloatingCastle& operator=(FloatingCastle&&) = delete;
 
-		//お城と雲のモデルを作って置き方の位置につなぎ、最初の位置で行列を確定する
-		void Initialize(const CastleConfig::Placement& placement);
+		//お城とcloudsの雲のモデルを作って置き方の位置につなぎ、最初の位置で行列を確定する
+		void Initialize(const CastleConfig::Placement& placement, std::span<const CastleConfig::CastleCloud> clouds = CastleConfig::kClouds);
 		//お城と雲をふわふわ上下させて、消えたら雲を外へ流す
 		void Update(float deltaTime);
 		//お城と雲を描く
@@ -36,14 +37,13 @@ namespace App
 		float GetHeight() const { return CastleConfig::kHeight * placement_.scale; }
 
 	private:
-		static constexpr size_t kCloudCount = CastleConfig::kClouds.size(); //雲の数
-
 		CastleConfig::Placement placement_{}; //置き方
 		RyoEngine::WorldTransform group_; //お城と雲をまとめてふわふわさせる親
 		RyoEngine::WorldTransform scaled_; //お城と雲の大きさ
 		RyoEngine::WorldTransform turn_; //お城の向き
 		std::unique_ptr<RyoEngine::Model> castle_{}; //積み木のお城
-		std::array<std::unique_ptr<RyoEngine::Model>, kCloudCount> clouds_{}; //お城の下の雲
+		std::vector<CastleConfig::CastleCloud> spots_; //お城の下の雲の置き方
+		std::vector<std::unique_ptr<RyoEngine::Model>> clouds_; //お城の下の雲
 		float time_ = 0.0f; //ふわふわの時間
 		float vanishTime_ = -1.0f; //消えてからの秒数で、マイナスは消えていない
 	};

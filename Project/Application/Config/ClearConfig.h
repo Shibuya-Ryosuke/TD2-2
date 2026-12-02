@@ -27,12 +27,13 @@ namespace App::ClearConfig
 	inline constexpr RyoEngine::Vector3 kPlayerStart = { -5.2f, 0.0f, 0.4f }; //プレイヤーがスキップし始める所
 	inline constexpr RyoEngine::Vector3 kPlayerAddress = { 0.0f, 0.0f, 0.0f }; //ゴルフの構えをする所
 	inline constexpr float kAddressYaw = 90.0f; //ボスの方を向く度で、お城は左手の奥
-	inline constexpr RyoEngine::Vector3 kBossCenter = { 2.6f, 0.0f, 0.15f }; //倒れているボスの体のまん中の床
+	inline constexpr float kSwingStep = 0.52f; //振り下ろしながらボスの方へふみこむ長さで、ハンマーの頭がボスの足の裏で止まる
+	inline constexpr RyoEngine::Vector3 kBossCenter = { 4.36f, 0.0f, 0.15f }; //倒れているボスの体のまん中の床
 	inline constexpr float kBossScale = 1.0f; //ボスのパーツの大きさの倍率
 	inline constexpr float kBossYaw = -90.0f; //仰向けのボスの頭をプレイヤーと反対へ向ける度
 	inline constexpr float kBossLength = 4.0f; //ボスの足から頭までの長さ
 	inline constexpr float kBossBackDepth = 0.42f; //仰向けのときに背中が床に埋まらないように上げる高さ
-	inline constexpr RyoEngine::Vector3 kImpactPoint = { 1.2f, 0.35f, 0.1f }; //ハンマーがボスに当たる所
+	inline constexpr RyoEngine::Vector3 kImpactPoint = { 2.3f, 0.4f, 0.1f }; //ハンマーがボスに当たる所
 	inline constexpr float kHammerScale = 0.55f; //プレイヤーに持たせるハンマーの倍率
 	inline constexpr float kHammerAlongArm = 143.6f; //柄を腕の向きにそろえるハンマーのXの度
 
@@ -53,10 +54,10 @@ namespace App::ClearConfig
 	//カメラ
 	inline constexpr RyoEngine::Vector3 kWalkEye = { -0.6f, 3.4f, -11.0f }; //スキップで来るのを引きで見るカメラの位置
 	inline constexpr RyoEngine::Vector3 kWalkTarget = { 0.2f, 1.1f, 0.4f };
-	inline constexpr RyoEngine::Vector3 kGolfEye = { -1.8f, 2.6f, -7.5f }; //ゴルフ中継のように後ろからお城まで一直線に見るカメラの位置
-	inline constexpr RyoEngine::Vector3 kGolfTarget = { 1.2f, 1.2f, 6.0f };
+	inline constexpr RyoEngine::Vector3 kGolfEye = { -1.2f, 2.6f, -7.5f }; //ゴルフ中継のように後ろからお城まで一直線に見るカメラの位置
+	inline constexpr RyoEngine::Vector3 kGolfTarget = { 2.0f, 1.2f, 6.0f };
 	inline constexpr RyoEngine::Vector3 kImpactEye = { -2.4f, 1.8f, -6.6f }; //当たった瞬間に寄るカメラの位置
-	inline constexpr RyoEngine::Vector3 kImpactTarget = { 1.2f, 1.0f, 1.5f };
+	inline constexpr RyoEngine::Vector3 kImpactTarget = { 1.8f, 1.0f, 1.5f };
 	inline constexpr float kLaunchLook = 0.55f; //飛んでいくボスの方へカメラの見る所を寄せる割合
 	inline constexpr RyoEngine::Vector3 kGalEye = { 2.6f, 1.9f, -7.6f }; //ギャルピースと後ろのお城を一緒に映すカメラの位置
 	inline constexpr RyoEngine::Vector3 kGalTarget = { -0.4f, 2.1f, 6.0f };

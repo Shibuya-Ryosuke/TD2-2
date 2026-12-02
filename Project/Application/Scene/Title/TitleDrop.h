@@ -1,50 +1,39 @@
 #pragma once
 #include <RyoEngine.h>
-#include "../../Object/Player/Rig/PlayerRig.h"
+#include "../../Object/Player/Rig/RigPose.h"
+#include "../../Direction/Player/PlayerPose.h"
 
 namespace App
 {
-	//タイトルで呼吸して待ち、スタートでお城へ雲の上をスキップして、雲のふちでつるっと足をすべらせて頭から落ちるプレイヤー
+	//タイトル画面で、プレイヤーが積み木の道を左からスキップで歩いてきて右寄りで待ち、スタートで道が抜けていく間は呼吸して、足元が抜けたら横にくるっと1回転しながらじたばた落ちる流れ
 	class TitleDrop
 	{
 	public:
-		TitleDrop() = default;
-		~TitleDrop() = default;
+		void Initialize(); //左の画面の外から歩き始める
 
-		//モデルを持つのでコピーを禁止する
-		TitleDrop(const TitleDrop&) = delete;
-		TitleDrop& operator=(const TitleDrop&) = delete;
-		TitleDrop(TitleDrop&&) = delete;
-		TitleDrop& operator=(TitleDrop&&) = delete;
+		//待っている間にスタートしたら、fallDelay秒後に足元が抜けて落ち始める
+		void Start(float fallDelay);
+		//歩く、待つ、落ちるを1フレーム進める
+		void Update(float deltaTime);
 
-		void Initialize(); //プレイヤーを作って、お城へ歩く向きを決める
-		void Update(float deltaTime); //呼吸か、スタートしてから落ちるまでを1フレーム進める
-		void Draw();
+		//今の姿勢と足元と向きを入れる
+		RigPose MakePose(RyoEngine::Vector3& feet, float& yaw) const;
+		//待っている所のカメラから、落ちるプレイヤーを追いながら寄るカメラの位置と見る所
+		void MakeCamera(RyoEngine::Vector3& eye, RyoEngine::Vector3& target) const;
 
-		//お城へ歩き始める
-		void Start();
+		bool IsWaiting() const; //止まってスタートを待っているか
 		bool IsStarted() const { return isStarted_; }
-		//スタートしてからの秒数
-		float GetStartTime() const { return startTimer_; }
-		//頭から落ち始める秒数
-		static float GetFallStartTime();
-		//プレイヤーの足元のワールドの位置
+		float GetFallTime() const; //落ち始めてからの秒数で、まだならマイナス
 		const RyoEngine::Vector3& GetFeet() const { return feet_; }
-		//お城へ歩く水平な向き
-		const RyoEngine::Vector3& GetWalkDirection() const { return walkDirection_; }
 
 	private:
-		RigPose MakePose(float& yaw) const; //今の流れの姿勢と向き
-		void UpdateFeet(float deltaTime); //歩く、すべる、落ちる足元
-
-		PlayerRig rig_; //プレイヤー
-		RyoEngine::Vector3 feet_{}; //プレイヤーの足元
-		RyoEngine::Vector3 walkDirection_ = { 0.0f, 0.0f, 1.0f }; //お城へ歩く水平な向き
-		float idleYaw_ = 0.0f; //待っているときに向く度
-		float walkYaw_ = 0.0f; //歩く向きの度
-		float playerVelocityY_ = 0.0f;
-		float timer_ = 0.0f; //始まってからの秒数
+		float timer_ = 0.0f; //歩き始めてからの秒数
 		float startTimer_ = 0.0f; //スタートしてからの秒数
+		float velocityY_ = 0.0f; //落ちる速さ
+		float fallDelay_ = 0.0f; //スタートしてから足元が抜けるまでの秒数
+		PlayerPose flail_; //ゲームで落ちるときと同じじたばた
+		RyoEngine::Vector3 feet_{}; //今の足元
 		bool isStarted_ = false;
+		bool isFalling_ = false; //足元が抜けて落ちているか
 	};
 }

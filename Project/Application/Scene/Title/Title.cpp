@@ -3,39 +3,30 @@
 #include "../../../Engine/Audio/Audio.h"
 #include "../Game/Game.h"
 #include "../../Config/TitleConfig.h"
+#include "../../Config/ShowcaseConfig.h"
 #include "../../Input/GameInput.h"
-#include <algorithm>
 
 using namespace RyoEngine;
 
 namespace App
 {
-	namespace
-	{
-		//ゆっくり始まってゆっくり止まる進み具合
-		float Smooth(float t)
-		{
-			const float c = std::clamp(t, 0.0f, 1.0f);
-			return c * c * (3.0f - 2.0f * c);
-		}
-
-		//aからbへtだけ近づけた位置
-		Vector3 Mix(const Vector3& a, const Vector3& b, float t)
-		{
-			return a + (b - a) * t;
-		}
-	}
-
-	//カメラと空と雲のフィールドとお城とプレイヤーを用意する
+	//カメラと空とお城と雲の道と積み木の道とプレイヤーと暗転を用意して、入城から始める
 	void Title::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameTitle, SoundConfig::kBgmVolume);
 		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget, false);
-		island_.Initialize(TitleConfig::kIsland);
-		castle_.Initialize(TitleConfig::kCastle);
+		rig_.Initialize();
+		castle_.Initialize(TitleConfig::kIntroCastle, CastleConfig::kGateClouds);
+		gateIsland_.Initialize(TitleConfig::kIntroIsland);
+		skyClouds_.Initialize(TitleConfig::kSkyClouds);
+		road_.Initialize();
+		intro_.Initialize();
 		drop_.Initialize();
+		fade_.Initialize(TitleConfig::kBlackTexture);
+		phase_ = Phase::Intro;
 		isTransitionStarted_ = false;
 		transition_.Initialize(stage_.GetCamera());
+		UpdateIntro(0.0f);
 	}
 
 	//ACESとNearFadeを元に戻す
@@ -45,88 +36,111 @@ namespace App
 		stage_.Finalize();
 	}
 
-	//EnterかAでお城へ歩き始めて、雲のふちから落ちていくところでボス戦へ場面切り替え
+	//入城と暗転、道を歩いてきて待つ、スタートで落ちてボス戦へ
 	void Title::Update()
 	{
 		const float deltaTime = GetDeltaTime();
-		drop_.Update(deltaTime);
-		island_.Update(deltaTime);
-		castle_.Update(deltaTime);
-		UpdateCamera();
+		if (phase_ == Phase::Intro)
+		{
+			UpdateIntro(deltaTime);
+		}
+		else
+		{
+			UpdateRoad(deltaTime);
+		}
 		stage_.Update(deltaTime);
+		transition_.Update();
+	}
 
-		//演出の間は操作させない
-		if (transition_.Update())
+	//入城を進めてEnterかAで飛ばし、真っ黒のまま待ち終わったら、黒を一瞬で消して道の場面へ切り替える
+	void Title::UpdateIntro(float deltaTime)
+	{
+		if (GameInput::IsEnterTriggered())
 		{
-			return;
+			intro_.Skip();
 		}
-		if (!drop_.IsStarted())
-		{
-			if (GameInput::IsEnterTriggered())
-			{
-				RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
-				drop_.Start();
-			}
-			return;
-		}
+		intro_.Update(deltaTime);
+		castle_.Update(deltaTime);
+		gateIsland_.Update(deltaTime);
 
-		//落ちていくところで場面切り替えの積み木がふさぐ
-		if (!isTransitionStarted_ && drop_.GetStartTime() >= TitleDrop::GetFallStartTime() + TitleConfig::kTransitionDelay)
+		Vector3 feet{};
+		float yaw = 0.0f;
+		const RigPose pose = intro_.MakePose(feet, yaw);
+		rig_.Apply(pose, feet, yaw, ShowcaseConfig::kPlayerScale);
+		Vector3 eye{};
+		Vector3 target{};
+		intro_.MakeCamera(eye, target);
+		stage_.LookAt(eye, target);
+		fade_.SetAlpha(intro_.GetFadeAlpha());
+
+		if (intro_.IsFinished())
+		{
+			phase_ = Phase::Road;
+			fade_.SetAlpha(0.0f);
+			UpdateRoad(0.0f);
+		}
+	}
+
+	//道を歩いてきて待ち、EnterかAで足元がガタガタして壊れ、落ちていくところで場面切り替えの積み木がふさぐ
+	void Title::UpdateRoad(float deltaTime)
+	{
+		if (!transition_.IsBusy() && drop_.IsWaiting() && GameInput::IsEnterTriggered())
+		{
+			Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
+			drop_.Start(road_.Collapse(drop_.GetFeet()));
+		}
+		drop_.Update(deltaTime);
+		road_.Update(deltaTime);
+		skyClouds_.Update(deltaTime);
+
+		Vector3 feet{};
+		float yaw = 0.0f;
+		const RigPose pose = drop_.MakePose(feet, yaw);
+		rig_.Apply(pose, feet, yaw, ShowcaseConfig::kPlayerScale);
+		Vector3 eye{};
+		Vector3 target{};
+		drop_.MakeCamera(eye, target);
+		stage_.LookAt(eye, target);
+
+		//チュートリアルはいったんお休みなので、ボス戦の最初へ
+		if (!isTransitionStarted_ && drop_.GetFallTime() >= TitleConfig::kTransitionDelay)
 		{
 			isTransitionStarted_ = true;
-			//チュートリアルはいったんお休みなので、ボス戦の最初へ
 			Game::SetStartMode(Game::StartMode::Battle);
 			transition_.Start<Game>();
 		}
 	}
 
-	//待つのは引き、歩き始めたら横から追い、落ち始めたら雲のふちの外へ前に出ながら少し遅れて下りて見下ろしていく
-	void Title::UpdateCamera()
-	{
-		Vector3 eye = TitleConfig::kEye;
-		Vector3 target = TitleConfig::kTarget;
-		if (drop_.IsStarted())
-		{
-			using namespace TitleConfig;
-			const Vector3 up = { 0.0f, 1.0f, 0.0f };
-			const Vector3& forward = drop_.GetWalkDirection();
-			const Vector3 right = { forward.z, 0.0f, -forward.x };
-
-			//歩く向きの右から見るので、プレイヤーは画面の右へ歩いていく
-			const Vector3& feet = drop_.GetFeet();
-			Vector3 ground = feet;
-			ground.y = 0.0f;
-			Vector3 sideEye = ground + right * kSideDistance + up * kSideUp;
-			const Vector3 sideTarget = feet + forward * kSideLead + up * kSideLook;
-			sideEye.y += std::min(feet.y, 0.0f) * kFallFollowRatio;
-			sideEye += forward * (kFallAhead * Smooth(-feet.y / kFallAheadDepth));
-			const float side = Smooth(drop_.GetStartTime() / kSideBlendTime);
-			eye = Mix(eye, sideEye, side);
-			target = Mix(target, sideTarget, side);
-		}
-		stage_.LookAt(eye, target);
-	}
-
-	//空とお城と雲のフィールドとプレイヤーと文字を描く
+	//今の場面のものとプレイヤーと文字と暗転を描く
 	void Title::Draw()
 	{
 		stage_.Draw();
-		castle_.Draw();
-		island_.Draw();
-		drop_.Draw();
+		if (phase_ == Phase::Intro)
+		{
+			castle_.Draw();
+			gateIsland_.Draw();
+		}
+		else
+		{
+			skyClouds_.Draw();
+			road_.Draw();
+		}
+		rig_.Draw();
 
-		if (!transition_.IsBusy())
+		//道の場面で止まってからタイトルの文字を出す
+		if (phase_ == Phase::Road && !transition_.IsBusy() && (drop_.IsWaiting() || drop_.IsStarted()))
 		{
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());
 			PrintText("ASHIBA GA OCHIRU GAME", { width * 0.08f, height * 0.12f });
-			if (!drop_.IsStarted())
+			if (drop_.IsWaiting())
 			{
 				PrintText("PRESS ENTER / A", { width * 0.08f, height * 0.17f });
 			}
 		}
 
-		//いちばん手前に場面切り替えの積み木
+		//暗転と、いちばん手前に場面切り替えの積み木
+		fade_.Draw();
 		transition_.Draw();
 	}
 }

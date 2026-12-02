@@ -1,16 +1,15 @@
-//カメラの方を向いた箱の前と後ろの面に、怒ったボスの頭から立ちのぼる白い湯気を描く
-//params[0].xは湯気の強さで、0で見えない
-//params[0].yは板ごとに湯気の形をずらす値
-//params[0].zは段階が上がった瞬間のプンプンで、1から0へ減る
+//カメラの方を向いた箱の前と後ろの面に、怒ったボスから湧いてのぼる湯気の丸いもくもく1つを描く
+//params[0].xは湯気の濃さ
+//params[0].yは湯気ごとに形をずらす値
+//params[0].zは湧いてから消えるまでの進み具合で、0で湧いた所、1で消える
 
-static const float kRiseSpeed = 0.55f; //湯気が上へ流れる速さ
-static const float kSwaySpeed = 1.7f; //湯気がゆらゆら横にゆれる速さ
-static const float kSwayWidth = 0.08f; //横ゆれの幅
-static const float kPlumeWidth = 0.22f; //根元の湯気の太さ
-static const float kPlumeSpread = 0.3f; //上へ行くほど広がる量
-static const float kPuffSpeed = 3.0f; //プンプンで上へ吹き出す速さ
+static const float kSoftEdge = 0.5f; //丸のふちをぼかす幅
+static const float kLumpScale = 3.0f; //もくもくのでこぼこの細かさ
+static const float kLumpDepth = 0.35f; //もくもくのでこぼこでふちが欠ける深さ
+static const float kSwirlSpeed = 0.8f; //もくもくがうねる速さ
+static const float kFadeIn = 0.15f; //湧いてから濃くなりきるまでの割合
 static const float3 kSteamColor = float3(1.0f, 0.97f, 0.97f); //湯気の白
-static const float3 kSteamShade = float3(0.86f, 0.82f, 0.9f); //湯気のかげ
+static const float3 kSteamShade = float3(0.84f, 0.8f, 0.9f); //湯気のかげ
 
 #define USE_CUSTOM_VERTEX
 //前と後ろの面だけ面の中の位置をUVにして、ほかの面は描かない印をつける
@@ -45,53 +44,34 @@ float SteamNoise(float2 p)
     return lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y);
 }
 
-//細かさを変えて重ねたもくもく
-float SteamCloud(float2 p)
-{
-    float sum = 0.0f;
-    float amplitude = 0.55f;
-    for (int i = 0; i < 4; ++i)
-    {
-        sum += SteamNoise(p) * amplitude;
-        p *= 2.1f;
-        amplitude *= 0.5f;
-    }
-    return sum;
-}
-
 void Surface(SurfaceInput input, inout SurfaceOutput output)
 {
     float strength = saturate(input.params[0].x);
     float seed = input.params[0].y;
-    float puff = saturate(input.params[0].z);
+    float life = saturate(input.params[0].z);
 #ifdef MODEL_STAGE_PS
     clip(input.uv.x + 5.0f);
 #endif
 
-    //下のまん中から上へ広がりながらゆらゆら立ちのぼる柱
-    float2 uv = input.uv;
-    float height = uv.y;
-    float sway = sin(input.time * kSwaySpeed + height * 4.0f + seed * 3.0f) * kSwayWidth * height;
-    float width = kPlumeWidth + kPlumeSpread * height;
-    float side = abs(uv.x - 0.5f - sway) / width;
-    float plume = saturate(1.0f - side * side);
+    //まん中からの距離に、うねるでこぼこを足して、ふちが欠けた丸いもくもくにする
+    float2 centered = input.uv * 2.0f - 1.0f;
+    float swirl = input.time * kSwirlSpeed + seed * 5.0f;
+    float lumps = SteamNoise(centered * kLumpScale + float2(seed * 3.1f, swirl)) * 0.6f
+        + SteamNoise(centered * kLumpScale * 2.1f - float2(swirl, seed)) * 0.4f;
+    float radius = length(centered) + (lumps - 0.5f) * kLumpDepth * 2.0f;
+    float body = 1.0f - smoothstep(1.0f - kSoftEdge, 1.0f, radius);
 
-    //上へ流れるもくもくで形をくずす
-    float rise = input.time * (kRiseSpeed + puff * kPuffSpeed);
-    float cloud = SteamCloud(float2(uv.x * 3.0f + seed * 7.0f, height * 2.5f - rise));
-
-    //根元はうすく出て、上ほど消えていき、強い怒りほど高くまで届く
-    float top = lerp(0.45f, 1.0f, saturate(strength + puff * 0.5f));
-    float fadeIn = smoothstep(0.0f, 0.15f, height);
-    float fadeOut = 1.0f - smoothstep(top * 0.5f, top, height);
-    float density = plume * fadeIn * fadeOut * smoothstep(0.25f, 0.75f, cloud);
-    float alpha = saturate(density * (strength * 0.9f + puff * 0.6f));
+    //湧くときにふわっと濃くなって、のぼりながらうすくなって消える
+    float fade = smoothstep(0.0f, kFadeIn, life) * (1.0f - smoothstep(0.35f, 1.0f, life));
+    float alpha = saturate(body * fade * strength * 0.85f);
 #ifdef MODEL_STAGE_PS
     clip(alpha - 0.01f);
 #endif
 
-    output.color = lerp(kSteamShade, kSteamColor, saturate(cloud * 1.2f));
+    //上が明るく下が少しかげる
+    float light = saturate(0.55f + centered.y * 0.35f + (lumps - 0.5f) * 0.4f);
+    output.color = lerp(kSteamShade, kSteamColor, light);
     output.alpha = alpha;
     output.enableLighting = false;
-    output.emissive = output.color * 0.35f;
+    output.emissive = output.color * 0.3f;
 }

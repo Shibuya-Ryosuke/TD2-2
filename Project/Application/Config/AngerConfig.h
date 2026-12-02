@@ -24,12 +24,23 @@ namespace App::AngerConfig
 	inline constexpr float kLevelEaseSpeed = 3.0f; //見た目の怒りが今の段階へ近づく1秒の割合
 	inline constexpr float kPuffTime = 0.7f; //段階が上がった瞬間のプンプンの秒数
 
-	//湯気
-	inline constexpr const char* kSteamShader = "AngerSteam"; //頭の上でもくもく立ちのぼる湯気のシェーダー
-	inline constexpr int32_t kSteamCount = 3; //湯気の板の数
-	inline constexpr float kSteamHeadHeight = 5.6f; //ボスの足元から湯気が出始める頭のてっぺんまでの高さ
-	inline constexpr float kSteamSpread = 0.9f; //湯気の板を横に並べる間かく
-	inline constexpr float kSteamMinSize = 2.2f; //いちばん弱い怒りの湯気の板の1辺
-	inline constexpr float kSteamMaxSize = 4.2f; //いちばん強い怒りの湯気の板の1辺
-	inline constexpr float kPuffGrow = 0.6f; //プンプンの瞬間に湯気が大きくなる割合
+	//湯気で、体のまわりのいろんな所から小さいもくもくが湧いて、上へのぼりながら広がって消える
+	inline constexpr const char* kSteamShader = "AngerSteam"; //丸くもくもくした湯気の1つを描くシェーダー
+	inline constexpr int32_t kSteamCount = 40; //同時に出せる湯気の数
+	inline constexpr float kSteamRateMin = 4.0f; //いちばん弱い怒りで1秒に湧く湯気の数
+	inline constexpr float kSteamRateMax = 22.0f; //いちばん強い怒りで1秒に湧く湯気の数
+	inline constexpr int32_t kPuffBurst = 14; //段階が上がった瞬間にいっせいに湧く湯気の数
+	inline constexpr float kSteamLife = 1.3f; //湯気が湧いてから消えるまでの秒数
+	inline constexpr float kSteamLifeRandom = 0.4f; //消えるまでの秒数のばらつき
+	inline constexpr float kSteamRiseSpeed = 1.6f; //湯気が上へのぼる速さ
+	inline constexpr float kSteamRiseRandom = 0.8f; //のぼる速さのばらつき
+	inline constexpr float kSteamSideDrift = 0.5f; //湯気が体の外へ流れる速さ
+	inline constexpr float kSteamRadiusMin = 0.5f; //体のまん中から湯気が湧く所までのいちばん近い長さ
+	inline constexpr float kSteamRadiusMax = 2.4f; //体のまん中から湯気が湧く所までのいちばん遠い長さで、ボスの横の幅くらい
+	inline constexpr float kSteamBottom = 1.2f; //ボスの足元から湯気が湧くいちばん低い高さ
+	inline constexpr float kSteamTop = 6.0f; //ボスの足元から湯気が湧くいちばん高い高さで、頭のてっぺん
+	inline constexpr float kSteamStartSize = 0.7f; //湧いたときの湯気の板の1辺
+	inline constexpr float kSteamEndSize = 2.0f; //消えるときの湯気の板の1辺
+	inline constexpr float kSteamStrongSize = 1.4f; //いちばん強い怒りで湯気の大きさにかける倍率
+	inline constexpr float kPuffSpeed = 2.2f; //プンプンで湧いた湯気がのぼる速さにかける倍率
 }

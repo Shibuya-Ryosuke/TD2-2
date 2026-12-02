@@ -46,9 +46,9 @@ namespace App::ClearPoses
 		RigPose pose;
 		pose.waistLean = 10.0f;
 		pose.waistTwist = 10.0f;
-		pose.armForwardR = 50.0f;
+		pose.armForwardR = 56.0f;
 		pose.armOutR = -60.0f;
-		pose.armForwardL = 52.0f;
+		pose.armForwardL = 58.0f;
 		pose.armOutL = -64.0f;
 		pose.headNod = 18.0f;
 		pose.legOutL = 9.0f;
