@@ -13,6 +13,8 @@ namespace App::TitleConfig
 	inline constexpr float kIntroWalkDistance = 8.0f; //お城の方へスキップで進む長さで、門をくぐった先まで
 	inline constexpr float kIntroWalkTime = 3.4f; //スキップで進む秒数
 	inline constexpr float kIntroGateZ = 26.3f; //門のZで、ここを越えたら暗くなり始める
+	inline constexpr float kMaxDeltaTime = 1.0f / 30.0f; //1フレームに進めるいちばん長い秒数
+	inline constexpr float kLoadFadeInTime = 0.8f; //起動のロード画面から来たとき、黒から入城が見えてくるまでの秒数
 	inline constexpr float kIntroFadeTime = 0.8f; //門をくぐってから真っ黒になるまでの秒数
 	inline constexpr float kIntroHoldTime = 0.2f; //真っ黒のまま待つ秒数
 	inline constexpr float kSkipFadeTime = 0.25f; //飛ばしたときに真っ黒になるまでの秒数

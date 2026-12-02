@@ -34,6 +34,8 @@ namespace App
 		static std::vector<MeshEntry> ListMeshes(const std::string& modelName);
 		//ノードの名前が腕のメッシュなら左1か右2で、それ以外は0
 		static int32_t ToArmSide(const MeshEntry& mesh);
+		//Blenderで複製したときに後ろへつく「.001」のような番号を取った名前
+		static std::string StripNumberSuffix(const std::string& name);
 
 		RyoEngine::Model* body_ = nullptr;
 		RyoEngine::WorldTransform* shoulderLeft_ = nullptr; //モデルの原点から見た左の肩のボーン

@@ -27,6 +27,9 @@ namespace App
 		void Draw() override; //今の場面のものとプレイヤーと文字と暗転を描く
 		void Finalize() override; //ACESとNearFadeを元に戻す
 
+		//次に始まるタイトルを、黒から入城が見えてくるようにする
+		static void RequestFadeIn() { isFadeInRequested_ = true; }
+
 	private:
 		//今どの場面か
 		enum class Phase
@@ -50,5 +53,7 @@ namespace App
 		BlockTransition transition_; //場面切り替えの積み木
 		Phase phase_ = Phase::Intro;
 		bool isTransitionStarted_ = false; //場面切り替えを始めたか
+		float fadeInTimer_ = -1.0f; //黒から明け始めてからの秒数で、明けないときはマイナス
+		static inline bool isFadeInRequested_ = false; //次のタイトルを黒から明けるか
 	};
 }

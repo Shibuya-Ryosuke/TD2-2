@@ -1,0 +1,49 @@
+#pragma once
+#include <RyoEngine.h>
+#include <array>
+#include "TitleConfig.h"
+#include "CastleConfig.h"
+#include "SkyConfig.h"
+#include "ModelConfig.h"
+#include "RigConfig.h"
+#include "DirectionConfig.h"
+
+//アプリを起動したときだけ出るロード画面の値
+namespace App::LoadingConfig
+{
+	inline constexpr const char* kBlackTexture = TitleConfig::kBlackTexture; //画面いっぱいに広げる黒
+	inline constexpr const char* kTextTexture = "Resources/ApplicationResources/UI/Loading/loadingtext.png"; //画面と同じ大きさの「ロード中」の文字
+	inline constexpr const char* kDotTexture = "Resources/ApplicationResources/UI/Loading/loading_dot.png"; //文字の後ろに並べるドット1つ
+	inline constexpr const char* kIconTexture = "Resources/ApplicationResources/UI/InGame/playericon.png"; //まん中で回るプレイヤーのアイコン
+
+	inline constexpr RyoEngine::Vector2 kDesignSize = { 1920.0f, 1080.0f }; //文字の画像を作った画面の大きさで、ドットの位置もこの大きさで決める
+	//ドットを並べる所で、ロード中のあとに3つ並んだ見本の画像と同じ位置
+	inline constexpr std::array<RyoEngine::Vector2, 3> kDotCenters = { {
+		{ 1810.5f, 1026.5f },
+		{ 1834.0f, 1026.5f },
+		{ 1857.5f, 1026.5f } } };
+	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
+
+	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
+	inline constexpr std::array<const char*, 12> kPreloadModels = { {
+		CastleConfig::kModel,
+		SkyConfig::kSkyDomeModel,
+		SkyConfig::kCloudModel,
+		ModelConfig::kTsumikiModel,
+		ModelConfig::kCubeModel,
+		RigConfig::kHeadModel,
+		RigConfig::kBodyModel,
+		RigConfig::kLeftArmModel,
+		RigConfig::kRightArmModel,
+		RigConfig::kLeftLegModel,
+		RigConfig::kRightLegModel,
+		DirectionConfig::kHammerModel } };
+
+	inline constexpr float kLoadTime = 4.0f; //ロード画面を見せる秒数で、読み込みが終わっていなければ終わるまで待つ
+	inline constexpr float kFadeOutTime = 0.5f; //ロード画面が黒へ消えていく秒数
+	inline constexpr float kDotStepTime = 0.35f; //ドットが1つ増えるまでの秒数で、3つ並んだあと全部消えてくり返す
+
+	inline constexpr float kIconScale = 2.0f; //アイコンの画像に掛ける大きさ
+	inline constexpr float kIconSpinTime = 0.55f; //アイコンが右回りにくるっと1周する秒数
+	inline constexpr float kIconRestTime = 0.45f; //1周したあと止まっている秒数
+}
