@@ -1,7 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
 #include <random>
-#include "TransitionDebris.h"
 #include "TransitionView.h"
 #include "TransitionWall.h"
 
@@ -57,7 +56,6 @@ namespace App
 		const StageCamera* stageCamera_ = nullptr;
 		RyoEngine::WorldTransform frame_;
 		TransitionView view_{};
-		TransitionDebris debris_;
 		TransitionWall wall_;
 
 		Phase phase_ = Phase::Idle;

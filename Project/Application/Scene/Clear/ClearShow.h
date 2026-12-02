@@ -53,6 +53,7 @@ namespace App
 		void Hit(); //カキーンで止めて揺らし、ボスをかっ飛ばす
 		void Blast(); //ポーズが決まった瞬間にボスがお城に当たって、ハートの大爆発と積み木
 		void StartShake(float power, float time); //カメラを揺らし始める
+		RyoEngine::Vector3 GetAddressForward() const; //ボスの方を向いた水平な向き
 		float GetSpinRatio() const; //くるっと回る向きの進み具合
 		float GetSwapRatio() const; //カメラに背中を向けた向きの進み具合
 		float GetGalYaw() const; //ギャルピースでカメラの方を向く度

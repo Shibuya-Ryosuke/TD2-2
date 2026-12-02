@@ -1,9 +1,7 @@
 #include "TitleDrop.h"
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
-#include "TitlePoses.h"
 #include "../Showcase/ShowcasePoses.h"
-#include "../../Config/ShowcaseConfig.h"
 #include "../../Config/TitleConfig.h"
 #include <algorithm>
 #include <cmath>
@@ -15,13 +13,11 @@ namespace App
 {
 	namespace
 	{
-		constexpr float kRadToDeg = 180.0f / std::numbers::pi_v<float>; //ラジアンから度へ
+		constexpr float kWalkYaw = 90.0f; //右へ歩く向きの度
 
 		//流れの区切りの秒数
-		constexpr float kWalkStart = TitleConfig::kTurnTime;
-		constexpr float kSlipStart = kWalkStart + TitleConfig::kWalkTime;
-		constexpr float kFallStart = kSlipStart + TitleConfig::kSlipTime;
-		constexpr float kDropStart = kSlipStart + TitleConfig::kSlipTime * TitleConfig::kSlipDropRatio;
+		constexpr float kSettleStart = TitleConfig::kEnterTime;
+		constexpr float kWaitStart = kSettleStart + TitleConfig::kSettleTime;
 
 		//ゆっくり始まってゆっくり止まる進み具合
 		float Smooth(float t)
@@ -30,143 +26,125 @@ namespace App
 			return c * c * (3.0f - 2.0f * c);
 		}
 
-		//aからbへ近いほうに回る度
-		float TurnBetween(float a, float b, float t)
+		//待つときに向く度で、カメラの方から少し左へ
+		float IdleYaw()
 		{
-			const float delta = std::fmod(b - a + 540.0f, 360.0f) - 180.0f;
-			return a + delta * t;
+			return TitleConfig::kFrontYaw + TitleConfig::kIdleFaceTurn;
 		}
 	}
 
-	//プレイヤーを作って、お城へ歩く向きを決める
+	//左の画面の外から歩き始める
 	void TitleDrop::Initialize()
 	{
-		rig_.Initialize();
-
-		//待つときはカメラの方から少しお城の方を向いて、歩くときはお城へまっすぐ
-		feet_ = TitleConfig::kPlayer;
-		const Vector3 toEye = TitleConfig::kEye - feet_;
-		idleYaw_ = std::atan2(toEye.x, toEye.z) * kRadToDeg - TitleConfig::kIdleFaceTurn;
-		Vector3 toward = TitleConfig::kCastle.position - feet_;
-		toward.y = 0.0f;
-		walkDirection_ = Normalize(toward);
-		walkYaw_ = std::atan2(walkDirection_.x, walkDirection_.z) * kRadToDeg;
-
 		timer_ = 0.0f;
 		startTimer_ = 0.0f;
-		playerVelocityY_ = 0.0f;
+		velocityY_ = 0.0f;
+		fallDelay_ = 0.0f;
 		isStarted_ = false;
-		Update(0.0f);
+		isFalling_ = false;
+		flail_.Reset();
+		feet_ = TitleConfig::kPlayer - Vector3{ TitleConfig::kEnterDistance, 0.0f, 0.0f };
 	}
 
-	//お城へ歩き始める
-	void TitleDrop::Start()
+	//止まってスタートを待っているか
+	bool TitleDrop::IsWaiting() const
 	{
-		if (isStarted_)
+		return !isStarted_ && timer_ >= kWaitStart;
+	}
+
+	//待っている間だけスタートして、足元が抜けるまでの秒数を覚える
+	void TitleDrop::Start(float fallDelay)
+	{
+		if (!IsWaiting())
 		{
 			return;
 		}
 		isStarted_ = true;
 		startTimer_ = 0.0f;
+		fallDelay_ = fallDelay;
 	}
 
-	//頭から落ち始める秒数
-	float TitleDrop::GetFallStartTime()
+	//落ち始めてからの秒数
+	float TitleDrop::GetFallTime() const
 	{
-		return kFallStart;
+		if (!isFalling_)
+		{
+			return -1.0f;
+		}
+		return startTimer_ - fallDelay_;
 	}
 
-	//今の流れの姿勢で、呼吸、ぴょんとお城を向く、スキップ、つるっ、頭から落ちて前回りで仰向けになり足ぱたぱた
-	RigPose TitleDrop::MakePose(float& yaw) const
+	//歩いてきて止まり、スタートしたら道が抜けるのを待って、足元が抜けたら重力で落ちながらじたばたする
+	void TitleDrop::Update(float deltaTime)
 	{
-		yaw = walkYaw_;
-		const float time = startTimer_;
+		using namespace TitleConfig;
+		timer_ += deltaTime;
 		if (!isStarted_)
 		{
-			yaw = idleYaw_;
-			return ShowcasePoses::BreathePose(timer_, false);
-		}
-
-		//うれしそうにぴょんと跳ねながらお城の方を向く
-		if (time < kWalkStart)
-		{
-			const float t = Smooth(time / TitleConfig::kTurnTime);
-			yaw = TurnBetween(idleYaw_, walkYaw_, t);
-			RigPose pose = LerpPose(ShowcasePoses::BreathePose(timer_, false), ShowcasePoses::SkipPose(0.0f, false), t);
-			pose.bob += 0.35f * std::sin(t * std::numbers::pi_v<float>);
-			return pose;
-		}
-		if (time < kSlipStart)
-		{
-			return ShowcasePoses::SkipPose(time - kWalkStart, false);
-		}
-
-		//ふちで前の足がつるっとすべって、前へつんのめる
-		if (time < kFallStart)
-		{
-			return LerpPose(ShowcasePoses::SkipPose(kSlipStart - kWalkStart, false), TitlePoses::SlipPose(timer_), Smooth((time - kSlipStart) / (TitleConfig::kSlipTime * 0.5f)));
-		}
-
-		//頭から落ちて、少ししたら頭を下へ前回りにくるっと回って、仰向けで足をぱたぱたさせる
-		const float flipStart = kFallStart + TitleConfig::kFlipDelay;
-		if (time < flipStart)
-		{
-			return LerpPose(TitlePoses::SlipPose(timer_), TitlePoses::HeadFirstPose(timer_), Smooth((time - kFallStart) / TitleConfig::kHeadFirstTime));
-		}
-		RigPose supine = TitlePoses::SupinePose(timer_);
-		supine.bodyTilt -= 360.0f;
-		return LerpPose(TitlePoses::HeadFirstPose(timer_), supine, Smooth((time - flipStart) / TitleConfig::kFlipTime));
-	}
-
-	//歩く、すべる、落ちる足元
-	void TitleDrop::UpdateFeet(float deltaTime)
-	{
-		const float time = startTimer_;
-		const Vector3 start = TitleConfig::kPlayer;
-		if (time < kWalkStart)
-		{
-			feet_ = start;
+			const float walk = std::min(timer_ / kEnterTime, 1.0f);
+			feet_ = kPlayer - Vector3{ kEnterDistance * (1.0f - walk), 0.0f, 0.0f };
 			return;
 		}
 
-		//スキップで同じ速さで進んで、ふちでつるっとすべる間に前へ出てふちの外へ
-		const float walk = std::min((time - kWalkStart) / TitleConfig::kWalkTime, 1.0f);
-		const float slip = std::clamp((time - kSlipStart) / TitleConfig::kSlipTime, 0.0f, 1.0f);
-		const float distance = TitleConfig::kWalkDistance * walk + TitleConfig::kSlipSlide * (1.0f - (1.0f - slip) * (1.0f - slip));
-		const float y = feet_.y;
-		feet_ = start + walkDirection_ * distance;
-		feet_.y = y;
-
-		//すべり始めて少ししたら、目で追える速さまでで落ちていく
-		if (time >= kDropStart)
+		startTimer_ += deltaTime;
+		if (!isFalling_ && startTimer_ >= fallDelay_)
 		{
-			playerVelocityY_ = std::max(playerVelocityY_ - TitleConfig::kPlayerGravity * deltaTime, -TitleConfig::kPlayerMaxFallSpeed);
-			feet_.y += playerVelocityY_ * deltaTime;
+			isFalling_ = true;
+			flail_.Set(PlayerPose::Kind::Flail);
+			Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
+		}
+		if (isFalling_)
+		{
+			velocityY_ = std::max(velocityY_ - kGravity * deltaTime, -kMaxFallSpeed);
+			feet_.y += velocityY_ * deltaTime;
+			flail_.Update(deltaTime);
 		}
 	}
 
-	//呼吸か、スタートしてから落ちるまでを1フレーム進める
-	void TitleDrop::Update(float deltaTime)
+	//スキップで来て、ぴょんと手前を向いて呼吸し、道が抜ける間も呼吸のまま、足元が抜けたら横にくるっと1回転しながらじたばた落ちる
+	RigPose TitleDrop::MakePose(Vector3& feet, float& yaw) const
 	{
-		timer_ += deltaTime;
-		if (isStarted_)
+		feet = feet_;
+		yaw = IdleYaw();
+		if (timer_ < kSettleStart)
 		{
-			const float before = startTimer_;
-			startTimer_ += deltaTime;
-			if (before < kFallStart && startTimer_ >= kFallStart)
-			{
-				Audio::PlaySE(SoundConfig::kPlayerFall, SoundConfig::kSeVolume);
-			}
-			UpdateFeet(deltaTime);
+			yaw = kWalkYaw;
+			return ShowcasePoses::SkipPose(timer_, false);
 		}
-		float yaw = 0.0f;
-		const RigPose pose = MakePose(yaw);
-		rig_.Apply(pose, feet_, yaw, ShowcaseConfig::kPlayerScale);
+		if (timer_ < kWaitStart && !isStarted_)
+		{
+			const float t = Smooth((timer_ - kSettleStart) / TitleConfig::kSettleTime);
+			yaw = kWalkYaw + (IdleYaw() - kWalkYaw) * t;
+			RigPose pose = LerpPose(ShowcasePoses::SkipPose(kSettleStart, false), ShowcasePoses::BreathePose(timer_, false), t);
+			pose.bob += 0.3f * std::sin(t * std::numbers::pi_v<float>);
+			return pose;
+		}
+		if (!isFalling_)
+		{
+			return ShowcasePoses::BreathePose(timer_, false);
+		}
+		const float fall = GetFallTime();
+		yaw = IdleYaw() + TitleConfig::kSpinTurn * Smooth(fall / TitleConfig::kSpinTime);
+		return LerpPose(ShowcasePoses::BreathePose(timer_, false), flail_.MakeRigPose(), Smooth(fall / TitleConfig::kFlailBlendTime));
 	}
 
-	//プレイヤーを描く
-	void TitleDrop::Draw()
+	//待っている所のカメラから、落ち始めたらプレイヤーを追いながら寄っていく
+	void TitleDrop::MakeCamera(Vector3& eye, Vector3& target) const
 	{
-		rig_.Draw();
+		using namespace TitleConfig;
+		eye = kEye;
+		target = kTarget;
+		const float fall = GetFallTime();
+		if (fall < 0.0f)
+		{
+			return;
+		}
+		const float zoom = Smooth(fall / kZoomTime);
+		const Vector3 followEye = kEye + Vector3{ 0.0f, feet_.y, 0.0f };
+		const Vector3 followTarget = kTarget + Vector3{ 0.0f, feet_.y, 0.0f };
+		const Vector3 closeEye = feet_ + kZoomOffset;
+		const Vector3 closeTarget = feet_ + Vector3{ 0.0f, kZoomLook, 0.0f };
+		eye = followEye + (closeEye - followEye) * zoom;
+		target = followTarget + (closeTarget - followTarget) * zoom;
 	}
 }

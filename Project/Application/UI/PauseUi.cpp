@@ -1,4 +1,5 @@
 #include "PauseUi.h"
+#include "../Config/PauseIconConfig.h"
 #include <cmath>
 #include <numbers>
 
@@ -11,7 +12,9 @@ namespace App {
 		const Vector2 center = { 960.0f, 540.0f };
 
 		background_.LoadWhite(center, { 1920.0f, 1080.0f }, { 0.0f, 0.0f, 0.0f, 0.45f });
-		title_.Load(folder + "pausetitle.png", center);
+		//アイコンを分けて動かすので、文字だけの画像を前と同じ所に置く
+		title_.Load(folder + PauseIconConfig::kTitleTexture, PauseIconConfig::kTitleCenter);
+		icon_.Initialize();
 		buttons_.Load(folder + "pausebuttonnone.png", center);
 		// 上から さいかい、リトライ、タイトル
 		const std::array<std::string, kButtonCount> pushedFiles = { "pauserestartispush.png", "pauseretryispush.png", "pausetitleispush.png" };
@@ -22,7 +25,7 @@ namespace App {
 
 		ParamEditor::BeginGroup("ポーズUI");
 		background_.RegisterParams("後ろを暗くする板");
-		title_.RegisterParams("ポーズの文字");
+		title_.RegisterParams("ポーズの文字 アイコンなし");
 		buttons_.RegisterParams("押していないボタン");
 		pushedButtons_[0].RegisterParams("選んでいるボタン さいかい");
 		pushedButtons_[1].RegisterParams("選んでいるボタン リトライ");
@@ -46,6 +49,7 @@ namespace App {
 	void PauseUi::Update(int32_t selected, float deltaTime) {
 		selected_ = selected;
 		elapsed_ += deltaTime;
+		icon_.Update(deltaTime);
 
 		// カーソルは選んでいるボタンの行へ。左右にゆらゆら揺らす
 		const float swing = std::sin(elapsed_ * cursorSwingSpeed_ * 2.0f * std::numbers::pi_v<float>) * cursorSwingWidth_;
@@ -64,6 +68,7 @@ namespace App {
 	void PauseUi::Draw() {
 		background_.Draw();
 		title_.Draw();
+		icon_.Draw();
 		buttons_.Draw();
 		// 選んでいるボタンだけ押した画像を重ねる
 		if (selected_ >= 0 && selected_ < kButtonCount) {

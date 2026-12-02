@@ -70,6 +70,13 @@ namespace App
 		return std::atan2(to.x, to.z) * kRadToDeg - 360.0f;
 	}
 
+	//ボスの方を向いた水平な向き
+	Vector3 ClearShow::GetAddressForward() const
+	{
+		const float yaw = ClearConfig::kAddressYaw / kRadToDeg;
+		return { std::sin(yaw), 0.0f, std::cos(yaw) };
+	}
+
 	//くるっと回る向きの進み具合
 	float ClearShow::GetSpinRatio() const
 	{
@@ -111,10 +118,15 @@ namespace App
 		{
 			return LerpPose(ClearPoses::AddressPose(kBackswingStart), ClearPoses::BackswingPose(), Smooth((t - kBackswingStart) / kBackswingTime));
 		}
+
+		//振り下ろしながらボスの方へ一歩ふみこみ、ハンマーの頭がボスの足の裏にぴったり当たるようにして、そのあとも戻らない
+		const float step = Smooth((t - kDownswingStart) / kDownswingTime);
+		feet = kPlayerAddress + GetAddressForward() * (kSwingStep * step);
 		if (t < kImpact)
 		{
 			const float down = (t - kDownswingStart) / kDownswingTime;
-			return LerpPose(ClearPoses::BackswingPose(), ClearPoses::ImpactPose(), down * down);
+			//最後に一気に加速して、ボスの足の裏の手前で頭が下りてきて食いこまないようにする
+			return LerpPose(ClearPoses::BackswingPose(), ClearPoses::ImpactPose(), down * down * down);
 		}
 
 		//振り抜いたまま飛んでいくボスを見送る

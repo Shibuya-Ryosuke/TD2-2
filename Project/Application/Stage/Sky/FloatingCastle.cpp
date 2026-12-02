@@ -6,8 +6,8 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//お城と雲のモデルを作って置き方の位置につなぎ、最初の位置で行列を確定する
-	void FloatingCastle::Initialize(const CastleConfig::Placement& placement)
+	//お城とcloudsの雲のモデルを作って置き方の位置につなぎ、最初の位置で行列を確定する
+	void FloatingCastle::Initialize(const CastleConfig::Placement& placement, std::span<const CastleConfig::CastleCloud> clouds)
 	{
 		using namespace CastleConfig;
 		placement_ = placement;
@@ -24,16 +24,18 @@ namespace App
 
 		//雲はゲームと同じ雲のシェーダーで遠くの空になじませる
 		const uint32_t shader = ShaderManager::Load(SkyConfig::kCloudShader);
-		for (size_t i = 0; i < kCloudCount; ++i)
+		spots_.assign(clouds.begin(), clouds.end());
+		clouds_.clear();
+		for (const CastleCloud& spot : spots_)
 		{
-			const CastleCloud& spot = kClouds[i];
-			clouds_[i] = Model::Create(SkyConfig::kCloudModel);
-			clouds_[i]->SetShader(shader);
-			clouds_[i]->SetShaderParam(0, kCloudHaze);
-			clouds_[i]->SetCastShadow(false);
-			clouds_[i]->SetParent(&scaled_);
-			clouds_[i]->SetScale({ spot.size, spot.size, spot.size });
-			clouds_[i]->SetRotate({ 0.0f, kCloudYawDeg + spot.turnDeg, 0.0f });
+			std::unique_ptr<Model> cloud = Model::Create(SkyConfig::kCloudModel);
+			cloud->SetShader(shader);
+			cloud->SetShaderParam(0, kCloudHaze);
+			cloud->SetCastShadow(false);
+			cloud->SetParent(&scaled_);
+			cloud->SetScale({ spot.size, spot.size, spot.size });
+			cloud->SetRotate({ 0.0f, kCloudYawDeg + spot.turnDeg, 0.0f });
+			clouds_.push_back(std::move(cloud));
 		}
 
 		time_ = 0.0f;
@@ -75,9 +77,9 @@ namespace App
 		{
 			scatter = kCloudScatterSpeed * vanishTime_;
 		}
-		for (size_t i = 0; i < kCloudCount; ++i)
+		for (size_t i = 0; i < clouds_.size(); ++i)
 		{
-			const CastleCloud& spot = kClouds[i];
+			const CastleCloud& spot = spots_[i];
 			Vector3 offset = spot.offset;
 			const float length = std::sqrt(offset.x * offset.x + offset.z * offset.z) + 0.001f;
 			offset.x += offset.x / length * scatter;

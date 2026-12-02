@@ -9,21 +9,14 @@ namespace App::DirectionConfig
 	//演出の時間と色と強さの数値
 
 	//場面切り替えの積み木
-	inline constexpr const char* kTransitionBlockShader = "TransitionBlock"; //積み木と紙吹雪のシェーダー
+	inline constexpr const char* kTransitionBlockShader = "TransitionBlock"; //場面切り替えの積み木と床の欠片のシェーダー
 	inline constexpr float kTransitionDepth = 20.0f; //遠近法のカメラから積み木の壁までの縮める前の距離
 	inline constexpr float kTransitionNearScale = 0.05f; //遠近法のときに積み木をカメラの近くへ縮める倍率で、壁はカメラから1の所に来る
 	inline constexpr float kTransitionOrthoDepth = 2.0f; //平行投影のカメラから積み木の壁までの距離で、床より手前
+	inline constexpr float kTransitionOrthoFovY = 0.6f; //平行投影のカメラでも、ほかの場面と同じ立体に見せるために積み木だけに使う遠近法の縦の画角
 	inline constexpr float kTransitionNearHide = 0.5f; //これよりカメラに近づいたブロックは消す
 	inline constexpr float kTransitionMaxDeltaTime = 0.1f; //重いフレームで演出が飛ばないように進む秒数を制限する
-	//がれき
-	inline constexpr int32_t kTransitionDebrisCount = 20; //がれきの数
-	inline constexpr float kTransitionDebrisTime = 0.35f; //がれきが落ちきるまでの秒数
-	inline constexpr float kTransitionDebrisSpread = 0.12f; //落ち始めのばらつきの秒数
-	inline constexpr float kTransitionDebrisMinSize = 0.2f; //積み木の高さに対する大きさの最小
-	inline constexpr float kTransitionDebrisSizeRange = 0.2f; //大きさのばらつき
-	inline constexpr float kTransitionDebrisSway = 0.6f; //紙吹雪が左右にひらひらする幅
-	inline constexpr float kTransitionDebrisSwaySpeed = 30.0f; //ひらひらの速さ
-	//紙吹雪とドン！の縁の光に使うパステルの色
+	//ドン！の縁の光に使うパステルの色
 	inline constexpr std::array<RyoEngine::Vector4, 6> kTransitionPopColors = { {
 		{ 1.0f, 0.55f, 0.75f, 1.0f }, //ピンク
 		{ 1.0f, 0.85f, 0.35f, 1.0f }, //きいろ

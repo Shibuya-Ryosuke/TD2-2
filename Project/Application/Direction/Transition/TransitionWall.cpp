@@ -13,7 +13,7 @@ namespace App
 	{
 		for (TransitionPiece& piece : pieces_)
 		{
-			piece.Initialize(frame, shader, true);
+			piece.Initialize(frame, shader);
 		}
 		Hide();
 	}

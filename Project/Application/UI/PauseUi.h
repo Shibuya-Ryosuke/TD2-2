@@ -3,6 +3,7 @@
 #include <array>
 #include <string>
 #include "UiSprite.h"
+#include "../Direction/Pause/PauseIcon.h"
 
 namespace App {
 	//ポーズメニューの絵。画像は画面と同じ大きさで、置く位置に描いてあるので真ん中に重ねる
@@ -22,6 +23,7 @@ namespace App {
 	private:
 		UiSprite background_;  // 後ろのゲームを暗くする板
 		UiSprite title_;       // 「ポーズ」の文字
+		PauseIcon icon_; //文字の横で動くプレイヤーのアイコン
 		UiSprite buttons_;     // 押していないボタン3つの画像
 		std::array<UiSprite, kButtonCount> pushedButtons_; // 選んでいるときのボタン。上から順
 		UiSprite cursor_;      // 選んでいるボタンの横の三角

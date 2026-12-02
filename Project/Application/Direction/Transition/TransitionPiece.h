@@ -6,7 +6,7 @@ namespace App
 {
 	struct TransitionView;
 
-	//積み木と紙吹雪に使うブロック1個
+	//場面切り替えの壁の積み木1個
 	class TransitionPiece
 	{
 	public:
@@ -16,8 +16,8 @@ namespace App
 		TransitionPiece(const TransitionPiece&) = delete;
 		TransitionPiece& operator=(const TransitionPiece&) = delete;
 
-		//カメラを親にして、積み木なら木目のTsumikiで、紙吹雪なら仮の箱でモデルを作る
-		void Initialize(RyoEngine::WorldTransform* frame, uint32_t shader, bool isTsumiki);
+		//カメラを親にして、木目のTsumikiでモデルを作る
+		void Initialize(RyoEngine::WorldTransform* frame, uint32_t shader);
 
 		//viewに合わせて行列を確定する
 		void Apply(const TransitionView& view);
@@ -35,6 +35,5 @@ namespace App
 
 	private:
 		std::unique_ptr<RyoEngine::Model> model_{};
-		bool isTsumiki_ = false; //木目のTsumikiのモデルか
 	};
 }

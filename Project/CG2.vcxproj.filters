@@ -25,6 +25,9 @@
     <Filter Include="Application\Direction\Player">
       <UniqueIdentifier>{dd47cd08-a2e8-425a-a168-bd790e1c20ae}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\Direction\Pause">
+      <UniqueIdentifier>{13713bce-1aba-4ae3-8044-26cae0531a8b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Application\Direction\Screen">
       <UniqueIdentifier>{462e38f8-6548-46e1-9386-a08a5ea8233b}</UniqueIdentifier>
     </Filter>
@@ -930,6 +933,12 @@
     <ClCompile Include="Application\Direction\Screen\ScreenShake.cpp">
       <Filter>Application\Direction\Screen</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Pause\PauseIcon.cpp">
+      <Filter>Application\Direction\Pause</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Screen\BlackFade.cpp">
+      <Filter>Application\Direction\Screen</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Player\HeartBurst.cpp">
       <Filter>Application\Direction\Player</Filter>
     </ClCompile>
@@ -981,6 +990,12 @@
     <ClCompile Include="Application\Scene\Title\TitleDrop.cpp">
       <Filter>Application\Scene\Title</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Title\TitleRoad.cpp">
+      <Filter>Application\Scene\Title</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Title\TitleIntro.cpp">
+      <Filter>Application\Scene\Title</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Clear\ClearBoss.cpp">
       <Filter>Application\Scene\Clear</Filter>
     </ClCompile>
@@ -999,9 +1014,6 @@
     <ClCompile Include="Application\Scene\Showcase\ShowcaseStage.cpp">
       <Filter>Application\Scene\Showcase</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Scene\Title\TitlePoses.cpp">
-      <Filter>Application\Scene\Title</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Scene\GameOver\GameOverBury.cpp">
       <Filter>Application\Scene\GameOver</Filter>
     </ClCompile>
@@ -1012,6 +1024,12 @@
       <Filter>Application\Direction\Screen</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Screen\ScreenShake.h">
+      <Filter>Application\Direction\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Pause\PauseIcon.h">
+      <Filter>Application\Direction\Pause</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Screen\BlackFade.h">
       <Filter>Application\Direction\Screen</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Player\HeartBurst.h">
@@ -1054,6 +1072,12 @@
       <Filter>Application\Object\Tsumiki</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Title\TitleDrop.h">
+      <Filter>Application\Scene\Title</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Title\TitleRoad.h">
+      <Filter>Application\Scene\Title</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Title\TitleIntro.h">
       <Filter>Application\Scene\Title</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Clear\ClearBoss.h">
@@ -1104,9 +1128,6 @@
     <ClInclude Include="Application\Scene\Showcase\ShowcaseStage.h">
       <Filter>Application\Scene\Showcase</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Scene\Title\TitlePoses.h">
-      <Filter>Application\Scene\Title</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Scene\GameOver\GameOverBury.h">
       <Filter>Application\Scene\GameOver</Filter>
     </ClInclude>
@@ -1131,21 +1152,12 @@
     <ClInclude Include="Application\Direction\Transition\TransitionCamera.h">
       <Filter>Application\Direction\Transition</Filter>
     </ClInclude>
-    <ClCompile Include="Application\Direction\Transition\TransitionDebris.cpp">
-      <Filter>Application\Direction\Transition</Filter>
-    </ClCompile>
-    <ClInclude Include="Application\Direction\Transition\TransitionDebris.h">
-      <Filter>Application\Direction\Transition</Filter>
-    </ClInclude>
     <ClCompile Include="Application\Direction\Transition\TransitionPiece.cpp">
       <Filter>Application\Direction\Transition</Filter>
     </ClCompile>
     <ClInclude Include="Application\Direction\Transition\TransitionPiece.h">
       <Filter>Application\Direction\Transition</Filter>
     </ClInclude>
-    <ClCompile Include="Application\Direction\Transition\TransitionView.cpp">
-      <Filter>Application\Direction\Transition</Filter>
-    </ClCompile>
     <ClInclude Include="Application\Direction\Transition\TransitionView.h">
       <Filter>Application\Direction\Transition</Filter>
     </ClInclude>
@@ -1333,6 +1345,9 @@
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\AngerConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\PauseIconConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClCompile Include="Application\Scene\Game\GameHud.cpp">

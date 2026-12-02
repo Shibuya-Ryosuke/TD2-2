@@ -4,68 +4,89 @@
 #include "CastleConfig.h"
 #include "SkyConfig.h"
 
-//タイトルでプレイヤーが一面の雲のフィールドで呼吸して待ち、スタートで右奥のお城へスキップして、雲のふちでつるっと足をすべらせて頭から落ちる演出の数値
+//タイトルの数値で、起動したらプレイヤーが大きいお城の門へスキップで入っていき、黒く暗転して、積み木の道を左から歩いてきて待ち、スタートで足元が壊れてくるくる回りながら落ちる
 namespace App::TitleConfig
 {
-	//最初のカメラ
-	inline constexpr RyoEngine::Vector3 kEye = { 0.4f, 2.6f, -8.8f }; //待っているときのカメラの位置で、プレイヤーは左、お城は右奥
-	inline constexpr RyoEngine::Vector3 kTarget = { 0.6f, 1.9f, 0.0f }; //待っているときにカメラが見る所
+	//入城で、雲の道の先の大きいお城の門へプレイヤーがスキップで入っていくのを後ろから見る
+	inline constexpr CastleConfig::Placement kIntroCastle = { { 0.0f, -1.24f, 28.0f }, 1.2f, -90.0f }; //門の敷居の上が雲の道と同じ高さになるお城
+	inline constexpr RyoEngine::Vector3 kIntroStart = { 0.0f, 0.0f, 19.5f }; //プレイヤーが歩き始める所
+	inline constexpr float kIntroWalkDistance = 8.0f; //お城の方へスキップで進む長さで、門をくぐった先まで
+	inline constexpr float kIntroWalkTime = 3.4f; //スキップで進む秒数
+	inline constexpr float kIntroGateZ = 26.3f; //門のZで、ここを越えたら暗くなり始める
+	inline constexpr float kIntroFadeTime = 0.8f; //門をくぐってから真っ黒になるまでの秒数
+	inline constexpr float kIntroHoldTime = 0.2f; //真っ黒のまま待つ秒数
+	inline constexpr float kSkipFadeTime = 0.25f; //飛ばしたときに真っ黒になるまでの秒数
+	inline constexpr RyoEngine::Vector3 kIntroEyeOffset = { 1.2f, 3.2f, -17.0f }; //プレイヤーの足元から見たカメラの位置で、背中の少し上
+	inline constexpr RyoEngine::Vector3 kIntroTarget = { 0.0f, 8.0f, 28.0f }; //カメラが見上げるお城の門の上のあたり
+	//雲の道で、まん中の4つは門まで上の面がそろった歩く所、ほかはまわりに横に長く並べた雲
+	inline constexpr std::array<SkyConfig::IslandCloud, 16> kIntroIsland = { {
+		{ { 0.0f, -0.04f, 16.5f }, 2.2f, 90.0f, 3.7f },
+		{ { 0.0f, -0.04f, 20.0f }, 2.2f, 90.0f, 4.5f },
+		{ { 0.0f, -0.04f, 23.5f }, 2.2f, 90.0f, 4.8f },
+		{ { 0.0f, -0.04f, 25.6f }, 2.2f, 90.0f, 5.7f },
+		{ { -11.5f, -0.23f, 15.5f }, 2.27f, 172.5f, 2.8f },
+		{ { -6.5f, -0.29f, 15.5f }, 2.16f, 186.4f, 0.7f },
+		{ { 6.5f, -0.17f, 15.5f }, 2.0f, 180.7f, 3.4f },
+		{ { 11.5f, -0.05f, 15.5f }, 1.99f, 176.5f, 5.5f },
+		{ { -12.5f, -0.24f, 19.5f }, 1.96f, 184.8f, 0.8f },
+		{ { -7.5f, -0.2f, 19.5f }, 1.95f, 172.0f, 5.2f },
+		{ { 7.5f, -0.1f, 19.5f }, 1.99f, 187.7f, 5.2f },
+		{ { 12.5f, -0.12f, 19.5f }, 2.28f, 180.6f, 4.1f },
+		{ { -11.5f, -0.1f, 23.5f }, 2.28f, 183.1f, 5.8f },
+		{ { -6.5f, -0.27f, 23.5f }, 2.02f, 177.8f, 1.0f },
+		{ { 6.5f, -0.09f, 23.5f }, 1.93f, 176.8f, 3.6f },
+		{ { 11.5f, -0.05f, 23.5f }, 2.17f, 177.4f, 1.9f } } };
 
-	//プレイヤー
-	inline constexpr RyoEngine::Vector3 kPlayer = { -2.6f, 0.0f, 0.6f }; //画面の左の足元
-	inline constexpr float kIdleFaceTurn = 25.0f; //待っているときにカメラの方からお城の方へ少しだけ向ける度
+	//真っ黒にする画像
+	inline constexpr const char* kBlackTexture = "Resources/ApplicationResources/Direction/black.png"; //1x1の黒い画像
 
-	//スタートからの流れで、お城の方を向く、スキップ、ふちでつるっ、落ちる
-	inline constexpr float kTurnTime = 0.4f; //うれしそうにぴょんと跳ねてお城の方を向く秒数
-	inline constexpr float kWalkTime = 1.9f; //雲のふちまでスキップで歩く秒数
-	inline constexpr float kWalkDistance = 4.2f; //雲のふちまで歩く長さ
-	inline constexpr float kSlipTime = 0.3f; //ふちで足がつるっとすべって前へつんのめる秒数
-	inline constexpr float kSlipSlide = 0.7f; //つるっとすべる間に前へ出る長さで、ふちの外へ出る
-	inline constexpr float kSlipDropRatio = 0.4f; //すべる間のこの割合から下へ落ち始める
-	inline constexpr float kPlayerGravity = 9.0f; //落ちるプレイヤーの重力
-	inline constexpr float kPlayerMaxFallSpeed = 5.0f; //落ちるプレイヤーのいちばん速い速さで、じたばたが見えるくらい
-	inline constexpr float kHeadFirstTime = 0.2f; //つんのめりから頭から落ちる姿勢になるまでの秒数
-	inline constexpr float kFlipDelay = 0.4f; //頭から落ち始めてから前回りを始めるまでの秒数
-	inline constexpr float kFlipTime = 0.6f; //前回りでくるっと仰向けになるまでの秒数
-	inline constexpr float kTransitionDelay = 1.5f; //落ち始めてから場面切り替えを始めるまでの秒数
+	//タイトル画面の積み木の道とカメラ
+	inline constexpr RyoEngine::Vector3 kEye = { 0.4f, 2.8f, -9.4f }; //カメラの位置
+	inline constexpr RyoEngine::Vector3 kTarget = { 0.6f, 1.5f, 0.0f }; //カメラが見る所
+	inline constexpr float kTileSize = 1.0f; //道の積み木の1辺
+	inline constexpr float kTileGap = 0.06f; //道の積み木のすき間の割合
+	inline constexpr float kTileThickness = 0.45f; //道の積み木の厚さ
+	inline constexpr int32_t kRoadRows = 3; //道の幅のマスの数
+	inline constexpr float kRoadStartX = -16.0f; //道の左のはしで、画面の外
+	inline constexpr float kRoadEndX = 18.0f; //道の右のはしで、画面の外
+	inline constexpr float kRoadZ = 0.0f; //道のまん中のZ
 
-	//スタートしたら、歩くプレイヤーを横から追うカメラ
-	inline constexpr float kSideBlendTime = 0.7f; //最初のカメラから横のカメラへ移る秒数
-	inline constexpr float kSideDistance = 11.0f; //足元から歩く向きの右へ離す長さ
-	inline constexpr float kSideUp = 2.6f; //足元からの高さで、雲の上の面より上
-	inline constexpr float kSideLook = 1.2f; //カメラが見る所の足元からの高さ
-	inline constexpr float kSideLead = 1.2f; //カメラが見る所を歩く向きの前へずらす長さ
-	inline constexpr float kFallFollowRatio = 0.92f; //落ちるプレイヤーをカメラの高さが追う割合で、見る所はぴったり追うので少し見下ろしていく
-	inline constexpr float kFallAhead = 2.5f; //落ちていくときにカメラを歩く向きの前へ出す長さで、雲のふちの外から見て雲と重ならない
-	inline constexpr float kFallAheadDepth = 1.5f; //この深さまで落ちたらカメラが前へ出きる
+	//タイトル画面のプレイヤー
+	inline constexpr RyoEngine::Vector3 kPlayer = { 3.0f, 0.0f, 0.0f }; //止まって待つ所で、画面の右寄り
+	inline constexpr float kEnterDistance = 13.0f; //左の画面の外から歩いてくる長さ
+	inline constexpr float kEnterTime = 3.4f; //スキップで歩いてくる秒数
+	inline constexpr float kSettleTime = 0.4f; //止まってぴょんとカメラの方を向く秒数
+	inline constexpr float kFrontYaw = 180.0f; //画面の手前をまっすぐ向く向きの度
+	inline constexpr float kIdleFaceTurn = 8.0f; //待っているときに画面の手前から、ほんの少しだけ左へ向ける度
 
-	//右奥の空に浮かぶお城で、プレイヤーとのあいだの半分くらいの近さ
-	inline constexpr CastleConfig::Placement kCastle = { { 4.7f, -1.0f, 18.3f }, 0.4f, -75.0f };
+	//スタートで、道の外側からプレイヤーの方へ順に積み木が下へ抜けていき、足元の積み木が抜けたらプレイヤーも落ちる
+	inline constexpr float kCollapseReach = 9.0f; //抜ける波が始まる、プレイヤーからの横のマスの数で、これより遠い積み木は最初に抜ける
+	inline constexpr float kCollapseSpeed = 9.0f; //抜ける波が1秒に進むマスの数
+	inline constexpr float kCollapseRowLag = 0.4f; //道の手前と奥の列を、プレイヤーの列より少し先に抜かすマスの数
+	inline constexpr float kTileGravity = 22.0f; //抜けた積み木が落ちる重力で、プレイヤーより速く落ちて足元からはなれる
+	inline constexpr float kTileMaxFallSpeed = 14.0f; //抜けた積み木のいちばん速い速さ
+	inline constexpr float kTileTumble = 60.0f; //抜けた積み木が1秒に傾くいちばん大きい度
+	inline constexpr float kTileHideDepth = -20.0f; //抜けた積み木を描かなくなる高さ
+	inline constexpr float kGravity = 9.0f; //落ちるプレイヤーの重力
+	inline constexpr float kMaxFallSpeed = 6.0f; //落ちるプレイヤーのいちばん速い速さ
+	inline constexpr float kSpinTurn = 360.0f; //落ちながら横にくるっと回る度で、1回転
+	inline constexpr float kSpinTime = 1.1f; //落ちながら横にくるっと1回転しきる秒数
+	inline constexpr float kFlailBlendTime = 0.2f; //呼吸からじたばたに変わりきる秒数
+	inline constexpr float kZoomTime = 1.1f; //落ち始めてからカメラが寄りきるまでの秒数
+	inline constexpr RyoEngine::Vector3 kZoomOffset = { 0.4f, 2.0f, -7.4f }; //寄りきったときのプレイヤーの足元から見たカメラの位置
+	inline constexpr float kZoomLook = 1.6f; //寄ったカメラが見る所のプレイヤーの足元からの高さ
+	inline constexpr float kTransitionDelay = 1.2f; //落ち始めてから場面切り替えを始めるまでの秒数
 
-	//一面の雲のフィールドで、プレイヤーの足元からお城の方へは上の面がそろった雲が続き、お城の手前で終わってすき間の空が見える
-	//最初の2つはお城の方へ長い向きをそろえた歩く所の雲で、ほかはまわりに横に長く並べた雲
-	inline constexpr std::array<SkyConfig::IslandCloud, 23> kIsland = { {
-		{ { -3.44f, -0.03f, -1.43f }, 2.2f, 112.4f, 2.7f },
-		{ { -1.76f, -0.03f, 2.63f }, 2.2f, 112.4f, 3.4f },
-		{ { -14.4f, -0.15f, 8.71f }, 2.27f, 202.5f, 3.5f },
-		{ { -9.78f, -0.16f, 6.8f }, 1.97f, 204.5f, 4.8f },
-		{ { -5.15f, -0.1f, 4.9f }, 1.94f, 195.9f, 4.9f },
-		{ { 4.09f, -0.03f, 1.09f }, 2.18f, 210.1f, 5.8f },
-		{ { 8.71f, -0.19f, -0.82f }, 2.16f, 196.9f, 0.1f },
-		{ { -12.85f, -0.04f, 5.91f }, 2.11f, 197.5f, 1.5f },
-		{ { -8.23f, -0.15f, 4.0f }, 1.91f, 201.5f, 5.1f },
-		{ { 1.02f, -0.2f, 0.19f }, 2.11f, 202.4f, 4.0f },
-		{ { 5.64f, -0.1f, -1.72f }, 2.08f, 210.4f, 6.0f },
-		{ { 10.26f, -0.22f, -3.62f }, 2.24f, 199.5f, 1.4f },
-		{ { -16.04f, -0.04f, 4.74f }, 2.02f, 206.7f, 2.4f },
-		{ { -11.42f, -0.13f, 2.83f }, 2.24f, 209.7f, 5.1f },
-		{ { -6.79f, -0.08f, 0.92f }, 1.9f, 209.0f, 2.8f },
-		{ { 2.45f, -0.13f, -2.89f }, 2.29f, 195.6f, 3.8f },
-		{ { 7.07f, -0.1f, -4.8f }, 2.21f, 195.8f, 2.0f },
-		{ { -14.6f, -0.23f, 1.66f }, 2.29f, 196.3f, 1.5f },
-		{ { -9.98f, -0.04f, -0.25f }, 1.94f, 207.2f, 1.1f },
-		{ { -5.36f, -0.15f, -2.16f }, 2.12f, 197.5f, 4.4f },
-		{ { -0.74f, -0.2f, -4.06f }, 1.95f, 196.3f, 2.5f },
-		{ { 3.89f, -0.1f, -5.97f }, 1.99f, 209.9f, 4.8f },
-		{ { 8.51f, -0.27f, -7.88f }, 2.02f, 197.8f, 2.4f } } };
+	//まわりの空に浮かべる雲で、奥と下に散らして、落ちるときに横を通りすぎるものもある
+	inline constexpr std::array<SkyConfig::IslandCloud, 10> kSkyClouds = { {
+		{ { -14.0f, -4.0f, 18.0f }, 3.0f, 175.0f, 0.0f },
+		{ { -4.0f, -5.0f, 24.0f }, 3.5f, 190.0f, 1.1f },
+		{ { 8.0f, -3.5f, 20.0f }, 3.2f, 170.0f, 2.2f },
+		{ { 18.0f, -4.5f, 26.0f }, 3.6f, 185.0f, 3.3f },
+		{ { -22.0f, -6.0f, 30.0f }, 3.8f, 195.0f, 4.4f },
+		{ { 1.0f, -8.0f, 13.0f }, 2.8f, 180.0f, 5.5f },
+		{ { 12.0f, -7.0f, 9.0f }, 2.5f, 172.0f, 0.6f },
+		{ { -7.0f, -9.0f, 6.0f }, 2.4f, 188.0f, 1.7f },
+		{ { 6.5f, -12.0f, 2.5f }, 2.6f, 176.0f, 2.8f },
+		{ { 0.5f, -16.0f, 4.0f }, 3.0f, 182.0f, 3.9f } } };
 }

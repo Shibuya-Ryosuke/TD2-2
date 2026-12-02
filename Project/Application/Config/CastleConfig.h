@@ -3,7 +3,7 @@
 #include <array>
 #include <cstdint>
 
-//タイトルとクリアの奥の空に浮かぶ積み木のお城と、まとわせる雲の数値
+//タイトルの入城とクリアの空に浮かぶ積み木のお城と、まとわせる雲の数値
 namespace App::CastleConfig
 {
 	//お城のモデル
@@ -37,12 +37,24 @@ namespace App::CastleConfig
 		float turnDeg; //向きを少しずつ変えて同じ形に見せない度数
 		float phase; //ふわふわのずらし
 	};
-	inline constexpr std::array<CastleCloud, 5> kClouds = { {
+	//最後の2つは、正面の左右のはしにある積み木の飾りが雲の上につき出ないようにおおう雲
+	inline constexpr std::array<CastleCloud, 7> kClouds = { {
 		{ { -8.8f, 0.0f, -4.4f }, 3.4f, 5.0f, 0.0f },
 		{ { 8.2f, -0.6f, -5.3f }, 3.1f, -8.0f, 1.3f },
 		{ { 0.6f, -2.6f, -8.8f }, 4.1f, 0.0f, 2.6f },
 		{ { -14.7f, -2.1f, 2.9f }, 2.6f, 10.0f, 3.9f },
-		{ { 14.7f, -1.5f, 2.9f }, 2.4f, -5.0f, 5.2f } } };
+		{ { 14.7f, -1.5f, 2.9f }, 2.4f, -5.0f, 5.2f },
+		{ { -11.6f, 0.2f, -2.4f }, 2.4f, 12.0f, 0.7f },
+		{ { 11.6f, 0.0f, -2.4f }, 2.3f, -10.0f, 2.0f } } };
+
+	//タイトルの入城で、正面のまん中をあけて門までの道を見せる雲
+	inline constexpr std::array<CastleCloud, 6> kGateClouds = { {
+		{ { -9.4f, 0.0f, -4.6f }, 3.4f, 5.0f, 0.0f },
+		{ { 9.0f, -0.4f, -5.0f }, 3.1f, -8.0f, 1.3f },
+		{ { -14.7f, -2.1f, 2.9f }, 2.6f, 10.0f, 3.9f },
+		{ { 14.7f, -1.5f, 2.9f }, 2.4f, -5.0f, 5.2f },
+		{ { -11.6f, 0.2f, -2.4f }, 2.4f, 12.0f, 0.7f },
+		{ { 11.6f, 0.0f, -2.4f }, 2.3f, -10.0f, 2.0f } } };
 
 	//クリアでお城が消えたあと
 	inline constexpr float kCloudScatterSpeed = 6.0f; //お城が消えたあとに雲が外へ流れる速さで、お城のモデルの長さ

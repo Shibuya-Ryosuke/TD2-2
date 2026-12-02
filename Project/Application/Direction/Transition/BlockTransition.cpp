@@ -29,16 +29,15 @@ namespace App
 	{
 		stageCamera_ = camera;
 		view_.isOrthographic = true;
-		view_.refDepth = DirectionConfig::kTransitionOrthoDepth;
+		view_.refDepth = DirectionConfig::kTransitionDepth;
 		Setup(camera);
 	}
 
-	//積み木と紙吹雪を用意し、切り替え先では全面を覆った状態から始める
+	//積み木を用意し、切り替え先では全面を覆った状態から始める
 	void BlockTransition::Setup(const Camera* camera)
 	{
 		camera_ = camera;
 		const uint32_t blockShader = ShaderManager::Load(DirectionConfig::kTransitionBlockShader);
-		debris_.Initialize(&frame_, blockShader);
 		wall_.Initialize(&frame_, blockShader);
 		phase_ = Phase::Idle;
 		timer_ = 0.0f;
@@ -71,7 +70,6 @@ namespace App
 		coverSeed_ = static_cast<uint32_t>(random_());
 		wall_.Begin(coverSeed_);
 		UpdateFrame();
-		debris_.Begin(random_, view_);
 	}
 
 	bool BlockTransition::Update()
@@ -88,7 +86,6 @@ namespace App
 		if (phase_ == Phase::Cover)
 		{
 			wall_.UpdateCover(std::min(timer_, DirectionConfig::kTransitionCoverTime), view_);
-			debris_.Update(timer_);
 			if (timer_ >= DirectionConfig::kTransitionCoverTime && changeScene_ != nullptr)
 			{
 				sCoveredSeed = coverSeed_;
@@ -117,14 +114,20 @@ namespace App
 		float scale = DirectionConfig::kTransitionNearScale;
 		if (stageCamera_ != nullptr)
 		{
+			//平行投影でもほかの場面の遠近法のカメラと同じ画角で積み木を並べ、シェーダーで遠近法の見え方にして床より手前に縮める
 			position = stageCamera_->GetViewPosition();
 			rotate = stageCamera_->GetViewRotate();
-			view_.halfHeight = stageCamera_->GetOrthoSize();
+			const float tanHalf = std::tan(DirectionConfig::kTransitionOrthoFovY * 0.5f);
+			view_.halfHeight = view_.refDepth * tanHalf;
+			view_.orthoWarp = stageCamera_->GetOrthoSize() / tanHalf;
+			view_.orthoDepthScale = DirectionConfig::kTransitionOrthoDepth / view_.refDepth;
 			scale = 1.0f;
 		}
 		else
 		{
 			view_.halfHeight = view_.refDepth * std::tan(camera_->GetFovY() * 0.5f);
+			view_.orthoWarp = 0.0f;
+			view_.orthoDepthScale = 0.0f;
 		}
 		frame_.SetLocal({ { scale, scale, scale }, rotate * kRadToDeg, position });
 		frame_.UpdateMatrix();
@@ -137,10 +140,6 @@ namespace App
 			return;
 		}
 		UpdateFrame();
-		if (phase_ == Phase::Cover)
-		{
-			debris_.Draw(view_);
-		}
 		wall_.Draw(view_);
 	}
 }
