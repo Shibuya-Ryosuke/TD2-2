@@ -28,6 +28,12 @@
     <Filter Include="Application\Direction\Pause">
       <UniqueIdentifier>{13713bce-1aba-4ae3-8044-26cae0531a8b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\Direction\Loading">
+      <UniqueIdentifier>{1f222ca1-084d-40fa-86ab-1a7c3b41355f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Scene\Loading">
+      <UniqueIdentifier>{62a7771a-c944-4fd5-bd1c-30873793b17c}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Application\Direction\Screen">
       <UniqueIdentifier>{462e38f8-6548-46e1-9386-a08a5ea8233b}</UniqueIdentifier>
     </Filter>
@@ -936,6 +942,12 @@
     <ClCompile Include="Application\Direction\Pause\PauseIcon.cpp">
       <Filter>Application\Direction\Pause</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Loading\LoadingScreen.cpp">
+      <Filter>Application\Direction\Loading</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Loading\Loading.cpp">
+      <Filter>Application\Scene\Loading</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Screen\BlackFade.cpp">
       <Filter>Application\Direction\Screen</Filter>
     </ClCompile>
@@ -1028,6 +1040,12 @@
     </ClInclude>
     <ClInclude Include="Application\Direction\Pause\PauseIcon.h">
       <Filter>Application\Direction\Pause</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Loading\LoadingScreen.h">
+      <Filter>Application\Direction\Loading</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Loading\Loading.h">
+      <Filter>Application\Scene\Loading</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Screen\BlackFade.h">
       <Filter>Application\Direction\Screen</Filter>
@@ -1348,6 +1366,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\PauseIconConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\LoadingConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClCompile Include="Application\Scene\Game\GameHud.cpp">

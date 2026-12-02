@@ -1,4 +1,5 @@
 #include "Title.h"
+#include <algorithm>
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include "../Game/Game.h"
@@ -23,6 +24,14 @@ namespace App
 		intro_.Initialize();
 		drop_.Initialize();
 		fade_.Initialize(TitleConfig::kBlackTexture);
+
+		//起動のロード画面から来たときだけ、黒から明ける
+		fadeInTimer_ = -1.0f;
+		if (isFadeInRequested_)
+		{
+			fadeInTimer_ = 0.0f;
+			isFadeInRequested_ = false;
+		}
 		phase_ = Phase::Intro;
 		isTransitionStarted_ = false;
 		transition_.Initialize(stage_.GetCamera());
@@ -39,7 +48,8 @@ namespace App
 	//入城と暗転、道を歩いてきて待つ、スタートで落ちてボス戦へ
 	void Title::Update()
 	{
-		const float deltaTime = GetDeltaTime();
+		//重い読み込みのあとの長い1フレームで入城が先へ飛ばないように、進む秒数を抑える
+		const float deltaTime = std::min(GetDeltaTime(), TitleConfig::kMaxDeltaTime);
 		if (phase_ == Phase::Intro)
 		{
 			UpdateIntro(deltaTime);
@@ -71,7 +81,14 @@ namespace App
 		Vector3 target{};
 		intro_.MakeCamera(eye, target);
 		stage_.LookAt(eye, target);
-		fade_.SetAlpha(intro_.GetFadeAlpha());
+		//黒から明けるのと、門で暗くなるのの濃い方にする
+		float fadeIn = 0.0f;
+		if (fadeInTimer_ >= 0.0f)
+		{
+			fadeInTimer_ += deltaTime;
+			fadeIn = 1.0f - fadeInTimer_ / TitleConfig::kLoadFadeInTime;
+		}
+		fade_.SetAlpha(std::max(intro_.GetFadeAlpha(), fadeIn));
 
 		if (intro_.IsFinished())
 		{

@@ -136,10 +136,29 @@ namespace App
 		return entries;
 	}
 
-	//腕のノード名と結合された袖のマテリアル名で左右を見分ける
+	//Blenderで複製したときに後ろへつく「.001」のような番号を取った名前
+	std::string PlayerArms::StripNumberSuffix(const std::string& name)
+	{
+		const size_t dot = name.rfind('.');
+		if (dot == std::string::npos || dot + 1 >= name.size())
+		{
+			return name;
+		}
+		for (size_t i = dot + 1; i < name.size(); ++i)
+		{
+			if (name[i] < '0' || name[i] > '9')
+			{
+				return name;
+			}
+		}
+		return name.substr(0, dot);
+	}
+
+	//腕のノード名と結合された袖のマテリアル名で左右を見分け、ノード名の後ろの番号は見ない
 	int32_t PlayerArms::ToArmSide(const MeshEntry& mesh)
 	{
-		if (mesh.node == PlayerConfig::kSleeveNode)
+		const std::string node = StripNumberSuffix(mesh.node);
+		if (node == PlayerConfig::kSleeveNode)
 		{
 			if (mesh.material == PlayerConfig::kSleeveMaterialLeft)
 			{
@@ -151,7 +170,6 @@ namespace App
 			}
 			return 0;
 		}
-		const std::string& node = mesh.node;
 		bool isArm = false;
 		for (const char* name : PlayerConfig::kArmMeshNames)
 		{

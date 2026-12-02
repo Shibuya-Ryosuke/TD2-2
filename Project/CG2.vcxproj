@@ -541,6 +541,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Screen\FallLines.cpp" />
     <ClCompile Include="Application\Direction\Screen\ScreenShake.cpp" />
     <ClCompile Include="Application\Direction\Screen\BlackFade.cpp" />
+    <ClCompile Include="Application\Direction\Loading\LoadingScreen.cpp" />
+    <ClCompile Include="Application\Scene\Loading\Loading.cpp" />
     <ClCompile Include="Application\Direction\Pause\PauseIcon.cpp" />
     <ClCompile Include="Application\Direction\Player\HeartBurst.cpp" />
     <ClCompile Include="Application\Direction\Player\PlayerPose.cpp" />
@@ -654,6 +656,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Screen\FallLines.h" />
     <ClInclude Include="Application\Direction\Screen\ScreenShake.h" />
     <ClInclude Include="Application\Direction\Screen\BlackFade.h" />
+    <ClInclude Include="Application\Direction\Loading\LoadingScreen.h" />
+    <ClInclude Include="Application\Scene\Loading\Loading.h" />
     <ClInclude Include="Application\Direction\Pause\PauseIcon.h" />
     <ClInclude Include="Application\Direction\Player\HeartBurst.h" />
     <ClInclude Include="Application\Direction\Player\PlayerPose.h" />
@@ -729,6 +733,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Boss\AngerSteam.h" />
     <ClInclude Include="Application\Config\AngerConfig.h" />
     <ClInclude Include="Application\Config\PauseIconConfig.h" />
+    <ClInclude Include="Application\Config\LoadingConfig.h" />
     <ClInclude Include="Application\Scene\Game\PauseMenu.h" />
     <ClInclude Include="Application\Scene\Game\ClearPose.h" />
     <ClInclude Include="Application\Scene\Game\DefeatBossFade.h" />
