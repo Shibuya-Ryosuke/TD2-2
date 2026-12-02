@@ -137,7 +137,7 @@ namespace App
 	//メニューの上はWか十字の上
 	bool GameInput::IsMenuUpTriggered()
 	{
-		if (Input::TriggerKey(DIK_W))
+		if (Input::TriggerKey(DIK_W) || Input::TriggerKey(DIK_UP))
 		{
 			return true;
 		}
@@ -151,12 +151,34 @@ namespace App
 	//メニューの下はSか十字の下
 	bool GameInput::IsMenuDownTriggered()
 	{
-		if (Input::TriggerKey(DIK_S))
+		if (Input::TriggerKey(DIK_S) || Input::TriggerKey(DIK_DOWN))
 		{
 			return true;
 		}
 		if (Input::GetJoystickTrigger(XINPUT_GAMEPAD_DPAD_DOWN))
 		{
+			return true;
+		}
+		return false;
+	}
+
+	//メニューの左はAか左矢印か十字の左
+	bool GameInput::IsMenuLeftTriggered() {
+		if (Input::TriggerKey(DIK_A) || Input::TriggerKey(DIK_LEFT)) {
+			return true;
+		}
+		if (Input::GetJoystickTrigger(XINPUT_GAMEPAD_DPAD_LEFT)) {
+			return true;
+		}
+		return false;
+	}
+
+	//メニューの右はDか右矢印か十字の右
+	bool GameInput::IsMenuRightTriggered() {
+		if (Input::TriggerKey(DIK_D) || Input::TriggerKey(DIK_RIGHT)) {
+			return true;
+		}
+		if (Input::GetJoystickTrigger(XINPUT_GAMEPAD_DPAD_RIGHT)) {
 			return true;
 		}
 		return false;

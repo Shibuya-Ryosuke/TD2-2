@@ -2,6 +2,7 @@
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include "../Game/Game.h"
+#include "../Tutorial/Tutorial.h"
 #include "../../Config/TitleConfig.h"
 #include "../../Config/ShowcaseConfig.h"
 #include "../../Input/GameInput.h"
@@ -26,6 +27,7 @@ namespace App
 		phase_ = Phase::Intro;
 		isTransitionStarted_ = false;
 		transition_.Initialize(stage_.GetCamera());
+		titleUi_.Initialize(); //はじめるとやめるを読み込んで、調整をParamEditorに出す
 		UpdateIntro(0.0f);
 	}
 
@@ -84,10 +86,18 @@ namespace App
 	//道を歩いてきて待ち、EnterかAで足元がガタガタして壊れ、落ちていくところで場面切り替えの積み木がふさぐ
 	void Title::UpdateRoad(float deltaTime)
 	{
-		if (!transition_.IsBusy() && drop_.IsWaiting() && GameInput::IsEnterTriggered())
+		//待っている間だけ、はじめるとやめるを選べる
+		const bool canChoose = !transition_.IsBusy() && drop_.IsWaiting();
+		const TitleUi::Choice choice = titleUi_.Update(canChoose, deltaTime);
+		if (choice == TitleUi::Choice::Start)
 		{
 			Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 			drop_.Start(road_.Collapse(drop_.GetFeet()));
+		}
+		else if (choice == TitleUi::Choice::Quit)
+		{
+			//ウィンドウを閉じたときと同じようにゲームを終わる
+			PostQuitMessage(0);
 		}
 		drop_.Update(deltaTime);
 		road_.Update(deltaTime);
@@ -109,6 +119,14 @@ namespace App
 			Game::SetStartMode(Game::StartMode::Battle);
 			transition_.Start<Game>();
 		}
+
+		////落ちていくところで、チュートリアルへ。タイトルから来たことを伝えて落下の導入から始める
+		//if (!isTransitionStarted_ && drop_.GetFallTime() >= TitleConfig::kTransitionDelay)
+		//{
+		//	isTransitionStarted_ = true;
+		//	Tutorial::EnterFromTitle();
+		//	transition_.Start<Tutorial>();
+		//}
 	}
 
 	//今の場面のものとプレイヤーと文字と暗転を描く
@@ -133,9 +151,10 @@ namespace App
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());
 			PrintText("ASHIBA GA OCHIRU GAME", { width * 0.08f, height * 0.12f });
+			//待っている間ははじめるとやめるを出す
 			if (drop_.IsWaiting())
 			{
-				PrintText("PRESS ENTER / A", { width * 0.08f, height * 0.17f });
+				titleUi_.Draw();
 			}
 		}
 
