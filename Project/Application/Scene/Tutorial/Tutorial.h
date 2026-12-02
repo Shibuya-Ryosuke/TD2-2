@@ -13,6 +13,7 @@
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
+#include "../../UI/GameUi.h"
 
 namespace App
 {
@@ -65,5 +66,7 @@ namespace App
 		ToneMapSwitch toneMap_; //チュートリアル中だけACESを切り替える
 		BlockTransition transition_; //場面切り替えの積み木
 		GameDirection direction_; //画面の演出と揺れと着地のぷるるん
+		GameUi gameUi_; //チュートリアルでは操作方法だけ出す
+		PlayerCommand uiCommand_{}; //このフレームのプレイヤーの入力。操作方法のラベルに使う
 	};
 }

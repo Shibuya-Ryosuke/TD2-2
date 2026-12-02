@@ -245,4 +245,4 @@ namespace RyoEngine {
         // エリアライトの面の枠を線で表示するか (デバッグ用。ImGuiで切り替える)
         bool showAreaFrame_ = true;
     };
-}
+}

@@ -67,6 +67,9 @@ namespace App
 		}
 		//次にこのシーンを開き直したらボス戦の最初から
 		startMode_ = StartMode::Battle;
+		//ボスが起きる所から始めるときはHP類を出さないので、フェードせずに今の場面に合わせておく
+		UpdateUi(0.0f);
+		gameUi_.FinishFade();
 		UpdateVisuals();
 		//前のシーンから画面を覆っていた積み木を落とす
 		transition_.Initialize(camera_);
@@ -87,13 +90,20 @@ namespace App
 	{
 #ifdef NRELEASE
 		//試し用: 押すたびに一時停止と再開を切り替える
-		ImGui::Begin("デバッグ用一時停止");
+		ImGui::Begin("デバッグ用一時停止(Pキーでもできるよ)");
 		if (ImGui::Button(isStoped_ ? "再開" : "一時停止")) {
+			isStoped_ = !isStoped_;
+			RyoEngine::SetTimeScale(isStoped_ ? 0.0f : 1.0f);
+		}
+
+		if (Input::TriggerKey(DIK_P)) {
 			isStoped_ = !isStoped_;
 			RyoEngine::SetTimeScale(isStoped_ ? 0.0f : 1.0f);
 		}
 		ImGui::End();
 #endif
+		//入力を読まなかったフレームは、操作方法のラベルを押していないことにする
+		uiCommand_ = {};
 
 		if (isGameOver_)
 		{
@@ -182,6 +192,7 @@ namespace App
 
 		//入力を読んで、向きの入力か進む方を向く
 		const PlayerCommand command = GameInput::ReadCommand();
+		uiCommand_ = command;
 		action_.ApplyLook(command, *player_);
 
 		//ボスと同時に正面の床を崩して移動する
@@ -253,8 +264,8 @@ namespace App
 		steam_.Update(anger_.GetLevel(), anger_.ConsumeRise(), boss_->GetPosition(), isSteamVisible, GetDeltaTime());
 		boss_->SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
-		//ハートとボスのHPゲージ
-		gameUi_.Update(health_, *boss_, GetDeltaTime());
+		//ハートとボスのHPゲージと操作方法
+		UpdateUi(GetDeltaTime());
 		sky_.Update(*camera_);
 		clouds_.Update(*camera_);
 	}
@@ -274,7 +285,7 @@ namespace App
 		bossFall_.Draw();
 		//いちばん手前に場面切り替えの積み木
 		transition_.Draw();
-		//ハートとボスのHPゲージはずっと出す。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
+		//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
 		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
@@ -353,6 +364,19 @@ namespace App
 		}
 		sky_.Update(*camera_, 0.0f);
 		clouds_.Update(*camera_, 0.0f);
+		//やられたあともUIのフェードアウトを進める
+		UpdateUi(GetDeltaTime());
+	}
+
+	//今の場面に合わせてハートとボスのHPゲージと操作方法を出すか決めて進める
+	void Game::UpdateUi(float deltaTime) {
+		//プレイヤーかボスがやられたら全部消す
+		const bool isDown = isGameOver_ || boss_->IsDefeated();
+		//HP類はチュートリアルのあとボスが起きる間は出さない
+		gameUi_.SetShowControls(!isDown);
+		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::BossWake);
+		gameUi_.SetInput(uiCommand_);
+		gameUi_.Update(health_, *boss_, deltaTime);
 	}
 
 	//今の形態のボスの強さ。速さや攻撃の変数は全部形態から入れる

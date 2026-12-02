@@ -9,6 +9,7 @@
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Screen/BlackFade.h"
 #include "../../Direction/Transition/BlockTransition.h"
+#include "../../UI/TitleUi.h"
 
 namespace App
 {
@@ -51,6 +52,7 @@ namespace App
 		TitleDrop drop_; //道を歩いてきて待ち、落ちる流れ
 		BlackFade fade_; //暗転
 		BlockTransition transition_; //場面切り替えの積み木
+		TitleUi titleUi_; //はじめるとやめる
 		Phase phase_ = Phase::Intro;
 		bool isTransitionStarted_ = false; //場面切り替えを始めたか
 		float fadeInTimer_ = -1.0f; //黒から明け始めてからの秒数で、明けないときはマイナス

@@ -62,6 +62,11 @@ namespace App
 		health_.Reset();
 		flow_.Initialize();
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
+		//チュートリアルではHP類は出さず、操作方法だけ出す
+		gameUi_.Initialize();
+		gameUi_.SetShowStatus(false);
+		gameUi_.SetShowControls(false);
+		gameUi_.FinishFade();
 
 		//チュートリアルの床から始めて、ボスは下の1層目で寝ている
 		floors_.StartTutorial();
@@ -98,6 +103,8 @@ namespace App
 	//ポーズとチュートリアルを進めて、終わったらゲームシーンへ
 	void Tutorial::Update()
 	{
+		//入力を読まなかったフレームは、操作方法のラベルを押していないことにする
+		uiCommand_ = {};
 		//場面切り替えの間は操作も止める
 		if (transition_.Update() || isHandedOver_)
 		{
@@ -125,6 +132,7 @@ namespace App
 		}
 
 		const PlayerCommand command = GameInput::ReadCommand();
+		uiCommand_ = command;
 		const TutorialFlow::Result result = flow_.Update(MakeContext(), command, GetDeltaTime());
 		bossDamage_ += result.bossDamage;
 		UpdateVisuals();
@@ -235,6 +243,10 @@ namespace App
 		direction_.Update(health_, flow_.IsFalling(), *player_, *boss_, floors_.GetCurrent());
 		camera_->SetShakeOffset(direction_.GetShakeOffset());
 		action_.UpdatePreview(floors_.GetCurrent(), *player_, !isIntroActive_ && flow_.IsPreviewVisible());
+		//操作方法は落ちてくる導入が終わってから出す
+		gameUi_.SetShowControls(!isIntroActive_);
+		gameUi_.SetInput(uiCommand_);
+		gameUi_.Update(health_, *boss_, GetDeltaTime());
 		floors_.UpdateVisuals();
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
@@ -253,6 +265,8 @@ namespace App
 		flow_.Draw();
 		//いちばん手前に場面切り替えの積み木
 		transition_.Draw();
+		//操作方法
+		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isIntroActive_)
 		{
 			flow_.DrawText();

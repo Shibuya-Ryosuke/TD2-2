@@ -54,6 +54,13 @@ namespace App {
 		fillEndX_ = endX;
 	}
 
+	//画像の一部だけを切り出して使う
+	void UiSprite::SetCrop(const Vector2& leftTop, const Vector2& rightBottom) {
+		isCrop_ = true;
+		cropLeftTop_ = leftTop;
+		cropRightBottom_ = rightBottom;
+	}
+
 	//調整した値をスプライトに写す
 	void UiSprite::Update() {
 		// ゲージなら、見せる範囲だけ画像を切り出す。スプライトの大きさも切り出した幅になる
@@ -65,17 +72,30 @@ namespace App {
 				sprite_.SetTextureRect(static_cast<uint32_t>(fillStartX_), 0, static_cast<uint32_t>(endX), static_cast<uint32_t>(height));
 			}
 		}
+		// 切り出すなら、決めた範囲だけにする。右下が左上より大きいときだけ
+		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
+			sprite_.SetTextureRect(static_cast<uint32_t>(cropLeftTop_.x), static_cast<uint32_t>(cropLeftTop_.y),
+				static_cast<uint32_t>(cropRightBottom_.x), static_cast<uint32_t>(cropRightBottom_.y));
+		}
+
+		// 上から掛ける値を合わせる
+		const Vector2 scale = scale_ * scaleRate_;
+		const Vector4 color = { color_.x * brightness_, color_.y * brightness_, color_.z * brightness_, color_.w * alphaRate_ };
 
 		sprite_.SetAnchor(anchor_);
-		sprite_.SetTransform2D({ scale_, rotate_, position_ });
+		sprite_.SetTransform2D({ scale, rotate_, position_ });
 		sprite_.SetUVTransform({ uvScale_, uvRotate_, uvTranslate_ });
-		sprite_.SetColor(color_);
+		sprite_.SetColor(color);
 		sprite_.TransferMatrix();
 	}
 
 	//表示するときだけ描く
 	void UiSprite::Draw() {
 		if (!isVisible_) {
+			return;
+		}
+		// 透明になりきっているときは描かない
+		if (color_.w * alphaRate_ <= 0.0f) {
 			return;
 		}
 		// ゲージが空のときは描かない

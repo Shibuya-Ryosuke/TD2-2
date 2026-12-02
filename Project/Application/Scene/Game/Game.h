@@ -63,6 +63,7 @@ namespace App
 		void UpdateBossFall(float deltaTime); //ボスを落とす流れを進める
 		void HandleBattleEvent(BossBattle::Event event); //戦闘中に起きたことに合わせて場面を変える
 		void UpdateVisuals(); //見た目を確定する
+		void UpdateUi(float deltaTime); //今の場面に合わせてハートとボスのHPゲージと操作方法を出すか決めて進める
 
 		//床と配置
 		void ResetFloor(bool showBelow); //床を元に戻してやり直す
@@ -106,7 +107,8 @@ namespace App
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 
-		GameUi gameUi_;
+		GameUi gameUi_; //ハートとボスのHPゲージと操作方法
+		PlayerCommand uiCommand_{}; //このフレームのプレイヤーの入力。操作方法のラベルに使う
 
 		//状態
 		GamePhase phase_ = GamePhase::Battle;

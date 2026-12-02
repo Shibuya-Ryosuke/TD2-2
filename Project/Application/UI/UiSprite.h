@@ -19,6 +19,13 @@ namespace App {
 
 		//ゲージとして使う。画像の横のstartXからendXのピクセルのうち、左からrateの割合だけ見せる
 		void SetFill(float rate, float startX, float endX);
+		//画像のうちleftTopからrightBottomのピクセルだけを切り出して使う。スプライトの大きさも切り出した大きさになる
+		void SetCrop(const RyoEngine::Vector2& leftTop, const RyoEngine::Vector2& rightBottom);
+
+		//調整した値の上から掛ける。フェードや押したときの見た目に使い、ParamEditorには出さない
+		void SetAlpha(float alpha) { alphaRate_ = alpha; }           // 透明度に掛ける
+		void SetScaleRate(float rate) { scaleRate_ = rate; }         // スケールに掛ける
+		void SetBrightness(float brightness) { brightness_ = brightness; } // 色の明るさに掛ける
 
 		//調整した値をスプライトに写す
 		void Update();
@@ -48,5 +55,15 @@ namespace App {
 		float fillRate_ = 1.0f; // 見せる割合
 		float fillStartX_ = 0.0f; // 削る範囲の左端のピクセル
 		float fillEndX_ = 0.0f;   // 削る範囲の右端のピクセル
+
+		// 切り出し
+		bool isCrop_ = false;                         // 画像の一部だけを使うか
+		RyoEngine::Vector2 cropLeftTop_ = {};         // 切り出す左上のピクセル
+		RyoEngine::Vector2 cropRightBottom_ = {};     // 切り出す右下のピクセル
+
+		// 上から掛ける値
+		float alphaRate_ = 1.0f;  // 透明度に掛ける
+		float scaleRate_ = 1.0f;  // スケールに掛ける
+		float brightness_ = 1.0f; // 色の明るさに掛ける
 	};
 }

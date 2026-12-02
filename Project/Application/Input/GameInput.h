@@ -39,6 +39,10 @@ namespace App
 		static bool IsMenuUpTriggered();
 		//メニューの下を押した瞬間か
 		static bool IsMenuDownTriggered();
+		//メニューの左を押した瞬間か
+		static bool IsMenuLeftTriggered();
+		//メニューの右を押した瞬間か
+		static bool IsMenuRightTriggered();
 		//メニューを選ぶ右スティックの上下
 		static float GetMenuStickY();
 

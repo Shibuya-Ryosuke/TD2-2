@@ -424,6 +424,9 @@
     <ClCompile Include="Application\UI\UiSprite.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\TitleUi.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -679,6 +682,9 @@
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\UI\UiSprite.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\TitleUi.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
   </ItemGroup>
