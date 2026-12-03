@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <array>
 #include "UiSprite.h"
+#include "UiInOutMotion.h"
 
 namespace App {
 	//ゲームオーバーとゲームクリアの見出しとボタン
@@ -14,9 +15,15 @@ namespace App {
 		//画像を読み込んで、調整する値をParamEditorに出す
 		//isClearがtrueならゲームクリアの見出し、falseならゲームオーバーの見出し。ボタンはどちらも同じ
 		void Initialize(bool isClear);
-		//selectedは上から数えた選んでいるボタン
+		//selectedは上から数えた選んでいるボタン。初めて呼んだときに上から出てくる
 		void Update(int32_t selected, float deltaTime);
 		void Draw();
+		//左へ飛んでいくのを始める
+		void Leave() { motion_.Leave(); }
+		//出てきて選べるか
+		bool IsReady() const { return motion_.IsReady(); }
+		//飛んでいき終わったか
+		bool IsGone() const { return motion_.IsGone(); }
 
 	private:
 		bool isClear_ = false;   // ゲームクリアか
@@ -25,6 +32,14 @@ namespace App {
 		std::array<UiSprite, kButtonCount> pushedButtons_; // 選んでいるときのボタン。上から順
 		UiSprite cursor_;        // 選んでいるボタンの横の三角
 
+		//動きと選んでいるボタンに合わせて絵を置く
+		void UpdateSprites(float deltaTime);
+
+		// 部品の番号。見出しが先に、ボタンが少し遅れて動く
+		static constexpr int32_t kHeadingItem = 0;
+		static constexpr int32_t kButtonItem = 1;
+
+		UiInOutMotion motion_;   // 上からぷりんと出てきて、選んだら左へ飛んでいく動き
 		int32_t selected_ = 0;   // 選んでいるボタン
 		float elapsed_ = 0.0f;   // 出てからの秒数。カーソルを揺らすのに使う
 

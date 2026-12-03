@@ -11,6 +11,7 @@ namespace App {
 		isClear_ = isClear;
 		selected_ = 0;
 		elapsed_ = 0.0f;
+		motion_.Reset(2);
 		const std::string folder = "Resources/ApplicationResources/UI/Result/";
 		const Vector2 center = { 960.0f, 540.0f };
 
@@ -37,16 +38,39 @@ namespace App {
 		ParamEditor::RegisterValue("左右に揺れる幅", &cursorSwingWidth_, 0.1f, 0.0f, 100.0f);
 		ParamEditor::RegisterValue("1秒に揺れる回数", &cursorSwingSpeed_, 0.01f, 0.0f, 10.0f);
 		ParamEditor::EndGroup();
+		motion_.RegisterParams();
 		ParamEditor::EndGroup();
 
-		// 出たフレームから絵が合うようにしておく
-		Update(0, 0.0f);
+		// 出たフレームから絵が合うようにしておく。まだ出てこない
+		UpdateSprites(0.0f);
 	}
 
-	//選んでいるボタンに合わせる
+	//選んでいるボタンに合わせる。初めて呼んだときに上から出てくる
 	void ResultUi::Update(int32_t selected, float deltaTime) {
 		selected_ = selected;
+		motion_.Appear();
+		UpdateSprites(deltaTime);
+	}
+
+	//動きと選んでいるボタンに合わせて絵を置く
+	void ResultUi::UpdateSprites(float deltaTime) {
+		motion_.Update(deltaTime);
 		elapsed_ += deltaTime;
+
+		// 出てくる、飛んでいく動きのずらし。見出しとボタンで少しずらす
+		// 画像が画面と同じ大きさで、伸び縮みは画面の真ん中を中心にかかって位置がずれてしまうので、ずらしだけ使う
+		Vector2 headingOffset{};
+		Vector2 headingStretch{};
+		motion_.Make(kHeadingItem, headingOffset, headingStretch);
+		heading_.SetOffset(headingOffset);
+		Vector2 buttonOffset{};
+		Vector2 buttonStretch{};
+		motion_.Make(kButtonItem, buttonOffset, buttonStretch);
+		buttons_.SetOffset(buttonOffset);
+		for (UiSprite& button : pushedButtons_) {
+			button.SetOffset(buttonOffset);
+		}
+		cursor_.SetOffset(buttonOffset);
 
 		// カーソルは選んでいるボタンの行へ。左右にゆらゆら揺らす
 		const float swing = std::sin(elapsed_ * cursorSwingSpeed_ * 2.0f * std::numbers::pi_v<float>) * cursorSwingWidth_;
@@ -62,6 +86,10 @@ namespace App {
 
 	//後ろから順に描く
 	void ResultUi::Draw() {
+		// 出てくる前と飛んでいったあとは描かない
+		if (!motion_.IsVisible()) {
+			return;
+		}
 		heading_.Draw();
 		buttons_.Draw();
 		// 選んでいるボタンだけ押した画像を重ねる

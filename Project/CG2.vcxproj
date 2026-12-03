@@ -33,6 +33,7 @@
     <ClCompile Include="Application\UI\PauseUi.cpp" />
     <ClCompile Include="Application\UI\ResultUi.cpp" />
     <ClCompile Include="Application\UI\TitleUi.cpp" />
+    <ClCompile Include="Application\UI\UiInOutMotion.cpp" />
     <ClCompile Include="Application\UI\UiSprite.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
     <ClCompile Include="Engine\Graphics\3D\SkinningManager.cpp" />
@@ -114,6 +115,7 @@
     <ClInclude Include="Application\UI\PauseUi.h" />
     <ClInclude Include="Application\UI\ResultUi.h" />
     <ClInclude Include="Application\UI\TitleUi.h" />
+    <ClInclude Include="Application\UI\UiInOutMotion.h" />
     <ClInclude Include="Application\UI\UiSprite.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleCommon.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleEmitter.h" />
@@ -550,7 +552,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Screen\ScreenShake.cpp" />
     <ClCompile Include="Application\Direction\Screen\BlackFade.cpp" />
     <ClCompile Include="Application\Direction\Loading\LoadingScreen.cpp" />
-    <ClCompile Include="Application\Direction\Title\TitleUiMotion.cpp" />
     <ClCompile Include="Application\Scene\Loading\Loading.cpp" />
     <ClCompile Include="Application\Direction\Pause\PauseIcon.cpp" />
     <ClCompile Include="Application\Direction\Player\HeartBurst.cpp" />
@@ -671,7 +672,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Screen\ScreenShake.h" />
     <ClInclude Include="Application\Direction\Screen\BlackFade.h" />
     <ClInclude Include="Application\Direction\Loading\LoadingScreen.h" />
-    <ClInclude Include="Application\Direction\Title\TitleUiMotion.h" />
     <ClInclude Include="Application\Scene\Loading\Loading.h" />
     <ClInclude Include="Application\Direction\Pause\PauseIcon.h" />
     <ClInclude Include="Application\Direction\Player\HeartBurst.h" />

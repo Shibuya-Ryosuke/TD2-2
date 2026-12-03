@@ -2,7 +2,7 @@
 #include <RyoEngine.h>
 #include <array>
 #include "UiSprite.h"
-#include "../Direction/Title/TitleUiMotion.h"
+#include "UiInOutMotion.h"
 
 namespace App {
 	//タイトル画面の「はじめる」と「やめる」
@@ -32,7 +32,7 @@ namespace App {
 		static constexpr int32_t kButtonCount = 2; // ボタンの数。上から はじめる、やめる
 
 		std::array<UiSprite, kButtonCount> buttons_; // 上から はじめる、やめる
-		TitleUiMotion motion_; // 上からぷりんと出てきて、選んだら左へスライムみたいに飛んでいく動き
+		UiInOutMotion motion_; // 上からぷりんと出てきて、選んだら左へスライムみたいに飛んでいく動き
 		int32_t selected_ = 0;      // 選んでいるボタン
 		float elapsed_ = 0.0f;      // 選んでからの秒数。揺れに使う
 		bool isStickHeld_ = true;   // 右スティックを倒したままか

@@ -302,7 +302,7 @@ namespace App
 		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
-			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
+			//GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
 			pauseMenu_.Draw();
 		}
 	}

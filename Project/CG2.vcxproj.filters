@@ -28,9 +28,6 @@
     <Filter Include="Application\Direction\Pause">
       <UniqueIdentifier>{13713bce-1aba-4ae3-8044-26cae0531a8b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Application\Direction\Title">
-      <UniqueIdentifier>{46756b28-b594-459d-9953-8fd18f224d8f}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Application\Direction\Loading">
       <UniqueIdentifier>{1f222ca1-084d-40fa-86ab-1a7c3b41355f}</UniqueIdentifier>
     </Filter>
@@ -442,6 +439,9 @@
     <ClCompile Include="Application\Direction\Boss\WarningMark.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\UiInOutMotion.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -711,6 +711,9 @@
     <ClInclude Include="Application\Direction\Boss\WarningMark.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
+    <ClInclude Include="Application\UI\UiInOutMotion.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\EngineResources\HLSL\Particle\Particle.hlsli">
@@ -975,9 +978,6 @@
     <ClCompile Include="Application\Direction\Loading\LoadingScreen.cpp">
       <Filter>Application\Direction\Loading</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Direction\Title\TitleUiMotion.cpp">
-      <Filter>Application\Direction\Title</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Scene\Loading\Loading.cpp">
       <Filter>Application\Scene\Loading</Filter>
     </ClCompile>
@@ -1046,9 +1046,6 @@
     </ClInclude>
     <ClInclude Include="Application\Direction\Loading\LoadingScreen.h">
       <Filter>Application\Direction\Loading</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Direction\Title\TitleUiMotion.h">
-      <Filter>Application\Direction\Title</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Loading\Loading.h">
       <Filter>Application\Scene\Loading</Filter>
