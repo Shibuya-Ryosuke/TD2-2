@@ -1,6 +1,7 @@
 #pragma once
 #include <RyoEngine.h>
 #include <array>
+#include <random>
 #include "UiSprite.h"
 #include "../Config/PlayerConfig.h"
 #include "../Input/GameInput.h"
@@ -53,6 +54,10 @@ namespace App {
 		float Fade(float alpha, bool isShown, float deltaTime) const;
 		//ラベルの押している度合いを進めて見た目に写す
 		void UpdateLabel(ControlLabel& label, bool isPressed, float deltaTime);
+		//残り秒数の数字を合わせる。10秒からは一の位だけを時計の真ん中に出して、毎秒大きく出てから縮める
+		void UpdateTimeDigits(float deltaTime);
+		//数字の画像を、変わったときだけ差し替える
+		void SetDigitTexture(UiSprite& sprite, int32_t& shownDigit, int32_t digit);
 		//HPのゲージを本当のHPに少しずつ合わせる
 		void UpdateGauge(const Boss& boss, float deltaTime);
 
@@ -74,9 +79,28 @@ namespace App {
 		UiSprite timerBase_;               // 時計
 		bool isTimerShown_ = false;        // 時計を出すか
 		float timeLeft_ = 0.0f;            // 残り秒数
-		RyoEngine::Vector2 timeTextOffset_ = { -28.0f, 4.0f }; // 残り秒数の文字の、時計の位置からのずれ。文字は左上の位置で置く
+		std::array<UiSprite, 2> timeDigits_;              // 10秒以上のときの数字。十の位、一の位の順
+		std::array<int32_t, 2> shownDigits_ = { -1, -1 }; // 桁ごとに今の画像の数字。変わったときだけ差し替える
+		UiSprite countDigit_;                             // 9秒からの、時計の真ん中に出す1桁の数字
+		int32_t shownCountDigit_ = -1;                    // 1桁の数字の今の画像の数字
+		int32_t timeSeconds_ = 0;                         // 出す秒数。小数点以下は切り上げ
+		float zeroElapsed_ = 0.0f;                        // 0秒になってからの秒数
+		std::mt19937 random_{ std::random_device{}() };   // 震えに使う乱数
+
+		// 数字の色
+		RyoEngine::Vector4 timeDigitColor_ = { 0.85f, 0.3f, 0.5f, 1.0f };   // 10秒以上
+		RyoEngine::Vector4 countColor_ = { 1.0f, 0.55f, 0.2f, 1.0f };       // 残り9〜4秒
+		RyoEngine::Vector4 finalColor_ = { 1.0f, 0.2f, 0.2f, 1.0f };        // 残り3〜0秒
+		// 残り9〜4秒の動き
+		float countPeakScale_ = 1.3f;  // 数字が切り替わった瞬間の大きさの倍率。次の数字までに等倍へ縮む
+		float countShake_ = 0.0f;      // 震えの幅のピクセル
+		// 残り3〜0秒の動き
+		float finalPeakScale_ = 1.6f;  // 数字が切り替わった瞬間の大きさの倍率
+		float finalShake_ = 4.0f;      // 震えの幅のピクセル
+		float zeroShrinkTime_ = 0.5f;  // 0秒になってから等倍に戻るまでの秒数
 		UiSprite bossHpGauge_;  // HPのゲージ。枠の下に描く
 		UiSprite bossHpFrame_;  // HPの枠
+		UiSprite bossName_;     // 「ツミキング」の文字
 		float gaugeStartX_ = 37.0f;  // ゲージの画像で、色が始まる左端のピクセル
 		float gaugeEndX_ = 938.0f;   // ゲージの画像で、色が終わる右端のピクセル
 		float gaugeRate_ = 1.0f;     // 今見せているゲージの割合

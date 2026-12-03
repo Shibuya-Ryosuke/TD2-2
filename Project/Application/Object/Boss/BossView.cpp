@@ -34,7 +34,9 @@ namespace App
 		ParamEditor::RegisterValue("板の厚さ", &rushTellHeight_, 0.005f, 0.001f, 1.0f);
 		ParamEditor::RegisterValue("1マスに対する大きさ", &rushTellScale_, 0.01f, 0.1f, 1.0f);
 		ParamEditor::RegisterColor("スタンプの直前予告の色", &lockedTellColor_);
+		ParamEditor::RegisterValue("突進のためが残り何秒で点滅させるか", &rushFinalWarningTime_, 0.01f, 0.0f, 10.0f);
 		ParamEditor::EndGroup();
+		warningMarks_.RegisterParams();
 
 		ParamEditor::BeginGroup("ミサイル");
 		ParamEditor::RegisterValue("1マスに対する大きさ", &missileSize_, 0.01f, 0.05f, 2.0f);
@@ -85,6 +87,10 @@ namespace App
 			const float pitchDeg = -std::asin(std::clamp(direction.y, -1.0f, 1.0f)) * radToDeg;
 			Tsumiki::Place(model, spear.position, spearSize_, { pitchDeg, yawDeg, 0.0f });
 			model.TransferMatrix();
+			//撃つ前の点滅の間は、槍の上にビックリマークを点滅させる
+			if (spear.isBlinking && !spear.isReflected) {
+				warningMarks_.AddAt(spear.position, true);
+			}
 		}
 	}
 
@@ -102,6 +108,8 @@ namespace App
 			}
 		}
 		warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {});
+		//出る直前はビックリマークを点滅させる
+		warningMarks_.Add(tellCenters, tileSize, spike.IsFinalWarning());
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
@@ -162,6 +170,16 @@ namespace App
 		warnings_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), rushTellY_, stampColor, {});
 		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, GameConfig::kWarningColor, {});
 
+		//警告のマスごとにビックリマークを床に重ねる。直前の警告のときは点滅させる
+		warningMarks_.Begin(GetDeltaTime());
+		//突進はためが残り少ないときと、突っ込んでいる間
+		const bool isRushFinal = (rush.IsAnnouncing() && rush.GetAnnouncementRemaining() <= rushFinalWarningTime_) || (rush.IsActive() && !rush.IsAnnouncing());
+		warningMarks_.Add(rush.GetRouteCenters(), rush.GetTileSize(), isRushFinal);
+		warningMarks_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), false);
+		//スタンプは落ちる場所が決まったあと
+		warningMarks_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), stamp.IsLocked());
+		warningMarks_.Add(missile.GetWarningCenters(), missile.GetTileSize(), false);
+
 		//ミサイルの大きさに使うマスの大きさ
 		Vector2 tileSize = rush.GetTileSize();
 		if (!rush.IsActive()) {
@@ -209,8 +227,9 @@ namespace App
 		{
 			return;
 		}
-		//攻撃の警告の範囲
+		//攻撃の警告の範囲と、その上のビックリマーク
 		warnings_.Draw();
+		warningMarks_.Draw();
 		//ミサイル
 		for (int32_t i = 0; i < missileCount_; ++i) {
 			missiles_[static_cast<size_t>(i)]->Draw();

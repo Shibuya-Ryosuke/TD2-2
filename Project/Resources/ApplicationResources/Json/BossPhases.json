@@ -403,7 +403,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1500,
+            "maxHp": 1200,
             "moveSpeed": 1.5,
             "moveStyle": "CircleIsland",
             "moves": [
@@ -516,7 +516,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1500,
+            "maxHp": 1350,
             "moveSpeed": 1.5,
             "moveStyle": "Chase",
             "moves": [

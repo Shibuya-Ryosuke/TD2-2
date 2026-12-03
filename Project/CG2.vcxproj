@@ -15,6 +15,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Application\Direction\Boss\WarningMark.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\CenterJump.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\LockOnSpears.cpp" />
     <ClCompile Include="Application\Object\Boss\Attack\Missile.cpp" />
@@ -92,6 +93,7 @@
     <ClCompile Include="Engine\Test\TestScene.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Application\Direction\Boss\WarningMark.h" />
     <ClInclude Include="Application\Object\Boss\Attack\AttackBase.h" />
     <ClInclude Include="Application\Object\Boss\Attack\CenterJump.h" />
     <ClInclude Include="Application\Object\Boss\Attack\LockOnSpears.h" />

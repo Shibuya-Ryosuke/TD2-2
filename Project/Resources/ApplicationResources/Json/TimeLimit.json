@@ -10,11 +10,11 @@
         },
         {
             "fromLayer": 8,
-            "seconds": 35.0
+            "seconds": 40.0
         },
         {
             "fromLayer": 10,
-            "seconds": 25.0
+            "seconds": 35.0
         }
     ]
 }

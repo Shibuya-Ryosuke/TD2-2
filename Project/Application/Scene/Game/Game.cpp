@@ -394,8 +394,11 @@ namespace App
 		gameUi_.SetShowControls(!isDown && phase_ != GamePhase::Opening);
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
 		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
-		const bool isTimerShown = phase_ == GamePhase::Battle && timeLimit_ > 0.0f && !transition_.IsBusy();
+		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく
+		const bool isTimerPhase = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::PlayerFall;
+		const bool isTimerShown = isTimerPhase && timeLimit_ > 0.0f && !transition_.IsBusy();
 		gameUi_.SetTimer(isTimerShown, timeLeft_);
+		gameUi_.SetAngerStage(anger_.GetStage());
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 	}

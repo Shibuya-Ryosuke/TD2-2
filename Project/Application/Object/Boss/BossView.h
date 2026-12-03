@@ -5,6 +5,7 @@
 #include "../../Direction/Boss/BossMotion.h"
 #include "../../Direction/Boss/BossRig.h"
 #include "../../Direction/Boss/WarningArea.h"
+#include "../../Direction/Boss/WarningMark.h"
 
 namespace App
 {
@@ -38,6 +39,8 @@ namespace App
 		BossRig rig_{}; //6つのパーツに分けたボス
 		BossMotion motion_{}; //パーツのボスの動き
 		WarningArea warnings_{}; //床に描く攻撃の警告の範囲
+		WarningMark warningMarks_{}; //警告の範囲の上に浮かべるビックリマーク
+		float rushFinalWarningTime_ = 0.6f; //突進のためが残りこの秒数になったらビックリマークを点滅させる
 		float fade_ = 1.0f; //体と拳の濃さで、1で透けていない
 
 		//突進の警告の板

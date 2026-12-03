@@ -28,9 +28,25 @@ namespace App {
 		}
 		bossHpGauge_.Load(folder + "boss_hpgage.png", { 563.0f, 995.0f }, Anchor::Left);
 		bossHpFrame_.Load(folder + "boss_hpFrame.png", { 1010.0f, 990.0f });
+		// ボスの名前は画面と同じ大きさの画像なので、文字の所だけ切り出してHPの枠の上に置く
+		bossName_.Load(folder + "bossname.png", { 841.0f, 903.0f });
+		bossName_.SetCrop({ 1006.0f, 18.0f }, { 1581.0f, 66.0f });
+		bossName_.SetScale({ 1.0f, 1.0f });
 
 		// 制限時間の時計は上の真ん中
 		timerBase_.Load(folder + "timerbase.png", { 960.0f, 110.0f });
+		// 残り秒数の数字は、時計の文字盤の真ん中あたりに十、一の位で並べる
+		const std::array<float, 2> digitX = { 942.0f, 978.0f };
+		for (size_t i = 0; i < timeDigits_.size(); ++i) {
+			timeDigits_[i].Load("Resources/ApplicationResources/UI/Number/0.png", { digitX[i], 126.0f });
+			timeDigits_[i].SetScale({ 0.35f, 0.35f });
+		}
+		shownDigits_ = { -1, -1 };
+		// 9秒からは時計の真ん中に1桁で出す
+		countDigit_.Load("Resources/ApplicationResources/UI/Number/0.png", { 960.0f, 126.0f });
+		countDigit_.SetScale({ 0.4f, 0.4f });
+		shownCountDigit_ = -1;
+		zeroElapsed_ = 0.0f;
 
 		// 操作方法は画面と同じ大きさの画像なので、コントローラーは真ん中に重ねる
 		// ラベルは押したときに小さくするので、ラベルの所だけ切り出して、その真ん中に置く
@@ -65,10 +81,21 @@ namespace App {
 		ParamEditor::RegisterValue("ゲージの色が終わる右端のピクセル", &gaugeEndX_, 1.0f, 0.0f, 2000.0f);
 		ParamEditor::RegisterValue("ゲージが追いつく速さ", &gaugeFollowSpeed_, 0.01f, 0.0f, 20.0f);
 		bossHpFrame_.RegisterParams("HPの枠");
+		bossName_.RegisterParams("HPの所に出す名前の文字");
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("制限時間");
 		timerBase_.RegisterParams("時計");
-		ParamEditor::RegisterValue("残り時間の文字の時計からのずれ", &timeTextOffset_, 0.5f, -500.0f, 500.0f);
+		timeDigits_[0].RegisterTransformParams("数字 十の位");
+		timeDigits_[1].RegisterTransformParams("数字 一の位");
+		countDigit_.RegisterTransformParams("数字 一桁のとき");
+		ParamEditor::RegisterColor("通常の色", &timeDigitColor_);
+		ParamEditor::RegisterColor("残り9〜4秒の色", &countColor_);
+		ParamEditor::RegisterColor("残り3〜0秒の色", &finalColor_);
+		ParamEditor::RegisterValue("残り9〜4秒の大きめの倍率", &countPeakScale_, 0.01f, 0.1f, 5.0f);
+		ParamEditor::RegisterValue("残り9〜4秒の震えの幅", &countShake_, 0.1f, 0.0f, 100.0f);
+		ParamEditor::RegisterValue("残り3〜0秒の大きめの倍率", &finalPeakScale_, 0.01f, 0.1f, 5.0f);
+		ParamEditor::RegisterValue("残り3〜0秒の震えの幅", &finalShake_, 0.1f, 0.0f, 100.0f);
+		ParamEditor::RegisterValue("0秒で等倍に戻るまでの秒数", &zeroShrinkTime_, 0.01f, 0.0f, 10.0f);
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("操作方法");
 		controller_.RegisterParams("コントローラー");
@@ -126,6 +153,7 @@ namespace App {
 		}
 		bossHpGauge_.SetAlpha(statusAlpha_);
 		bossHpFrame_.SetAlpha(statusAlpha_);
+		bossName_.SetAlpha(statusAlpha_);
 		timerBase_.SetAlpha(statusAlpha_);
 		playerIcon_.Update();
 		playerHpBase_.Update();
@@ -139,7 +167,9 @@ namespace App {
 		}
 		bossHpGauge_.Update();
 		bossHpFrame_.Update();
+		bossName_.Update();
 		timerBase_.Update();
+		UpdateTimeDigits(deltaTime);
 
 		// 操作方法。入力があったラベルを押したように見せる
 		controller_.SetAlpha(controlsAlpha_);
@@ -184,6 +214,60 @@ namespace App {
 		label.sprite.Update();
 	}
 
+	//残り秒数の数字を合わせる
+	void GameUi::UpdateTimeDigits(float deltaTime) {
+		// 小数点以下は切り上げて、2桁に収める
+		timeSeconds_ = std::clamp(static_cast<int32_t>(std::ceil(timeLeft_)), 0, 99);
+
+		// 10秒以上は2桁で出す
+		SetDigitTexture(timeDigits_[0], shownDigits_[0], timeSeconds_ / 10);
+		SetDigitTexture(timeDigits_[1], shownDigits_[1], timeSeconds_ % 10);
+		for (UiSprite& digit : timeDigits_) {
+			digit.SetColor(timeDigitColor_);
+			digit.SetAlpha(statusAlpha_);
+			digit.Update();
+		}
+
+		// 9秒からは1桁で出す。9〜4秒と3〜0秒で色と動きを変える
+		SetDigitTexture(countDigit_, shownCountDigit_, timeSeconds_);
+		const bool isFinal = timeSeconds_ <= 3;
+		const float peakScale = isFinal ? finalPeakScale_ : countPeakScale_;
+		const float shake = isFinal ? finalShake_ : countShake_;
+
+		// 0〜1で、1なら大きめ、0なら等倍
+		float grow = 0.0f;
+		if (timeSeconds_ > 0) {
+			// 数字が切り替わった瞬間が1で、次の数字に近づくほど0へ
+			zeroElapsed_ = 0.0f;
+			grow = std::clamp(timeLeft_ - static_cast<float>(timeSeconds_ - 1), 0.0f, 1.0f);
+		} else {
+			// 0秒は決めた秒数で等倍まで縮んで、あとはそのまま
+			zeroElapsed_ += deltaTime;
+			grow = 0.0f;
+			if (zeroShrinkTime_ > 0.0f) {
+				grow = 1.0f - std::clamp(zeroElapsed_ / zeroShrinkTime_, 0.0f, 1.0f);
+			}
+		}
+		countDigit_.SetScaleRate(1.0f + (peakScale - 1.0f) * grow);
+
+		// 大きいほど強く震える。決めた幅の中でランダムに位置をずらす
+		std::uniform_real_distribution<float> range(-1.0f, 1.0f);
+		const float shakeWidth = shake * grow;
+		countDigit_.SetOffset({ range(random_) * shakeWidth, range(random_) * shakeWidth });
+		countDigit_.SetColor(isFinal ? finalColor_ : countColor_);
+		countDigit_.SetAlpha(statusAlpha_);
+		countDigit_.Update();
+	}
+
+	//数字の画像を、変わったときだけ差し替える
+	void GameUi::SetDigitTexture(UiSprite& sprite, int32_t& shownDigit, int32_t digit) {
+		if (digit == shownDigit) {
+			return;
+		}
+		shownDigit = digit;
+		sprite.SetTexture("Resources/ApplicationResources/UI/Number/" + std::to_string(digit) + ".png");
+	}
+
 	//HPのゲージを本当のHPに少しずつ合わせる
 	void GameUi::UpdateGauge(const Boss& boss, float deltaTime) {
 		float targetRate = 0.0f;
@@ -221,14 +305,18 @@ namespace App {
 
 		// ボス
 		bossHpFrame_.Draw();
+		bossName_.Draw();
 		bossHpGauge_.Draw();
 		bossIcon_.Draw();
 
-		// 制限時間がある間は、時計と残り秒数。文字はフェードできないので、半分より薄いときは出さない
+		// 制限時間がある間は、時計と残り秒数。10秒以上は2桁、9秒からは真ん中に1桁
 		if (isTimerShown_) {
 			timerBase_.Draw();
-			if (statusAlpha_ >= 0.5f) {
-				PrintText("{:.1f}", timerBase_.GetPosition() + timeTextOffset_, timeLeft_);
+			if (timeSeconds_ >= 10) {
+				timeDigits_[0].Draw();
+				timeDigits_[1].Draw();
+			} else {
+				countDigit_.Draw();
 			}
 		}
 		// 段階1からは、その段階の怒りアイコンを顔に重ねる

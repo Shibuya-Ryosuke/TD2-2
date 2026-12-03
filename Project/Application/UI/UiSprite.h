@@ -13,6 +13,12 @@ namespace App {
 		void LoadWhite(const RyoEngine::Vector2& position, const RyoEngine::Vector2& size, const RyoEngine::Vector4& color);
 		//調整する値をParamEditorのnameのグループに出す
 		void RegisterParams(const std::string& name);
+		//表示するかと位置とスケールだけをParamEditorのnameのグループに出す。色をほかと共通にするときに使う
+		void RegisterTransformParams(const std::string& name);
+		//画像を差し替える。切り出しは画像全体に戻る
+		void SetTexture(const std::string& filePath);
+		//色を外から決める。ほかと共通の色を毎フレーム入れるときに使う
+		void SetColor(const RyoEngine::Vector4& color) { color_ = color; }
 
 		//見た目だけをほかのUiSpriteからまねる。位置はまねない
 		void CopyLook(const UiSprite& other);

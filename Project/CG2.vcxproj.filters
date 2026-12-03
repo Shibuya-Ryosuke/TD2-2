@@ -439,6 +439,9 @@
     <ClCompile Include="Application\UI\ResultUi.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\WarningMark.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -704,6 +707,9 @@
     </ClInclude>
     <ClInclude Include="Application\UI\ResultUi.h">
       <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\WarningMark.h">
+      <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

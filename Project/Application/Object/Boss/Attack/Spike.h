@@ -26,6 +26,8 @@ namespace App {
 
 		//今ある突起
 		const std::vector<Tower>& GetTowers() const { return towers_; }
+		//出る直前で予告を点滅させているか。警告のビックリマークで使う
+		bool IsFinalWarning() const { return IsActive() && elapsed_ >= warning_ - blinkTime_; }
 		//全部沈み終わるまでの残り秒数。アトイチマスで使う
 		float GetRemainingTime() const { return endTime_ - elapsed_; }
 		//プレイヤーが入れないマス

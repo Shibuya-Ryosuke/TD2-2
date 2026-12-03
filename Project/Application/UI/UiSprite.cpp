@@ -34,6 +34,20 @@ namespace App {
 		ParamEditor::EndGroup();
 	}
 
+	//表示するかと位置とスケールだけをParamEditorに出す
+	void UiSprite::RegisterTransformParams(const std::string& name) {
+		ParamEditor::BeginGroup(name);
+		ParamEditor::RegisterFlag("表示する", &isVisible_);
+		ParamEditor::RegisterValue("位置", &position_, 1.0f, -1000.0f, 3000.0f);
+		ParamEditor::RegisterValue("スケール", &scale_, 0.01f, -3000.0f, 3000.0f);
+		ParamEditor::EndGroup();
+	}
+
+	//画像を差し替える
+	void UiSprite::SetTexture(const std::string& filePath) {
+		sprite_.SetTex(filePath);
+	}
+
 	//見た目だけをほかのUiSpriteからまねる
 	void UiSprite::CopyLook(const UiSprite& other) {
 		isVisible_ = other.isVisible_;
