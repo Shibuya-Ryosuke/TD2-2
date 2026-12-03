@@ -36,6 +36,7 @@ namespace App {
 		void SetScaleRate(float rate) { scaleRate_ = rate; }         // スケールに掛ける
 		void SetBrightness(float brightness) { brightness_ = brightness; } // 色の明るさに掛ける
 		void SetStretch(const RyoEngine::Vector2& stretch) { stretch_ = stretch; } // スケールの縦と横にべつべつに掛ける。ぷるんとした動きに使う
+		void SetRotateOffset(float rotate) { rotateOffset_ = rotate; } // 回転に足すラジアン。傾く動きに使う
 		void SetOffset(const RyoEngine::Vector2& offset) { offset_ = offset; }    // 位置に足すピクセル。出てくる、飛んでいく動きに使う
 
 		//調整した値をスプライトに写す
@@ -77,6 +78,7 @@ namespace App {
 		float scaleRate_ = 1.0f;  // スケールに掛ける
 		float brightness_ = 1.0f; // 色の明るさに掛ける
 		RyoEngine::Vector2 stretch_ = { 1.0f, 1.0f }; // スケールの縦と横にべつべつに掛ける
+		float rotateOffset_ = 0.0f;                   // 回転に足すラジアン
 		RyoEngine::Vector2 offset_ = { 0.0f, 0.0f };  // 位置に足すピクセル
 	};
 }

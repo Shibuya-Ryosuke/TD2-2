@@ -104,19 +104,5 @@ namespace App::TitleConfig
 	inline constexpr float kByeLean = 6.0f; //上半身を左へ傾けたままにする度
 	inline constexpr float kByeHeadTilt = 5.0f; //頭を左へかしげる度
 
-	//はじめるとやめるのボタンが、上からぷりんみたいにぽよーんと出てきて、選んだらスライムみたいに左へびよーんと飛んでいく
-	inline constexpr float kUiStagger = 0.12f; //2つ目のボタンが遅れて動き出す秒数
-	inline constexpr float kUiDropHeight = 700.0f; //出てくるときに上からおりてくる長さのピクセル
-	inline constexpr float kUiDropTime = 0.28f; //上からおりて着くまでの秒数
-	inline constexpr float kUiJellyPower = 0.3f; //着いたときにつぶれる割合
-	inline constexpr float kUiJellyFade = 5.5f; //ぽよんぽよんが収まる速さ
-	inline constexpr float kUiJellyWave = 22.0f; //ぽよんぽよんの速さ
-	inline constexpr float kUiReadyTime = 0.35f; //出始めてからボタンを選べるようになるまでの秒数
-	inline constexpr float kUiPullTime = 0.12f; //飛んでいく前に右へぎゅっとためる秒数
-	inline constexpr float kUiPullDistance = 30.0f; //ためるときに右へずれる長さのピクセル
-	inline constexpr float kUiPullSquash = 0.2f; //ためるときに横につぶれる割合
-	inline constexpr float kUiFlyTime = 0.4f; //左へ飛んで画面の外へ出るまでの秒数
-	inline constexpr float kUiFlyDistance = 1300.0f; //左へ飛ぶ長さのピクセル
-	inline constexpr float kUiFlyStretch = 0.6f; //飛ぶときに横へのびる割合
-	inline constexpr float kUiFlyWobble = 14.0f; //飛びながら縦にぷるぷるする速さ
+	//はじめるとやめるのボタンの出てくる・飛んでいく動きの値は、UiInOutMotionに移してParamEditorで調整する
 }

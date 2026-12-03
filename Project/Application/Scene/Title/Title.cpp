@@ -197,7 +197,7 @@ namespace App
 		{
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());
-			PrintText("ASHIBA GA OCHIRU GAME", { width * 0.08f, height * 0.12f });
+			
 			//はじめるとやめるは、出てくる動きと飛んでいく動きのときだけ自分で描く
 			titleUi_.Draw();
 		}

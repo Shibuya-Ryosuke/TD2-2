@@ -19,15 +19,29 @@ namespace App
 	//絵を読み込む
 	void GameOverMenu::Initialize(bool isClear) {
 		selected_ = 0;
+		decided_ = Choice::None;
 		ui_.Initialize(isClear);
 	}
 
-	//上下で選んで決定したものを返す
+	//上下で選んで決定したものを返す。決めたら絵が飛んでいき終わってから返す
 	GameOverMenu::Choice GameOverMenu::Update() {
+		//絵が出てきてから選べる。決めたら絵を飛ばす
+		if (decided_ == Choice::None && ui_.IsReady()) {
+			decided_ = UpdateInput();
+			if (decided_ != Choice::None) {
+				ui_.Leave();
+			}
+		}
 		//選んだあとの項目に絵を合わせる
-		const Choice choice = UpdateInput();
 		ui_.Update(selected_, GetDeltaTime());
-		return choice;
+
+		//飛んでいき終わったら、決めたものを返す
+		if (decided_ != Choice::None && ui_.IsGone()) {
+			const Choice choice = decided_;
+			decided_ = Choice::None;
+			return choice;
+		}
+		return Choice::None;
 	}
 
 	//入力で選んでいる項目を動かして、決定したものを返す

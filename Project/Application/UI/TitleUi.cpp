@@ -18,7 +18,7 @@ namespace App {
 		selected_ = 0;
 		elapsed_ = 0.0f;
 		isStickHeld_ = true;
-		motion_.Reset();
+		motion_.Reset(kButtonCount);
 
 		ParamEditor::BeginGroup("タイトルUI");
 		buttons_[0].RegisterParams("はじめる");
@@ -28,6 +28,7 @@ namespace App {
 		ParamEditor::RegisterValue("選んでいない方の明るさ", &unselectedBrightness_, 0.01f, 0.0f, 2.0f);
 		ParamEditor::RegisterValue("右スティックで動く倒し具合", &stickThreshold_, 0.01f, 0.0f, 1.0f);
 		ParamEditor::RegisterValue("右スティックを戻したとみなす倒し具合", &stickRelease_, 0.01f, 0.0f, 1.0f);
+		motion_.RegisterParams();
 		ParamEditor::EndGroup();
 	}
 

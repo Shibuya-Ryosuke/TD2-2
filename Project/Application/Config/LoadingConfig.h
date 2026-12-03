@@ -8,6 +8,13 @@
 #include "RigConfig.h"
 #include "DirectionConfig.h"
 #include "BossRigConfig.h"
+#include "PlayerConfig.h"
+#include "AngerConfig.h"
+#include "StageCastleConfig.h"
+#include "WarningConfig.h"
+#include "GameOverConfig.h"
+#include "ShowcaseFxConfig.h"
+#include "SoundConfig.h"
 
 //アプリを起動したときだけ出るロード画面の値
 namespace App::LoadingConfig
@@ -26,8 +33,9 @@ namespace App::LoadingConfig
 	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
 
 	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
-	inline constexpr std::array<const char*, 18> kPreloadModels = { {
+	inline constexpr std::array<const char*, 19> kPreloadModels = { {
 		CastleConfig::kModel,
+		StageCastleConfig::kModel, //床のまわりのお城。大きいOBJなのでチュートリアルに入るときに止まる
 		SkyConfig::kSkyDomeModel,
 		SkyConfig::kCloudModel,
 		ModelConfig::kTsumikiModel,
@@ -45,6 +53,85 @@ namespace App::LoadingConfig
 		BossRigConfig::kRightArm,
 		BossRigConfig::kLeftFeet,
 		BossRigConfig::kRightFeet } };
+
+	//チュートリアルとゲームが始まった瞬間に固まらないように、ロード画面で先に読んでおくもの
+	//プレイヤーのモデル。読んだあとに、下のアニメーションを足す
+	inline constexpr const char* kPreloadPlayerModel = PlayerConfig::kPlayerModel;
+
+	//プレイヤーのモデルに足すアニメーションのファイルと名前。名前はPlayerAnimationと同じにする
+	struct PreloadAnimation
+	{
+		const char* file; //アニメーションのファイル
+		const char* name; //足すときの名前
+	};
+	inline constexpr std::array<PreloadAnimation, 3> kPreloadAnimations = { {
+		{ DirectionConfig::kPlayerJumpFile, DirectionConfig::kPlayerJumpClip },
+		{ DirectionConfig::kPlayerSwingFile, DirectionConfig::kPlayerSwingClip },
+		{ DirectionConfig::kPlayerPoseFile, DirectionConfig::kPlayerPoseClip } } };
+
+	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
+	inline constexpr std::array<const char*, 15> kPreloadShaders = { {
+		DirectionConfig::kPlayerPopShader,
+		DirectionConfig::kHeartPopShader,
+		DirectionConfig::kTransitionBlockShader,
+		DirectionConfig::kFloorTileShader,
+		PlayerConfig::kArmShaderLeft,
+		PlayerConfig::kArmShaderRight,
+		AngerConfig::kBossShader,
+		AngerConfig::kSteamShader,
+		StageCastleConfig::kShader,
+		SkyConfig::kCloudShader,
+		SkyConfig::kSkyDomeShader,
+		WarningConfig::kShader,
+		GameOverConfig::kGroundShader,
+		ShowcaseFxConfig::kBlastShader,
+		ShowcaseFxConfig::kRingShader } };
+
+	//ポストエフェクトのシェーダー
+	inline constexpr std::array<const char*, 3> kPreloadPostEffects = { {
+		DirectionConfig::kDamageVignetteShader,
+		DirectionConfig::kFallLinesShader,
+		ShowcaseFxConfig::kFlashShader } };
+
+	//UIの画像のフォルダ。Resources/ApplicationResources/からの場所で、中の画像を全部読む
+	inline constexpr std::array<const char*, 8> kPreloadTextureFolders = { {
+		"UI/InGame",
+		"UI/Number",
+		"UI/Pause",
+		"UI/Result",
+		"UI/Title",
+		"UI/Talk",
+		"UI/Skip",
+		"UI/Boss" } };
+
+	//BGM。mp3は最初に全部ほどいてから鳴らすので、大きい曲ほど初めて鳴らすときに止まる
+	inline constexpr std::array<const char*, 4> kPreloadBgms = { {
+		SoundConfig::kGameTitle,
+		SoundConfig::kGameScene,
+		SoundConfig::kGameClear,
+		SoundConfig::kGameOver } };
+
+	//効果音。初めて鳴らすときに読み込むので先に読んでおく
+	inline constexpr std::array<const char*, 19> kPreloadSes = { {
+		SoundConfig::kBossCharge,
+		SoundConfig::kBossFall,
+		SoundConfig::kBossGroundPunch,
+		SoundConfig::kBossHit1,
+		SoundConfig::kBossHit2,
+		SoundConfig::kBossStamp,
+		SoundConfig::kPlayerDamage,
+		SoundConfig::kPlayerFall,
+		SoundConfig::kPlayerGetHit,
+		SoundConfig::kPlayerHummer,
+		SoundConfig::kPlayerLanding,
+		SoundConfig::kPlayerMove,
+		SoundConfig::kTileBreak,
+		SoundConfig::kTileFall,
+		SoundConfig::kTileSeparation,
+		SoundConfig::kCancel,
+		SoundConfig::kCursorMovement,
+		SoundConfig::kDecision,
+		SoundConfig::kPauseScreen } };
 
 	inline constexpr float kMaxDeltaTime = 1.0f / 30.0f; //1フレームに進めるいちばん長い秒数で、起動や読み込みで止まった時間はロードの4秒に数えない
 	inline constexpr float kLoadTime = 4.0f; //ロード画面を見せる秒数で、読み込みが終わっていなければ終わるまで待つ

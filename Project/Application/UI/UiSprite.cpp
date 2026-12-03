@@ -78,7 +78,9 @@ namespace App {
 	//調整した値をスプライトに写す
 	void UiSprite::Update() {
 		// ゲージなら、見せる範囲だけ画像を切り出す。スプライトの大きさも切り出した幅になる
-		if (isFill_) {
+		// 画像が読めなくて小さい画像に差し替わっていると切り出せないので、切り出す左上が画像の中にあるときだけ切り出す
+		const Vector2& sourceSize = sprite_.GetSourceTexSize();
+		if (isFill_ && fillStartX_ < sourceSize.x) {
 			const float height = sprite_.GetSourceTexSize().y;
 			const float endX = fillStartX_ + (fillEndX_ - fillStartX_) * fillRate_;
 			// 幅が1ピクセルもないときは切り出せないので描かない
@@ -87,7 +89,8 @@ namespace App {
 			}
 		}
 		// 切り出すなら、決めた範囲だけにする。右下が左上より大きいときだけ
-		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
+		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y
+			&& cropLeftTop_.x < sourceSize.x && cropLeftTop_.y < sourceSize.y) {
 			sprite_.SetTextureRect(static_cast<uint32_t>(cropLeftTop_.x), static_cast<uint32_t>(cropLeftTop_.y),
 				static_cast<uint32_t>(cropRightBottom_.x), static_cast<uint32_t>(cropRightBottom_.y));
 		}
@@ -97,7 +100,7 @@ namespace App {
 		const Vector4 color = { color_.x * brightness_, color_.y * brightness_, color_.z * brightness_, color_.w * alphaRate_ };
 
 		sprite_.SetAnchor(anchor_);
-		sprite_.SetTransform2D({ scale, rotate_, position_ + offset_ });
+		sprite_.SetTransform2D({ scale, rotate_ + rotateOffset_, position_ + offset_ });
 		sprite_.SetUVTransform({ uvScale_, uvRotate_, uvTranslate_ });
 		sprite_.SetColor(color);
 		sprite_.TransferMatrix();

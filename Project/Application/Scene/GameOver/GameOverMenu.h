@@ -31,6 +31,7 @@ namespace App
 
 		int32_t selected_ = 0; //上から数えた選んでいる項目
 		bool isStickHeld_ = true; //右スティックを倒したままか
+		Choice decided_ = Choice::None; //決定したもの。絵が飛んでいき終わってから返す
 		ResultUi ui_; //ゲームオーバーかゲームクリアの絵
 	};
 }

@@ -9,6 +9,7 @@
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
 #include "../../Stage/Light/SunLight.h"
+#include "../Loading/LoadTimer.h"
 #include <algorithm>
 
 using namespace RyoEngine;
@@ -22,7 +23,10 @@ namespace App
 	//カメラとチュートリアルの床とプレイヤーを用意して、空から降らせる
 	void Tutorial::Initialize()
 	{
+		//どこが重いかを見分けるため、区切りごとにかかった時間をログに出す
+		LoadTimer timer;
 		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
+		timer.Log("Tutorial BGM");
 		//最初に作ったカメラが自動でアクティブになる
 		const uint32_t cameraIndex = CameraManager::CreateCamera<StageCamera>("Stage");
 		camera_ = CameraManager::GetCamera<StageCamera>(cameraIndex);
@@ -34,9 +38,11 @@ namespace App
 
 		player_ = std::make_unique<Player>();
 		player_->Initialize();
+		timer.Log("Tutorial Player");
 		boss_ = std::make_unique<Boss>();
 		boss_->Initialize();
 		boss_->SetActive(false);
+		timer.Log("Tutorial Boss");
 		direction_.Initialize(camera_);
 		sky_.Initialize();
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
@@ -48,9 +54,11 @@ namespace App
 		gameUi_.SetShowStatus(false);
 		gameUi_.SetShowControls(false);
 		gameUi_.FinishFade();
+		timer.Log("Tutorial 演出と空とUI");
 
 		//1層目の上のチュートリアルの床のまん中へ、空から降ってくる
 		floors_.StartTutorial();
+		timer.Log("Tutorial 床");
 		Floor& floor = floors_.GetCurrent();
 		camera_->SetFloorHeight(floor.GetHeight());
 		camera_->ResetShot();
@@ -67,6 +75,7 @@ namespace App
 		UpdateVisuals();
 		//タイトルから来たら画面を覆っていた積み木を落とす
 		transition_.Initialize(camera_);
+		timer.Log("Tutorial 残り");
 	}
 
 	//シーンを出るとき。ゲームシーンへ落ちていくときは音楽をそのまま続ける
