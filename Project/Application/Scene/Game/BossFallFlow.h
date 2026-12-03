@@ -8,6 +8,7 @@
 #include "PlayerDive.h"
 #include "PlayerEdgeHop.h"
 #include "../../Direction/BossFall/BossFallShow.h"
+#include "../../Direction/BossFall/BossDamageShow.h"
 #include "../../Stage/Grid/Cell.h"
 
 namespace App
@@ -41,8 +42,8 @@ namespace App
 			bool isFinished = false; //ボスが起き上がってカメラが戻った
 		};
 
-		//パーツのボスを用意する
-		void Initialize() { show_.Initialize(); }
+		//パーツのボスとダメージの演出を用意する
+		void Initialize() { show_.Initialize(); damage_.Initialize(); }
 		//ボスが下の層へ落ち始め、着いたときの落下ダメージに怒りの倍率damageRateをかける
 		void BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate);
 		//下の層でプレイヤーが着地する位置を決める
@@ -52,8 +53,8 @@ namespace App
 		Result Update(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera, GameDirection& direction);
 		//プレイヤーが穴へ飛びこんで落ちている間か
 		bool IsPlayerFalling() const { return dive_.IsActive(); }
-		//パーツのボスを描く
-		void Draw() { show_.Draw(); }
+		//パーツのボスとダメージの演出を描く
+		void Draw() { show_.Draw(); damage_.Draw(); }
 		//パーツのボスを怒りの強さlevelとプンプンpuffで赤くする
 		void SetAnger(float level, float puff) { show_.SetAnger(level, puff); }
 		//一瞬止めていた時の速さを元に戻す
@@ -106,6 +107,7 @@ namespace App
 		PlayerEdgeHop hop_; //プレイヤーが穴のふちまで跳ぶ動き
 		PlayerDive dive_; //プレイヤーが穴へ飛びこんで落ちる動き
 		BossFallShow show_; //パーツに分けたボスの動き
+		BossDamageShow damage_; //落下ダメージの数字と星と積み木のかけら
 		BossFallCamera camera_; //映し方のつなぎ
 		RyoEngine::Vector3 bossLanding_{}; //ボスが着く下の層の位置
 		RyoEngine::Vector3 playerLanding_{}; //下の層でプレイヤーが着地する位置

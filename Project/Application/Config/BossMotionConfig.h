@@ -41,6 +41,14 @@ namespace App::BossMotionConfig
 	inline constexpr float kStampRiseTime = 0.35f; //かがんで跳び上がるまでの秒数
 	inline constexpr float kFloatBobSpeed = 2.0f; //浮いている間に上下する速さ
 	inline constexpr float kFloatBob = 0.18f; //浮いている間に上下する高さ
+	inline constexpr float kFloatFlapSpeed = 16.0f; //浮いている間に腕をぱたぱたさせる速さ
+	inline constexpr float kFloatArmOut = 60.0f; //ぱたぱたのまん中の、腕を横へ開く度
+	inline constexpr float kFloatFlap = 45.0f; //腕を上下にぱたぱたさせる度
+	inline constexpr float kFloatArmForward = 20.0f; //ぱたぱたのまん中の、腕を前へ出す度
+	inline constexpr float kFloatRow = 25.0f; //空をこぐように腕を前後へ回す度
+	inline constexpr float kFloatKickSpeed = 11.0f; //足を交互にばたつかせる速さ
+	inline constexpr float kFloatLegForward = 20.0f; //ばたつかせるまん中の、足を前へ出す度
+	inline constexpr float kFloatKick = 25.0f; //足をばたつかせる度
 	inline constexpr float kStampFallSpeed = 3.0f; //これより速く落ちていたら、落ちる構えにする
 
 	//突起とミサイルと槍は、ゆらゆら揺れながら両手を上げて魔法を唱える

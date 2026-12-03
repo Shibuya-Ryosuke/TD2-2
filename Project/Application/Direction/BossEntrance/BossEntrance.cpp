@@ -112,6 +112,33 @@ namespace App
 		SetStage(Stage::Done);
 	}
 
+	//合体して立っているボスがしゃべり始める
+	void BossEntrance::BeginTalk()
+	{
+		talk_.Begin();
+		talkLine_ = 0;
+		talkTime_ = 0.0f;
+		SetStage(Stage::Talk);
+	}
+
+	//今読んでいるセリフの番号と、出てからの秒数
+	void BossEntrance::SetTalk(size_t line, float lineTime)
+	{
+		talkLine_ = line;
+		talkTime_ = lineTime;
+	}
+
+	//しゃべり終えて、立ち姿へ戻り始める
+	void BossEntrance::EndTalk()
+	{
+		if (stage_ != Stage::Talk)
+		{
+			return;
+		}
+		calmFrom_ = talk_.MakePose();
+		SetStage(Stage::Calm);
+	}
+
 	//合体したボスの胸のあたり
 	Vector3 BossEntrance::GetChest() const
 	{
@@ -287,10 +314,26 @@ namespace App
 				SetStage(Stage::Done);
 			}
 		}
-		steam_.Update(anger, isRisen, feet_, stage_ == Stage::Roar, deltaTime);
+		//しゃべっている間はセリフに合わせて動き、赤くなって湯気を吹く
+		Vector3 feet = feet_;
+		if (stage_ == Stage::Talk)
+		{
+			talk_.Update(talkLine_, talkTime_, floor, direction, feet_);
+			pose = talk_.MakePose();
+			feet.y += talk_.GetHop();
+			anger = 1.0f;
+			isRisen = talk_.IsRageStart();
+		}
+		//しゃべり終えたら立ち姿へなめらかに戻る
+		if (stage_ == Stage::Calm)
+		{
+			pose = LerpBossPose(calmFrom_, BossPose{}, Smooth(timer_ / kTalkBlendTime));
+		}
+		const bool isSteaming = stage_ == Stage::Roar || stage_ == Stage::Talk;
+		steam_.Update(anger, isRisen, feet_, isSteaming, deltaTime);
 		rig_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		rig_.SetFlash(flash_);
-		rig_.Apply(pose, feet_, yawDeg_, squash_);
+		rig_.Apply(pose, feet, yawDeg_, squash_);
 	}
 
 	//見えている間だけパーツのボスと湯気を描く

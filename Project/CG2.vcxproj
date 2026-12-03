@@ -648,7 +648,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\GameTutorial.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerLaunch.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\EntranceThreat.cpp" />
-    <ClCompile Include="Application\Direction\Talk\PlayerTalk.cpp" />
+    <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp" />
+    <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp" />
+    <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Application.h" />
@@ -799,7 +801,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Game\PlayerLaunch.h" />
     <ClInclude Include="Application\Direction\BossEntrance\EntranceThreat.h" />
     <ClInclude Include="Application\Config\TalkConfig.h" />
-    <ClInclude Include="Application\Direction\Talk\PlayerTalk.h" />
+    <ClInclude Include="Application\Direction\Talk\TalkBubble.h" />
+    <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h" />
+    <ClInclude Include="Application\Direction\BossFall\BossDamageShow.h" />
+    <ClInclude Include="Application\Config\BossDamageConfig.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

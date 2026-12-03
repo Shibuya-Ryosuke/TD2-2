@@ -58,4 +58,20 @@ namespace App::EntranceConfig
 	inline constexpr float kPointBlendTime = 0.15f; //腕を突き出しきるまでの秒数
 	inline constexpr float kPointOvershoot = 14.0f; //突き出した勢いで行きすぎる度
 	inline constexpr float kPointShake = 0.2f; //指さしたときに画面が揺れる強さ
+
+	//登場のあとにしゃべるときの動き
+	inline constexpr float kTalkBlendTime = 0.2f; //セリフが変わったときに次の動きの姿勢になるまでの秒数
+	inline constexpr float kTalkLineShake = 0.15f; //セリフが変わったときに画面が揺れる強さ
+	inline constexpr float kShockHopTime = 0.45f; //「あーーっ！？」でびっくりして跳ねている秒数
+	inline constexpr float kShockHopHeight = 0.9f; //びっくりして跳ねる高さ
+	inline constexpr float kShockLandShake = 0.3f; //跳ねて着いたときに画面が揺れる強さ
+	inline constexpr float kShockLandJiggle = 1.0f; //跳ねて着いたときに足場がぷるんとなる強さ
+	inline constexpr float kPointJabSpeed = 8.0f; //「そこのピンクボール！」で指をぐいぐい突き出す速さ
+	inline constexpr float kPointJab = 15.0f; //指を突き出す度
+	inline constexpr float kRageArmSpeed = 12.0f; //「ゆるさないぞ！！」で両腕を交互に振り上げる速さ
+	inline constexpr float kRageArmSwing = 25.0f; //両腕を振り上げる度
+	inline constexpr float kRageStompTime = 0.35f; //地団駄で1歩踏むのにかける秒数
+	inline constexpr float kRageLegLift = 40.0f; //地団駄で足を上げる度
+	inline constexpr float kRageStompShake = 0.2f; //地団駄で画面が揺れる強さ
+	inline constexpr float kRageStompJiggle = 0.8f; //地団駄で足場がぷるんとなる強さ
 }

@@ -186,22 +186,25 @@ namespace App::BossPoses
 		return pose;
 	}
 
-	//足を前へ投げ出して内へ組み、胸の前で手を合わせて、少し上を向いて浮く
+	//浮いている間、両腕を横でぱたぱた上下させて空をこぐように回し、足も交互にばたつかせる
 	BossPose Float(float time)
 	{
-		const float drift = std::sin(time * BossMotionConfig::kFloatBobSpeed * 0.5f);
+		using namespace BossMotionConfig;
+		const float flap = std::sin(time * kFloatFlapSpeed);
+		const float row = std::sin(time * kFloatFlapSpeed + 1.2f);
+		const float kick = std::sin(time * kFloatKickSpeed);
 		BossPose pose;
-		pose.bodyLean = -5.0f;
-		pose.bodyRoll = 3.0f * drift;
-		pose.headNod = -12.0f;
-		pose.armForwardL = 75.0f;
-		pose.armForwardR = 75.0f;
-		pose.armOutL = -35.0f;
-		pose.armOutR = -35.0f;
-		pose.legForwardL = 80.0f;
-		pose.legForwardR = 80.0f;
-		pose.legOutL = -30.0f;
-		pose.legOutR = -30.0f;
+		pose.bodyLean = 8.0f;
+		pose.bodyRoll = 3.0f * std::sin(time * kFloatBobSpeed * 0.5f);
+		pose.headNod = -8.0f;
+		pose.armOutL = kFloatArmOut + kFloatFlap * flap;
+		pose.armOutR = kFloatArmOut + kFloatFlap * flap;
+		pose.armForwardL = kFloatArmForward + kFloatRow * row;
+		pose.armForwardR = kFloatArmForward + kFloatRow * row;
+		pose.legForwardL = kFloatLegForward + kFloatKick * kick;
+		pose.legForwardR = kFloatLegForward - kFloatKick * kick;
+		pose.legOutL = 10.0f;
+		pose.legOutR = 10.0f;
 		return pose;
 	}
 

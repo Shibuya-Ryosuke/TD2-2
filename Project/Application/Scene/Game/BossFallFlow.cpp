@@ -129,6 +129,7 @@ namespace App
 		}
 
 		stageTimer_ += deltaTime;
+		damage_.Update(deltaTime, camera);
 		if (stage_ == Stage::ZoomIn)
 		{
 			UpdateZoomIn(floors, player, boss, camera);
@@ -223,8 +224,10 @@ namespace App
 		isAdvanced_ = true;
 		result.isArrived = true;
 
-		//ドスンでつぶれて煙が出て、画面と床が揺れる
+		//ドスンでつぶれて煙が出て、画面と床が揺れる。赤白にチカチカして、頭の上にダメージの数字が飛び出し、星とかけらがはじける
 		show_.Slam();
+		show_.StartDamageBlink();
+		damage_.Play(boss.GetPosition(), fallDamage_);
 		direction.Shake(BossFallConfig::kSlamShake);
 		Floor& lower = floors.GetCurrent();
 		lower.Jiggle(lower.GetCellAt(boss.GetPosition()), BossFallConfig::kSlamJiggle);

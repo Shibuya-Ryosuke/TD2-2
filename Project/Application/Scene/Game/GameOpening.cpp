@@ -29,7 +29,8 @@ namespace App
 	void GameOpening::Initialize()
 	{
 		entrance_.Initialize();
-		talk_.Initialize();
+		playerTalk_.Initialize(TalkConfig::kPlayerStyle);
+		bossTalk_.Initialize(TalkConfig::kBossStyle);
 		nameCard_.Initialize();
 		cover_.Initialize(0.0f);
 		skipGuide_.Initialize();
@@ -88,7 +89,7 @@ namespace App
 		isPerspective_ = true;
 	}
 
-	//登場しきって立ち、ボスの方を向いて、いつものカメラに戻し、戦い始める前のセリフを読み始める
+	//登場しきって立ち、ボスの方を向いて、いつものカメラに戻し、ボスのセリフを読み始める
 	void GameOpening::Finish(Player& player, StageCamera& camera)
 	{
 		entrance_.Skip();
@@ -104,8 +105,9 @@ namespace App
 		camera.SetFloorHeight(floorHeight_);
 		camera.ResetShot();
 		skipGuide_.Hide();
-		talk_.Begin(TalkConfig::kBattleFirst, TalkConfig::kBattleCount);
-		SetStage(Stage::Talk);
+		bossTalk_.Begin(0, TalkConfig::kBossLines.size());
+		entrance_.BeginTalk();
+		SetStage(Stage::BossTalk);
 	}
 
 	//今の場面で遠近法のカメラを置く所と見る所。威嚇はボスの正面の足元から見上げてゆっくり寄り、指さしたらぐっと寄る
@@ -178,10 +180,10 @@ namespace App
 		timer_ += deltaTime;
 		cover_.Update(deltaTime);
 		nameCard_.Update(deltaTime);
-		//戦い始める前のセリフを読み終えたら終わる
-		if (stage_ == Stage::Talk)
+		//ボスとプレイヤーのセリフを読み終えたら終わる
+		if (stage_ == Stage::BossTalk || stage_ == Stage::Talk)
 		{
-			if (!talk_.Update(deltaTime))
+			if (!UpdateTalk(deltaTime, floor, direction))
 			{
 				return false;
 			}
@@ -299,10 +301,31 @@ namespace App
 		return false;
 	}
 
+	//ボスがセリフに合わせて動きながらしゃべり、読み終えたらプレイヤーのセリフへ。プレイヤーも読み終えたらtrue
+	bool GameOpening::UpdateTalk(float deltaTime, Floor& floor, GameDirection& direction)
+	{
+		floor.Tick(deltaTime);
+		if (stage_ == Stage::BossTalk)
+		{
+			const bool isDone = bossTalk_.Update(deltaTime);
+			entrance_.SetTalk(bossTalk_.GetLine(), bossTalk_.GetLineTime());
+			entrance_.Update(deltaTime, floor, direction);
+			if (isDone)
+			{
+				entrance_.EndTalk();
+				playerTalk_.Begin(TalkConfig::kBattleFirst, TalkConfig::kBattleCount);
+				SetStage(Stage::Talk);
+			}
+			return false;
+		}
+		entrance_.Update(deltaTime, floor, direction);
+		return playerTalk_.Update(deltaTime);
+	}
+
 	//登場するボスを描く。登場が終わったらゲームのボスに任せる
 	void GameOpening::Draw()
 	{
-		const bool isShown = stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash || stage_ == Stage::Talk;
+		const bool isShown = stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash || stage_ == Stage::BossTalk || stage_ == Stage::Talk;
 		if (isShown)
 		{
 			entrance_.Draw();
@@ -312,8 +335,9 @@ namespace App
 	//登場の間だけ、ボスの名前と白い光とスキップの案内を描く
 	void GameOpening::DrawScreen()
 	{
-		talk_.Draw();
-		if (stage_ == Stage::None || stage_ == Stage::Talk)
+		playerTalk_.Draw();
+		bossTalk_.Draw();
+		if (stage_ == Stage::None || stage_ == Stage::BossTalk || stage_ == Stage::Talk)
 		{
 			return;
 		}

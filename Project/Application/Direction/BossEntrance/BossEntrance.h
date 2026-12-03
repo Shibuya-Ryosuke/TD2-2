@@ -4,6 +4,7 @@
 #include "../Boss/BossRig.h"
 #include "../Boss/AngerSteam.h"
 #include "EntranceThreat.h"
+#include "EntranceTalk.h"
 
 namespace App
 {
@@ -26,6 +27,8 @@ namespace App
 			Assemble, //1つずつ合体する
 			Roar, //ほえる、足踏み、指さすの威嚇をする
 			Done, //登場し終わって立っている
+			Talk, //セリフに合わせて動く
+			Calm, //しゃべり終えて立ち姿へ戻る
 		};
 
 		BossEntrance() = default;
@@ -47,6 +50,9 @@ namespace App
 		Stage GetStage() const { return stage_; }
 		RyoEngine::Vector3 GetTorsoPosition() const { return torso_; } //胴体の下の位置で、カメラで追う
 		RyoEngine::Vector3 GetChest() const; //合体したボスの胸のあたり
+		void BeginTalk(); //合体して立っているボスがしゃべり始める
+		void SetTalk(size_t line, float lineTime); //今読んでいるセリフの番号と、出てからの秒数
+		void EndTalk(); //しゃべり終えて、立ち姿へ戻り始める
 
 	private:
 		//落ちてきて床に倒れているパーツ1つ
@@ -69,6 +75,10 @@ namespace App
 		BossRig rig_; //6つのパーツに分けたボス
 		AngerSteam steam_; //威嚇で吹く湯気
 		EntranceThreat threat_; //ほえる、足踏み、指さすの威嚇
+		EntranceTalk talk_; //セリフに合わせた動き
+		size_t talkLine_ = 0; //今読んでいるセリフの番号
+		float talkTime_ = 0.0f; //今のセリフが出てからの秒数
+		BossPose calmFrom_{}; //しゃべり終えたときの姿勢
 		std::array<Piece, kPieceCount> pieces_{}; //降ってくるパーツで、合体する順
 		Stage stage_ = Stage::Hidden;
 		RyoEngine::Vector3 feet_{}; //合体したボスの足元
