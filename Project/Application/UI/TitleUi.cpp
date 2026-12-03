@@ -18,6 +18,7 @@ namespace App {
 		selected_ = 0;
 		elapsed_ = 0.0f;
 		isStickHeld_ = true;
+		motion_.Reset();
 
 		ParamEditor::BeginGroup("タイトルUI");
 		buttons_[0].RegisterParams("はじめる");
@@ -33,9 +34,17 @@ namespace App {
 	//canChooseがtrueのときだけ入力で選べる
 	TitleUi::Choice TitleUi::Update(bool canChoose, float deltaTime) {
 		Choice choice = Choice::None;
+		// 選べるようになったら上から出てきて、出きってから入力を受けつける。決めたら左へ飛んでいく
 		if (canChoose) {
+			motion_.Appear();
+		}
+		if (canChoose && motion_.IsReady()) {
 			choice = UpdateInput();
 		}
+		if (choice != Choice::None) {
+			motion_.Leave();
+		}
+		motion_.Update(deltaTime);
 		elapsed_ += deltaTime;
 
 		// 選んでいる方はsinで大きさを揺らし、選んでいない方は少し暗くする
@@ -49,6 +58,12 @@ namespace App {
 				button.SetScaleRate(1.0f);
 				button.SetBrightness(unselectedBrightness_);
 			}
+			// 出てくる、飛んでいく動きのずらしと縦横の伸び縮み
+			Vector2 offset{};
+			Vector2 stretch{};
+			motion_.Make(i, offset, stretch);
+			button.SetOffset(offset);
+			button.SetStretch(stretch);
 			button.Update();
 		}
 		return choice;
@@ -104,6 +119,10 @@ namespace App {
 	}
 
 	void TitleUi::Draw() {
+		// 出てくる前と飛んでいったあとは描かない
+		if (!motion_.IsVisible()) {
+			return;
+		}
 		for (UiSprite& button : buttons_) {
 			button.Draw();
 		}

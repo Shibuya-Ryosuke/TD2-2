@@ -1,7 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
-#include "BossFallRig.h"
-#include "BossPose.h"
+#include "../Boss/BossRig.h"
 
 namespace App
 {
@@ -59,7 +58,7 @@ namespace App
 
 		BossPose MakePose() const; //今の場面の姿勢
 
-		BossFallRig rig_; //6つのパーツに分けたボス
+		BossRig rig_; //6つのパーツに分けたボス
 		State state_ = State::Hidden;
 		RyoEngine::Vector3 feet_{}; //足元の位置
 		float yawDeg_ = 0.0f; //今向いている度数

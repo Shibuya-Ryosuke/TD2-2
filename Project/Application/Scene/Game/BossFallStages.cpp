@@ -1,4 +1,5 @@
 #include "BossFallFlow.h"
+#include "../../Config/DirectionConfig.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossFallConfig.h"
 #include "../../Direction/GameDirection.h"
@@ -30,73 +31,6 @@ namespace App
 	float BossFallFlow::ToYawDeg(const Vector3& direction)
 	{
 		return std::atan2(direction.x, direction.z) * (180.0f / std::numbers::pi_v<float>);
-	}
-
-	//穴のとなりにある立てるマスのうちfromにいちばん近いものと、そのとなりの穴のマスのまん中を探す
-	bool BossFallFlow::FindDiveEdge(const Floor& floor, const Vector3& from, Vector3& edge, Vector3& hole)
-	{
-		const std::array<Cell, 4> directions = { { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } };
-		float best = std::numeric_limits<float>::infinity();
-		bool isFound = false;
-		for (int32_t z = 0; z < floor.GetDepth(); ++z)
-		{
-			for (int32_t x = 0; x < floor.GetWidth(); ++x)
-			{
-				const Cell cell = { x, z };
-				if (!floor.IsSolid(cell))
-				{
-					continue;
-				}
-				for (const Cell& direction : directions)
-				{
-					const Cell next = cell + direction;
-					if (!floor.Contains(next) || floor.IsSolid(next))
-					{
-						continue;
-					}
-					const Vector3 center = floor.GetCellCenter(cell);
-					const float distance = std::hypot(center.x - from.x, center.z - from.z);
-					if (distance < best)
-					{
-						best = distance;
-						isFound = true;
-						edge = center;
-						hole = floor.GetCellCenter(next);
-					}
-				}
-			}
-		}
-		return isFound;
-	}
-
-	//ボスが落ちた穴の上下左右の立てるマスのうち、fromにいちばん近いものを探す
-	bool BossFallFlow::FindChaseEdge(const Floor& floor, const Vector3& from, const Cell& bossHole, Vector3& edge, Vector3& hole)
-	{
-		if (!floor.Contains(bossHole) || floor.IsSolid(bossHole))
-		{
-			return false;
-		}
-		const std::array<Cell, 4> directions = { { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } } };
-		float best = std::numeric_limits<float>::infinity();
-		bool isFound = false;
-		for (const Cell& direction : directions)
-		{
-			const Cell cell = bossHole + direction;
-			if (!floor.IsSolid(cell))
-			{
-				continue;
-			}
-			const Vector3 center = floor.GetCellCenter(cell);
-			const float distance = std::hypot(center.x - from.x, center.z - from.z);
-			if (distance < best)
-			{
-				best = distance;
-				isFound = true;
-				edge = center;
-			}
-		}
-		hole = floor.GetCellCenter(bossHole);
-		return isFound;
 	}
 
 	//ボスが落ちる前に立っていた層で、層を進めたあとは上の層
@@ -133,8 +67,8 @@ namespace App
 		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, playerZoomTimer_ / (BossFallConfig::kCrouchTime + BossFallConfig::kDiveHopTime));
 	}
 
-	//引いた映し方のままボスを追いかけて穴のふちまで進み、ためる間にプレイヤーへ寄り始め、ためきったら飛びこむ
-	void BossFallFlow::UpdateHop(float deltaTime, Player& player, StageCamera& camera)
+	//引いた映し方のまま着地点の真上まで進み、ためる間にプレイヤーへ寄り始め、ためきったら飛びこむか足元をハンマーで壊し始める
+	void BossFallFlow::UpdateHop(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera)
 	{
 		const bool isReady = hop_.Update(deltaTime, player);
 		if (hop_.IsCrouching() || isReady)
@@ -149,6 +83,58 @@ namespace App
 		{
 			return;
 		}
+		if (!isSmash_)
+		{
+			BeginDive(floors, player);
+			return;
+		}
+
+		//足元をハンマーで壊して、当たった瞬間に穴になるようにする
+		Floor* top = GetTopFloor(floors);
+		if (top != nullptr)
+		{
+			top->ScheduleCollapse(smashCell_, DirectionConfig::kSwingImpactDelay);
+		}
+		player.StartSwing();
+		smashHoleTimer_ = -1.0f;
+		SetStage(Stage::Smash);
+	}
+
+	//上の層の崩れる時間を進めて、足元に穴があいたら少し待って落ちる
+	void BossFallFlow::UpdateSmash(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera)
+	{
+		FocusPlayer(deltaTime, player.GetPosition(), camera);
+		Floor* top = GetTopFloor(floors);
+		if (top == nullptr)
+		{
+			BeginDive(floors, player);
+			return;
+		}
+		top->Tick(deltaTime);
+		if (smashHoleTimer_ < 0.0f && !top->IsSolid(smashCell_))
+		{
+			smashHoleTimer_ = 0.0f;
+		}
+		if (smashHoleTimer_ < 0.0f)
+		{
+			return;
+		}
+		smashHoleTimer_ += deltaTime;
+		if (smashHoleTimer_ >= BossFallConfig::kSmashHoleWait)
+		{
+			BeginDive(floors, player);
+		}
+	}
+
+	//着地点を飛びこむ穴の真下にそろえて、今の足元から穴の上へ飛んでまっすぐ落ち始める
+	void BossFallFlow::BeginDive(LayerFloors& floors, Player& player)
+	{
+		const Floor& lower = floors.GetCurrent();
+		const Cell below = lower.GetCellAt(diveHole_);
+		if (lower.IsSolid(below) && below != lower.GetCellAt(bossLanding_))
+		{
+			playerLanding_ = lower.GetCellCenter(below);
+		}
 		dive_.Begin(player.GetPosition(), diveHole_, playerLanding_, player);
 		SetStage(Stage::Dive);
 	}
@@ -157,6 +143,12 @@ namespace App
 	void BossFallFlow::UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction)
 	{
 		const bool isLanded = dive_.Update(deltaTime, player);
+		//ハンマーで壊したタイルが落ちていくのを進める
+		Floor* top = GetTopFloor(floors);
+		if (isSmash_ && top != nullptr)
+		{
+			top->Tick(deltaTime);
+		}
 		FocusPlayer(deltaTime, dive_.GetPosition(), camera);
 		SetTopFade(floors, 1.0f + (BossFallConfig::kTileFadeAlpha - 1.0f) * Smooth(stageTimer_ / BossFallConfig::kDiveFadeTime));
 		if (!isLanded)

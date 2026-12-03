@@ -14,7 +14,7 @@ namespace App
 		const uint32_t shader = ShaderManager::Load(DirectionConfig::kHeartPopShader);
 		for (Heart& heart : hearts_)
 		{
-			heart.model = Model::Create(ModelConfig::kCubeModel);
+			heart.model = Model::Create(ModelConfig::kPlaneModel);
 			heart.model->SetShader(shader);
 			heart.model->SetCastShadow(false);
 			heart.life = 0.0f;
@@ -127,7 +127,7 @@ namespace App
 		const float pop = std::min(age / DirectionConfig::kHeartBurstPopTime, 1.0f);
 		const float overshoot = 1.0f + std::sin(pop * std::numbers::pi_v<float>) * 0.35f;
 		const float fade = std::clamp(heart.life / (heart.maxLife * 0.3f), 0.0f, 1.0f);
-		const float scale = heart.size * pop * overshoot * fade / ModelConfig::kCubeModelSize;
+		const float scale = heart.size * pop * overshoot * fade / ModelConfig::kPlaneModelSize;
 		heart.model->SetScale({ scale, scale, scale * 0.05f });
 		heart.model->SetRotate(cameraRotateDeg);
 		heart.model->SetTranslate(position);

@@ -16,7 +16,7 @@ namespace App
 		for (uint32_t i = 0; i < ShowcaseFxConfig::kRingPoolSize; ++i)
 		{
 			Ring ring;
-			ring.board = Model::Create(ModelConfig::kCubeModel);
+			ring.board = Model::Create(ModelConfig::kPlaneModel);
 			ring.board->SetShader(shader);
 			ring.board->SetBlendMode(BlendMode::Add);
 			ring.board->SetCastShadow(false);

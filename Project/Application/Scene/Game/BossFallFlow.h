@@ -19,7 +19,7 @@ namespace App
 	class StageCamera;
 	class GameDirection;
 
-	//ボスが落ちて尻もちをつき、プレイヤーが追いかけて穴へ飛びこみ、上の層が消えて着地し、ボスが起き上がるまでの流れ
+	//ボスが落ちて尻もちをつき、プレイヤーが下の層の着地点の真上までぴょこぴょこ追いかけて、穴へ飛びこむか足元をハンマーで壊して落ち、上の層が消えて着地し、ボスが起き上がるまでの流れ
 	class BossFallFlow
 	{
 	public:
@@ -75,15 +75,14 @@ namespace App
 			Drop, //ボスがじたばた落ちる
 			Slam, //ドスンと座りこむのを寄ったまま見せる
 			Widen, //両方の層を映す所まで引いてタイルが戻る
-			Hop, //プレイヤーがボスを追いかけて穴のふちまでぴょこぴょこ進む
+			Hop, //プレイヤーが下の層の着地点の真上か、その穴のとなりまでぴょこぴょこ進む
+			Smash, //真上に穴がなければ、足元をハンマーで壊す
 			Dive, //えいっと飛びこんで、上の層が透けて消えていき、寄ったカメラのまま下の層へ落ちる
 			Land, //きれいに着地したのを少し見せる
 			GetUp, //ボスが起き上がってカメラが戻る
 		};
 
 		static float ToYawDeg(const RyoEngine::Vector3& direction); //水平な向きをパーツのボスの向きの度数にする
-		static bool FindDiveEdge(const Floor& floor, const RyoEngine::Vector3& from, RyoEngine::Vector3& edge, RyoEngine::Vector3& hole); //いちばん近い穴のふちのマスと、その穴のマスのまん中
-		static bool FindChaseEdge(const Floor& floor, const RyoEngine::Vector3& from, const Cell& bossHole, RyoEngine::Vector3& edge, RyoEngine::Vector3& hole); //ボスが落ちた穴のとなりでfromにいちばん近いふちのマスと、その穴のまん中
 		Floor* GetTopFloor(LayerFloors& floors) const; //ボスが落ちる前に立っていた層
 		void SetTopFade(LayerFloors& floors, float alpha) const; //ボスが落ちる前に立っていた層のタイルを透かす
 		void SetStage(Stage stage); //段階を変えて、その段階の場面にする
@@ -93,7 +92,9 @@ namespace App
 		void UpdateSlam(StageCamera& camera); //座りこむのを見せる
 		void UpdateWiden(LayerFloors& floors, Player& player, StageCamera& camera); //引いてタイルを戻す
 		void FocusPlayer(float deltaTime, const RyoEngine::Vector3& feet, StageCamera& camera); //ためる間から飛びこむまででプレイヤーへ寄る
-		void UpdateHop(float deltaTime, Player& player, StageCamera& camera); //穴のふちまで追いかける
+		void UpdateHop(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera); //着地点の真上まで追いかける
+		void UpdateSmash(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera); //足元をハンマーで壊して穴があいたら落ちる
+		void BeginDive(LayerFloors& floors, Player& player); //今の足元から穴の上へ飛んで、真下の着地点へ落ち始める
 		void UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction); //飛びこんで落ちる
 		void UpdateLand(LayerFloors& floors, Player& player, StageCamera& camera); //着地を見せてから上の層を消す
 		void UpdateGetUp(LayerFloors& floors, Boss& boss, StageCamera& camera, Result& result); //起き上がってカメラを戻す
@@ -111,7 +112,9 @@ namespace App
 		RyoEngine::Vector3 settleFrom_{}; //ボスが落ち始めたときのプレイヤーの位置
 		RyoEngine::Vector3 settleTo_{}; //プレイヤーが立って待つ上の層の足場の位置
 		RyoEngine::Vector3 diveHole_{}; //プレイヤーが飛びこむ穴の上
-		Cell bossHole_{}; //ボスが落ちた上の層の穴のマス
+		Cell smashCell_{}; //ハンマーで壊すマス
+		bool isSmash_ = false; //真上に穴がなくて足元をハンマーで壊すか
+		float smashHoleTimer_ = -1.0f; //足元に穴があいてからの秒数で、まだならマイナス
 		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージ
 		float upperHeight_ = 0.0f; //ボスが落ちる前の層の高さ
 		float lowerHeight_ = 0.0f; //ボスが落ちた先の層の高さ

@@ -2,7 +2,8 @@
 #include <RyoEngine.h>
 #include <cstdint>
 #include <memory>
-#include "TutorialFlow.h"
+#include "PlayerLaunch.h"
+#include "TutorialCollapse.h"
 #include "../Game/PauseMenu.h"
 #include "../Game/PlayerAction.h"
 #include "../../Stage/Floor/LayerFloors.h"
@@ -10,6 +11,7 @@
 #include "../../Stage/Sky/SkyDome.h"
 #include "../../Object/Player/PlayerHealth.h"
 #include "../../Camera/NearFadeSwitch.h"
+#include "../../Direction/Screen/CloudCover.h"
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
@@ -21,7 +23,8 @@ namespace App
 	class Boss;
 	class StageCamera;
 
-	//タイトルのあと、動く・壊す・積み木を落とす・切り離す・下へ落ちるを練習して、寝ているボスに足場を当てるシーン
+	//タイトルのあと、プレイヤーが空から降ってきて足場を壊し、壊しすぎて床が全部抜けて雲の下へ落ちていくシーン
+	//雲で画面が白くおおわれた瞬間に、場面切り替えの演出なしでゲームシーンへ切り替える
 	class Tutorial : public RyoEngine::BaseScene
 	{
 	public:
@@ -31,41 +34,56 @@ namespace App
 		Tutorial(const Tutorial&) = delete;
 		Tutorial& operator=(const Tutorial&) = delete;
 
-		static void EnterFromTitle();
-
-		void Initialize() override; //カメラとチュートリアルの床と寝ているボスを用意する
-		void Update() override; //ポーズとチュートリアルを進めて、終わったらゲームシーンへ
-		void Draw() override; //床とキャラと積み木とやることの文字を描く
+		void Initialize() override; //カメラとチュートリアルの床とプレイヤーを用意して、空から降らせる
+		void Update() override; //ポーズとチュートリアルを進めて、落ちきったらゲームシーンへ
+		void Draw() override; //床とキャラといわなだれと操作方法を描く
 		void Finalize() override; //シーンを出るときにエンジンの設定を戻す
 
 	private:
-		void UpdateIntro(float deltaTime);
-		void ApplyIntroCamera(float pullBack);
+		//今の場面
+		enum class Phase
+		{
+			Intro, //空から降ってきて尻もち
+			Play, //動いて足場を壊す
+			Rescue, //穴に落ちたので下からはね返されて戻る
+			Rumble, //壊しすぎて床全部が揺れ、外から抜けていく
+			Fall, //足元が抜けて雲の下へ落ちていく
+		};
+
+		void UpdateIntro(float deltaTime); //空からじたばた降ってきて尻もちをつき、カメラを戻す
+		void ApplyIntroCamera(float pullBack); //降ってくるプレイヤーを近くで追い、pullBackの割合でいつもの映し方へ戻す
+		void UpdatePlay(float deltaTime); //動いて足場を壊し、決まった数を壊したら床が揺れ始める
+		void UpdateRumble(float deltaTime); //最後のハンマーを待ってから床全部を揺らして抜き、足元が抜けたら落ちる
+		void UpdateFall(float deltaTime); //雲の下へ落ちていき、白くおおわれたらゲームシーンへ
 		void UpdatePause(); //ポーズメニューで選んだものに合わせて戻るかシーンを変える
 		void UpdateVisuals(); //見た目を確定する
-		void HandOver(); //プレイヤーとボスの位置とダメージをゲームシーンへ渡して切り替える
-		TutorialFlow::Context MakeContext(); //チュートリアルの流れが動かすもの
+		RyoEngine::Vector3 FindRescueTarget() const; //穴に落ちたときに戻す、降ってきた所にいちばん近い床
 
-		LayerFloors floors_; //チュートリアルの床と、寝ているボスがいる1層目
+		LayerFloors floors_; //チュートリアルの床
 		std::unique_ptr<Player> player_{};
-		std::unique_ptr<Boss> boss_{};
+		std::unique_ptr<Boss> boss_{}; //出さないが、画面の演出とUIに渡す
 		StageCamera* camera_ = nullptr; //持ち主はCameraManager
 		SkyDome sky_; //背景の天球
 		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
 		PlayerHealth health_; //画面の演出に渡すだけでチュートリアルでは減らない
-		TutorialFlow flow_; //チュートリアルの流れ
-		int32_t bossDamage_ = 0; //残った足場で寝ているボスに当てたダメージ
+		PlayerLaunch launch_; //穴に落ちたときに下からはね返して戻す
+		TutorialCollapse collapse_; //床全部が揺れて抜ける
+
+		Phase phase_ = Phase::Intro;
+		float timer_ = 0.0f; //今の場面に入ってからの秒数
+		int32_t breakCount_ = 0; //壊した足場の数
+		RyoEngine::Vector3 start_{}; //降ってくる所
+		float fallSpeed_ = 0.0f; //雲の下へ落ちる速さ
+		float spin_ = 0.0f; //じたばた落ちながら回った度
 		bool isHandedOver_ = false; //ゲームシーンへ切り替えたか
-		bool isIntroActive_ = false; //タイトルから来たときの落下演出中か
-		float introTime_ = 0.0f; //導入の落下が始まってからの秒数
-		RyoEngine::Vector3 introLanding_{}; //導入で着地するチュートリアルの開始位置
 
 		PauseMenu pauseMenu_; //TABかメニューボタンで開くポーズメニュー
 		NearFadeSwitch nearFade_; //チュートリアル中だけNearFadeを切る
 		ToneMapSwitch toneMap_; //チュートリアル中だけACESを切り替える
 		BlockTransition transition_; //場面切り替えの積み木
-		GameDirection direction_; //画面の演出と揺れと着地のぷるるん
+		GameDirection direction_; //画面の演出と揺れといわなだれ
+		CloudCover cover_; //雲を抜けるときの白
 		GameUi gameUi_; //チュートリアルでは操作方法だけ出す
 		PlayerCommand uiCommand_{}; //このフレームのプレイヤーの入力。操作方法のラベルに使う
 	};

@@ -31,6 +31,18 @@ namespace App
 		{
 			return TitleConfig::kFrontYaw + TitleConfig::kIdleFaceTurn;
 		}
+
+		//呼吸しながら、上半身と頭を少し左へ傾けたまま、肩の高さで横に出した右腕を上下にパタパタふる
+		RigPose ByePose(float time)
+		{
+			using namespace TitleConfig;
+			RigPose pose = ShowcasePoses::BreathePose(time, false);
+			pose.armOutR = kByeArmOut + kByeWaveAngle * std::sin(time * kByeWaveSpeed * 2.0f * std::numbers::pi_v<float>);
+			pose.armForwardR = kByeArmForward;
+			pose.waistRoll = -kByeLean;
+			pose.headRoll = -kByeHeadTilt;
+			return pose;
+		}
 	}
 
 	//左の画面の外から歩き始める
@@ -42,6 +54,8 @@ namespace App
 		fallDelay_ = 0.0f;
 		isStarted_ = false;
 		isFalling_ = false;
+		isWaving_ = false;
+		byeTimer_ = 0.0f;
 		flail_.Reset();
 		feet_ = TitleConfig::kPlayer - Vector3{ TitleConfig::kEnterDistance, 0.0f, 0.0f };
 	}
@@ -49,7 +63,35 @@ namespace App
 	//止まってスタートを待っているか
 	bool TitleDrop::IsWaiting() const
 	{
-		return !isStarted_ && timer_ >= kWaitStart;
+		return !isStarted_ && !isWaving_ && timer_ >= kWaitStart;
+	}
+
+	//左から歩いてきている途中か
+	bool TitleDrop::IsWalking() const
+	{
+		return !isStarted_ && timer_ < kSettleStart;
+	}
+
+	//歩いてくる途中なら、右で止まってぴょんと手前を向く所まで飛ばす
+	void TitleDrop::SkipEnter()
+	{
+		if (isStarted_ || timer_ >= kSettleStart)
+		{
+			return;
+		}
+		timer_ = kSettleStart;
+		feet_ = TitleConfig::kPlayer;
+	}
+
+	//待っている間だけ、ばいばいを始める
+	void TitleDrop::StartBye()
+	{
+		if (!IsWaiting())
+		{
+			return;
+		}
+		isWaving_ = true;
+		byeTimer_ = 0.0f;
 	}
 
 	//待っている間だけスタートして、足元が抜けるまでの秒数を覚える
@@ -79,6 +121,11 @@ namespace App
 	{
 		using namespace TitleConfig;
 		timer_ += deltaTime;
+		if (isWaving_)
+		{
+			byeTimer_ += deltaTime;
+			return;
+		}
 		if (!isStarted_)
 		{
 			const float walk = std::min(timer_ / kEnterTime, 1.0f);
@@ -118,6 +165,13 @@ namespace App
 			RigPose pose = LerpPose(ShowcasePoses::SkipPose(kSettleStart, false), ShowcasePoses::BreathePose(timer_, false), t);
 			pose.bob += 0.3f * std::sin(t * std::numbers::pi_v<float>);
 			return pose;
+		}
+		//ばいばいは、手前をまっすぐ向きながら姿勢を変える
+		if (isWaving_)
+		{
+			const float t = Smooth(byeTimer_ / TitleConfig::kByeBlendTime);
+			yaw = IdleYaw() + (TitleConfig::kFrontYaw - IdleYaw()) * t;
+			return LerpPose(ShowcasePoses::BreathePose(timer_, false), ByePose(timer_), t);
 		}
 		if (!isFalling_)
 		{

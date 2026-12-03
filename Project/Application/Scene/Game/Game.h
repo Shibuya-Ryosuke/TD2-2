@@ -11,7 +11,7 @@
 #include "PauseMenu.h"
 #include "PlayerAction.h"
 #include "PlayerFallFlow.h"
-#include "BossWake.h"
+#include "GameOpening.h"
 #include "../../Stage/Floor/LayerFloors.h"
 #include "../../Stage/Sky/SkyClouds.h"
 #include "../../Stage/Sky/SkyDome.h"
@@ -38,12 +38,10 @@ namespace App
 		enum class StartMode
 		{
 			Battle, //ボス戦の最初から
-			AfterTutorial, //チュートリアルで寝ているボスに足場を当てた続きから
+			Entrance, //チュートリアルから雲を抜けて落ちてきて、ボスが登場する所から
 		};
 		//次にゲームシーンを始める所を決める
 		static void SetStartMode(StartMode mode) { startMode_ = mode; }
-		//チュートリアルから寝ているボスとプレイヤーの位置とダメージを受け取る
-		static void SetWakeStart(const WakeStart& start) { wakeStart_ = start; }
 
 		Game(); //PlayerとBossを作る
 		~Game() override;
@@ -71,9 +69,9 @@ namespace App
 		Cell GetPlayerCell() const; //プレイヤーのいるマス
 		BossTuning GetTuning() const; //今の形態のボスの強さ
 
-		//チュートリアルの続きと穴に落ちたとき
-		void StartAfterTutorial(); //チュートリアルと同じ所に寝ているボスとプレイヤーを置く
-		void UpdateBossWake(float deltaTime); //ボスが起きたらボス戦を始める
+		//ゲームの始まりと穴に落ちたとき
+		void StartOpening(); //プレイヤーを雲の上から落とし、ボスの登場を用意する
+		void UpdateOpening(float deltaTime); //ボスが登場しきったらボス戦を始める
 		void UpdatePlayerFall(float deltaTime); //穴に落ちて下の層へ行く流れを進める
 
 		//ダメージ
@@ -102,7 +100,7 @@ namespace App
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
-		BossWake bossWake_; //チュートリアルのあとボスが起きる
+		GameOpening opening_; //チュートリアルから落ちてきてボスが登場する
 		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
@@ -123,8 +121,7 @@ namespace App
 		BlockTransition transition_; //場面切り替えの積み木
 		GameDirection direction_; //画面の演出と揺れと着地のぷるるん
 
-		static inline StartMode startMode_ = StartMode::Battle; //チュートリアルから来たときだけその続きから
-		static inline WakeStart wakeStart_{}; //チュートリアルから受け取った位置とダメージ
+		static inline StartMode startMode_ = StartMode::Battle; //チュートリアルから来たときだけボスの登場から
 
 		bool isStoped_ = false; //試し用: 一時停止しているか
 	};

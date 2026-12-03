@@ -11,7 +11,7 @@ namespace App
 	//爆発の板を作る
 	void HeartBlast::Initialize()
 	{
-		board_ = Model::Create(ModelConfig::kCubeModel);
+		board_ = Model::Create(ModelConfig::kPlaneModel);
 		board_->SetShader(ShaderManager::Load(ShowcaseFxConfig::kBlastShader));
 		board_->SetBlendMode(BlendMode::Normal);
 		board_->SetCastShadow(false);

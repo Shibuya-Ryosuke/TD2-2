@@ -21,6 +21,8 @@ namespace App {
 		void SetShowControls(bool isShow) { isControlsShown_ = isShow; }
 		//このフレームのプレイヤーの入力。入力があったラベルを押したように見せる
 		void SetInput(const PlayerCommand& command) { command_ = command; }
+		//「おとす」を押しているようにぽんぽん光らせて、押してほしいことを知らせるか
+		void SetBreakHint(bool isHint) { isBreakHint_ = isHint; }
 		//フェードを途中にせず、すぐに出すか消すかに合わせる。シーンの最初に使う
 		void FinishFade();
 		//今のHPに合わせる。deltaTimeはフェードやゲージが追いつく速さに使う
@@ -72,6 +74,8 @@ namespace App {
 		float pressBrightness_ = 0.8f;   // 押したときのラベルの明るさの倍率
 		float pressReturnSpeed_ = 6.0f;  // 離してから元に戻る速さ。1秒にどれだけ戻るか
 		PlayerCommand command_{};        // このフレームの入力
+		bool isBreakHint_ = false; // 「おとす」をぽんぽん光らせるか
+		float hintTimer_ = 0.0f;    // ぽんぽん光らせる時間
 
 		//フェード
 		bool isStatusShown_ = true;    // HP類を出すか

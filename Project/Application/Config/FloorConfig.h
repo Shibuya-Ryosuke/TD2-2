@@ -8,7 +8,7 @@ namespace App::FloorConfig
 {
 	//床と長さ
 	inline constexpr float kWorldScale = 1.25f; //タイルを大きくするために床とボスの届く距離などの長さにかける倍率
-	inline constexpr float kFloorSize = 20.0f * kWorldScale; //床全体の1辺の長さ
+	inline constexpr float kFloorSize = 14.0f * kWorldScale; //床全体の1辺の長さで、7マスで1マス2.5
 	inline constexpr float kTileThickness = 0.45f; //タイルの厚さ
 	inline constexpr float kTileGap = 0.055f; //1マスに対するタイルのすき間の割合
 

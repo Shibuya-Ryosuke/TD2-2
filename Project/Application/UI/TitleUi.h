@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <array>
 #include "UiSprite.h"
+#include "../Direction/Title/TitleUiMotion.h"
 
 namespace App {
 	//タイトル画面の「はじめる」と「やめる」
@@ -17,7 +18,7 @@ namespace App {
 
 		//画像を読み込んで、調整する値をParamEditorに出す
 		void Initialize();
-		//canChooseがtrueのときだけ入力で選べる。見た目は毎フレーム合わせる
+		//canChooseがtrueになったら上から出てきて、出きってから入力で選べる。選んだら左へ飛んでいく。見た目は毎フレーム合わせる
 		Choice Update(bool canChoose, float deltaTime);
 		void Draw();
 
@@ -31,6 +32,7 @@ namespace App {
 		static constexpr int32_t kButtonCount = 2; // ボタンの数。上から はじめる、やめる
 
 		std::array<UiSprite, kButtonCount> buttons_; // 上から はじめる、やめる
+		TitleUiMotion motion_; // 上からぷりんと出てきて、選んだら左へスライムみたいに飛んでいく動き
 		int32_t selected_ = 0;      // 選んでいるボタン
 		float elapsed_ = 0.0f;      // 選んでからの秒数。揺れに使う
 		bool isStickHeld_ = true;   // 右スティックを倒したままか

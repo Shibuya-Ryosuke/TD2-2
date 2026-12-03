@@ -90,9 +90,9 @@ namespace App::DirectionConfig
 	inline constexpr float kPlayerJumpLandTime = 0.69f; //ジャンプのアニメーションで足が床に着く秒
 	inline constexpr float kPlayerSwingStartTime = 0.12f; //振るアニメーションの、腕がほとんど動かない最初をとばして始める秒
 	inline constexpr float kPlayerSwingBlend = 0.04f; //振るアニメーションに切り替えるときに混ぜる秒数で、すぐ振り始める
-	inline constexpr float kPlayerSwingSpeed = 3.3f; //振り上げてから振り下ろすまでの再生の速さ
+	inline constexpr float kPlayerSwingSpeed = 5.1f; //振り上げてから振り下ろすまでの再生の速さで、押してから0.25秒で当たる
 	inline constexpr float kPlayerSwingImpactTime = 1.39f; //振るアニメーションでハンマーが床に当たる秒
-	inline constexpr float kPlayerSwingAfterSpeed = 1.6f; //当たってから首をかしげ終わるまでの再生の速さ
+	inline constexpr float kPlayerSwingAfterSpeed = 4.2f; //当たってから首をかしげ終わるまでの再生の速さで、0.13秒で終わる
 	inline constexpr float kSwingImpactDelay = (kPlayerSwingImpactTime - kPlayerSwingStartTime) / kPlayerSwingSpeed; //ボタンを押してからハンマーが当たるまでの秒数
 	inline constexpr float kBreakRejectJiggle = 1.3f; //チュートリアルで壊せないマスを叩いたときのぷるるんの強さ
 
@@ -105,7 +105,7 @@ namespace App::DirectionConfig
 	inline constexpr RyoEngine::Vector3 kHammerHeadMin = { -0.94f, 1.78f, -0.5f }; //ハンマーの頭の箱のいちばん小さい角
 	inline constexpr RyoEngine::Vector3 kHammerHeadMax = { 0.94f, 3.14f, 0.88f }; //ハンマーの頭の箱のいちばん大きい角
 	inline constexpr float kHammerPopTime = 0.05f; //振り始めにポンっと出てくる秒数
-	inline constexpr float kHammerHideTime = 0.12f; //首をかしげ終わってからしゅっと消える秒数
+	inline constexpr float kHammerHideTime = 0.1f; //首をかしげ終わってからしゅっと消える秒数で、消えたら動ける
 
 	//クリアのときにプレイヤーをアップにしてポーズ
 	inline constexpr float kClearZoomTime = 1.0f; //カメラがプレイヤーへ寄っていく秒数

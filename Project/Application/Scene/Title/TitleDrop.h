@@ -13,6 +13,8 @@ namespace App
 
 		//待っている間にスタートしたら、fallDelay秒後に足元が抜けて落ち始める
 		void Start(float fallDelay);
+		void SkipEnter(); //歩いてくる途中なら、右で止まってぴょんと手前を向く所まで飛ばす
+		void StartBye(); //待っている間だけ、手前を向いて右手をふるばいばいを始める
 		//歩く、待つ、落ちるを1フレーム進める
 		void Update(float deltaTime);
 
@@ -23,6 +25,8 @@ namespace App
 
 		bool IsWaiting() const; //止まってスタートを待っているか
 		bool IsStarted() const { return isStarted_; }
+		bool IsWaving() const { return isWaving_; } //ばいばいしているか
+		bool IsWalking() const; //左から歩いてきている途中か
 		float GetFallTime() const; //落ち始めてからの秒数で、まだならマイナス
 		const RyoEngine::Vector3& GetFeet() const { return feet_; }
 
@@ -35,5 +39,7 @@ namespace App
 		RyoEngine::Vector3 feet_{}; //今の足元
 		bool isStarted_ = false;
 		bool isFalling_ = false; //足元が抜けて落ちているか
+		bool isWaving_ = false; //ばいばいしているか
+		float byeTimer_ = 0.0f; //ばいばいを始めてからの秒数
 	};
 }

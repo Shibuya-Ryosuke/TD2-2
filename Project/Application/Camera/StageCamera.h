@@ -58,7 +58,7 @@ namespace App
 		//ImGuiで調整してシーンをまたいで残る値で、ゲーム中には書きかえない
 		RyoEngine::Vector3 origin_ = { 15.0f, 24.0f, -23.0f }; //1層目を映すときの位置
 		RyoEngine::Vector3 baseRotate_ = { 0.7183f, -0.5779f, 0.0f }; //原点を見下ろすいつもの向き
-		float baseOrthoSize_ = 12.6f * FloorConfig::kWorldScale; //床の大きさに合わせた画面の縦の半分に映す長さ
+		float baseOrthoSize_ = 8.82f * FloorConfig::kWorldScale; //床の大きさに合わせた画面の縦の半分に映す長さで、7マス四方の床に合わせる
 
 		//ゲーム中だけ変えてシーンが変わると消える値
 		float floorHeight_ = 0.0f; //今映している床の高さ

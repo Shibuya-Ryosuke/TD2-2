@@ -2,7 +2,6 @@
 #include <algorithm>
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
-#include "../Game/Game.h"
 #include "../Tutorial/Tutorial.h"
 #include "../../Config/TitleConfig.h"
 #include "../../Config/ShowcaseConfig.h"
@@ -25,6 +24,7 @@ namespace App
 		intro_.Initialize();
 		drop_.Initialize();
 		fade_.Initialize(TitleConfig::kBlackTexture);
+		skipGuide_.Initialize();
 
 		//起動のロード画面から来たときだけ、黒から明ける
 		fadeInTimer_ = -1.0f;
@@ -35,6 +35,8 @@ namespace App
 		}
 		phase_ = Phase::Intro;
 		isTransitionStarted_ = false;
+		byeTimer_ = 0.0f;
+		isQuitRequested_ = false;
 		transition_.Initialize(stage_.GetCamera());
 		titleUi_.Initialize(); //はじめるとやめるを読み込んで、調整をParamEditorに出す
 		UpdateIntro(0.0f);
@@ -60,6 +62,17 @@ namespace App
 		{
 			UpdateRoad(deltaTime);
 		}
+		//入城と歩いてくる間だけ「Aボタンでスキップ」を出す
+		const bool canSkip = (phase_ == Phase::Intro && !intro_.IsSkipped()) || (phase_ == Phase::Road && drop_.IsWalking());
+		if (canSkip)
+		{
+			skipGuide_.Show();
+		}
+		else
+		{
+			skipGuide_.Hide();
+		}
+		skipGuide_.Update(deltaTime);
 		stage_.Update(deltaTime);
 		transition_.Update();
 	}
@@ -103,8 +116,16 @@ namespace App
 	//道を歩いてきて待ち、EnterかAで足元がガタガタして壊れ、落ちていくところで場面切り替えの積み木がふさぐ
 	void Title::UpdateRoad(float deltaTime)
 	{
-		//待っている間だけ、はじめるとやめるを選べる
-		const bool canChoose = !transition_.IsBusy() && drop_.IsWaiting();
+		//歩いてくる途中にEnterかAを押したら、右で止まってぴょんと手前を向く所まで飛ばす
+		bool isSkipped = false;
+		if (drop_.IsWalking() && GameInput::IsEnterTriggered())
+		{
+			drop_.SkipEnter();
+			isSkipped = true;
+		}
+
+		//待っている間だけ、はじめるとやめるを選べる。飛ばした押し方で、そのままはじめるにならないようにする
+		const bool canChoose = !transition_.IsBusy() && drop_.IsWaiting() && !isSkipped;
 		const TitleUi::Choice choice = titleUi_.Update(canChoose, deltaTime);
 		if (choice == TitleUi::Choice::Start)
 		{
@@ -113,9 +134,10 @@ namespace App
 		}
 		else if (choice == TitleUi::Choice::Quit)
 		{
-			//ウィンドウを閉じたときと同じようにゲームを終わる
-			PostQuitMessage(0);
+			//ばいばいしてから閉じる
+			drop_.StartBye();
 		}
+		UpdateBye(deltaTime);
 		drop_.Update(deltaTime);
 		road_.Update(deltaTime);
 		skyClouds_.Update(deltaTime);
@@ -129,21 +151,28 @@ namespace App
 		drop_.MakeCamera(eye, target);
 		stage_.LookAt(eye, target);
 
-		//チュートリアルはいったんお休みなので、ボス戦の最初へ
+		//落ちていくところで、チュートリアルへ
 		if (!isTransitionStarted_ && drop_.GetFallTime() >= TitleConfig::kTransitionDelay)
 		{
 			isTransitionStarted_ = true;
-			Game::SetStartMode(Game::StartMode::Battle);
-			transition_.Start<Game>();
+			transition_.Start<Tutorial>();
 		}
+	}
 
-		////落ちていくところで、チュートリアルへ。タイトルから来たことを伝えて落下の導入から始める
-		//if (!isTransitionStarted_ && drop_.GetFallTime() >= TitleConfig::kTransitionDelay)
-		//{
-		//	isTransitionStarted_ = true;
-		//	Tutorial::EnterFromTitle();
-		//	transition_.Start<Tutorial>();
-		//}
+	//ばいばいの最後に黒へ消えていき、消えきったらウィンドウを閉じたときと同じようにゲームを終わる
+	void Title::UpdateBye(float deltaTime)
+	{
+		if (!drop_.IsWaving())
+		{
+			return;
+		}
+		byeTimer_ += deltaTime;
+		fade_.SetAlpha((byeTimer_ - (TitleConfig::kByeTime - TitleConfig::kByeFadeTime)) / TitleConfig::kByeFadeTime);
+		if (!isQuitRequested_ && byeTimer_ >= TitleConfig::kByeTime)
+		{
+			isQuitRequested_ = true;
+			PostQuitMessage(0);
+		}
 	}
 
 	//今の場面のものとプレイヤーと文字と暗転を描く
@@ -163,19 +192,17 @@ namespace App
 		rig_.Draw();
 
 		//道の場面で止まってからタイトルの文字を出す
-		if (phase_ == Phase::Road && !transition_.IsBusy() && (drop_.IsWaiting() || drop_.IsStarted()))
+		if (phase_ == Phase::Road && !transition_.IsBusy() && (drop_.IsWaiting() || drop_.IsStarted() || drop_.IsWaving()))
 		{
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());
 			PrintText("ASHIBA GA OCHIRU GAME", { width * 0.08f, height * 0.12f });
-			//待っている間ははじめるとやめるを出す
-			if (drop_.IsWaiting())
-			{
-				titleUi_.Draw();
-			}
+			//はじめるとやめるは、出てくる動きと飛んでいく動きのときだけ自分で描く
+			titleUi_.Draw();
 		}
 
-		//暗転と、いちばん手前に場面切り替えの積み木
+		//スキップの案内と暗転と、いちばん手前に場面切り替えの積み木
+		skipGuide_.Draw();
 		fade_.Draw();
 		transition_.Draw();
 	}

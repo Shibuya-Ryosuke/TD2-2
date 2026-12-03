@@ -3,39 +3,6 @@
 #include <cmath>
 #include <numbers>
 
-namespace App
-{
-	namespace
-	{
-		//fromからtoへtの割合だけ近づけた値
-		float LerpValue(float from, float to, float t)
-		{
-			return from + (to - from) * t;
-		}
-	}
-
-	//aからbへtの割合だけ近づけた姿勢
-	BossPose LerpBossPose(const BossPose& a, const BossPose& b, float t)
-	{
-		BossPose pose;
-		pose.sink = LerpValue(a.sink, b.sink, t);
-		pose.bodyLean = LerpValue(a.bodyLean, b.bodyLean, t);
-		pose.bodyRoll = LerpValue(a.bodyRoll, b.bodyRoll, t);
-		pose.bodyTwist = LerpValue(a.bodyTwist, b.bodyTwist, t);
-		pose.headNod = LerpValue(a.headNod, b.headNod, t);
-		pose.headRoll = LerpValue(a.headRoll, b.headRoll, t);
-		pose.armForwardL = LerpValue(a.armForwardL, b.armForwardL, t);
-		pose.armForwardR = LerpValue(a.armForwardR, b.armForwardR, t);
-		pose.armOutL = LerpValue(a.armOutL, b.armOutL, t);
-		pose.armOutR = LerpValue(a.armOutR, b.armOutR, t);
-		pose.legForwardL = LerpValue(a.legForwardL, b.legForwardL, t);
-		pose.legForwardR = LerpValue(a.legForwardR, b.legForwardR, t);
-		pose.legOutL = LerpValue(a.legOutL, b.legOutL, t);
-		pose.legOutR = LerpValue(a.legOutR, b.legOutR, t);
-		return pose;
-	}
-}
-
 namespace App::BossFallPoses
 {
 	//足元がなくなって「えっ」と下を見て、手を少し広げてぷるぷる
