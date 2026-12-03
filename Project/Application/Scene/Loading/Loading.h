@@ -21,9 +21,13 @@ namespace App
 		void Draw() override; //ロード画面を描く
 
 	private:
+		//次の1つを先に読む。全部読み終わっていればtrue
+		bool PreloadNext();
+
 		LoadingScreen screen_; //ロード画面
 		std::vector<std::unique_ptr<RyoEngine::Model>> preloaded_; //先に読み込んだモデルで、読み込んだ中身はエンジンに残る
-		size_t loadIndex_ = 0; //次に読み込むモデルの番号
+		std::unique_ptr<RyoEngine::Model> playerModel_; //アニメーションを足すために先に読んだプレイヤーのモデル
+		size_t loadIndex_ = 0; //次に読み込むものの番号。モデル、プレイヤー、アニメーション、シェーダー、ポストエフェクト、画像のフォルダ、BGM、効果音の順に数える
 		bool isChanged_ = false; //タイトルへの切り替えを頼んだか
 	};
 }

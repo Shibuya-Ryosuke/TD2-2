@@ -1,4 +1,5 @@
 #include "ResultUi.h"
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 #include <string>
@@ -11,33 +12,58 @@ namespace App {
 		isClear_ = isClear;
 		selected_ = 0;
 		elapsed_ = 0.0f;
+		tiltTimer_ = 0.0f;
 		motion_.Reset(2);
 		const std::string folder = "Resources/ApplicationResources/UI/Result/";
-		const Vector2 center = { 960.0f, 540.0f };
 
+		// 見出しは文字の所だけ切り出す。ゲームオーバーは傾く支点の右下の角に置く
 		if (isClear_) {
-			heading_.Load(folder + "gameclear.png", center);
+			heading_.Load(folder + "gameclear.png", { 688.0f, 215.0f });
+			heading_.SetCrop({ 80.0f, 98.0f }, { 1296.0f, 332.0f });
 		} else {
-			heading_.Load(folder + "gameover.png", center);
+			heading_.Load(folder + "gameover.png", { 1513.0f, 264.0f }, Anchor::RightBottom);
+			heading_.SetCrop({ 407.0f, 130.0f }, { 1513.0f, 264.0f });
 		}
-		buttons_.Load(folder + "resulthudnone.png", center);
-		pushedButtons_[0].Load(folder + "resulttitle_ispush.png", center);
-		pushedButtons_[1].Load(folder + "resulretry_ispush.png", center);
-		// カーソルはポーズの画像を使う。画面の真ん中に置くとリトライの横に出る画像なので、位置でずらす
+		// ボタンの土台と押した画像は、同じ所を切り出して真ん中をそろえる。ぷるぷるしてもずれない
+		const Vector2 buttonLeftTop = { 117.0f, 614.0f };
+		const Vector2 buttonRightBottom = { 485.0f, 874.0f };
+		const Vector2 buttonCenter = { 301.0f, 744.0f };
+		buttons_.Load(folder + "resulthudnone.png", buttonCenter);
+		buttons_.SetCrop(buttonLeftTop, buttonRightBottom);
+		pushedButtons_[0].Load(folder + "resulttitle_ispush.png", buttonCenter);
+		pushedButtons_[0].SetCrop(buttonLeftTop, buttonRightBottom);
+		pushedButtons_[1].Load(folder + "resulretry_ispush.png", buttonCenter);
+		pushedButtons_[1].SetCrop(buttonLeftTop, buttonRightBottom);
+		// カーソルはポーズの画像の三角の所だけ切り出す
 		cursor_.Load("Resources/ApplicationResources/UI/Pause/pausecursol.png", cursorFirstPosition_);
+		cursor_.SetCrop({ 604.0f, 579.0f }, { 683.0f, 652.0f });
 
+		// 置き方が変わったので、前に保存した位置を使わないように名前を変えている
 		ParamEditor::BeginGroup(isClear_ ? "ゲームクリアUI" : "ゲームオーバーUI");
-		heading_.RegisterParams("見出し");
-		buttons_.RegisterParams("押していないボタン");
-		pushedButtons_[0].RegisterParams("選んでいるボタン タイトル");
-		pushedButtons_[1].RegisterParams("選んでいるボタン リトライ");
+		heading_.RegisterParams(isClear_ ? "見出し 位置は真ん中" : "見出し 位置は傾く支点");
+		buttons_.RegisterParams("押していないボタン 位置は真ん中");
+		pushedButtons_[0].RegisterParams("選んでいるボタン タイトル 位置は真ん中");
+		pushedButtons_[1].RegisterParams("選んでいるボタン リトライ 位置は真ん中");
 		cursor_.RegisterParams("カーソル 位置は下で決める");
 		ParamEditor::BeginGroup("カーソルの動き");
-		ParamEditor::RegisterValue("いちばん上のボタンのときの位置", &cursorFirstPosition_, 0.5f, -1000.0f, 3000.0f);
+		ParamEditor::RegisterValue("いちばん上のボタンのときのカーソルの真ん中", &cursorFirstPosition_, 0.5f, -1000.0f, 3000.0f);
 		ParamEditor::RegisterValue("ボタン1つ分のずれ", &cursorSpacing_, 0.5f, -1000.0f, 1000.0f);
 		ParamEditor::RegisterValue("左右に揺れる幅", &cursorSwingWidth_, 0.1f, 0.0f, 100.0f);
 		ParamEditor::RegisterValue("1秒に揺れる回数", &cursorSwingSpeed_, 0.01f, 0.0f, 10.0f);
 		ParamEditor::EndGroup();
+		if (!isClear_) {
+			ParamEditor::BeginGroup("腐った柱の傾き");
+			ParamEditor::RegisterValue("着地してから傾き始めるまでの秒数", &tiltDelay_, 0.01f, 0.0f, 10.0f);
+			ParamEditor::RegisterValue("段数", &tiltSteps_, 0.1f, 0, 20);
+			ParamEditor::RegisterValue("1段で傾く角度", &tiltStepAngle_, 0.1f, 0.0f, 90.0f);
+			ParamEditor::RegisterValue("1段で傾く秒数", &tiltStepTime_, 0.01f, 0.01f, 2.0f);
+			ParamEditor::RegisterValue("段と段の間に止まる秒数", &tiltPause_, 0.01f, 0.0f, 5.0f);
+			ParamEditor::RegisterValue("がたつきの幅の角度", &creakAngle_, 0.01f, 0.0f, 10.0f);
+			ParamEditor::RegisterValue("がたつく秒数", &creakTime_, 0.01f, 0.0f, 2.0f);
+			ParamEditor::RegisterValue("がたつく速さ", &creakSpeed_, 0.5f, 0.0f, 200.0f);
+			ParamEditor::RegisterFlag("右に傾く", &isTiltRight_);
+			ParamEditor::EndGroup();
+		}
 		motion_.RegisterParams();
 		ParamEditor::EndGroup();
 
@@ -57,20 +83,29 @@ namespace App {
 		motion_.Update(deltaTime);
 		elapsed_ += deltaTime;
 
-		// 出てくる、飛んでいく動きのずらし。見出しとボタンで少しずらす
-		// 画像が画面と同じ大きさで、伸び縮みは画面の真ん中を中心にかかって位置がずれてしまうので、ずらしだけ使う
+		// 出てくる、飛んでいく動きのずらしと縦横の伸び縮み。見出しとボタンで少しずらす
 		Vector2 headingOffset{};
 		Vector2 headingStretch{};
 		motion_.Make(kHeadingItem, headingOffset, headingStretch);
 		heading_.SetOffset(headingOffset);
+		heading_.SetStretch(headingStretch);
 		Vector2 buttonOffset{};
 		Vector2 buttonStretch{};
 		motion_.Make(kButtonItem, buttonOffset, buttonStretch);
 		buttons_.SetOffset(buttonOffset);
+		buttons_.SetStretch(buttonStretch);
 		for (UiSprite& button : pushedButtons_) {
 			button.SetOffset(buttonOffset);
+			button.SetStretch(buttonStretch);
 		}
 		cursor_.SetOffset(buttonOffset);
+		cursor_.SetStretch(buttonStretch);
+
+		// ゲームオーバーの見出しは、着地してから腐った柱のように傾く
+		if (!isClear_ && motion_.HasLanded(kHeadingItem)) {
+			tiltTimer_ += deltaTime;
+		}
+		heading_.SetRotateOffset(isClear_ ? 0.0f : MakeTilt(tiltTimer_));
 
 		// カーソルは選んでいるボタンの行へ。左右にゆらゆら揺らす
 		const float swing = std::sin(elapsed_ * cursorSwingSpeed_ * 2.0f * std::numbers::pi_v<float>) * cursorSwingWidth_;
@@ -82,6 +117,39 @@ namespace App {
 			button.Update();
 		}
 		cursor_.Update();
+	}
+
+	//着地してからの秒数で、腐った柱の傾きのラジアンを作る
+	//1段ごとに、すばやく傾いて止まり、ギシッとがたついて、少し止まってから次の段へ
+	float ResultUi::MakeTilt(float time) const {
+		const float t = time - tiltDelay_;
+		if (t < 0.0f || tiltSteps_ <= 0) {
+			return 0.0f;
+		}
+		// 1段にかかる秒数と、今何段目か
+		const float cycle = std::max(0.01f, tiltStepTime_ + tiltPause_);
+		const int32_t step = static_cast<int32_t>(t / cycle);
+		float angle = 0.0f;
+		float within = t - cycle * static_cast<float>(step);
+		if (step >= tiltSteps_) {
+			// 全部傾いたらそのまま。最後のがたつきだけ続ける
+			angle = tiltStepAngle_ * static_cast<float>(tiltSteps_);
+			within = t - cycle * static_cast<float>(tiltSteps_ - 1);
+		} else {
+			// 今の段は、最初が速くて最後にゆっくり止まるように傾く
+			const float x = std::clamp(within / tiltStepTime_, 0.0f, 1.0f);
+			const float ease = 1.0f - (1.0f - x) * (1.0f - x);
+			angle = tiltStepAngle_ * (static_cast<float>(step) + ease);
+		}
+		// 傾き終わってからのがたつき。だんだん小さくなる
+		const float afterStep = within - tiltStepTime_;
+		if (afterStep >= 0.0f && afterStep < creakTime_ && creakTime_ > 0.0f) {
+			const float fade = 1.0f - afterStep / creakTime_;
+			angle += creakAngle_ * std::sin(afterStep * creakSpeed_) * fade;
+		}
+		// 度をラジアンにして、左に傾くときは反対向きに回す
+		const float radian = angle * std::numbers::pi_v<float> / 180.0f;
+		return isTiltRight_ ? radian : -radian;
 	}
 
 	//後ろから順に描く

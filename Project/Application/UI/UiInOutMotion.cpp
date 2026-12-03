@@ -75,6 +75,20 @@ namespace App
 		return state_ == State::Appear && timer_ >= readyTime_;
 	}
 
+	//index番目の部品が上からおりて着いたか
+	bool UiInOutMotion::HasLanded(int32_t index) const
+	{
+		if (state_ == State::Leave || state_ == State::Gone)
+		{
+			return true;
+		}
+		if (state_ != State::Appear)
+		{
+			return false;
+		}
+		return timer_ - stagger_ * static_cast<float>(index) >= dropTime_;
+	}
+
 	//描くか
 	bool UiInOutMotion::IsVisible() const
 	{

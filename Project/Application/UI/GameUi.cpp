@@ -229,7 +229,7 @@ namespace App {
 		}
 
 		// 9秒からは1桁で出す。9〜4秒と3〜0秒で色と動きを変える
-		SetDigitTexture(countDigit_, shownCountDigit_, timeSeconds_);
+		SetDigitTexture(countDigit_, shownCountDigit_, timeSeconds_ % 10);
 		const bool isFinal = timeSeconds_ <= 3;
 		const float peakScale = isFinal ? finalPeakScale_ : countPeakScale_;
 		const float shake = isFinal ? finalShake_ : countShake_;

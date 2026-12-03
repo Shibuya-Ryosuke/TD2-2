@@ -34,6 +34,7 @@ namespace App
 		bool IsReady() const; //出てきて選べるか
 		bool IsVisible() const; //描くか
 		bool IsGone() const { return state_ == State::Gone; } //飛んでいき終わったか
+		bool HasLanded(int32_t index) const; //index番目の部品が上からおりて着いたか。飛んでいく間も着いたことにする
 
 	private:
 		void MakeAppear(float time, RyoEngine::Vector2& offset, RyoEngine::Vector2& scale) const; //出てくる途中
