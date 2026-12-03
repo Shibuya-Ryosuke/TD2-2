@@ -43,7 +43,7 @@ namespace App
 		static bool IsMenuLeftTriggered();
 		//メニューの右を押した瞬間か
 		static bool IsMenuRightTriggered();
-		//メニューを選ぶ右スティックの上下
+		//メニューを選ぶスティックの値。上か左に倒すとプラス、下か右に倒すとマイナス
 		static float GetMenuStickY();
 
 	private:

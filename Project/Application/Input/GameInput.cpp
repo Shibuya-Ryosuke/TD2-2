@@ -184,9 +184,25 @@ namespace App
 		return false;
 	}
 
-	//メニューを選ぶ右スティックの上下で上がプラス
+	//メニューを選ぶスティックの値。上か左に倒すとプラス、下か右に倒すとマイナス
+	//左右のスティックの上下と左右のうち、いちばん大きく倒している向きを使う
 	float GameInput::GetMenuStickY()
 	{
-		return Input::GetRightStickY();
+		//右に倒したら下と同じにするので、左右の値は向きを反対にする
+		const float values[4] = {
+			Input::GetLeftStickY(),
+			Input::GetRightStickY(),
+			-Input::GetLeftStickX(),
+			-Input::GetRightStickX(),
+		};
+		float result = 0.0f;
+		for (const float value : values)
+		{
+			if (std::abs(value) > std::abs(result))
+			{
+				result = value;
+			}
+		}
+		return result;
 	}
 }
