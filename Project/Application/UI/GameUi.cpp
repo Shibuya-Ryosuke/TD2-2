@@ -18,8 +18,18 @@ namespace App {
 			heart.Load(folder + "player_hpicon.png", { 291.5f, 94.0f });
 		}
 		bossIcon_.Load(folder + "bossicon.png", { 470.0f, 980.0f });
+		// 怒りアイコンは画面と同じ大きさの画像なので、アイコンの所だけ切り出して顔に重なる所に置く
+		const std::array<const char*, 4> angerFiles = { "bossicon_tyoiangly.png", "bossicon_maaangly.png", "bossicon_kekkouangly.png", "bossicon_tyouangly.png" };
+		for (size_t i = 0; i < angerIcons_.size(); ++i) {
+			angerIcons_[i].Load(folder + angerFiles[i], { 475.5f, 970.5f });
+			angerIcons_[i].SetCrop({ 1060.0f, 27.0f }, { 1178.0f, 142.0f });
+			angerIcons_[i].SetScale({ 1.2f, 1.2f });
+		}
 		bossHpGauge_.Load(folder + "boss_hpgage.png", { 563.0f, 995.0f }, Anchor::Left);
 		bossHpFrame_.Load(folder + "boss_hpFrame.png", { 1010.0f, 990.0f });
+
+		// 制限時間の時計は上の真ん中
+		timerBase_.Load(folder + "timerbase.png", { 960.0f, 110.0f });
 
 		// 操作方法は画面と同じ大きさの画像なので、コントローラーは真ん中に重ねる
 		// ラベルは押したときに小さくするので、ラベルの所だけ切り出して、その真ん中に置く
@@ -48,11 +58,16 @@ namespace App {
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("ボス");
 		bossIcon_.RegisterParams("顔");
+		angerIcons_[0].RegisterParams("怒りアイコン 全段階共通");
 		bossHpGauge_.RegisterParams("HPゲージ");
 		ParamEditor::RegisterValue("ゲージの色が始まる左端のピクセル", &gaugeStartX_, 1.0f, 0.0f, 2000.0f);
 		ParamEditor::RegisterValue("ゲージの色が終わる右端のピクセル", &gaugeEndX_, 1.0f, 0.0f, 2000.0f);
 		ParamEditor::RegisterValue("ゲージが追いつく速さ", &gaugeFollowSpeed_, 0.01f, 0.0f, 20.0f);
 		bossHpFrame_.RegisterParams("HPの枠");
+		ParamEditor::EndGroup();
+		ParamEditor::BeginGroup("制限時間");
+		timerBase_.RegisterParams("時計");
+		ParamEditor::RegisterValue("残り時間の文字の時計からのずれ", &timeTextOffset_, 0.5f, -500.0f, 500.0f);
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("操作方法");
 		controller_.RegisterParams("コントローラー");
@@ -100,8 +115,17 @@ namespace App {
 			heart.SetAlpha(statusAlpha_);
 		}
 		bossIcon_.SetAlpha(statusAlpha_);
+		// 怒りアイコンは1枚目の位置と見た目をほかの段階もまねる
+		for (size_t i = 0; i < angerIcons_.size(); ++i) {
+			if (i > 0) {
+				angerIcons_[i].CopyLook(angerIcons_[0]);
+				angerIcons_[i].Position() = angerIcons_[0].GetPosition();
+			}
+			angerIcons_[i].SetAlpha(statusAlpha_);
+		}
 		bossHpGauge_.SetAlpha(statusAlpha_);
 		bossHpFrame_.SetAlpha(statusAlpha_);
+		timerBase_.SetAlpha(statusAlpha_);
 		playerIcon_.Update();
 		playerHpBase_.Update();
 		heartEmpty_.Update();
@@ -109,8 +133,12 @@ namespace App {
 			heart.Update();
 		}
 		bossIcon_.Update();
+		for (UiSprite& icon : angerIcons_) {
+			icon.Update();
+		}
 		bossHpGauge_.Update();
 		bossHpFrame_.Update();
+		timerBase_.Update();
 
 		// 操作方法。入力があったラベルを押したように見せる
 		controller_.SetAlpha(controlsAlpha_);
@@ -191,5 +219,17 @@ namespace App {
 		bossHpGauge_.Draw();
 		bossHpFrame_.Draw();
 		bossIcon_.Draw();
+
+		// 制限時間がある間は、時計と残り秒数。文字はフェードできないので、半分より薄いときは出さない
+		if (isTimerShown_) {
+			timerBase_.Draw();
+			if (statusAlpha_ >= 0.5f) {
+				PrintText("{:.1f}", timerBase_.GetPosition() + timeTextOffset_, timeLeft_);
+			}
+		}
+		// 段階1からは、その段階の怒りアイコンを顔に重ねる
+		if (angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size())) {
+			angerIcons_[static_cast<size_t>(angerStage_ - 1)].Draw();
+		}
 	}
 }

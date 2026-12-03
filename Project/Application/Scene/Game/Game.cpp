@@ -299,11 +299,6 @@ namespace App
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
 			GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
-			//制限時間がある層の戦闘中だけ、残り時間を上の真ん中に出す
-			if (phase_ == GamePhase::Battle && timeLimit_ > 0.0f)
-			{
-				PrintText("TIME {:.1f}", { 900.0f, 20.0f }, timeLeft_);
-			}
 			pauseMenu_.Draw();
 		}
 	}
@@ -392,6 +387,10 @@ namespace App
 		//HP類はチュートリアルのあとボスが起きる間は出さない
 		gameUi_.SetShowControls(!isDown);
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::BossWake);
+		gameUi_.SetAngerStage(anger_.GetStage());
+		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
+		const bool isTimerShown = phase_ == GamePhase::Battle && timeLimit_ > 0.0f && !transition_.IsBusy();
+		gameUi_.SetTimer(isTimerShown, timeLeft_);
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 	}

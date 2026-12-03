@@ -5,6 +5,7 @@
 #include "../../Stage/Sky/CloudIsland.h"
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Transition/BlockTransition.h"
+#include "../../UI/ResultUi.h"
 
 namespace App
 {
@@ -29,5 +30,6 @@ namespace App
 		FloatingCastle castle_; //奥の空に浮かぶお城
 		ClearShow show_; //かっ飛ばして大爆発する流れ
 		BlockTransition transition_; //場面切り替えの積み木
+		ResultUi ui_; //ゲームクリアの文字とタイトルのボタン
 	};
 }

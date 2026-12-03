@@ -17,6 +17,13 @@ namespace App {
 		void Initialize();
 		//HP類を出すか。変えるとフェードする
 		void SetShowStatus(bool isShow) { isStatusShown_ = isShow; }
+		//ボスの今の怒りの段階。0から数えて、1からは段階に合った怒りアイコンを重ねる
+		void SetAngerStage(int32_t stage) { angerStage_ = stage; }
+		//制限時間の時計を出すかと残り秒数。出すときは時計の上に残り秒数の文字を重ねる
+		void SetTimer(bool isShown, float timeLeft) {
+			isTimerShown_ = isShown;
+			timeLeft_ = timeLeft;
+		}
 		//操作方法を出すか。変えるとフェードする
 		void SetShowControls(bool isShow) { isControlsShown_ = isShow; }
 		//このフレームのプレイヤーの入力。入力があったラベルを押したように見せる
@@ -58,6 +65,14 @@ namespace App {
 
 		//ボス
 		UiSprite bossIcon_;     // ボスの顔
+		std::array<UiSprite, 4> angerIcons_; // 怒りの段階1から4で顔に重ねるアイコン。1枚目の値をほかの段階がまねる
+		int32_t angerStage_ = 0;             // 今の怒りの段階
+
+		//制限時間
+		UiSprite timerBase_;               // 時計
+		bool isTimerShown_ = false;        // 時計を出すか
+		float timeLeft_ = 0.0f;            // 残り秒数
+		RyoEngine::Vector2 timeTextOffset_ = { -28.0f, 4.0f }; // 残り秒数の文字の、時計の位置からのずれ。文字は左上の位置で置く
 		UiSprite bossHpGauge_;  // HPのゲージ。枠の下に描く
 		UiSprite bossHpFrame_;  // HPの枠
 		float gaugeStartX_ = 37.0f;  // ゲージの画像で、色が始まる左端のピクセル
