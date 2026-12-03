@@ -168,8 +168,8 @@
                     "speed": 14.0
                 }
             },
-            "canEvadeCollapse": true,
-            "canJump": true,
+            "canEvadeCollapse": false,
+            "canJump": false,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
@@ -178,7 +178,7 @@
             "landingSafetyMargin": 0.0,
             "maxHp": 1000,
             "moveSpeed": 1.0,
-            "moveStyle": "CircleIsland",
+            "moveStyle": "Chase",
             "moves": [
                 {
                     "attack": "GroundPunch",
@@ -280,7 +280,7 @@
                     "speed": 14.0
                 }
             },
-            "canEvadeCollapse": true,
+            "canEvadeCollapse": false,
             "canJump": true,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
@@ -290,7 +290,7 @@
             "landingSafetyMargin": 0.0,
             "maxHp": 1000,
             "moveSpeed": 1.5,
-            "moveStyle": "Chase",
+            "moveStyle": "KeepDistance",
             "moves": [
                 {
                     "combo": "ロックオン突進から槍",
@@ -299,7 +299,7 @@
             ],
             "name": "第2形態",
             "randomness": 0.0,
-            "rushFallsIntoHole": false,
+            "rushFallsIntoHole": true,
             "thinkInterval": 0.0
         },
         {
@@ -393,7 +393,7 @@
                 }
             },
             "canEvadeCollapse": true,
-            "canJump": true,
+            "canJump": false,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
@@ -402,7 +402,7 @@
             "landingSafetyMargin": 0.0,
             "maxHp": 1500,
             "moveSpeed": 1.5,
-            "moveStyle": "Chase",
+            "moveStyle": "CircleIsland",
             "moves": [
                 {
                     "combo": "スタンプから突起",
@@ -531,7 +531,7 @@
             ],
             "name": "第4形態",
             "randomness": 0.0,
-            "rushFallsIntoHole": false,
+            "rushFallsIntoHole": true,
             "thinkInterval": 0.0
         }
     ]
