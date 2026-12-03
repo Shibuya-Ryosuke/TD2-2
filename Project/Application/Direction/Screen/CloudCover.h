@@ -11,6 +11,7 @@ namespace App
 		void Initialize(float alpha); //白い板を用意してalphaの濃さから始める
 		void FadeIn(); //白くおおい始める
 		void FadeOut(); //晴らし始める
+		void SetAlpha(float alpha); //濃さをすぐにalphaにする。カメラを切り替える一瞬の白い光に使う
 		void Update(float deltaTime);
 		void Draw();
 		bool IsCovered() const { return alpha_ >= 1.0f; } //白くおおいきったか

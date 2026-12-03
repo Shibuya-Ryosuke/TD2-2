@@ -7,7 +7,7 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//カメラを親にして、木目のTsumikiでモデルを作る
+	//カメラを親にして、Tsumikiのモデルを作る
 	void TransitionPiece::Initialize(WorldTransform* frame, uint32_t shader)
 	{
 		model_ = Tsumiki::Create();
@@ -56,5 +56,11 @@ namespace App
 		{
 			model_->Draw();
 		}
+	}
+
+	//モデルの絵
+	void TransitionPiece::SetTex(const char* texture)
+	{
+		model_->SetTex(texture);
 	}
 }

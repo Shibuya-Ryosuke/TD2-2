@@ -141,6 +141,11 @@ namespace App::DirectionConfig
 	//じたばたと尻もちの姿勢
 	inline constexpr float kPoseBlendSpeed = 10.0f; //姿勢が切りかわる速さ
 	inline constexpr float kSitDropSpeed = 25.0f; //尻もちでどすんと座る速さ
+	inline constexpr float kBreatheSpeed = 3.2f; //じっと立って呼吸する速さ
+	inline constexpr float kBreatheBob = 0.025f; //呼吸で体が上下する高さ
+	inline constexpr float kFightBlendSpeed = 22.0f; //ファイティングポーズになるまでの速さ
+	inline constexpr float kFightBounceSpeed = 7.0f; //ファイティングポーズでぴょこぴょこはずむ速さ
+	inline constexpr float kFightBounce = 0.06f; //ファイティングポーズではずむ高さ
 	inline constexpr float kFlailSpeed = 22.0f; //じたばたで手足を振る速さ
 	inline constexpr float kSitSink = 1.0f; //尻もちで沈む高さで、プレイヤーの倍率をかける前の長さ
 
@@ -192,6 +197,8 @@ namespace App::DirectionConfig
 	inline constexpr float kVictoryParticleScale = 1.5f; //ハートと白い星の大きさの倍率
 	inline constexpr float kVictoryShoulder = 2.1f; //胸から肩の外まで横へ離す長さで、大きくしたハートが顔にかからないようにする
 	inline constexpr float kVictoryStarOut = 0.6f; //ハートからさらに外へ星を離す長さ
+	inline constexpr float kVictoryHandOut = 0.3f; //手から外へハートを離す長さ
+	inline constexpr float kVictoryHandForward = 0.3f; //手からカメラの方へ出す長さで、手より手前にする
 	inline constexpr int32_t kVictoryHeartsPerSide = 4; //片側に出すハートの数
 	inline constexpr float kVictoryHeartSpacing = 0.29f; //ハートを縦にずらす間かく
 	inline constexpr float kVictoryHeartOutMin = 0.06f; //外へずらして出す長さの最小

@@ -14,7 +14,7 @@ using namespace RyoEngine;
 //Gameのうちゲームの始まりと穴に落ちたときの流れ
 namespace App
 {
-	//1層目のいつもの所に見えないボスを置き、その反対の手前へプレイヤーを雲の上から落とし始めて、ボスの登場を用意する
+	//1層目のいつもの所に見えないボスを置き、プレイヤーを空から落としてチュートリアルを始める
 	void Game::StartOpening()
 	{
 		floors_.Start(0);
@@ -24,21 +24,24 @@ namespace App
 		battle_.Reset();
 		health_.ClearInvincible();
 		const Vector3 spawn = LayerFloors::GetSpawnPosition(floor, LayerConfig::kBossSpawnX, LayerConfig::kBossSpawnZ);
-		const Vector3 bossPosition = SpawnPlanner::FindBossPosition(floor, spawn);
-		const Vector3 landing = SpawnPlanner::FindPlayerPosition(floor, bossPosition);
-		boss_->Place(floor, bossPosition);
+		boss_->Place(floor, SpawnPlanner::FindBossPosition(floor, spawn));
 		boss_->SetActive(false);
-		player_->Place(landing);
-		const Vector3 toPlayer = landing - bossPosition;
-		const float yawDeg = std::atan2(toPlayer.x, toPlayer.z) * (180.0f / std::numbers::pi_v<float>);
-		opening_.Begin(*player_, landing, bossPosition, yawDeg, *camera_);
+		tutorial_.Begin(*player_, floor, *camera_, opening_.GetTalk());
 		anger_.Reset();
 		phase_ = GamePhase::Opening;
 	}
 
-	//ボスが登場しきったら、プレイヤーの方を向いたゲームのボスを出してボス戦を始める
+	//チュートリアルを進め、終わったらボスを登場させ、登場しきったらプレイヤーの方を向いたゲームのボスを出してボス戦を始める
 	void Game::UpdateOpening(float deltaTime)
 	{
+		if (tutorial_.IsActive())
+		{
+			if (tutorial_.Update(deltaTime, floors_.GetCurrent(), *player_, action_, *camera_, direction_, uiCommand_))
+			{
+				BeginEntrance();
+			}
+			return;
+		}
 		if (!opening_.Update(deltaTime, floors_.GetCurrent(), *player_, *camera_, direction_))
 		{
 			return;
@@ -46,6 +49,47 @@ namespace App
 		boss_->SetActive(true);
 		boss_->Face(player_->GetPosition() - boss_->GetPosition());
 		StartBattle();
+	}
+
+	//プレイヤーがボスの降りるマスかそのとなりにいたら、ボスから離れた所へどかしてからボスを登場させる
+	void Game::BeginEntrance()
+	{
+		const Floor& floor = floors_.GetCurrent();
+		const Vector3 bossPosition = boss_->GetPosition();
+		Vector3 landing = player_->GetPosition();
+		const Cell playerCell = floor.GetCellAt(landing);
+		const Cell bossCell = floor.GetCellAt(bossPosition);
+		const bool isNear = std::abs(playerCell.x - bossCell.x) <= 1 && std::abs(playerCell.z - bossCell.z) <= 1;
+		if (isNear)
+		{
+			landing = SpawnPlanner::FindPlayerPosition(floor, bossPosition);
+		}
+		const Vector3 toPlayer = landing - bossPosition;
+		const float yawDeg = std::atan2(toPlayer.x, toPlayer.z) * (180.0f / std::numbers::pi_v<float>);
+		opening_.Begin(*player_, landing, bossPosition, yawDeg);
+	}
+
+	//空と雲を今のカメラに合わせる。登場の遠近法のカメラの間は空だけそのカメラに合わせる
+	void Game::UpdateSky()
+	{
+		const Camera* perspective = opening_.GetPerspective();
+		if (perspective != nullptr)
+		{
+			sky_.UpdatePerspective(*perspective);
+			return;
+		}
+		sky_.Update(*camera_);
+		clouds_.Update(*camera_);
+	}
+
+	//空と、登場の遠近法のカメラでなければ雲を描く。雲はいつものカメラから見た所に置いてあるので
+	void Game::DrawSky()
+	{
+		sky_.Draw();
+		if (opening_.GetPerspective() == nullptr)
+		{
+			clouds_.Draw();
+		}
 	}
 
 	//穴に落ちて下の層へ行く流れを進めて、ボスが降りてきたら少し無敵で再開

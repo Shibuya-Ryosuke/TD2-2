@@ -40,7 +40,8 @@ namespace App
 		{
 			Block block;
 			block.model = Tsumiki::Create();
-			block.model->SetColor(ShowcaseConfig::kBlockColors[static_cast<size_t>(i) % ShowcaseConfig::kBlockColors.size()]);
+			//形は積み木のまま、ゲームの足場と同じカラフルな絵にする
+			Tsumiki::ApplyTileTexture(*block.model, Tsumiki::PickTileTexture(random_));
 			block.size = GameOverConfig::kShowerMinSize + (GameOverConfig::kShowerMaxSize - GameOverConfig::kShowerMinSize) * unit(random_);
 			block.position = {
 				GameOverConfig::kOverPlayer.x + spread(random_),

@@ -108,22 +108,36 @@ namespace App
 			{
 				phase_ = Phase::Rumble;
 				timer_ = 0.0f;
+				isCollapsing_ = false;
 			}
 		}
 		floor.Tick(deltaTime);
 	}
 
-	//最後のハンマーが当たるのを待ってから床全部を揺らして外から抜き、足元が抜けたらじたばた落ち始める
+	//操作を止めて、跳んでいる途中ならそのまま着地させ、ハンマーをしまって壊した足場が全部落ちきるのを待つ
+	//それから床全部を揺らして外から抜き、足元は最後に抜けるので、揺れている間に落ちることはない
 	void Tutorial::UpdateRumble(float deltaTime)
 	{
 		Floor& floor = floors_.GetCurrent();
-		if (timer_ < TutorialConfig::kRumbleDelay)
+		if (!isCollapsing_)
 		{
+			if (action_.Apply(PlayerCommand{}, *player_, floor, deltaTime))
+			{
+				launch_.BeginFromHole(player_->GetPosition(), FindRescueTarget());
+				phase_ = Phase::Rescue;
+				return;
+			}
 			floor.Tick(deltaTime);
-			return;
-		}
-		if (timer_ - deltaTime < TutorialConfig::kRumbleDelay)
-		{
+			if (!IsSettled())
+			{
+				timer_ = 0.0f;
+				return;
+			}
+			if (timer_ < TutorialConfig::kRumbleDelay)
+			{
+				return;
+			}
+			isCollapsing_ = true;
 			collapse_.Begin(floor, floor.GetCellAt(player_->GetPosition()), direction_);
 		}
 		if (!collapse_.Update(deltaTime, floor, direction_))
@@ -136,6 +150,28 @@ namespace App
 		timer_ = 0.0f;
 		fallSpeed_ = 0.0f;
 		spin_ = 0.0f;
+	}
+
+	//プレイヤーが足場の上に立ってハンマーをしまい、崩れる予定の足場が1つも残っていないか
+	bool Tutorial::IsSettled() const
+	{
+		const Floor& floor = floors_.GetCurrent();
+		const bool isStanding = player_->IsGrounded() && !player_->IsJumping() && !player_->IsHammerOut() && floor.IsSolid(floor.GetCellAt(player_->GetPosition()));
+		if (!isStanding)
+		{
+			return false;
+		}
+		for (int32_t z = 0; z < floor.GetDepth(); ++z)
+		{
+			for (int32_t x = 0; x < floor.GetWidth(); ++x)
+			{
+				if (floor.IsCollapseScheduled({ x, z }))
+				{
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	//じたばた回りながら雲の下へ落ちていき、少ししたら白くおおって、おおいきったら演出なしでゲームシーンへ

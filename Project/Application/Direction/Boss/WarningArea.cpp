@@ -34,7 +34,7 @@ namespace App
 	}
 
 	//マスごとに4方向のとなりに同じ範囲のマスがあるかを調べてシェーダーに渡し、ふちの線を範囲の外側だけにする
-	void WarningArea::Add(const std::vector<Vector3>& centers, const Vector2& tileSize, float height, const Vector4& color, const Vector3& flow)
+	void WarningArea::Add(const std::vector<Vector3>& centers, const Vector2& tileSize, float height, const Vector4& color, const Vector3& flow, bool isLocked)
 	{
 		const float toleranceX = tileSize.x * WarningConfig::kNeighborTolerance;
 		const float toleranceZ = tileSize.y * WarningConfig::kNeighborTolerance;
@@ -70,7 +70,13 @@ namespace App
 			plate.SetShaderParam(3, hasNeighbor(center, 0.0f, -tileSize.y));
 			plate.SetShaderParam(4, flowX);
 			plate.SetShaderParam(5, flowZ);
-			plate.SetShaderParam(6, hasFlow);
+			//しましまを流すなら1、場所が決まっていれば2を足して、シェーダーで濃く速く脈打たせる
+			float lockFlag = 0.0f;
+			if (isLocked)
+			{
+				lockFlag = 2.0f;
+			}
+			plate.SetShaderParam(6, hasFlow + lockFlag);
 			plate.SetShaderParam(7, tileSize.x);
 			//板をXで90度倒して、前の面を上へ、板の上をZのプラスへ向ける
 			plate.SetScale({ tileSize.x * scale, tileSize.y * scale, 1.0f });

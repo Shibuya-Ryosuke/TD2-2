@@ -54,17 +54,16 @@ namespace App
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
 
-		//チュートリアルから来たらボスの登場から、リトライならボス戦の最初から
+		//タイトルから来たらチュートリアルから、リトライならボス戦の最初から
 		health_.Reset();
 		boss_->ResetHealth();
-		if (startMode_ == StartMode::Entrance)
+		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
+		if (startMode_ == StartMode::Tutorial)
 		{
 			StartOpening();
 		}
 		else
 		{
-			//チュートリアルから落ちてきたときはその音楽を続けるので、ここでだけ鳴らし始める
-			Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 			floors_.Start(0);
 			ResetFloor(true);
 		}
@@ -262,13 +261,14 @@ namespace App
 	void Game::UpdateVisuals()
 	{
 		//層を降りる間は落ちる線を出し、揺れはカメラに渡す
-		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling() || opening_.IsFalling();
+		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling();
 		direction_.Update(health_, isFalling, *player_, *boss_, floors_.GetCurrent());
 		camera_->SetShakeOffset(direction_.GetShakeOffset());
 
-		//戦闘中だけ床に正面の1マスの予告を出す
-		action_.UpdatePreview(floors_.GetCurrent(), *player_, phase_ == GamePhase::Battle);
+		//戦闘中とチュートリアルで動かせる間だけ床に正面の1マスの予告を出す
+		action_.UpdatePreview(floors_.GetCurrent(), *player_, phase_ == GamePhase::Battle || tutorial_.IsPlayable());
 		floors_.UpdateVisuals();
+		floors_.UpdateCastles(player_->GetPosition(), boss_->GetPosition(), GetDeltaTime());
 		player_->UpdateVisuals();
 		boss_->UpdateVisuals();
 		//怒りの赤さを近づけ、戦っている間だけ頭の上に湯気を出して、普段のボスにも落ちていくパーツのボスにも渡す
@@ -278,15 +278,13 @@ namespace App
 		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		//ハートとボスのHPゲージと操作方法
 		UpdateUi(GetDeltaTime());
-		sky_.Update(*camera_);
-		clouds_.Update(*camera_);
+		UpdateSky();
 	}
 
 	void Game::Draw()
 	{
 		//背景の天球、床とキャラと落ちている間のパーツのボスと積み木の順に描く
-		sky_.Draw();
-		clouds_.Draw();
+		DrawSky();
 		direction_.DrawBackground();
 		floors_.Draw();
 		player_->Draw();
@@ -390,8 +388,9 @@ namespace App
 	void Game::UpdateUi(float deltaTime) {
 		//プレイヤーかボスがやられたら全部消す
 		const bool isDown = isGameOver_ || boss_->IsDefeated();
-		//ゲームの始まりの間は何も出さない
-		gameUi_.SetShowControls(!isDown && phase_ != GamePhase::Opening);
+		//ゲームの始まりの間は、チュートリアルで動かせる間の操作方法だけ出し、決まった数を壊すまで「おとす」を光らせる
+		gameUi_.SetShowControls(!isDown && (phase_ != GamePhase::Opening || tutorial_.IsPlayable()));
+		gameUi_.SetBreakHint(tutorial_.IsHinting());
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
 		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
 		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく

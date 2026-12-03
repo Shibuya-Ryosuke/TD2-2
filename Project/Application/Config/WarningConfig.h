@@ -7,4 +7,6 @@ namespace App::WarningConfig
 {
 	inline constexpr const char* kShader = "WarningArea"; //警告の範囲を描くシェーダー
 	inline constexpr float kNeighborTolerance = 0.2f; //1マスの大きさに掛けて、となりのマスとみなすずれ
+	inline constexpr RyoEngine::Vector4 kColor = { 1.0f, 0.12f, 0.1f, 1.0f }; //どの攻撃の警告もこの赤
+	inline constexpr RyoEngine::Vector4 kLockedColor = { 0.7f, 0.0f, 0.04f, 1.0f }; //スタンプの落ちる所が決まったあとの濃い赤
 }

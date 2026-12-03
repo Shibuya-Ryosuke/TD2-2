@@ -14,7 +14,7 @@ namespace App
 		for (size_t i = 0; i < blocks_.size(); ++i)
 		{
 			blocks_[i].model = Tsumiki::Create();
-			blocks_[i].model->SetTex(FloorConfig::kTileTextures[i % FloorConfig::kTileTextures.size()].path);
+			Tsumiki::ApplyTileTexture(*blocks_[i].model, FloorConfig::kTileTextures[i % FloorConfig::kTileTextures.size()]);
 			blocks_[i].model->SetCastShadow(false);
 		}
 		timer_ = -1.0f;

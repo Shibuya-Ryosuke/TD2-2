@@ -1,5 +1,6 @@
 #include "LayerFloors.h"
 #include "../../Config/LayerConfig.h"
+#include "../../Config/StageCastleConfig.h"
 #include <algorithm>
 #include <cmath>
 
@@ -64,7 +65,56 @@ namespace App
 		}
 	}
 
-	//下の層、今の層、上の層の順に描く
+	//ゲームの層の床にはめたお城を置く。下の層のお城は今の層の床にかからないように上を切る
+	//プレイヤーかボスが手前のふちの近くにいたら手前の壁をなめらかに透かす
+	void LayerFloors::UpdateCastles(const Vector3& player, const Vector3& boss, float deltaTime)
+	{
+		using namespace StageCastleConfig;
+		if (castleCurrent_ == nullptr)
+		{
+			castleCurrent_ = std::make_unique<FloorCastle>();
+			castleBelow_ = std::make_unique<FloorCastle>();
+			castleUpper_ = std::make_unique<FloorCastle>();
+			castleCurrent_->Initialize();
+			castleBelow_->Initialize();
+			castleUpper_->Initialize();
+		}
+		if (current_ == nullptr)
+		{
+			return;
+		}
+		//カメラは右手前にあるので、手前のふちと右のふちの近くを見る
+		const float nearEdge = current_->GetCellCenter({ 0, 0 }).z - current_->GetTileSizeZ() * 0.5f;
+		const float rightEdge = current_->GetCellCenter({ current_->GetWidth() - 1, 0 }).x + current_->GetTileSizeX() * 0.5f;
+		const bool isNearFront = std::min(player.z, boss.z) < nearEdge + kNearRange;
+		const bool isNearRight = std::max(player.x, boss.x) > rightEdge - kNearRange;
+		const bool isNear = isNearFront || isNearRight;
+		float target = 1.0f;
+		if (isNear)
+		{
+			target = kNearAlpha;
+		}
+		nearAlpha_ += (target - nearAlpha_) * std::min(kNearFadeSpeed * deltaTime, 1.0f);
+
+		const float noClip = 100000.0f;
+		castleCurrent_->Hide();
+		castleBelow_->Hide();
+		castleUpper_->Hide();
+		if (layer_ >= 0)
+		{
+			castleCurrent_->Place(*current_, noClip, nearAlpha_);
+		}
+		if (below_ != nullptr && layer_ + 1 >= 0)
+		{
+			castleBelow_->Place(*below_, current_->GetHeight() - kBelowClipMargin, 1.0f);
+		}
+		if (upper_ != nullptr && layer_ - 1 >= 0)
+		{
+			castleUpper_->Place(*upper_, noClip, 1.0f);
+		}
+	}
+
+	//下の層、今の層、上の層の順に描いて、お城を描く
 	void LayerFloors::Draw()
 	{
 		if (below_ != nullptr)
@@ -78,6 +128,12 @@ namespace App
 		if (upper_ != nullptr)
 		{
 			upper_->Draw();
+		}
+		if (castleCurrent_ != nullptr)
+		{
+			castleBelow_->Draw();
+			castleCurrent_->Draw();
+			castleUpper_->Draw();
 		}
 	}
 

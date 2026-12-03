@@ -1,4 +1,5 @@
 #include "BossView.h"
+#include "../../Config/WarningConfig.h"
 #include "Boss.h"
 #include "../../Config/GameConfig.h"
 #include "BossDetail.h"
@@ -160,15 +161,15 @@ namespace App
 		const Stamp& stamp = boss.GetStamp();
 		const Missile& missile = boss.GetMissile();
 		warnings_.Begin();
-		warnings_.Add(rush.GetRouteCenters(), rush.GetTileSize(), rushTellY_, GameConfig::kWarningColor, rush.GetForward());
-		warnings_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), rushTellY_, GameConfig::kWarningColor, {});
-		//スタンプは落ちる場所が決まったら色を変える
-		Vector4 stampColor = GameConfig::kWarningColor;
+		warnings_.Add(rush.GetRouteCenters(), rush.GetTileSize(), rushTellY_, WarningConfig::kColor, rush.GetForward());
+		warnings_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), rushTellY_, WarningConfig::kColor, {});
+		//スタンプは落ちる場所が決まったら濃い色にして、速く脈打たせる
+		Vector4 stampColor = WarningConfig::kColor;
 		if (stamp.IsLocked()) {
-			stampColor = lockedTellColor_;
+			stampColor = WarningConfig::kLockedColor;
 		}
-		warnings_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), rushTellY_, stampColor, {});
-		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, GameConfig::kWarningColor, {});
+		warnings_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), rushTellY_, stampColor, {}, stamp.IsLocked());
+		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, WarningConfig::kColor, {});
 
 		//警告のマスごとにビックリマークを床に重ねる。直前の警告のときは点滅させる
 		warningMarks_.Begin(GetDeltaTime());

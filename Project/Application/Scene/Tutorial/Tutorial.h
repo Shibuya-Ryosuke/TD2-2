@@ -53,7 +53,8 @@ namespace App
 		void UpdateIntro(float deltaTime); //空からじたばた降ってきて尻もちをつき、カメラを戻す
 		void ApplyIntroCamera(float pullBack); //降ってくるプレイヤーを近くで追い、pullBackの割合でいつもの映し方へ戻す
 		void UpdatePlay(float deltaTime); //動いて足場を壊し、決まった数を壊したら床が揺れ始める
-		void UpdateRumble(float deltaTime); //最後のハンマーを待ってから床全部を揺らして抜き、足元が抜けたら落ちる
+		void UpdateRumble(float deltaTime); //立って壊した足場が落ちきるのを待ってから床全部を揺らして抜き、足元が抜けたら落ちる
+		bool IsSettled() const; //プレイヤーが足場の上に立ってハンマーをしまい、崩れる予定の足場が残っていないか
 		void UpdateFall(float deltaTime); //雲の下へ落ちていき、白くおおわれたらゲームシーンへ
 		void UpdatePause(); //ポーズメニューで選んだものに合わせて戻るかシーンを変える
 		void UpdateVisuals(); //見た目を確定する
@@ -73,6 +74,7 @@ namespace App
 		Phase phase_ = Phase::Intro;
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		int32_t breakCount_ = 0; //壊した足場の数
+		bool isCollapsing_ = false; //床全部が揺れて抜け始めたか
 		RyoEngine::Vector3 start_{}; //降ってくる所
 		float fallSpeed_ = 0.0f; //雲の下へ落ちる速さ
 		float spin_ = 0.0f; //じたばた落ちながら回った度

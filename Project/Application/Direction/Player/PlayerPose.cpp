@@ -13,6 +13,8 @@ namespace App
 		kind_ = Kind::Normal;
 		flail_ = 0.0f;
 		sit_ = 0.0f;
+		breathe_ = 0.0f;
+		fight_ = 0.0f;
 		spin_ = 0.0f;
 		time_ = 0.0f;
 	}
@@ -31,6 +33,16 @@ namespace App
 		{
 			sitTarget = 1.0f;
 		}
+		float breatheTarget = 0.0f;
+		if (kind_ == Kind::Breathe)
+		{
+			breatheTarget = 1.0f;
+		}
+		float fightTarget = 0.0f;
+		if (kind_ == Kind::Fight)
+		{
+			fightTarget = 1.0f;
+		}
 
 		//尻もちはどすんと速く、戻るのはゆっくり
 		const float blend = 1.0f - std::exp(-DirectionConfig::kPoseBlendSpeed * deltaTime);
@@ -41,6 +53,10 @@ namespace App
 			sitBlend = 1.0f - std::exp(-DirectionConfig::kSitDropSpeed * deltaTime);
 		}
 		sit_ += (sitTarget - sit_) * sitBlend;
+		breathe_ += (breatheTarget - breathe_) * blend;
+		//構えるのはぱっと速く
+		const float fightBlend = 1.0f - std::exp(-DirectionConfig::kFightBlendSpeed * deltaTime);
+		fight_ += (fightTarget - fight_) * fightBlend;
 	}
 
 	//今のじたばたと尻もちの割合からパーツの姿勢を作る
@@ -89,7 +105,37 @@ namespace App
 		sit.armOutR = 20.0f;
 		sit.bob = -DirectionConfig::kSitSink;
 
+		//呼吸は体がほんの少し上下して、肩と腕がゆらゆら
+		const float breath = std::sin(time_ * DirectionConfig::kBreatheSpeed);
+		RigPose breathe;
+		breathe.bob = DirectionConfig::kBreatheBob * breath;
+		breathe.armOutL = 6.0f + 2.5f * breath;
+		breathe.armOutR = 6.0f + 2.5f * breath;
+		breathe.waistLean = -1.5f * breath;
+		breathe.headNod = -1.5f * breath;
+
+		//ファイティングポーズは両こぶしを胸の前に上げて少し内へ寄せ、足を前後に開いて前かがみ、
+		//首をかしげて、ぴょこぴょこはずむ
+		const float bounce = std::abs(std::sin(time_ * DirectionConfig::kFightBounceSpeed));
+		RigPose fight;
+		fight.armForwardL = 75.0f;
+		fight.armForwardR = 60.0f;
+		fight.armOutL = -18.0f;
+		fight.armOutR = -12.0f;
+		fight.waistLean = 10.0f;
+		fight.waistTwist = -10.0f;
+		fight.headRoll = 8.0f;
+		fight.headNod = 4.0f;
+		fight.legForwardL = 18.0f;
+		fight.legForwardR = -12.0f;
+		fight.legOutL = 10.0f;
+		fight.legOutR = 10.0f;
+		fight.bob = DirectionConfig::kFightBounce * bounce;
+		fight.squash = 1.0f - 0.05f * (1.0f - bounce);
+
 		RigPose pose = LerpPose(RigPose{}, flail, flail_);
+		pose = LerpPose(pose, breathe, breathe_);
+		pose = LerpPose(pose, fight, fight_);
 		return LerpPose(pose, sit, sit_);
 	}
 }

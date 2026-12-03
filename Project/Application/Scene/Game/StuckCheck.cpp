@@ -77,8 +77,8 @@ namespace App
 		}
 	}
 
-	//動けない、たどり着けない、動かないボスの足元を壊せない、の順に調べる
-	StuckCheck::Reason StuckCheck::Find(const Floor& floor, const Cell& playerCell, const Cell& bossCell, bool canBossMove, bool canBossJump)
+	//上下左右に動けないか、ボスの島とプレイヤーの島が上下左右でつながっていなければ詰み
+	StuckCheck::Reason StuckCheck::Find(const Floor& floor, const Cell& playerCell, const Cell& bossCell)
 	{
 		//プレイヤーのまわりに残る床がなければ動けない
 		bool canStep = false;
@@ -94,31 +94,13 @@ namespace App
 			return Reason::NoMove;
 		}
 
-		//動けるボスは、プレイヤーの所まで来られれば落とすチャンスがある
-		if (canBossMove)
-		{
-			std::vector<Cell> bossRegion;
-			CollectRegion(floor, bossCell, canBossJump, bossRegion);
-			if (!Contains(bossRegion, playerCell))
-			{
-				return Reason::Unreachable;
-			}
-			return Reason::None;
-		}
-
-		//動かないボスは、プレイヤーが行ける所のどこかの正面にボスの足元があれば落とせる
+		//プレイヤーの島にボスのマスがなければ島が別れている
 		std::vector<Cell> playerRegion;
 		CollectRegion(floor, playerCell, false, playerRegion);
-		for (const Cell& cell : playerRegion)
+		if (!Contains(playerRegion, bossCell))
 		{
-			for (const Cell& direction : kDirections)
-			{
-				if (cell + direction == bossCell)
-				{
-					return Reason::None;
-				}
-			}
+			return Reason::Separated;
 		}
-		return Reason::NoDrop;
+		return Reason::None;
 	}
 }

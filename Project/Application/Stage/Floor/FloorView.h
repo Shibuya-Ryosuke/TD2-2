@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 #include "../Grid/Cell.h"
+#include "../../Config/FloorConfig.h"
 #include "../../Direction/Floor/FloorCrumble.h"
 #include "../../Direction/Floor/FloorJiggle.h"
 
@@ -34,12 +35,13 @@ namespace App
 		void Draw(const Floor& floor);
 
 	private:
-		const char* PickTexture(const Floor& floor, const Cell& cell) const; //マスの位置からいつも同じに決まる積み木の画像
+		const FloorConfig::TileTexture& PickTexture(const Floor& floor, const Cell& cell) const; //マスの位置からいつも同じに決まる積み木の画像と色
 		RyoEngine::Vector4 GetBaseColor(const Floor& floor, const Cell& cell) const; //いつもの色
 		RyoEngine::Vector4 GetTileColor(const Floor& floor, const Cell& cell) const; //下の層と予告も入れた今の色
 		bool IsPreviewGlowing(const Floor& floor, const Cell& cell) const; //予告で光らせるマスか
 
 		std::vector<std::unique_ptr<RyoEngine::Model>> models_; //タイルと同じ並びで穴のマスはnullptrのモデル
+		std::vector<RyoEngine::Vector4> tints_; //タイルと同じ並びで、積み木の画像にかける色
 		FloorCrumble crumble_; //ハートと砕けると欠片の崩れる演出
 		FloorJiggle jiggle_; //着地のぷるるん
 		float previewGlowTime_ = 0.0f; //予告の明滅の時間

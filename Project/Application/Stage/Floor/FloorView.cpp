@@ -18,6 +18,7 @@ namespace App
 	{
 		models_.clear();
 		models_.resize(floor.GetTileCount());
+		tints_.assign(floor.GetTileCount(), FloorConfig::kPlainTint);
 		crumble_.Initialize(floor.GetTileCount());
 		jiggle_.Initialize(floor.GetTileCount());
 		const uint32_t shader = ShaderManager::Load(DirectionConfig::kFloorTileShader); //ハートと砕ける崩れる演出
@@ -29,7 +30,9 @@ namespace App
 				continue;
 			}
 			models_[i] = Tsumiki::Create();
-			models_[i]->SetTex(PickTexture(floor, floor.ToCell(i)));
+			const FloorConfig::TileTexture& texture = PickTexture(floor, floor.ToCell(i));
+			models_[i]->SetTex(texture.path);
+			tints_[i] = texture.tint;
 			models_[i]->SetShader(shader);
 			models_[i]->SetCastShadow(LightConfig::kFloorCastsShadow);
 		}
@@ -128,7 +131,7 @@ namespace App
 	}
 
 	//マスの位置から乱数を作って、選ばれやすさに合わせて画像を選ぶので、同じマスはいつも同じ色
-	const char* FloorView::PickTexture(const Floor& floor, const Cell& cell) const
+	const FloorConfig::TileTexture& FloorView::PickTexture(const Floor& floor, const Cell& cell) const
 	{
 		const Vector3& position = floor.GetTile(cell).position;
 		uint32_t hash = static_cast<uint32_t>(cell.x) * 73856093u ^ static_cast<uint32_t>(cell.z) * 19349663u ^ static_cast<uint32_t>(std::lround(position.y * 10.0f)) * 83492791u;
@@ -146,11 +149,11 @@ namespace App
 		{
 			if (pick < texture.weight)
 			{
-				return texture.path;
+				return texture;
 			}
 			pick -= texture.weight;
 		}
-		return FloorConfig::kTileTextures[0].path;
+		return FloorConfig::kTileTextures[0];
 	}
 
 	//切り離しとふつうのいつもの色
@@ -161,7 +164,9 @@ namespace App
 		{
 			return FloorConfig::kIsolatedColor;
 		}
-		return FloorConfig::kFloorColor;
+		const Vector4& tint = tints_[floor.ToIndex(cell)];
+		const Vector4& color = FloorConfig::kFloorColor;
+		return { color.x * tint.x, color.y * tint.y, color.z * tint.z, color.w * tint.w };
 	}
 
 	//予告で光らせるマスか

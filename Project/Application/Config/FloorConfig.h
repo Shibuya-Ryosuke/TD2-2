@@ -30,18 +30,21 @@ namespace App::FloorConfig
 	inline constexpr RyoEngine::Vector4 kIsolatedColor = { 1.0f, 0.55f, 0.62f, 1.0f }; //切り離された床を赤っぽくする
 	inline constexpr RyoEngine::Vector4 kBonusColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //穴のとなりの床で、色は変えずにヒビだけで知らせる
 
-	//マスごとに選ぶ積み木の画像と、選ばれやすさ
+	//マスごとに選ぶ積み木の画像と、選ばれやすさと、画像にかける色
 	struct TileTexture
 	{
 		const char* path; //画像
 		uint32_t weight; //選ばれやすさ
+		RyoEngine::Vector4 tint; //画像にかける色で、白なら画像の色そのまま
 	};
+	inline constexpr RyoEngine::Vector4 kPlainTint = { 1.0f, 1.0f, 1.0f, 1.0f }; //画像の色そのまま
+	inline constexpr RyoEngine::Vector4 kMintTint = { 0.58f, 1.0f, 0.98f, 1.0f }; //白い積み木にかけてミントにする色
 	inline constexpr std::array<TileTexture, 7> kTileTextures = { {
-		{ "Model/Tsumiki/pink.png", 3 },
-		{ "Model/Tsumiki/purple.png", 3 },
-		{ "Model/Tsumiki/white.png", 3 },
-		{ "Model/Tsumiki/yellow.png", 2 },
-		{ "Model/Tsumiki/blue.png", 1 },
-		{ "Model/Tsumiki/rightgreen.png", 1 },
-		{ "Model/Tsumiki/red.png", 1 } } };
+		{ "Model/Tsumiki/pink.png", 3, kPlainTint },
+		{ "Model/Tsumiki/purple.png", 3, kPlainTint },
+		{ "Model/Tsumiki/white.png", 3, kPlainTint },
+		{ "Model/Tsumiki/yellow.png", 2, kPlainTint },
+		{ "Model/Tsumiki/blue.png", 1, kPlainTint },
+		{ "Model/Tsumiki/rightgreen.png", 1, kPlainTint },
+		{ "Model/Tsumiki/white.png", 1, kMintTint } } }; //赤っぽい積み木は切り離しの赤とまぎれるのでやめて、白にミントをかける
 }

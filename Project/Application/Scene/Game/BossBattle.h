@@ -36,7 +36,7 @@ namespace App
 
 	private:
 		//壊しすぎてボスを倒せないか動けなくなったか
-		bool IsStuck(const Floor& floor, const Player& player, const Boss& boss, const BossTuning& tuning);
+		bool IsStuck(const Floor& floor, const Player& player, const Boss& boss);
 
 		bool separationNeedsCheck_ = false; //床が変わったので詰んだか調べる
 	};

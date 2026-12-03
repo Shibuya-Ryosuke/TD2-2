@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <memory>
 #include <vector>
+#include "../../Config/FloorConfig.h"
 
 namespace App
 {
@@ -45,7 +46,7 @@ namespace App
 			float velocity = 0.0f; //下へ落ちる速さ
 		};
 
-		static const char* PickTexture(size_t index); //積み木の番号で選ぶ色の画像
+		static const FloorConfig::TileTexture& PickTexture(size_t index); //積み木の番号で選ぶ色の画像とかける色
 
 		std::vector<Block> blocks_; //道の積み木
 		float collapseTimer_ = 0.0f; //抜け始めてからの秒数

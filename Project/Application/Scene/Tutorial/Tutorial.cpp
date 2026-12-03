@@ -121,9 +121,16 @@ namespace App
 		else if (phase_ == Phase::Rescue)
 		{
 			floors_.GetCurrent().Tick(deltaTime);
+			//戻ったら、決まった数を壊していれば床が揺れるのを待つ所から
 			if (launch_.Update(deltaTime, *player_, floors_.GetCurrent(), direction_))
 			{
 				phase_ = Phase::Play;
+				if (breakCount_ >= TutorialConfig::kBreakCount)
+				{
+					phase_ = Phase::Rumble;
+					timer_ = 0.0f;
+					isCollapsing_ = false;
+				}
 			}
 		}
 		else if (phase_ == Phase::Rumble)

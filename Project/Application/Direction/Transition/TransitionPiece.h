@@ -16,7 +16,7 @@ namespace App
 		TransitionPiece(const TransitionPiece&) = delete;
 		TransitionPiece& operator=(const TransitionPiece&) = delete;
 
-		//カメラを親にして、木目のTsumikiでモデルを作る
+		//カメラを親にして、Tsumikiのモデルを作る
 		void Initialize(RyoEngine::WorldTransform* frame, uint32_t shader);
 
 		//viewに合わせて行列を確定する
@@ -24,6 +24,8 @@ namespace App
 		void Draw();
 		//モデルの色
 		void SetColor(const RyoEngine::Vector4& color);
+		//モデルの絵
+		void SetTex(const char* texture);
 
 		//カメラから見た空間で動かす値
 		RyoEngine::Vector3 position{}; //zがカメラからの奥行きの位置
