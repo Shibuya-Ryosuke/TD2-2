@@ -36,6 +36,7 @@ namespace App
 		void Hide() { state_ = State::Hidden; }
 		//姿勢とつぶれと光を進めて行列を確定する
 		void Update(float deltaTime);
+		void StartDamageBlink() { damageTimer_ = 0.0f; } //落下ダメージを受けたので赤白にチカチカさせ始める
 		void Draw(); //見えているときだけパーツを描く
 		//怒りの強さlevelとプンプンpuffでパーツを赤くする
 		void SetAnger(float level, float puff) { rig_.SetAnger(level, puff); }
@@ -46,6 +47,7 @@ namespace App
 		RyoEngine::Vector3 GetHitTarget() const;
 
 	private:
+		void ApplyFlash(float deltaTime); //白い光か、ダメージの赤白のチカチカをパーツに渡す
 		//今の場面
 		enum class State
 		{
@@ -69,6 +71,7 @@ namespace App
 		float hitTimer_ = -1.0f; //最後に足場が当たってからの秒数で、マイナスならまだ
 		float hitSquash_ = 0.0f; //最後に足場が当たったときのつぶれる量
 		float flash_ = 0.0f; //白い光の強さ
+		float damageTimer_ = -1.0f; //赤白にチカチカし始めてからの秒数で、マイナスならしていない
 		BossPose flailAtSlam_{}; //ドスンの瞬間のじたばたの姿勢
 		BossPose noticeAtFlail_{}; //じたばたし始めた瞬間の姿勢
 	};

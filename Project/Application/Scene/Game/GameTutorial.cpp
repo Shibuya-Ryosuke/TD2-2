@@ -5,7 +5,7 @@
 #include "../../Camera/StageCamera.h"
 #include "../../Config/TalkConfig.h"
 #include "../../Config/TutorialConfig.h"
-#include "../../Direction/Talk/PlayerTalk.h"
+#include "../../Direction/Talk/TalkBubble.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Input/GameInput.h"
 #include "../../Object/Player/Player.h"
@@ -44,7 +44,7 @@ namespace App
 	}
 
 	//決まったマスの上の空にプレイヤーを置いて、近くで追うカメラにする。セリフはtalkで出す
-	void GameTutorial::Begin(Player& player, const Floor& floor, StageCamera& camera, PlayerTalk& talk)
+	void GameTutorial::Begin(Player& player, const Floor& floor, StageCamera& camera, TalkBubble& talk)
 	{
 		talk_ = &talk;
 		start_ = floor.GetCellCenter({ TutorialConfig::kStartX, TutorialConfig::kStartZ });

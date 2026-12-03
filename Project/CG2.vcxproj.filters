@@ -1518,8 +1518,14 @@
     <ClCompile Include="Application\Direction\BossEntrance\EntranceThreat.cpp">
       <Filter>Application\Direction\BossEntrance</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Direction\Talk\PlayerTalk.cpp">
+    <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp">
       <Filter>Application\Direction\Talk</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp">
+      <Filter>Application\Direction\BossFall</Filter>
     </ClCompile>
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h">
       <Filter>Application\Stage\Floor</Filter>
@@ -1617,8 +1623,17 @@
     <ClInclude Include="Application\Config\TalkConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Direction\Talk\PlayerTalk.h">
+    <ClInclude Include="Application\Direction\Talk\TalkBubble.h">
       <Filter>Application\Direction\Talk</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossFall\BossDamageShow.h">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossDamageConfig.h">
+      <Filter>Application\Config</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

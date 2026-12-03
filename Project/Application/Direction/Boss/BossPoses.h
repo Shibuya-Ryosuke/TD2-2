@@ -15,6 +15,6 @@ namespace App::BossPoses
 	BossPose RushRun(float time); //前かがみのまま足を大きく回して突っ走る
 	BossPose PunchWindup(float rate); //片手を大きく振りかぶる
 	BossPose PunchSlam(); //低く構えて片手で地面を思いきり叩き、もう片手はひざに
-	BossPose Float(float time); //座禅を組んで浮き、胸の前で手を合わせる
+	BossPose Float(float time); //浮いている間、両腕をぱたぱたさせて空をこぎ、足もばたつかせる
 	BossPose Cast(float time); //ゆらゆら揺れながら両手を上げて魔法を唱える
 }

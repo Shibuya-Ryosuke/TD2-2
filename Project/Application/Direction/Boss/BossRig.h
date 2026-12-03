@@ -37,6 +37,7 @@ namespace App
 		//足元の位置と向きの度数と姿勢と、縦につぶす量から全部のパーツの行列を確定する
 		void Apply(const BossPose& pose, const RyoEngine::Vector3& feet, float yawDeg, float squash);
 		void SetFlash(float flash); //白く光る強さ
+		void SetFlash(float flash, const RyoEngine::Vector3& color); //colorの色で光る強さ
 		void SetAnger(float level, float puff); //怒りの強さlevelとプンプンpuffでパーツを赤くする
 		void SetFade(float alpha); //alphaの濃さに透かして、透けている間は影を落とさない
 		void Draw(); //見えているパーツを描く

@@ -12,7 +12,7 @@ namespace App
 	class StageCamera;
 	class GameDirection;
 	class PlayerAction;
-	class PlayerTalk;
+	class TalkBubble;
 	struct PlayerCommand;
 
 	//ゲームシーンの最初のチュートリアル
@@ -37,7 +37,7 @@ namespace App
 		};
 
 		//床の決まったマスの上の空から、プレイヤーを落とし始める。立ち上がったらtalkでセリフを読む
-		void Begin(Player& player, const Floor& floor, StageCamera& camera, PlayerTalk& talk);
+		void Begin(Player& player, const Floor& floor, StageCamera& camera, TalkBubble& talk);
 		//1フレーム進めて、壊した足場を戻しきったフレームだけtrue。入力を読んだらcommandに入れる
 		bool Update(float deltaTime, Floor& floor, Player& player, PlayerAction& action, StageCamera& camera, GameDirection& direction, PlayerCommand& command);
 
@@ -59,7 +59,7 @@ namespace App
 		void SetStage(Stage stage); //場面を変える
 
 		PlayerLaunch launch_; //穴に落ちたときに下からはね返して戻す
-		PlayerTalk* talk_ = nullptr; //セリフのふきだしで、持ち主はGameOpening
+		TalkBubble* talk_ = nullptr; //セリフのふきだしで、持ち主はGameOpening
 		std::vector<Cell> broken_; //壊した順のマス
 		Stage stage_ = Stage::None;
 		Stage beforeRescue_ = Stage::Play; //穴に落ちる前の場面で、戻ったらここへ

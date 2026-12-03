@@ -4,7 +4,7 @@
 #include "../../Direction/BossEntrance/BossNameCard.h"
 #include "../../Direction/Screen/CloudCover.h"
 #include "../../Direction/Screen/SkipGuide.h"
-#include "../../Direction/Talk/PlayerTalk.h"
+#include "../../Direction/Talk/TalkBubble.h"
 
 namespace App
 {
@@ -18,6 +18,7 @@ namespace App
 	//パーツが降ってきて合体するまではいつものカメラをボスへ少し寄せて見せる
 	//合体したら遠近法のカメラに切り替えて、ボスの正面の足元から威嚇を見上げながらゆっくり寄り、名前をドン！と出す
 	//威嚇し終わったらプレイヤーを斜め前から映し、じっと呼吸してからファイティングポーズで構え、白く光っていつものカメラに切り替える。Aで飛ばせる
+	//最後に、いつものカメラでボスが怒ってしゃべり、プレイヤーのセリフを読んで、Aで戦いを始める
 	class GameOpening
 	{
 	public:
@@ -40,7 +41,7 @@ namespace App
 		const RyoEngine::Camera* GetPerspective() const;
 		void Draw(); //登場するボスを描く
 		void DrawScreen(); //セリフと白い光とスキップの案内とボスの名前を描く
-		PlayerTalk& GetTalk() { return talk_; } //プレイヤーのセリフのふきだし
+		TalkBubble& GetTalk() { return playerTalk_; } //プレイヤーのセリフのふきだし
 
 	private:
 		//今の場面
@@ -51,14 +52,16 @@ namespace App
 			Entrance, //ボスが登場する
 			Player, //プレイヤーが呼吸して、ファイティングポーズで構える
 			Flash, //白く光っていつものカメラに切り替える
-			Talk, //いつものカメラで、戦い始める前のセリフを読む
+			BossTalk, //いつものカメラで、ボスがセリフに合わせて動きながらしゃべる
+			Talk, //いつものカメラで、戦い始める前のプレイヤーのセリフを読む
 		};
 
 		void SetStage(Stage stage); //場面を変える
 		void BeginEntrance(Player& player); //ボスの方を向いて、胴体を降らせ始める
 		void ApplyStageShot(float deltaTime, const Player& player, StageCamera& camera); //いつものカメラをボスの方へ少し寄せる
 		void BeginPerspective(); //遠近法のカメラに切り替える
-		void Finish(Player& player, StageCamera& camera); //登場しきって立ち、いつものカメラにして、セリフを読み始める
+		void Finish(Player& player, StageCamera& camera); //登場しきって立ち、いつものカメラにして、ボスのセリフを読み始める
+		bool UpdateTalk(float deltaTime, Floor& floor, GameDirection& direction); //ボスとプレイヤーのセリフを読み、読み終えたらtrue
 		//今の場面で遠近法のカメラを置く所と見る所
 		void MakeShot(const Player& player, RyoEngine::Vector3& eye, RyoEngine::Vector3& target) const;
 		//遠近法のカメラを目当てへなめらかに寄せて、揺れを足す
@@ -68,7 +71,8 @@ namespace App
 		BossNameCard nameCard_; //ボスの名前
 		CloudCover cover_; //カメラを切り替える一瞬の白い光
 		SkipGuide skipGuide_; //「Aボタンでスキップ」
-		PlayerTalk talk_; //プレイヤーのセリフのふきだしで、チュートリアルの最初にも使う
+		TalkBubble playerTalk_; //プレイヤーのセリフのふきだしで、チュートリアルの最初にも使う
+		TalkBubble bossTalk_; //ボスのセリフのとげとげのふきだし
 		TransitionCamera* perspective_ = nullptr; //登場の間だけ使う遠近法のカメラで、持ち主はCameraManager
 		uint32_t perspectiveIndex_ = 0; //遠近法のカメラの番号
 		uint32_t stageIndex_ = 0; //いつものカメラの番号

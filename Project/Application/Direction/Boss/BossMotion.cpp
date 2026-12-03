@@ -137,7 +137,7 @@ namespace App
 		return LerpBossPose(BossPoses::PunchSlam(), BossPoses::Idle(time_), Smooth((afterTimer_ - kPunchHoldTime) / kPunchRecoverTime));
 	}
 
-	//跳び上がってかがむ、万歳、座禅で浮いて上下し、速く落ち始めたらパンチの構え、着地したら地面パンチと同じく叩いて戻る
+	//跳び上がってかがむ、万歳、浮いて腕をぱたぱたさせて空をこぎ、速く落ち始めたらパンチの構え、着地したら地面パンチと同じく叩いて戻る
 	BossPose BossMotion::MakeStamp(const Boss& boss)
 	{
 		using namespace BossMotionConfig;

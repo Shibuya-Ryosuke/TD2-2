@@ -185,9 +185,15 @@ namespace App
 	//白く光る強さ
 	void BossRig::SetFlash(float flash)
 	{
+		SetFlash(flash, BossRigConfig::kFlashColor);
+	}
+
+	//colorの色で光る強さ
+	void BossRig::SetFlash(float flash, const Vector3& color)
+	{
 		for (std::unique_ptr<Model>& part : parts_)
 		{
-			part->SetEmissive(BossRigConfig::kFlashColor, std::max(flash, 0.0f));
+			part->SetEmissive(color, std::max(flash, 0.0f));
 		}
 	}
 

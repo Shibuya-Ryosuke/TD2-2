@@ -1,4 +1,5 @@
 #include "BossFallShow.h"
+#include "../../Config/BossDamageConfig.h"
 #include "BossFallParticles.h"
 #include "BossFallPoses.h"
 #include "../../Config/BossFallConfig.h"
@@ -156,7 +157,26 @@ namespace App
 		//ドスンのつぶれと、足場が当たったつぶれを足す
 		const float squash = Spring(slamTimer_, BossFallConfig::kSlamSquash) + Spring(hitTimer_, hitSquash_);
 		rig_.Apply(MakePose(), feet_, yawDeg_, squash);
-		rig_.SetFlash(flash_);
+		ApplyFlash(deltaTime);
+	}
+
+	//落下ダメージを受けたら、だんだん弱まりながら赤と白に交互にチカチカ光り、ほかは白い光
+	void BossFallShow::ApplyFlash(float deltaTime)
+	{
+		using namespace BossDamageConfig;
+		if (damageTimer_ < 0.0f || damageTimer_ >= kBlinkTime)
+		{
+			rig_.SetFlash(flash_);
+			return;
+		}
+		damageTimer_ += deltaTime;
+		const float power = kBlinkPower * (1.0f - std::clamp(damageTimer_ / kBlinkTime, 0.0f, 1.0f));
+		Vector3 color = kBlinkWhite;
+		if (static_cast<int32_t>(damageTimer_ / kBlinkInterval) % 2 == 0)
+		{
+			color = kBlinkRed;
+		}
+		rig_.SetFlash(std::max(power, flash_), color);
 	}
 
 	//見えているときだけパーツを描く
