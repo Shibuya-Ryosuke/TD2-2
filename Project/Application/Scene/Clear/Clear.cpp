@@ -2,6 +2,7 @@
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include "../Title/Title.h"
+#include "../Game/Game.h"
 #include "../../Config/ClearConfig.h"
 #include "../../Input/GameInput.h"
 
@@ -18,7 +19,7 @@ namespace App
 		castle_.Initialize(ClearConfig::kCastle);
 		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
-		ui_.Initialize(true); //ゲームクリアの絵を読み込んで、調整をParamEditorに出す
+		menu_.Initialize(true); //ゲームクリアの絵を読み込んで、調整をParamEditorに出す
 	}
 
 	//ACESとNearFadeを元に戻す
@@ -28,7 +29,7 @@ namespace App
 		stage_.Finalize();
 	}
 
-	//流れを進めて、お城がはじけ終わったらEnterかAでタイトルへ
+	//流れを進めて、お城がはじけ終わったらタイトルかリトライを選ぶ
 	void Clear::Update()
 	{
 		const float deltaTime = GetDeltaTime();
@@ -40,18 +41,27 @@ namespace App
 		show_.GetShot(eye, target);
 		stage_.LookAt(eye, target);
 		stage_.Update(deltaTime);
-		//ボタンはタイトルだけなので、いつも0番を選んでいる
-		ui_.Update(0, deltaTime);
 
 		//演出の間と、お城がはじけ終わるまでは操作させない
 		if (transition_.Update())
 		{
 			return;
 		}
-		if (show_.IsFinished() && GameInput::IsEnterTriggered())
+		if (!show_.IsFinished())
 		{
-			RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
+			return;
+		}
+		//タイトルかリトライを選ぶ。決定の音はメニューが鳴らす
+		const GameOverMenu::Choice choice = menu_.Update();
+		if (choice == GameOverMenu::Choice::Title)
+		{
 			transition_.Start<Title>();
+		}
+		else if (choice == GameOverMenu::Choice::Retry)
+		{
+			//やり直しはチュートリアルを飛ばしてボス戦の最初から
+			Game::SetStartMode(Game::StartMode::Battle);
+			transition_.Start<Game>();
 		}
 	}
 
@@ -66,7 +76,7 @@ namespace App
 		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー
 		if (!transition_.IsBusy() && show_.IsFinished())
 		{
-			ui_.Draw();
+			menu_.Draw();
 		}
 
 		//いちばん手前に場面切り替えの積み木

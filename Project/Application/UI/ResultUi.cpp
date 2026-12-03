@@ -27,14 +27,9 @@ namespace App {
 
 		ParamEditor::BeginGroup(isClear_ ? "ゲームクリアUI" : "ゲームオーバーUI");
 		heading_.RegisterParams("見出し");
-		// ゲームクリアはタイトルのボタンだけなので、土台とリトライは出さない
-		if (!isClear_) {
-			buttons_.RegisterParams("押していないボタン");
-		}
+		buttons_.RegisterParams("押していないボタン");
 		pushedButtons_[0].RegisterParams("選んでいるボタン タイトル");
-		if (!isClear_) {
-			pushedButtons_[1].RegisterParams("選んでいるボタン リトライ");
-		}
+		pushedButtons_[1].RegisterParams("選んでいるボタン リトライ");
 		cursor_.RegisterParams("カーソル 位置は下で決める");
 		ParamEditor::BeginGroup("カーソルの動き");
 		ParamEditor::RegisterValue("いちばん上のボタンのときの位置", &cursorFirstPosition_, 0.5f, -1000.0f, 3000.0f);
@@ -68,12 +63,6 @@ namespace App {
 	//後ろから順に描く
 	void ResultUi::Draw() {
 		heading_.Draw();
-		// ゲームクリアはタイトルのボタンだけ
-		if (isClear_) {
-			pushedButtons_[0].Draw();
-			cursor_.Draw();
-			return;
-		}
 		buttons_.Draw();
 		// 選んでいるボタンだけ押した画像を重ねる
 		if (selected_ >= 0 && selected_ < kButtonCount) {

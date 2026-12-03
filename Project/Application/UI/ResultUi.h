@@ -12,7 +12,7 @@ namespace App {
 		static constexpr int32_t kButtonCount = 2; // ボタンの数。上から タイトル、リトライ
 
 		//画像を読み込んで、調整する値をParamEditorに出す
-		//isClearがtrueならゲームクリアの見出しで、タイトルのボタンだけを出す
+		//isClearがtrueならゲームクリアの見出し、falseならゲームオーバーの見出し。ボタンはどちらも同じ
 		void Initialize(bool isClear);
 		//selectedは上から数えた選んでいるボタン
 		void Update(int32_t selected, float deltaTime);

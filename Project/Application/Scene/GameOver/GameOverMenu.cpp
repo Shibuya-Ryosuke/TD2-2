@@ -16,10 +16,10 @@ namespace App
 		constexpr float kStickRelease = 0.3f; //右スティックをこれより戻したら次に倒せる
 	}
 
-	//ゲームオーバーの絵を読み込む
-	void GameOverMenu::Initialize() {
+	//絵を読み込む
+	void GameOverMenu::Initialize(bool isClear) {
 		selected_ = 0;
-		ui_.Initialize(false);
+		ui_.Initialize(isClear);
 	}
 
 	//上下で選んで決定したものを返す

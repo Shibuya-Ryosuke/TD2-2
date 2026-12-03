@@ -4,7 +4,7 @@
 
 namespace App
 {
-	//タイトルに戻るか、ボス戦の最初からやり直すかのゲームオーバーのメニュー。並びは画像に合わせている
+	//タイトルに戻るか、ボス戦の最初からやり直すかのゲームオーバーとゲームクリアのメニュー。並びは画像に合わせている
 	class GameOverMenu
 	{
 	public:
@@ -16,8 +16,8 @@ namespace App
 			Retry, //ボス戦の最初からやり直す
 		};
 
-		//ゲームオーバーの絵を読み込む
-		void Initialize();
+		//絵を読み込む。isClearがtrueならゲームクリアの見出しにする
+		void Initialize(bool isClear);
 		//上下で選んで決定したものを返す
 		Choice Update();
 		//メニューを描く
@@ -31,6 +31,6 @@ namespace App
 
 		int32_t selected_ = 0; //上から数えた選んでいる項目
 		bool isStickHeld_ = true; //右スティックを倒したままか
-		ResultUi ui_; //ゲームオーバーの絵
+		ResultUi ui_; //ゲームオーバーかゲームクリアの絵
 	};
 }

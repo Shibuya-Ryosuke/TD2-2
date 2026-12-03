@@ -231,6 +231,7 @@ namespace App {
 			j["keepDistance"] = phase.keepDistance;
 			j["rushFallsIntoHole"] = phase.rushFallsIntoHole;
 			j["canEvadeCollapse"] = phase.canEvadeCollapse;
+			j["avoidCollapsingCells"] = phase.avoidCollapsingCells;
 			j["moves"] = json::array();
 			for (const BossMoveEntry& move : phase.moves) {
 				json m;
@@ -274,6 +275,7 @@ namespace App {
 			phase.keepDistance = j.value("keepDistance", phase.keepDistance);
 			phase.rushFallsIntoHole = j.value("rushFallsIntoHole", phase.rushFallsIntoHole);
 			phase.canEvadeCollapse = j.value("canEvadeCollapse", phase.canEvadeCollapse);
+			phase.avoidCollapsingCells = j.value("avoidCollapsingCells", phase.avoidCollapsingCells);
 			phase.randomness = j.value("randomness", phase.randomness);
 			if (j.contains("moves") && j["moves"].is_array()) {
 				for (const json& m : j["moves"]) {
@@ -998,6 +1000,7 @@ namespace App {
 		changed |= ImGui::DragFloat("距離を保つときのマスの数", &phase.keepDistance, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::Checkbox("突進で穴に落ちる", &phase.rushFallsIntoHole);
 		changed |= ImGui::Checkbox("足元が崩れるとき逃げる", &phase.canEvadeCollapse);
+		changed |= ImGui::Checkbox("崩れる予定のマスに跳ばない", &phase.avoidCollapsingCells);
 		if (changed) {
 			isDirty_ = true;
 		}

@@ -124,6 +124,7 @@ namespace App {
 		float keepDistance = 4.0f; //距離を保つときの、プレイヤーからのマスの数
 		bool rushFallsIntoHole = false; //突進で穴があっても止まらずに落ちる。ステージの外の手前では止まる
 		bool canEvadeCollapse = true; //足元が崩れるときに逃げる。オフなら崩されたらそのまま落ちる
+		bool avoidCollapsingCells = true; //崩れる予定のマスに跳ばない。オフなら崩れる予定でも跳んでいく
 
 		//選ばれる技
 		std::vector<BossMoveEntry> moves;

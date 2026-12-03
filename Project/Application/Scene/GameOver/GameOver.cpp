@@ -29,7 +29,7 @@ namespace App
 		edgeClouds_.Initialize(GameOverConfig::kEdgeClouds);
 		bury_.Initialize();
 		menuTimer_ = 0.0f;
-		menu_.Initialize(); //ゲームオーバーの絵を読み込んで、調整をParamEditorに出す
+		menu_.Initialize(false); //ゲームオーバーの絵を読み込んで、調整をParamEditorに出す
 		transition_.Initialize(stage_.GetCamera());
 	}
 

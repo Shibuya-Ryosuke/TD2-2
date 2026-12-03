@@ -22,6 +22,7 @@ namespace App
 		float gapJumpDuration = 0.0f; //1マス飛び越えの秒数。0なら移動の速さで決まる
 		float landingSafetyMargin = 0.0f; //着地してから崩れるまでに欲しい余裕の秒数
 		bool canEvadeCollapse = true; //足元が崩れるときに逃げる
+		bool avoidCollapsingCells = true; //崩れる予定のマスに跳ばない
 
 		//動き方
 		BossMoveStyle moveStyle = BossMoveStyle::Chase; //攻撃していない間の動き方

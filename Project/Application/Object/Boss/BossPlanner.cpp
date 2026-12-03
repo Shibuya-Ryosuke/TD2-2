@@ -82,7 +82,7 @@ namespace App
 		//逃げている途中なら、飛び越えずに逃げ先へ
 		if (isEvacuating)
 		{
-			return MakeMove(floor, from, evacuationTarget, false, speed, elapsed, tuning.landingSafetyMargin, true);
+			return MakeMove(floor, from, evacuationTarget, false, speed, elapsed, tuning.landingSafetyMargin, true, true);
 		}
 
 		//攻撃はBossAttackSelectorが選ぶので、ここでは形態の動き方で移動だけ決める
@@ -93,7 +93,7 @@ namespace App
 		{
 			//島のふちを回る。飛び越えはしない
 			const Vector3 goal = NextAroundIsland(floor, from, elapsed, islandHeading);
-			return MakeMove(floor, from, goal, false, speed, elapsed, tuning.landingSafetyMargin, false);
+			return MakeMove(floor, from, goal, false, speed, elapsed, tuning.landingSafetyMargin, tuning.avoidCollapsingCells, false);
 		}
 		case BossMoveStyle::KeepDistance:
 		{
@@ -116,20 +116,20 @@ namespace App
 				away = Normalize(away);
 			}
 			const Vector3 goal = player + away * keep;
-			return MakeMove(floor, from, goal, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, false);
+			return MakeMove(floor, from, goal, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, tuning.avoidCollapsingCells, false);
 		}
 		case BossMoveStyle::RunAway:
 		{
 			//行けるマスのうちプレイヤーからいちばん遠いマスを目指す
 			const Vector3 goal = FindFarthestCell(floor, from, player, tuning.canJump, elapsed);
-			return MakeMove(floor, from, goal, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, false);
+			return MakeMove(floor, from, goal, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, tuning.avoidCollapsingCells, false);
 		}
 		default:
 		{
 			//遠ければプレイヤーへ近づき、十分近ければ待つ
 			if (distance > tuning.approachRange)
 			{
-				return MakeMove(floor, from, player, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, false);
+				return MakeMove(floor, from, player, tuning.canJump, speed, elapsed, tuning.landingSafetyMargin, tuning.avoidCollapsingCells, false);
 			}
 			return MakeWait(from);
 		}
@@ -138,12 +138,12 @@ namespace App
 
 	//goalへ向かって1マス動く行動を作る
 	BossPlannedAction BossPlanner::MakeMove(const Floor& floor, const Vector3& from, const Vector3& goal,
-		bool canJump, float speed, float elapsed, float margin, bool isEvading)
+		bool canJump, float speed, float elapsed, float margin, bool avoidCollapsing, bool isEvading)
 	{
 		BossPlannedAction action{};
 		action.kind = BossActionKind::Move;
 		action.isEvading = isEvading;
-		action.to = NextStep(floor, from, goal, canJump, speed, elapsed, margin);
+		action.to = NextStep(floor, from, goal, canJump, speed, elapsed, margin, avoidCollapsing);
 		action.duration = std::max(0.05f, HorizontalDistance(from, action.to) / speed);
 		action.isBlocked = HorizontalDistance(from, action.to) < 0.001f;
 		return action;
@@ -428,7 +428,7 @@ namespace App
 	}
 
 	//targetへ向かう次のマスの真ん中
-	Vector3 BossPlanner::NextStep(const Floor& floor, const Vector3& from, const Vector3& target, bool canJump, float speed, float elapsed, float margin)
+	Vector3 BossPlanner::NextStep(const Floor& floor, const Vector3& from, const Vector3& target, bool canJump, float speed, float elapsed, float margin, bool avoidCollapsing)
 	{
 		const Cell start = floor.GetCellAt(from);
 		const Cell goal = floor.GetCellAt(target);
@@ -460,8 +460,8 @@ namespace App
 				{
 					continue;
 				}
-				//最初の1歩は余裕も入れて着地までに崩れないか見る
-				if (cell == start)
+				//最初の1歩は余裕も入れて着地までに崩れないか見る。崩れる予定のマスを避けない形態なら見ない
+				if (cell == start && avoidCollapsing)
 				{
 					const float landTime = elapsed + HorizontalDistance(from, floor.GetCellCenter(next)) / std::max(0.1f, speed) + margin;
 					if (!CanLand(floor, next, landTime))

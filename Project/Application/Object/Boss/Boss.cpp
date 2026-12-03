@@ -65,6 +65,7 @@ namespace App
 		tuning.jumpDuration = phase.evacuateJumpDuration;
 		tuning.landingSafetyMargin = phase.landingSafetyMargin;
 		tuning.canEvadeCollapse = phase.canEvadeCollapse;
+		tuning.avoidCollapsingCells = phase.avoidCollapsingCells;
 		tuning.moveStyle = phase.moveStyle;
 		tuning.keepDistance = phase.keepDistance;
 		tuning.rushFallsIntoHole = phase.rushFallsIntoHole;

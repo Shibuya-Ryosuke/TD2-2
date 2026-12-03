@@ -23,7 +23,8 @@ namespace App
 		static bool TryFindSafetyStep(const Floor& floor, const RyoEngine::Vector3& from, float speed, float elapsed, float margin, RyoEngine::Vector3& destination);
 
 		//targetへ向かう次のマスの真ん中
-		static RyoEngine::Vector3 NextStep(const Floor& floor, const RyoEngine::Vector3& from, const RyoEngine::Vector3& target, bool canJump, float speed, float elapsed, float margin);
+		//avoidCollapsingがtrueなら、着地するまでに崩れる予定のマスには跳ばない
+		static RyoEngine::Vector3 NextStep(const Floor& floor, const RyoEngine::Vector3& from, const RyoEngine::Vector3& target, bool canJump, float speed, float elapsed, float margin, bool avoidCollapsing = true);
 
 		//time秒後にそのマスへ着地できるか
 		static bool CanLand(const Floor& floor, const Cell& cell, float time);
@@ -36,7 +37,7 @@ namespace App
 
 		//goalへ向かって1マス動く行動を作る
 		static BossPlannedAction MakeMove(const Floor& floor, const RyoEngine::Vector3& from, const RyoEngine::Vector3& goal,
-			bool canJump, float speed, float elapsed, float margin, bool isEvading);
+			bool canJump, float speed, float elapsed, float margin, bool avoidCollapsing, bool isEvading);
 		//その場で待つ行動を作る
 		static BossPlannedAction MakeWait(const RyoEngine::Vector3& from);
 

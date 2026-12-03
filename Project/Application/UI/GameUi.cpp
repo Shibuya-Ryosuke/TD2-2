@@ -220,8 +220,8 @@ namespace App {
 		playerIcon_.Draw();
 
 		// ボス
-		bossHpGauge_.Draw();
 		bossHpFrame_.Draw();
+		bossHpGauge_.Draw();
 		bossIcon_.Draw();
 
 		// 制限時間がある間は、時計と残り秒数。文字はフェードできないので、半分より薄いときは出さない
