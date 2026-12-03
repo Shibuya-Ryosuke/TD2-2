@@ -28,7 +28,6 @@ namespace App
 
 	void Game::Initialize()
 	{
-		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		//最初に作ったカメラが自動でアクティブになる
 		const uint32_t cameraIndex = CameraManager::CreateCamera<StageCamera>("Stage");
 		camera_ = CameraManager::GetCamera<StageCamera>(cameraIndex);
@@ -45,7 +44,8 @@ namespace App
 		boss_ = std::make_unique<Boss>();
 		boss_->Initialize();
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
-		direction_.Initialize(); //UpdateVisualsより先に画面の演出を用意する
+		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
+		direction_.Initialize(camera_); //UpdateVisualsより先に画面の演出とお城のがれきを用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		steam_.Initialize(); //ボスの怒りの湯気を用意する
@@ -53,15 +53,17 @@ namespace App
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
 
-		//チュートリアルから来たらその続きから、リトライならボス戦の最初から
+		//チュートリアルから来たらボスの登場から、リトライならボス戦の最初から
 		health_.Reset();
 		boss_->ResetHealth();
-		if (startMode_ == StartMode::AfterTutorial)
+		if (startMode_ == StartMode::Entrance)
 		{
-			StartAfterTutorial();
+			StartOpening();
 		}
 		else
 		{
+			//チュートリアルから落ちてきたときはその音楽を続けるので、ここでだけ鳴らし始める
+			Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 			floors_.Start(0);
 			ResetFloor(true);
 		}
@@ -161,10 +163,10 @@ namespace App
 		health_.Update(deltaTime);
 		player_->SetVisible(health_.IsVisible());
 
-		//ボスが起きる所と穴に落ちた流れはそれぞれで動かす
-		if (phase_ == GamePhase::BossWake)
+		//ゲームの始まりと穴に落ちた流れはそれぞれで動かす
+		if (phase_ == GamePhase::Opening)
 		{
-			UpdateBossWake(deltaTime);
+			UpdateOpening(deltaTime);
 			return;
 		}
 		if (phase_ == GamePhase::PlayerFall)
@@ -204,10 +206,11 @@ namespace App
 			FailFall();
 			return;
 		}
-		//ハンマーで壊せたらボスが怒る
+		//ハンマーで壊せたらボスが怒り、怒りの段階が上がったらお城のがれきが降る
 		if (action_.WasBreakSucceeded())
 		{
 			anger_.AddBroken(1);
+			direction_.OnFloorBroken(anger_.GetLevel());
 		}
 		//床を崩したらボスに知らせる。崩した直後は槍を跳ね返せる
 		const Cell facing = player_->GetFacing();
@@ -250,7 +253,7 @@ namespace App
 	void Game::UpdateVisuals()
 	{
 		//層を降りる間は落ちる線を出し、揺れはカメラに渡す
-		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling();
+		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling() || opening_.IsFalling();
 		direction_.Update(health_, isFalling, *player_, *boss_, floors_.GetCurrent());
 		camera_->SetShakeOffset(direction_.GetShakeOffset());
 
@@ -275,6 +278,7 @@ namespace App
 		//背景の天球、床とキャラと落ちている間のパーツのボスと積み木の順に描く
 		sky_.Draw();
 		clouds_.Draw();
+		direction_.DrawBackground();
 		floors_.Draw();
 		player_->Draw();
 		boss_->Draw();
@@ -283,8 +287,10 @@ namespace App
 			steam_.Draw();
 		}
 		bossFall_.Draw();
-		//いちばん手前に場面切り替えの積み木
+		opening_.Draw();
+		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内
 		transition_.Draw();
+		opening_.DrawScreen();
 		//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
 		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
@@ -372,9 +378,9 @@ namespace App
 	void Game::UpdateUi(float deltaTime) {
 		//プレイヤーかボスがやられたら全部消す
 		const bool isDown = isGameOver_ || boss_->IsDefeated();
-		//HP類はチュートリアルのあとボスが起きる間は出さない
-		gameUi_.SetShowControls(!isDown);
-		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::BossWake);
+		//ゲームの始まりの間は何も出さない
+		gameUi_.SetShowControls(!isDown && phase_ != GamePhase::Opening);
+		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 	}

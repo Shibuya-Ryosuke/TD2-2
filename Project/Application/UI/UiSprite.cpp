@@ -79,11 +79,11 @@ namespace App {
 		}
 
 		// 上から掛ける値を合わせる
-		const Vector2 scale = scale_ * scaleRate_;
+		const Vector2 scale = { scale_.x * scaleRate_ * stretch_.x, scale_.y * scaleRate_ * stretch_.y };
 		const Vector4 color = { color_.x * brightness_, color_.y * brightness_, color_.z * brightness_, color_.w * alphaRate_ };
 
 		sprite_.SetAnchor(anchor_);
-		sprite_.SetTransform2D({ scale, rotate_, position_ });
+		sprite_.SetTransform2D({ scale, rotate_, position_ + offset_ });
 		sprite_.SetUVTransform({ uvScale_, uvRotate_, uvTranslate_ });
 		sprite_.SetColor(color);
 		sprite_.TransferMatrix();

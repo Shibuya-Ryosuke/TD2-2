@@ -1,6 +1,5 @@
 #include "LayerFloors.h"
 #include "../../Config/LayerConfig.h"
-#include "../../Config/TutorialConfig.h"
 #include <algorithm>
 #include <cmath>
 
@@ -85,12 +84,8 @@ namespace App
 	//index層目の床を作る
 	std::unique_ptr<Floor> LayerFloors::CreateFloor(int32_t index, bool isForeground) const
 	{
-		//チュートリアルだけ専用の床を使い、本編の各層は同じ床を読み込む
-		const char* path = TutorialConfig::kCsvPath;
-		if (index >= 0)
-		{
-			path = LayerConfig::kBattleCsvPath;
-		}
+		//チュートリアルの床も本編の各層も、同じ床を読み込む
+		const char* path = LayerConfig::kBattleCsvPath;
 		const float height = -static_cast<float>(index) * LayerConfig::kFloorSpacing;
 
 		//床を作って読み込む

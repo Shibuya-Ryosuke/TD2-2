@@ -1,6 +1,7 @@
 #include "Loading.h"
 #include "../Title/Title.h"
 #include "../../Config/LoadingConfig.h"
+#include <algorithm>
 
 using namespace RyoEngine;
 
@@ -25,7 +26,9 @@ namespace App
 			preloaded_.push_back(Model::Create(LoadingConfig::kPreloadModels[loadIndex_]));
 			++loadIndex_;
 		}
-		screen_.Update(GetDeltaTime(), isLoaded);
+		//起動やモデルの読み込みで止まった長い1フレームを、見せる秒数に数えない
+		const float deltaTime = std::min(GetDeltaTime(), LoadingConfig::kMaxDeltaTime);
+		screen_.Update(deltaTime, isLoaded);
 		if (isChanged_ || !screen_.IsFinished())
 		{
 			return;

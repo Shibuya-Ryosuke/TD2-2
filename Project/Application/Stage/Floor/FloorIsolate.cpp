@@ -4,6 +4,7 @@
 #include "../Grid/FloorPathFinder.h"
 #include "../../Config/FloorConfig.h"
 #include "../../Config/LayerConfig.h"
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -66,6 +67,22 @@ namespace App
 				OpenHole(cell);
 			}
 		}
+	}
+
+	//切り離された床の1マスを、揺れをやめて元の位置に戻し、今すぐ崩れる予定にする
+	bool Floor::CollapseIsolated(const Cell& cell)
+	{
+		if (!IsIsolated(cell))
+		{
+			return false;
+		}
+		FloorTile& tile = At(cell);
+		tile.isIsolated = false;
+		tile.position = GetRestPosition(cell);
+		tile.shakeRate = 0.0f;
+		tile.remaining = 0.0f;
+		std::erase(dropping_, cell);
+		return true;
 	}
 
 	//切り離された床を下げる

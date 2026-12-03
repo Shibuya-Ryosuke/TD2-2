@@ -7,6 +7,7 @@
 #include "ModelConfig.h"
 #include "RigConfig.h"
 #include "DirectionConfig.h"
+#include "BossRigConfig.h"
 
 //アプリを起動したときだけ出るロード画面の値
 namespace App::LoadingConfig
@@ -25,20 +26,27 @@ namespace App::LoadingConfig
 	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
 
 	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
-	inline constexpr std::array<const char*, 12> kPreloadModels = { {
+	inline constexpr std::array<const char*, 18> kPreloadModels = { {
 		CastleConfig::kModel,
 		SkyConfig::kSkyDomeModel,
 		SkyConfig::kCloudModel,
 		ModelConfig::kTsumikiModel,
-		ModelConfig::kCubeModel,
+		ModelConfig::kPlaneModel,
 		RigConfig::kHeadModel,
 		RigConfig::kBodyModel,
 		RigConfig::kLeftArmModel,
 		RigConfig::kRightArmModel,
 		RigConfig::kLeftLegModel,
 		RigConfig::kRightLegModel,
-		DirectionConfig::kHammerModel } };
+		DirectionConfig::kHammerModel,
+		BossRigConfig::kBody,
+		BossRigConfig::kHead,
+		BossRigConfig::kLeftArm,
+		BossRigConfig::kRightArm,
+		BossRigConfig::kLeftFeet,
+		BossRigConfig::kRightFeet } };
 
+	inline constexpr float kMaxDeltaTime = 1.0f / 30.0f; //1フレームに進めるいちばん長い秒数で、起動や読み込みで止まった時間はロードの4秒に数えない
 	inline constexpr float kLoadTime = 4.0f; //ロード画面を見せる秒数で、読み込みが終わっていなければ終わるまで待つ
 	inline constexpr float kFadeOutTime = 0.5f; //ロード画面が黒へ消えていく秒数
 	inline constexpr float kDotStepTime = 0.35f; //ドットが1つ増えるまでの秒数で、3つ並んだあと全部消えてくり返す

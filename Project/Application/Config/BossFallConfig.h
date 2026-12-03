@@ -14,7 +14,9 @@ namespace App::BossFallConfig
 	inline constexpr float kSettleHop = 0.3f; //着地しなおすときの山の高さ
 	inline constexpr float kChaseHopTime = 0.3f; //ボスを追いかけて穴のふちまで1マスぴょこっと進む秒数
 	inline constexpr float kHopHeight = 0.9f; //ぴょんの山の高さ
-	inline constexpr int32_t kHopMaxCount = 6; //穴のふちまでのいちばん多い跳ぶ回数
+	inline constexpr float kChaseMaxTime = 1.8f; //着地点の真上まで跳んでいくいちばん長い秒数で、マスが多いときは1マスを速く跳ぶ
+	inline constexpr float kChaseMinHopTime = 0.14f; //1マスを跳ぶいちばん短い秒数
+	inline constexpr float kSmashHoleWait = 0.08f; //ハンマーで足元に穴があいてから落ち始めるまでの秒数
 	inline constexpr float kCrouchTime = 0.25f; //穴のふちでぐっとためる秒数
 	inline constexpr float kCrouchSink = 0.15f; //ためるときに沈む深さ
 	inline constexpr float kDiveHopTime = 0.3f; //えいっと穴の上まで飛ぶ秒数で、ためる間からここまででカメラがプレイヤーへ寄る
@@ -45,20 +47,12 @@ namespace App::BossFallConfig
 	inline constexpr float kLastHitStopTime = 0.15f; //最後の1枚が当たったときに止める秒数
 
 	//ボスのパーツ
-	inline constexpr float kRigScale = 1.5f; //高さ4のパーツを高さ6のボスに合わせる倍率
 	inline constexpr float kFaceCameraOffsetDeg = 25.0f; //座りこむときにカメラの方から少しななめを向ける度数
 	inline constexpr float kSitSink = 0.85f; //座りこむときに体を下げる高さで、倍率をかける前の長さ
 	inline constexpr float kFlailSpeed = 20.0f; //落ちながら手足をじたばたさせる速さ
 	inline constexpr float kHurtSwaySpeed = 3.0f; //痛そうに頭をゆらす速さ
 	inline constexpr float kPoseBlendTime = 0.12f; //じたばたし始めるときと、ドスンで手足が投げ出されるまでの秒数
 	inline constexpr float kHurtSettleTime = 0.24f; //手足が投げ出されてから頭を押さえて座りこむまでの秒数
-	//関節の位置で、読みこむときにXが反転したあとのパーツのモデルの中の位置
-	inline constexpr RyoEngine::Vector3 kPelvisPivot = { 0.0f, 1.14f, 0.0f }; //胴体の下で、上半身はここを中心に傾く
-	inline constexpr RyoEngine::Vector3 kNeckPivot = { 0.0f, 2.46f, 0.0f }; //首
-	inline constexpr RyoEngine::Vector3 kLeftShoulderPivot = { -0.72f, 2.25f, 0.0f }; //左の肩
-	inline constexpr RyoEngine::Vector3 kRightShoulderPivot = { 0.72f, 2.25f, 0.0f }; //右の肩
-	inline constexpr RyoEngine::Vector3 kLeftHipPivot = { -0.39f, 1.15f, 0.05f }; //左の足のつけ根
-	inline constexpr RyoEngine::Vector3 kRightHipPivot = { 0.39f, 1.15f, 0.05f }; //右の足のつけ根
 
 	//ドスン
 	inline constexpr float kSlamSquash = 0.35f; //叩きつけられて縦につぶれる量
@@ -72,7 +66,6 @@ namespace App::BossFallConfig
 	inline constexpr float kLastHitSquash = 0.4f; //最後の1枚が当たったときに大きくむぎゅーっとつぶれる量
 	inline constexpr float kHitFlash = 1.2f; //当たった瞬間に白く光る強さ
 	inline constexpr float kHitFlashDecay = 10.0f; //白い光が消える速さ
-	inline constexpr RyoEngine::Vector3 kHitFlashColor = { 1.0f, 0.92f, 0.96f }; //当たったときに光る色
 	inline constexpr float kHitShake = 0.12f; //足場が1枚当たるごとに画面が揺れる強さ
 	inline constexpr float kBarrageTargetHeight = 2.2f; //足場が飛んでいく先のボスの足元からの高さ
 

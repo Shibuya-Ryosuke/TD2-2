@@ -91,4 +91,32 @@ namespace App::TitleConfig
 		{ { -7.0f, -9.0f, 6.0f }, 2.4f, 188.0f, 1.7f },
 		{ { 6.5f, -12.0f, 2.5f }, 2.6f, 176.0f, 2.8f },
 		{ { 0.5f, -16.0f, 4.0f }, 3.0f, 182.0f, 3.9f } } };
+
+	//やめるを選んだら、手前を向いて体を少し傾けたまま、肩の高さで横に出した右手を上下にパタパタふってばいばいし、黒へ消えてゲームを閉じる
+	//腕が短くて頭とツインテールが大きいので、腕を肩より上げるとツインテールの裏にかくれる。だから肩の高さでふる
+	inline constexpr float kByeTime = 2.0f; //ばいばいを始めてからゲームを閉じるまでの秒数
+	inline constexpr float kByeFadeTime = 0.5f; //閉じる前に黒へ消えていく秒数で、ばいばいの秒数の最後に入る
+	inline constexpr float kByeBlendTime = 0.25f; //待っている姿勢からばいばいの姿勢に変わりきる秒数
+	inline constexpr float kByeArmOut = 60.0f; //右腕を横から上げる度で、肩の高さのまん中
+	inline constexpr float kByeArmForward = 45.0f; //右腕を前へ出す度で、ツインテールより手前に手を出す
+	inline constexpr float kByeWaveAngle = 15.0f; //手を上下にパタパタふる度
+	inline constexpr float kByeWaveSpeed = 2.6f; //手を1秒にふる回数
+	inline constexpr float kByeLean = 6.0f; //上半身を左へ傾けたままにする度
+	inline constexpr float kByeHeadTilt = 5.0f; //頭を左へかしげる度
+
+	//はじめるとやめるのボタンが、上からぷりんみたいにぽよーんと出てきて、選んだらスライムみたいに左へびよーんと飛んでいく
+	inline constexpr float kUiStagger = 0.12f; //2つ目のボタンが遅れて動き出す秒数
+	inline constexpr float kUiDropHeight = 700.0f; //出てくるときに上からおりてくる長さのピクセル
+	inline constexpr float kUiDropTime = 0.28f; //上からおりて着くまでの秒数
+	inline constexpr float kUiJellyPower = 0.3f; //着いたときにつぶれる割合
+	inline constexpr float kUiJellyFade = 5.5f; //ぽよんぽよんが収まる速さ
+	inline constexpr float kUiJellyWave = 22.0f; //ぽよんぽよんの速さ
+	inline constexpr float kUiReadyTime = 0.35f; //出始めてからボタンを選べるようになるまでの秒数
+	inline constexpr float kUiPullTime = 0.12f; //飛んでいく前に右へぎゅっとためる秒数
+	inline constexpr float kUiPullDistance = 30.0f; //ためるときに右へずれる長さのピクセル
+	inline constexpr float kUiPullSquash = 0.2f; //ためるときに横につぶれる割合
+	inline constexpr float kUiFlyTime = 0.4f; //左へ飛んで画面の外へ出るまでの秒数
+	inline constexpr float kUiFlyDistance = 1300.0f; //左へ飛ぶ長さのピクセル
+	inline constexpr float kUiFlyStretch = 0.6f; //飛ぶときに横へのびる割合
+	inline constexpr float kUiFlyWobble = 14.0f; //飛びながら縦にぷるぷるする速さ
 }

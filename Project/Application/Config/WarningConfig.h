@@ -1,0 +1,10 @@
+#pragma once
+#include <RyoEngine.h>
+
+//ボスの攻撃の警告を床に描く値
+//となり合う警告のマスはひとつの範囲にまとめて、範囲のふちだけに線を引き、中はうすく光って脈打つ
+namespace App::WarningConfig
+{
+	inline constexpr const char* kShader = "WarningArea"; //警告の範囲を描くシェーダー
+	inline constexpr float kNeighborTolerance = 0.2f; //1マスの大きさに掛けて、となりのマスとみなすずれ
+}

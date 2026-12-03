@@ -1,9 +1,8 @@
 #include "BossView.h"
 #include "Boss.h"
 #include "../../Config/GameConfig.h"
-#include "../../Config/AngerConfig.h"
 #include "BossDetail.h"
-#include "../ModelColor.h"
+#include "../Tsumiki/Tsumiki.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -13,57 +12,19 @@ using namespace App::BossDetail;
 
 namespace App
 {
-	namespace
-	{
-		//1辺2のcube.objを1辺sizeの箱にする大きさ
-		Vector3 CubeScale(const Vector3& size)
-		{
-			return size * (1.0f / GameConfig::kCubeModelSize);
-		}
-	}
-
-	//モデルを作る
+	//パーツのボスを作って待機の立ち姿にする
 	void BossView::Initialize()
 	{
-		//mtlの色のままのボスのモデル
-		body_ = Model::Create(GameConfig::kBossModel);
-		ModelColor::Apply(*body_, GameConfig::kBossModel);
-		//透かしたあとに戻せるように、塗った色と混ぜ方を覚えておく
-		for (size_t i = 0; i < body_->GetMeshCount(); ++i)
-		{
-			bodyColors_.push_back(body_->GetColor(i));
-			bodyBlends_.push_back(body_->GetBlendMode(i));
-		}
+		rig_.Initialize();
+		motion_.Reset();
 	}
 
-	//立っているか仰向けに寝ているかで体の行列を確定する
+	//動きに合わせた姿勢と足元に、ひるんだときのつぶれを足してパーツのボスの行列を確定する
 	void BossView::UpdateBody(const Boss& boss)
 	{
-		//寝ている間はすうすう息をして、足場が当たるとむぎゅっとつぶれる
-		breath_ += GetDeltaTime();
-		const float sleep = boss.GetSleep();
-		const float breath = 1.0f + std::sin(breath_ * GameConfig::kBossSleepBreathSpeed) * GameConfig::kBossSleepBreath * sleep;
-		const float squash = 1.0f - GameConfig::kBossFlinchSquash * boss.GetFlinch();
-		const float widen = 1.0f + GameConfig::kBossFlinchSquash * 0.5f * boss.GetFlinch();
-		const Vector3& modelScale = GameConfig::kBossModelScale;
-		if (sleep < 0.5f)
-		{
-			body_->SetScale({ modelScale.x * widen, modelScale.y * squash, modelScale.z * widen });
-			body_->SetRotate({ 0.0f, boss.GetYawDeg() + GameConfig::kBossModelYaw, 0.0f });
-			body_->SetTranslate(boss.GetPosition());
-			body_->TransferMatrix();
-			return;
-		}
-
-		//仰向けは正面を上へ倒して、頭を向いていた方の反対へ寝かせ、体のまん中をマスに合わせる
-		const Vector3 forward = boss.GetForward();
-		const Vector3 head = { -forward.x, 0.0f, -forward.z };
-		const float headDeg = std::atan2(head.z, head.x) * 180.0f / std::numbers::pi_v<float>;
-		body_->SetScale({ modelScale.x * breath * squash, modelScale.y * widen, modelScale.z * breath * widen });
-		body_->SetRotate({ headDeg, 0.0f, -90.0f });
-		const float center = GameConfig::kBossSleepCenter * modelScale.y;
-		body_->SetTranslate(boss.GetPosition() + Vector3{ -head.x * center, GameConfig::kBossSleepLift * modelScale.x, -head.z * center });
-		body_->TransferMatrix();
+		motion_.Update(boss, GetDeltaTime());
+		const float flinch = GameConfig::kBossFlinchSquash * boss.GetFlinch();
+		rig_.Apply(motion_.GetPose(), motion_.GetFeet(), boss.GetYawDeg(), motion_.GetSquash() + flinch);
 	}
 
 	//調整する値をParamEditorに登録する
@@ -122,9 +83,7 @@ namespace App
 			const Vector3& direction = spear.direction;
 			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
 			const float pitchDeg = -std::asin(std::clamp(direction.y, -1.0f, 1.0f)) * radToDeg;
-			model.SetScale(CubeScale(spearSize_));
-			model.SetRotate({ pitchDeg, yawDeg, 0.0f });
-			model.SetTranslate(spear.position);
+			Tsumiki::Place(model, spear.position, spearSize_, { pitchDeg, yawDeg, 0.0f });
 			model.TransferMatrix();
 		}
 	}
@@ -135,21 +94,14 @@ namespace App
 		const Vector2& tileSize = spike.GetTileSize();
 		const std::vector<Spike::Tower>& towers = spike.GetTowers();
 
-		//予告の板。出す突起の分だけ前から詰めて使う
-		spikeTellCount_ = 0;
-		EnsureTells(spikeTells_, towers.size(), spikeTellColor_);
+		//予告。出す突起のマスだけを警告の範囲にする
+		std::vector<Vector3> tellCenters;
 		for (const Spike::Tower& tower : towers) {
-			if (!tower.isWarningVisible) {
-				continue;
+			if (tower.isWarningVisible) {
+				tellCenters.push_back(tower.center);
 			}
-			Model& tell = *spikeTells_[static_cast<size_t>(spikeTellCount_)];
-			++spikeTellCount_;
-			tell.SetColor(spikeTellColor_);
-			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
-			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
-			tell.SetTranslate(tower.center + Vector3{ 0.0f, rushTellY_, 0.0f });
-			tell.TransferMatrix();
 		}
+		warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {});
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
@@ -168,17 +120,13 @@ namespace App
 			++spikeCount_;
 			Model& body = *spikeBodies_[i];
 			body.SetColor(spikeBodyColor_);
-			body.SetScale(CubeScale({ width, std::max(0.001f, bodyHeight), width }));
-			body.SetRotate({ 0.0f, 0.0f, 0.0f });
-			body.SetTranslate(center + Vector3{ 0.0f, bodyHeight * 0.5f, 0.0f });
+			Tsumiki::Place(body, center + Vector3{ 0.0f, bodyHeight * 0.5f, 0.0f }, { width, std::max(0.001f, bodyHeight), width }, { 0.0f, 0.0f, 0.0f });
 			body.TransferMatrix();
 
 			//てっぺんは体より少し太くする
 			Model& roof = *spikeRoofs_[i];
 			roof.SetColor(spikeRoofColor_);
-			roof.SetScale(CubeScale({ width * 1.15f, std::max(0.001f, roofHeight), width * 1.15f }));
-			roof.SetRotate({ 0.0f, 0.0f, 0.0f });
-			roof.SetTranslate(center + Vector3{ 0.0f, bodyHeight + roofHeight * 0.5f, 0.0f });
+			Tsumiki::Place(roof, center + Vector3{ 0.0f, bodyHeight + roofHeight * 0.5f, 0.0f }, { width * 1.15f, std::max(0.001f, roofHeight), width * 1.15f }, { 0.0f, 0.0f, 0.0f });
 			roof.TransferMatrix();
 		}
 	}
@@ -186,7 +134,7 @@ namespace App
 	//警告の板の数をcount個以上にする。足りない分だけ作る
 	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color) {
 		while (tells.size() < count) {
-			std::unique_ptr<Model> tell = Model::Create(GameConfig::kCubeModel);
+			std::unique_ptr<Model> tell = Tsumiki::Create();
 			tell->SetColor(color);
 			tell->SetCastShadow(false);
 			tells.push_back(std::move(tell));
@@ -198,36 +146,23 @@ namespace App
 	{
 		UpdateBody(boss);
 
-		//突進のルートと地面パンチの十字とスタンプの9マスとミサイルの行に警告の板を置く
+		//突進のルートと地面パンチの十字とスタンプの9マスとミサイルの行を、攻撃ごとにまとめた警告の範囲にする
 		const Rush& rush = boss.GetRush();
 		const GroundPunch& groundPunch = boss.GetGroundPunch();
 		const Stamp& stamp = boss.GetStamp();
 		const Missile& missile = boss.GetMissile();
-		std::vector<Vector3> centers = rush.GetRouteCenters();
-		const std::vector<Vector3>& punchCenters = groundPunch.GetWarningCenters();
-		centers.insert(centers.end(), punchCenters.begin(), punchCenters.end());
-		//スタンプは落ちる場所が決まったら色の違う板に出す
-		const std::vector<Vector3>& stampCenters = stamp.GetWarningCenters();
-		std::vector<Vector3> lockedCenters;
+		warnings_.Begin();
+		warnings_.Add(rush.GetRouteCenters(), rush.GetTileSize(), rushTellY_, GameConfig::kWarningColor, rush.GetForward());
+		warnings_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), rushTellY_, GameConfig::kWarningColor, {});
+		//スタンプは落ちる場所が決まったら色を変える
+		Vector4 stampColor = GameConfig::kWarningColor;
 		if (stamp.IsLocked()) {
-			lockedCenters = stampCenters;
-		} else {
-			centers.insert(centers.end(), stampCenters.begin(), stampCenters.end());
+			stampColor = lockedTellColor_;
 		}
-		const std::vector<Vector3>& missileCenters = missile.GetWarningCenters();
-		centers.insert(centers.end(), missileCenters.begin(), missileCenters.end());
-		rushTellCount_ = static_cast<int32_t>(centers.size());
-		lockedTellCount_ = static_cast<int32_t>(lockedCenters.size());
+		warnings_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), rushTellY_, stampColor, {});
+		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, GameConfig::kWarningColor, {});
 
-		//足りない分だけ板を作る
-		while (rushTells_.size() < centers.size()) {
-			std::unique_ptr<Model> tell = Model::Create(GameConfig::kCubeModel);
-			tell->SetColor(GameConfig::kWarningColor);
-			tell->SetCastShadow(false);
-			rushTells_.push_back(std::move(tell));
-		}
-
-		//動いている攻撃のマスの大きさを使う
+		//ミサイルの大きさに使うマスの大きさ
 		Vector2 tileSize = rush.GetTileSize();
 		if (!rush.IsActive()) {
 			tileSize = groundPunch.GetTileSize();
@@ -238,25 +173,6 @@ namespace App
 		if (missile.IsActive()) {
 			tileSize = missile.GetTileSize();
 		}
-		for (size_t i = 0; i < centers.size(); ++i) {
-			Model& tell = *rushTells_[i];
-			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
-			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
-			tell.SetTranslate(centers[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
-			tell.TransferMatrix();
-		}
-
-		//スタンプの落ちる場所が決まったあとの警告の板
-		EnsureTells(lockedTells_, lockedCenters.size(), lockedTellColor_);
-		for (size_t i = 0; i < lockedCenters.size(); ++i) {
-			Model& tell = *lockedTells_[i];
-			//ParamEditorで変えた色をすぐ映す
-			tell.SetColor(lockedTellColor_);
-			tell.SetScale(CubeScale({ tileSize.x * rushTellScale_, rushTellHeight_, tileSize.y * rushTellScale_ }));
-			tell.SetRotate({ 0.0f, 0.0f, 0.0f });
-			tell.SetTranslate(lockedCenters[i] + Vector3{ 0.0f, rushTellY_, 0.0f });
-			tell.TransferMatrix();
-		}
 
 		//飛んでいるミサイル
 		const std::vector<Vector3>& missilePositions = missile.GetMissilePositions();
@@ -266,9 +182,7 @@ namespace App
 		for (size_t i = 0; i < missilePositions.size(); ++i) {
 			Model& model = *missiles_[i];
 			model.SetColor(missileColor_);
-			model.SetScale(CubeScale({ missileSize * 1.5f, missileSize, missileSize }));
-			model.SetRotate({ 0.0f, 0.0f, 0.0f });
-			model.SetTranslate(missilePositions[i]);
+			Tsumiki::Place(model, missilePositions[i], { missileSize * 1.5f, missileSize, missileSize }, { 0.0f, 0.0f, 0.0f });
 			model.TransferMatrix();
 		}
 
@@ -289,19 +203,14 @@ namespace App
 		{
 			return;
 		}
-		body_->Draw();
+		rig_.Draw();
 		//透けている間は床の予告を出さない
 		if (fade_ < 1.0f)
 		{
 			return;
 		}
-		//突進の警告
-		for (int32_t i = 0; i < rushTellCount_; ++i) {
-			rushTells_[static_cast<size_t>(i)]->Draw();
-		}
-		for (int32_t i = 0; i < lockedTellCount_; ++i) {
-			lockedTells_[static_cast<size_t>(i)]->Draw();
-		}
+		//攻撃の警告の範囲
+		warnings_.Draw();
 		//ミサイル
 		for (int32_t i = 0; i < missileCount_; ++i) {
 			missiles_[static_cast<size_t>(i)]->Draw();
@@ -310,45 +219,23 @@ namespace App
 		for (int32_t i = 0; i < spearCount_; ++i) {
 			spears_[static_cast<size_t>(i)]->Draw();
 		}
-		//突起の予告と突起
-		for (int32_t i = 0; i < spikeTellCount_; ++i) {
-			spikeTells_[static_cast<size_t>(i)]->Draw();
-		}
+		//突起
 		for (int32_t i = 0; i < spikeCount_; ++i) {
 			spikeBodies_[static_cast<size_t>(i)]->Draw();
 			spikeRoofs_[static_cast<size_t>(i)]->Draw();
 		}
 	}
 
-	//体と拳をalphaの濃さに透かして、透けている間は影も落とさない
+	//体をalphaの濃さに透かして、透けている間は影も落とさない
 	void BossView::SetFade(float alpha)
 	{
 		fade_ = std::clamp(alpha, 0.0f, 1.0f);
-		const bool isOpaque = fade_ >= 1.0f;
-		for (size_t i = 0; i < bodyColors_.size(); ++i)
-		{
-			Vector4 color = bodyColors_[i];
-			color.w *= fade_;
-			BlendMode blend = bodyBlends_[i];
-			if (!isOpaque)
-			{
-				blend = BlendMode::Normal;
-			}
-			body_->SetColor(color, static_cast<int32_t>(i));
-			body_->SetBlendMode(blend, static_cast<int32_t>(i));
-		}
-		body_->SetCastShadow(isOpaque);
+		rig_.SetFade(fade_);
 	}
 
-	//はじめて呼ばれたときに体へ怒りのシェーダーを入れて、怒りの強さを渡す
+	//怒りの強さをパーツに渡す
 	void BossView::SetAnger(float level, float puff)
 	{
-		if (!isAngerShaderSet_)
-		{
-			body_->SetShader(ShaderManager::Load(AngerConfig::kBossShader));
-			isAngerShaderSet_ = true;
-		}
-		body_->SetShaderParam(0, level);
-		body_->SetShaderParam(1, puff);
+		rig_.SetAnger(level, puff);
 	}
 }

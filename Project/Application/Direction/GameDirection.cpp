@@ -4,13 +4,19 @@
 #include "../Object/Boss/Boss.h"
 #include "../Stage/Floor/Floor.h"
 #include "../Config/DirectionConfig.h"
+#include "../Config/RubbleConfig.h"
+#include "../Camera/StageCamera.h"
 #include <algorithm>
 
 namespace App
 {
-	//ポストエフェクトを用意する
-	void GameDirection::Initialize()
+	//ポストエフェクトとお城のがれきを用意して、がれきを降らせる画面のカメラを覚える
+	void GameDirection::Initialize(const StageCamera* camera)
 	{
+		camera_ = camera;
+		rubble_.Initialize();
+		rubbleTimer_ = -1.0f;
+		lastBrokenLevel_ = 0.0f;
 		fallLines_.Initialize();
 		damage_.Initialize();
 		lastHearts_ = -1;
@@ -29,7 +35,20 @@ namespace App
 		}
 		lastHearts_ = hearts;
 		damage_.Update();
-		shakeOffset_ = shake_.Update(RyoEngine::GetDeltaTime());
+
+		//怒りが上がったハンマーが当たるころに、今の床のふちの外へお城のいわなだれを起こして揺らす
+		const float deltaTime = RyoEngine::GetDeltaTime();
+		if (rubbleTimer_ >= 0.0f)
+		{
+			rubbleTimer_ -= deltaTime;
+			if (rubbleTimer_ < 0.0f && camera_ != nullptr)
+			{
+				rubble_.Burst(*camera_, floor, rubbleLevel_);
+				shake_.Play(RubbleConfig::kShakeMin + (RubbleConfig::kShakeMax - RubbleConfig::kShakeMin) * rubbleLevel_);
+			}
+		}
+		rubble_.Update(deltaTime);
+		shakeOffset_ = shake_.Update(deltaTime);
 
 		//層を降りている間だけ落ちる線を出す
 		fallLines_.Update(isFalling);
@@ -48,5 +67,22 @@ namespace App
 			floor.Jiggle(floor.GetCellAt(boss.GetPosition()), DirectionConfig::kJiggleBossPower);
 		}
 		wasBossJumping_ = isBossJumping;
+	}
+
+	//床を壊して怒りの段階が上がったときだけ、ハンマーが当たるころにお城のがれきを降らせる
+	void GameDirection::OnFloorBroken(float level)
+	{
+		if (level > lastBrokenLevel_)
+		{
+			rubbleTimer_ = DirectionConfig::kSwingImpactDelay;
+			rubbleLevel_ = level;
+		}
+		lastBrokenLevel_ = level;
+	}
+
+	//床のふちの外をなだれ落ちるがれきを描く
+	void GameDirection::DrawBackground()
+	{
+		rubble_.Draw();
 	}
 }

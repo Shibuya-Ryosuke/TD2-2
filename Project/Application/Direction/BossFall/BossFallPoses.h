@@ -1,5 +1,5 @@
 #pragma once
-#include "BossPose.h"
+#include "../Boss/BossPose.h"
 
 //ボスが落ちて叩きつけられ、痛そうに座りこんでから起き上がるまでの姿勢
 namespace App::BossFallPoses

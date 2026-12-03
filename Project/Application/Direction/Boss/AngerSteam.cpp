@@ -18,7 +18,7 @@ namespace App
 		for (int32_t i = 0; i < AngerConfig::kSteamCount; ++i)
 		{
 			Puff puff;
-			puff.board = Model::Create(ModelConfig::kCubeModel);
+			puff.board = Model::Create(ModelConfig::kPlaneModel);
 			puff.board->SetShader(shader);
 			puff.board->SetBlendMode(BlendMode::Normal);
 			puff.board->SetCastShadow(false);

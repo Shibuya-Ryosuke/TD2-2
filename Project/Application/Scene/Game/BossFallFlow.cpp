@@ -8,6 +8,7 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/LayerFloors.h"
 #include "SpawnPlanner.h"
+#include "ChasePath.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
 #include <algorithm>
@@ -82,7 +83,6 @@ namespace App
 		const Floor& current = floors.GetCurrent();
 		const Floor& below = *floors.GetBelow();
 		upperHeight_ = current.GetHeight();
-		bossHole_ = current.GetCellAt(boss.GetPosition());
 		lowerHeight_ = below.GetHeight();
 		isAdvanced_ = false;
 
@@ -147,7 +147,11 @@ namespace App
 		}
 		else if (stage_ == Stage::Hop)
 		{
-			UpdateHop(deltaTime, player, camera);
+			UpdateHop(deltaTime, floors, player, camera);
+		}
+		else if (stage_ == Stage::Smash)
+		{
+			UpdateSmash(deltaTime, floors, player, camera);
 		}
 		else if (stage_ == Stage::Dive)
 		{
@@ -252,20 +256,24 @@ namespace App
 		}
 		SetTopFade(floors, 1.0f);
 
-		//ボスが落ちた穴のふちまで追いかけてから、その穴へ飛びこみ、ふちがなければいちばん近い穴へ
-		Vector3 edge = settleTo_;
-		diveHole_ = settleTo_;
-		float tileSize = 1.0f;
+		//下の層の着地点の真上まで、床があるマスをつないで跳んでいく。真上が穴ならとなりまで行って飛びこみ、床なら足元をハンマーで壊す
+		diveHole_ = player.GetPosition();
+		isSmash_ = true;
+		smashCell_ = {};
+		std::vector<Vector3> path;
 		const Floor* top = GetTopFloor(floors);
 		if (top != nullptr)
 		{
-			if (!FindChaseEdge(*top, player.GetPosition(), bossHole_, edge, diveHole_))
+			const ChasePath chase = ChasePath::Find(*top, player.GetPosition(), playerLanding_);
+			if (chase.isFound)
 			{
-				FindDiveEdge(*top, player.GetPosition(), edge, diveHole_);
+				path = chase.path;
+				diveHole_ = chase.hole;
+				isSmash_ = chase.isSmash;
+				smashCell_ = chase.smashCell;
 			}
-			tileSize = top->GetTileSizeX();
 		}
-		hop_.Begin(player.GetPosition(), edge, tileSize, player);
+		hop_.Begin(player.GetPosition(), path, player);
 		SetStage(Stage::Hop);
 	}
 }

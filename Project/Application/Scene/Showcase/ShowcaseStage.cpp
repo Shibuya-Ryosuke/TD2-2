@@ -1,6 +1,6 @@
 #include "ShowcaseStage.h"
 #include "../../Config/FloorConfig.h"
-#include "../../Config/ModelConfig.h"
+#include "../../Object/Tsumiki/Tsumiki.h"
 #include "../../Config/ShowcaseConfig.h"
 #include "../../Direction/Transition/TransitionCamera.h"
 #include "../../Stage/Light/SunLight.h"
@@ -41,7 +41,7 @@ namespace App
 			for (int32_t x = 0; x < ShowcaseConfig::kFloorTilesX; ++x)
 			{
 				Tile tile;
-				tile.model = Model::Create(ModelConfig::kCubeModel);
+				tile.model = Tsumiki::Create();
 				tile.model->SetColor(ShowcaseConfig::kFloorColor);
 				tile.position = {
 					(static_cast<float>(x) - static_cast<float>(ShowcaseConfig::kFloorTilesX - 1) * 0.5f) * size,
@@ -170,10 +170,8 @@ namespace App
 	void ShowcaseStage::PlaceTile(Tile& tile)
 	{
 		const float size = ShowcaseConfig::kTileSize;
-		const float modelScale = 1.0f / ModelConfig::kCubeModelSize;
-		tile.model->SetScale({ size * 0.96f * modelScale, FloorConfig::kTileThickness * modelScale, size * 0.96f * modelScale });
-		tile.model->SetRotate({ tile.spin + tile.shakeTilt, 0.0f, tile.spin * 0.6f - tile.shakeTilt * 0.7f });
-		tile.model->SetTranslate(tile.position + tile.shake);
+		Tsumiki::Place(*tile.model, tile.position + tile.shake, { size * 0.96f, FloorConfig::kTileThickness, size * 0.96f },
+			{ tile.spin + tile.shakeTilt, 0.0f, tile.spin * 0.6f - tile.shakeTilt * 0.7f });
 		tile.model->TransferMatrix();
 	}
 

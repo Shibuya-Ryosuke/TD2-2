@@ -26,6 +26,8 @@ namespace App {
 		void SetAlpha(float alpha) { alphaRate_ = alpha; }           // 透明度に掛ける
 		void SetScaleRate(float rate) { scaleRate_ = rate; }         // スケールに掛ける
 		void SetBrightness(float brightness) { brightness_ = brightness; } // 色の明るさに掛ける
+		void SetStretch(const RyoEngine::Vector2& stretch) { stretch_ = stretch; } // スケールの縦と横にべつべつに掛ける。ぷるんとした動きに使う
+		void SetOffset(const RyoEngine::Vector2& offset) { offset_ = offset; }    // 位置に足すピクセル。出てくる、飛んでいく動きに使う
 
 		//調整した値をスプライトに写す
 		void Update();
@@ -65,5 +67,7 @@ namespace App {
 		float alphaRate_ = 1.0f;  // 透明度に掛ける
 		float scaleRate_ = 1.0f;  // スケールに掛ける
 		float brightness_ = 1.0f; // 色の明るさに掛ける
+		RyoEngine::Vector2 stretch_ = { 1.0f, 1.0f }; // スケールの縦と横にべつべつに掛ける
+		RyoEngine::Vector2 offset_ = { 0.0f, 0.0f };  // 位置に足すピクセル
 	};
 }

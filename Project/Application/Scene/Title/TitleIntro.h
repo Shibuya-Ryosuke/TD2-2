@@ -19,6 +19,7 @@ namespace App
 		void MakeCamera(RyoEngine::Vector3& eye, RyoEngine::Vector3& target) const;
 		float GetFadeAlpha() const; //暗転の濃さ
 		bool IsFinished() const; //真っ黒のまま待ち終わったか
+		bool IsSkipped() const { return fadeStart_ >= 0.0f; } //もう暗くなり始めていて、飛ばせないか
 
 	private:
 		RyoEngine::Vector3 GetFeet() const; //今の足元

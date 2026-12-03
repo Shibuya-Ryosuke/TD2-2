@@ -8,6 +8,7 @@
 #include "../../Stage/Sky/CloudIsland.h"
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Screen/BlackFade.h"
+#include "../../Direction/Screen/SkipGuide.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../UI/TitleUi.h"
 
@@ -41,6 +42,7 @@ namespace App
 
 		void UpdateIntro(float deltaTime); //入城を進めて、真っ黒になったら道の場面へ切り替える
 		void UpdateRoad(float deltaTime); //道の場面を進めて、落ちていくところで場面切り替えを始める
+		void UpdateBye(float deltaTime); //ばいばいの最後に黒へ消えて、ゲームを閉じる
 
 		ShowcaseStage stage_; //カメラと空
 		PlayerRig rig_; //プレイヤー
@@ -51,10 +53,13 @@ namespace App
 		TitleIntro intro_; //入城の流れ
 		TitleDrop drop_; //道を歩いてきて待ち、落ちる流れ
 		BlackFade fade_; //暗転
+		SkipGuide skipGuide_; //入城と歩いてくる間に出す「Aボタンでスキップ」
 		BlockTransition transition_; //場面切り替えの積み木
 		TitleUi titleUi_; //はじめるとやめる
 		Phase phase_ = Phase::Intro;
 		bool isTransitionStarted_ = false; //場面切り替えを始めたか
+		float byeTimer_ = 0.0f; //ばいばいを始めてからの秒数
+		bool isQuitRequested_ = false; //ゲームを閉じるのを頼んだか
 		float fadeInTimer_ = -1.0f; //黒から明け始めてからの秒数で、明けないときはマイナス
 		static inline bool isFadeInRequested_ = false; //次のタイトルを黒から明けるか
 	};

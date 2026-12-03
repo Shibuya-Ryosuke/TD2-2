@@ -95,6 +95,8 @@ namespace App
 		void Shake(float elapsed, float amplitude, float frequency);
 		//見た目を残して切り離された床を穴にする
 		void Release();
+		//切り離された床の1マスを、切り離しをやめて今すぐ崩す。切り離されていなければfalse
+		bool CollapseIsolated(const Cell& cell);
 		//切り離されて落ちていく床のマス
 		const std::vector<Cell>& GetDroppingCells() const { return dropping_; }
 		//切り離された床をdistanceだけ下げる

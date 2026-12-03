@@ -16,11 +16,11 @@ namespace App::Tsumiki
 	//まん中の位置と大きさと度の回転から行列の値を決めて、原点が下にずれているモデルをまん中で回す
 	void Place(Model& model, const Vector3& center, const Vector3& size, const Vector3& rotateDeg)
 	{
-		//モデルの1辺はcube.objと同じなので大きさの比をかける
+		//モデルの1辺との比をかける
 		const Vector3 scale = {
-			size.x / ModelConfig::kCubeModelSize,
-			size.y / ModelConfig::kCubeModelSize,
-			size.z / ModelConfig::kCubeModelSize };
+			size.x / ModelConfig::kTsumikiModelSize,
+			size.y / ModelConfig::kTsumikiModelSize,
+			size.z / ModelConfig::kTsumikiModelSize };
 
 		//原点からまん中までの上向きの線を、X→Y→Zの順に回して引く
 		const float toRad = std::numbers::pi_v<float> / 180.0f;

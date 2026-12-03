@@ -2,6 +2,7 @@
 #include "../Object/Player/PlayerHealth.h"
 #include "../Object/Boss/Boss.h"
 #include <algorithm>
+#include <cmath>
 
 using namespace RyoEngine;
 
@@ -117,7 +118,10 @@ namespace App {
 		controller_.Update();
 		UpdateLabel(labels_[kMoveLabel], command_.hasMovement, deltaTime);
 		UpdateLabel(labels_[kLookLabel], command_.hasLook, deltaTime);
-		UpdateLabel(labels_[kBreakLabel], command_.isBreak, deltaTime);
+		// 知らせている間は1秒ごとに押したように見せる
+		hintTimer_ += deltaTime;
+		const bool isHintPulse = isBreakHint_ && std::fmod(hintTimer_, 1.0f) < 0.15f;
+		UpdateLabel(labels_[kBreakLabel], command_.isBreak || isHintPulse, deltaTime);
 	}
 
 	//alphaを出すなら1へ、消すなら0へ近づける

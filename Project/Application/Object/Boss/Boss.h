@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include "BossTuning.h"
@@ -67,6 +68,21 @@ namespace App
 		bool IsBusy() const;
 		//このフレームでジャンプから着地したか
 		bool LandedThisTick() const { return landedThisTick_; }
+		//跳んでいる途中の進み具合で、0で跳び始め、1で着地。跳んでいなければマイナス
+		float GetJumpProgress() const
+		{
+			if (!isJumping_ || jumpDuration_ <= 0.0f)
+			{
+				return -1.0f;
+			}
+			return std::clamp(jumpElapsed_ / jumpDuration_, 0.0f, 1.0f);
+		}
+		//今の跳びが、2マス以上の飛び越えか逃げる跳びか。ちがえば1マスの歩き
+		bool IsLeapJump() const { return isLeapJump_; }
+		//その向きを向く。登場の演出のあとにプレイヤーの方を向けるのに使う
+		void Face(const RyoEngine::Vector3& direction) { LookAt(direction); }
+		//跳び始めた所の高さで、歩くときに体を床につけておく高さ
+		float GetJumpGroundY() const { return jumpOrigin_.y; }
 
 		const RyoEngine::Vector3& GetPosition() const { return position_; }
 		void SetPosition(const RyoEngine::Vector3& position) { position_ = position; }
@@ -169,6 +185,7 @@ namespace App
 		bool isJumping_ = false;
 		float jumpElapsed_ = 0.0f;
 		float jumpDuration_ = 0.0f;
+		bool isLeapJump_ = false; //今の跳びが飛び越えか逃げる跳びか
 		RyoEngine::Vector3 jumpOrigin_{};
 		bool landedThisTick_ = false;
 

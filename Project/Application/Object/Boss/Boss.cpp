@@ -282,6 +282,7 @@ namespace App
 			return false;
 		}
 		StartJump(floor, landing, tuning.jumpDuration);
+		isLeapJump_ = true;
 		return true;
 	}
 
@@ -619,6 +620,9 @@ namespace App
 		jumpElapsed_ = 0.0f;
 		jumpDuration_ = duration;
 		jumpOrigin_ = position_;
+		//2マス以上の飛び越えか逃げる跳びはジャンプ、1マスは歩きに見せる
+		const Cell from = floor.GetCellAt(position_);
+		isLeapJump_ = isEvacuation || std::abs(landing.x - from.x) + std::abs(landing.z - from.z) >= 2;
 		//着地先の方を向く
 		const Vector3 toLanding = floor.GetCellCenter(landing) - jumpOrigin_;
 		if (LengthSquared(Vector3{ toLanding.x, 0.0f, toLanding.z }) > 0.0001f)
