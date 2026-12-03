@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -74,10 +75,31 @@ namespace App {
 		bool onSpears = false;       //槍を撃っている間の、あと1マスで切り離せるマス
 	};
 
+	//怒りの段階1つ。その層でハンマーで壊したマスの数で段階が上がる
+	struct BossAngerStep {
+		int32_t minBroken = 0;          //その層で壊したマスがこの数からこの段階
+		float damageRate = 1.0f;        //落としたときの落下ダメージにかける倍率
+		float moveSpeedRate = 1.0f;     //移動の速さにかける倍率
+		float announcementRate = 1.0f;  //攻撃の予告の秒数にかける倍率。小さいほど短い
+		float finalWarningRate = 1.0f;  //直前の予告の秒数にかける倍率。小さいほど短い
+		float attackSpeedRate = 1.0f;   //攻撃の速さの倍率。大きいほど速い
+	};
+
+	//怒りの段階の数
+	inline constexpr int32_t kBossAngerStepCount = 5;
+
 	//全部の形態で共通の値
 	struct BossCommonSettings {
 		int32_t damage = 1;      //攻撃が当たったときに減るハート
 		float hitHeight = 2.0f;  //攻撃が上下にどこまで届くか
+
+		//怒りの段階。最初の壊した数と落下ダメージ倍率は前のAngerConfigの値
+		std::array<BossAngerStep, kBossAngerStepCount> angerSteps = { {
+			{ 0, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 5, 1.5f, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 10, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 15, 3.0f, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 20, 4.0f, 1.0f, 1.0f, 1.0f, 1.0f } } };
 	};
 
 	//形態1つ分の設定

@@ -32,6 +32,48 @@
         }
     ],
     "common": {
+        "angerSteps": [
+            {
+                "announcementRate": 1.0,
+                "attackSpeedRate": 1.0,
+                "damageRate": 1.0,
+                "finalWarningRate": 1.0,
+                "minBroken": 0,
+                "moveSpeedRate": 1.0
+            },
+            {
+                "announcementRate": 1.0,
+                "attackSpeedRate": 1.0,
+                "damageRate": 1.5,
+                "finalWarningRate": 1.0,
+                "minBroken": 5,
+                "moveSpeedRate": 1.100000023841858
+            },
+            {
+                "announcementRate": 0.800000011920929,
+                "attackSpeedRate": 1.100000023841858,
+                "damageRate": 2.0,
+                "finalWarningRate": 0.8500000238418579,
+                "minBroken": 8,
+                "moveSpeedRate": 1.2000000476837158
+            },
+            {
+                "announcementRate": 0.6800000071525574,
+                "attackSpeedRate": 1.149999976158142,
+                "damageRate": 3.0,
+                "finalWarningRate": 0.8199999928474426,
+                "minBroken": 12,
+                "moveSpeedRate": 1.25
+            },
+            {
+                "announcementRate": 0.6000000238418579,
+                "attackSpeedRate": 1.2000000476837158,
+                "damageRate": 4.0,
+                "finalWarningRate": 0.699999988079071,
+                "minBroken": 15,
+                "moveSpeedRate": 1.3200000524520874
+            }
+        ],
         "damage": 1,
         "hitHeight": 2.0
     },

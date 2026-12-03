@@ -400,6 +400,8 @@ namespace App
 	BossTuning Game::GetTuning() const {
 		BossTuning tuning{};
 		boss_->ApplyPhaseTuning(tuning);
+		//怒りの段階の倍率をかける
+		anger_.ApplyRates(tuning);
 		return tuning;
 	}
 
