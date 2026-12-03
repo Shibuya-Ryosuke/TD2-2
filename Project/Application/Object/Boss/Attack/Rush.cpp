@@ -12,13 +12,14 @@ namespace App {
         position_ = bossPos;
         traveled_ = 0.0f;
         hasHit_ = false;
+        isFellThisTick_ = false;
 		
         //向きはプレイヤーへの横向き。進む距離はプレイヤーの位置まで
         forward_ = { 0.0f, 0.0f, 1.0f };
         Aim(target, tuning);
 
         //始めた時点のルートで警告を出す
-        reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_);
+        reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_, tuning.rushFallsIntoHole);
         StoreRouteCenters(floor);
 
         announcementTime_ = tuning.rushWindup;
@@ -29,6 +30,7 @@ namespace App {
 	}
 
 	int32_t Rush::Update(const Floor& floor, [[maybe_unused]] const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime) {
+		isFellThisTick_ = false;
 		switch (phase_) {
 		case AttackPhase::Announcement:
             //ためている間はプレイヤーを追いかけて、向きと距離を合わせ直す
@@ -36,7 +38,7 @@ namespace App {
                 Aim(target, tuning);
             }
             //ためている間に穴をあけられたら、ルートも短くなる
-            reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_);
+            reach_ = BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route_, tuning.rushFallsIntoHole);
             StoreRouteCenters(floor);
             // 予告時間の減少
 			TimeDecrease(announcementTime_, AttackPhase::Attack);
@@ -48,11 +50,20 @@ namespace App {
         case AttackPhase::Attack: {
             //途中で穴があいたら、進める距離を短くする
             std::vector<Cell> route;
-            reach_ = std::min(reach_, BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route));
+            reach_ = std::min(reach_, BuildRoute(floor, origin_, origin_ + forward_, limit_, tuning.rushBodyRadius, route, tuning.rushFallsIntoHole));
 
             //進めるだけ進む
             traveled_ = std::min(traveled_ + tuning.rushSpeed * deltaTime, reach_);
             position_ = origin_ + forward_ * traveled_;
+
+            //穴に落ちる形態なら、体の真ん中が穴のマスに入ったところで止まって落ちる
+            if (tuning.rushFallsIntoHole && floor.IsHole(floor.GetCellAt(position_))) {
+                isFellThisTick_ = true;
+                route_.clear();
+                routeCenters_.clear();
+                phase_ = AttackPhase::None;
+                return 0;
+            }
 
             //1回の突進で当たるのは1回だけ
             int32_t damage = 0;
@@ -100,7 +111,7 @@ namespace App {
 		limit_ = std::min(tuning.rushMaxDistance, Length(toTarget));
 	}
 
-	float Rush::BuildRoute(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& targetPos, float maxDistance, float bodyRadius, std::vector<Cell>& route) {
+	float Rush::BuildRoute(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& targetPos, float maxDistance, float bodyRadius, std::vector<Cell>& route, bool canFall) {
         // 古い道を削除
         route.clear();
 
@@ -130,10 +141,14 @@ namespace App {
                 floor.GetCellAt(center - side * bodyRadius),
             };
 
-            //どれか1つでも穴か外なら、ここで止める
+            //どれか1つでも穴か外なら、ここで止める。落ちる形態なら外のときだけ止める
             bool isBlocked = false;
             for (const Cell& cell : cells) {
-                if (!floor.Contains(cell) || !floor.IsSolid(cell)) {
+                if (!floor.Contains(cell)) {
+                    isBlocked = true;
+                    break;
+                }
+                if (!canFall && !floor.IsSolid(cell)) {
                     isBlocked = true;
                     break;
                 }
@@ -145,6 +160,10 @@ namespace App {
             //まだ入れていないマスだけ記録する。ボスが今いるマスは入れない
             for (const Cell& cell : cells) {
                 if (cell == startCell || std::find(route.begin(), route.end(), cell) != route.end()) {
+                    continue;
+                }
+                //穴のマスには警告を出さない
+                if (!floor.IsSolid(cell)) {
                     continue;
                 }
                 route.push_back(cell);

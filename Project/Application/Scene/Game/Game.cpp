@@ -10,6 +10,7 @@
 #include "../../Input/GameInput.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Boss/Phase/BossPhaseTable.h"
+#include "TimeLimitTable.h"
 #include "../../Object/Player/Player.h"
 #include "../../Stage/Light/SunLight.h"
 #include "BossContact.h"
@@ -114,6 +115,8 @@ namespace App
 		}
 		//ボスの形態エディタ。デバッグのときだけ出る
 		BossPhaseTable::DrawEditor(boss_.get());
+		//制限時間のエディタ。デバッグのときだけ出る
+		TimeLimitTable::DrawEditor(floors_.GetLayer(), timeLeft_, timeLimit_);
 
 		//場面切り替えの間は操作もゲームも止める
 		if (transition_.Update())
@@ -222,6 +225,12 @@ namespace App
 
 		if (phase_ == GamePhase::Battle)
 		{
+			//時間切れになったら、その層の床を全部揺らして落とす
+			if (UpdateTimeLimit(scaledDeltaTime))
+			{
+				BeginTimeUpFall();
+				return;
+			}
 			//ボスの足元が崩れて逃げられなければ落ちる
 			if (battle_.CheckBossFooting(floor, *boss_, GetTuning(), isFloorChanged, bossCell) == BossBattle::Event::BossFell)
 			{
@@ -340,10 +349,13 @@ namespace App
 	}
 
 	//穴に落ちたらハートを減らして、じたばた下の層へ落ちる
-	void Game::FailFall()
+	void Game::FailFall(bool hasDamage)
 	{
 		health_.ClearInvincible();
-		health_.Damage(PlayerConfig::kFallDamage);
+		if (hasDamage)
+		{
+			health_.Damage(PlayerConfig::kFallDamage);
+		}
 		if (health_.IsDead())
 		{
 			//HPが尽きるとじたばた姿勢へ進まないので、ここで落下音を鳴らす
@@ -381,6 +393,9 @@ namespace App
 		//ゲームの始まりの間は何も出さない
 		gameUi_.SetShowControls(!isDown && phase_ != GamePhase::Opening);
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
+		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
+		const bool isTimerShown = phase_ == GamePhase::Battle && timeLimit_ > 0.0f && !transition_.IsBusy();
+		gameUi_.SetTimer(isTimerShown, timeLeft_);
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 	}
@@ -389,6 +404,8 @@ namespace App
 	BossTuning Game::GetTuning() const {
 		BossTuning tuning{};
 		boss_->ApplyPhaseTuning(tuning);
+		//怒りの段階の倍率をかける
+		anger_.ApplyRates(tuning);
 		return tuning;
 	}
 

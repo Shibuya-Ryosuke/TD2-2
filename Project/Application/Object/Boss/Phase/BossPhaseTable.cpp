@@ -227,6 +227,10 @@ namespace App {
 			j["landingSafetyMargin"] = phase.landingSafetyMargin;
 			j["thinkInterval"] = phase.thinkInterval;
 			j["randomness"] = phase.randomness;
+			j["moveStyle"] = kBossMoveStyleIds[static_cast<int32_t>(phase.moveStyle)];
+			j["keepDistance"] = phase.keepDistance;
+			j["rushFallsIntoHole"] = phase.rushFallsIntoHole;
+			j["canEvadeCollapse"] = phase.canEvadeCollapse;
 			j["moves"] = json::array();
 			for (const BossMoveEntry& move : phase.moves) {
 				json m;
@@ -260,6 +264,16 @@ namespace App {
 			phase.evacuateJumpDuration = j.value("evacuateJumpDuration", phase.evacuateJumpDuration);
 			phase.landingSafetyMargin = j.value("landingSafetyMargin", phase.landingSafetyMargin);
 			phase.thinkInterval = j.value("thinkInterval", phase.thinkInterval);
+			//動き方は名前で探す。見つからなければ追いかける
+			const std::string moveStyleId = j.value("moveStyle", std::string(kBossMoveStyleIds[0]));
+			for (int32_t i = 0; i < kBossMoveStyleCount; ++i) {
+				if (moveStyleId == kBossMoveStyleIds[i]) {
+					phase.moveStyle = static_cast<BossMoveStyle>(i);
+				}
+			}
+			phase.keepDistance = j.value("keepDistance", phase.keepDistance);
+			phase.rushFallsIntoHole = j.value("rushFallsIntoHole", phase.rushFallsIntoHole);
+			phase.canEvadeCollapse = j.value("canEvadeCollapse", phase.canEvadeCollapse);
 			phase.randomness = j.value("randomness", phase.randomness);
 			if (j.contains("moves") && j["moves"].is_array()) {
 				for (const json& m : j["moves"]) {
@@ -459,6 +473,19 @@ namespace App {
 				const json& c = j["common"];
 				instance.common_.damage = c.value("damage", instance.common_.damage);
 				instance.common_.hitHeight = c.value("hitHeight", instance.common_.hitHeight);
+				//怒りの段階。書いていない段階は初期値のまま
+				if (c.contains("angerSteps") && c["angerSteps"].is_array()) {
+					const json& steps = c["angerSteps"];
+					for (size_t i = 0; i < steps.size() && i < instance.common_.angerSteps.size(); ++i) {
+						BossAngerStep& step = instance.common_.angerSteps[i];
+						step.minBroken = steps[i].value("minBroken", step.minBroken);
+						step.damageRate = steps[i].value("damageRate", step.damageRate);
+						step.moveSpeedRate = steps[i].value("moveSpeedRate", step.moveSpeedRate);
+						step.announcementRate = steps[i].value("announcementRate", step.announcementRate);
+						step.finalWarningRate = steps[i].value("finalWarningRate", step.finalWarningRate);
+						step.attackSpeedRate = steps[i].value("attackSpeedRate", step.attackSpeedRate);
+					}
+				}
 			}
 		} catch (const json::exception& e) {
 			Logger::LogError("[BossPhaseTable] Load: 読めませんでした: {}\n", e.what());
@@ -480,6 +507,14 @@ namespace App {
 
 		json j;
 		j["common"] = { { "damage", instance.common_.damage }, { "hitHeight", instance.common_.hitHeight } };
+		j["common"]["angerSteps"] = json::array();
+		for (const BossAngerStep& step : instance.common_.angerSteps) {
+			j["common"]["angerSteps"].push_back({
+				{ "minBroken", step.minBroken }, { "damageRate", step.damageRate },
+				{ "moveSpeedRate", step.moveSpeedRate }, { "announcementRate", step.announcementRate },
+				{ "finalWarningRate", step.finalWarningRate }, { "attackSpeedRate", step.attackSpeedRate },
+			});
+		}
 		j["combos"] = json::array();
 		for (const BossCombo& combo : instance.combos_) {
 			j["combos"].push_back(ComboToJson(combo));
@@ -915,6 +950,24 @@ namespace App {
 		bool changed = false;
 		changed |= ImGui::DragInt("ダメージ", &common_.damage, 0.1f, 0, 10);
 		changed |= ImGui::DragFloat("攻撃が上下に届く距離", &common_.hitHeight, 0.01f, 0.0f, 10.0f);
+
+		//怒りの段階ごとの倍率
+		if (ImGui::TreeNode("怒りの段階")) {
+			for (size_t i = 0; i < common_.angerSteps.size(); ++i) {
+				BossAngerStep& step = common_.angerSteps[i];
+				const std::string label = "段階" + std::to_string(i + 1);
+				if (ImGui::TreeNode(label.c_str())) {
+					changed |= ImGui::DragInt("壊したマスの数", &step.minBroken, 0.1f, 0, 999);
+					changed |= ImGui::DragFloat("落下ダメージ倍率", &step.damageRate, 0.01f, 0.0f, 20.0f);
+					changed |= ImGui::DragFloat("移動速度倍率", &step.moveSpeedRate, 0.01f, 0.0f, 10.0f);
+					changed |= ImGui::DragFloat("攻撃予告倍率", &step.announcementRate, 0.01f, 0.0f, 10.0f);
+					changed |= ImGui::DragFloat("直前攻撃予告倍率", &step.finalWarningRate, 0.01f, 0.0f, 10.0f);
+					changed |= ImGui::DragFloat("攻撃速度倍率", &step.attackSpeedRate, 0.01f, 0.1f, 10.0f);
+					ImGui::TreePop();
+				}
+			}
+			ImGui::TreePop();
+		}
 		if (changed) {
 			isDirty_ = true;
 		}
@@ -937,6 +990,14 @@ namespace App {
 		//changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
 		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
+		int32_t moveStyle = static_cast<int32_t>(phase.moveStyle);
+		if (ImGui::Combo("動き方", &moveStyle, kBossMoveStyleNames, kBossMoveStyleCount)) {
+			phase.moveStyle = static_cast<BossMoveStyle>(moveStyle);
+			changed = true;
+		}
+		changed |= ImGui::DragFloat("距離を保つときのマスの数", &phase.keepDistance, 0.01f, 0.0f, 20.0f);
+		changed |= ImGui::Checkbox("突進で穴に落ちる", &phase.rushFallsIntoHole);
+		changed |= ImGui::Checkbox("足元が崩れるとき逃げる", &phase.canEvadeCollapse);
 		if (changed) {
 			isDirty_ = true;
 		}

@@ -180,6 +180,7 @@ namespace App
 		//崩れそうな床から逃げる
 		bool isEvacuating_ = false; //逃げている途中か
 		Cell evacuationDestination_{}; //逃げ先のマス
+		Cell islandHeading_ = { 1, 0 }; //島の外周を回るときに進んでいる向き
 
 		//跳ぶ
 		bool isJumping_ = false;

@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include "../../Config/GameConfig.h"
+#include "Phase/BossPhaseData.h"
 
 namespace App
 {
@@ -20,6 +21,12 @@ namespace App
 		float jumpDuration = 0.7f; //崩れる床から逃げるときに跳ぶ秒数
 		float gapJumpDuration = 0.0f; //1マス飛び越えの秒数。0なら移動の速さで決まる
 		float landingSafetyMargin = 0.0f; //着地してから崩れるまでに欲しい余裕の秒数
+		bool canEvadeCollapse = true; //足元が崩れるときに逃げる
+
+		//動き方
+		BossMoveStyle moveStyle = BossMoveStyle::Chase; //攻撃していない間の動き方
+		float keepDistance = 4.0f; //距離を保つときの、プレイヤーからのマスの数
+		bool rushFallsIntoHole = false; //突進で穴があっても止まらずに落ちる
 
 		//突進
 		float rushWindup = 2.0f;        //ためて警告を出す秒数

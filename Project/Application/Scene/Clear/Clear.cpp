@@ -18,6 +18,7 @@ namespace App
 		castle_.Initialize(ClearConfig::kCastle);
 		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
+		ui_.Initialize(true); //ゲームクリアの絵を読み込んで、調整をParamEditorに出す
 	}
 
 	//ACESとNearFadeを元に戻す
@@ -39,6 +40,8 @@ namespace App
 		show_.GetShot(eye, target);
 		stage_.LookAt(eye, target);
 		stage_.Update(deltaTime);
+		//ボタンはタイトルだけなので、いつも0番を選んでいる
+		ui_.Update(0, deltaTime);
 
 		//演出の間と、お城がはじけ終わるまでは操作させない
 		if (transition_.Update())
@@ -63,10 +66,7 @@ namespace App
 		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー
 		if (!transition_.IsBusy() && show_.IsFinished())
 		{
-			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
-			const float height = static_cast<float>(DirectXCommon::GetGameHeight());
-			PrintText("GAME CLEAR", { width * 0.12f, height * 0.38f });
-			PrintText("> BACK TO TITLE   ENTER / A", { width * 0.12f, height * 0.44f });
+			ui_.Draw();
 		}
 
 		//いちばん手前に場面切り替えの積み木

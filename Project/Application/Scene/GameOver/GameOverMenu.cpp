@@ -3,7 +3,6 @@
 #include "../../../Engine/Audio/Audio.h"
 #include "../../Input/GameInput.h"
 #include <RyoEngine.h>
-#include <array>
 #include <cmath>
 
 using namespace RyoEngine;
@@ -12,23 +11,27 @@ namespace App
 {
 	namespace
 	{
-		constexpr int32_t kItemCount = 2; //項目の数
+		constexpr int32_t kItemCount = ResultUi::kButtonCount; //項目の数
 		constexpr float kStickThreshold = 0.5f; //右スティックをこれ以上倒したら1つ動く
 		constexpr float kStickRelease = 0.3f; //右スティックをこれより戻したら次に倒せる
-		constexpr float kLeft = 860.0f; //メニューの左のはし
-		constexpr float kTitleY = 420.0f; //見出しの高さ
-		constexpr float kFirstItemY = 490.0f; //いちばん上の項目の高さ
-		constexpr float kItemSpacing = 40.0f; //項目と項目の間
+	}
 
-		//上から順の項目の文字
-		constexpr std::array<const char*, kItemCount> kItemTexts = {{
-			"RETRY FROM THE BOSS BATTLE",
-			"BACK TO TITLE",
-		}};
+	//ゲームオーバーの絵を読み込む
+	void GameOverMenu::Initialize() {
+		selected_ = 0;
+		ui_.Initialize(false);
 	}
 
 	//上下で選んで決定したものを返す
-	GameOverMenu::Choice GameOverMenu::Update()
+	GameOverMenu::Choice GameOverMenu::Update() {
+		//選んだあとの項目に絵を合わせる
+		const Choice choice = UpdateInput();
+		ui_.Update(selected_, GetDeltaTime());
+		return choice;
+	}
+
+	//入力で選んでいる項目を動かして、決定したものを返す
+	GameOverMenu::Choice GameOverMenu::UpdateInput()
 	{
 		//WSと十字の上下
 		if (GameInput::IsMenuUpTriggered())
@@ -68,9 +71,9 @@ namespace App
 		RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 		if (selected_ == 0)
 		{
-			return Choice::Retry;
+			return Choice::Title;
 		}
-		return Choice::Title;
+		return Choice::Retry;
 	}
 
 	//選んでいる項目をstepだけ上下にずらしてはしで回り込む
@@ -81,22 +84,7 @@ namespace App
 	}
 
 	//メニューを描く
-	void GameOverMenu::Draw() const
-	{
-		PrintText("GAME OVER", { kLeft, kTitleY });
-		for (int32_t index = 0; index < kItemCount; ++index)
-		{
-			const float y = kFirstItemY + kItemSpacing * static_cast<float>(index);
-			const char* text = kItemTexts[static_cast<size_t>(index)];
-			//選んでいる項目に印をつける
-			if (index == selected_)
-			{
-				PrintText("> {}", { kLeft, y }, text);
-			}
-			else
-			{
-				PrintText("  {}", { kLeft, y }, text);
-			}
-		}
+	void GameOverMenu::Draw() {
+		ui_.Draw();
 	}
 }

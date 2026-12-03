@@ -1,9 +1,11 @@
 #pragma once
 #include <cstdint>
+#include "../../Object/Boss/BossTuning.h"
 
 namespace App
 {
 	//その層でハンマーで壊したマスの数でボスの怒りの段階を決めて、落下ダメージの倍率にする
+	//段階ごとの値はボス調整の全形態共通にある
 	class BossAnger
 	{
 	public:
@@ -17,6 +19,8 @@ namespace App
 		float GetDamageRate() const; //落としたときの落下ダメージにかける倍率
 		//前に呼んでから段階が上がっていたらtrueを返して忘れる
 		bool ConsumeRise();
+		//今の段階の移動速度、攻撃予告、直前攻撃予告、攻撃速度の倍率をtuningにかける
+		void ApplyRates(BossTuning& tuning) const;
 
 	private:
 		int32_t broken_ = 0; //その層でハンマーで壊したマスの数

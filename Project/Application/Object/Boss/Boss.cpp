@@ -64,6 +64,10 @@ namespace App
 		tuning.gapJumpDuration = phase.gapJumpDuration;
 		tuning.jumpDuration = phase.evacuateJumpDuration;
 		tuning.landingSafetyMargin = phase.landingSafetyMargin;
+		tuning.canEvadeCollapse = phase.canEvadeCollapse;
+		tuning.moveStyle = phase.moveStyle;
+		tuning.keepDistance = phase.keepDistance;
+		tuning.rushFallsIntoHole = phase.rushFallsIntoHole;
 
 		//全部の形態で共通の値
 		const BossCommonSettings& common = BossPhaseTable::GetCommon();
@@ -272,7 +276,8 @@ namespace App
 	//足元が崩れたらとなりの床へ跳んで逃げる
 	bool Boss::TryEvadeCollapse(const Floor& floor, const BossTuning& tuning)
 	{
-		if (isEvacuating_ || !tuning.canJump || IsJumping())
+		//逃げない形態なら、崩されたらそのまま落ちる
+		if (isEvacuating_ || !tuning.canEvadeCollapse || IsJumping())
 		{
 			return false;
 		}
@@ -290,6 +295,11 @@ namespace App
 	bool Boss::TryInterruptUnsafeFooting(const Floor& floor, const BossTuning& tuning)
 	{
 		if (IsJumping() || !IsBusy())
+		{
+			return false;
+		}
+		//逃げない形態なら逃げない
+		if (!tuning.canEvadeCollapse)
 		{
 			return false;
 		}
@@ -409,6 +419,10 @@ namespace App
 		if (rush_.IsActive()) {
 			const int32_t damage = rush_.Update(floor, position_, target, tuning, deltaTime);
 			position_ = rush_.GetPosition();
+			//穴に落ちたら着地したことにして、BossBattleに穴を見てもらう
+			if (rush_.IsFellThisTick()) {
+				landedThisTick_ = true;
+			}
 			//ためている間はプレイヤーを追いかけて向きが変わる
 			LookAt(rush_.GetForward());
 			//終わったら今いるマスを合わせる
@@ -537,7 +551,7 @@ namespace App
 
 		//BossPlannerで何をするか決める
 		const BossPlannedAction action = BossPlanner::Choose(floor, position_, target, tuning, moveSpeed, 0.0f,
-			isEvacuating_, floor.GetCellCenter(evacuationDestination_));
+			isEvacuating_, floor.GetCellCenter(evacuationDestination_), islandHeading_);
 		if (action.kind == BossActionKind::Fall)
 		{
 			return 0; //落ちるのはGameが見る

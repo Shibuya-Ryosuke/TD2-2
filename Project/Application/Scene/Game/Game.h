@@ -75,7 +75,7 @@ namespace App
 		void UpdatePlayerFall(float deltaTime); //穴に落ちて下の層へ行く流れを進める
 
 		//ダメージ
-		void FailFall(); //穴に落ちた
+		void FailFall(bool hasDamage = true); //穴に落ちた。hasDamageがfalseならハートは減らない
 		void DamageBoss(int32_t amount); //ボスのダメージ
 		void Defeat(); //HPが0になってゲームオーバー
 		void UpdateDefeat(); //やられ演出を進めて、終わったらゲームオーバーへ
@@ -84,6 +84,8 @@ namespace App
 		void StartBattle(); //すぐに戦闘を始めて、新しい層なので怒りを0に戻す
 		void BeginStuckFall(); //詰んだのでプレイヤーの島を揺らし始める
 		void UpdateStuckFall(float deltaTime); //揺らし終えたら島ごと落とす
+		bool UpdateTimeLimit(float deltaTime); //層ごとの制限時間を進める。時間切れになったらtrue
+		void BeginTimeUpFall(); //時間切れなのでその層の床を全部揺らし始める
 		void BeginBossDrop(); //ボスが落ち始める
 		void OnArrivedBelow(); //下の層に着いた
 		void FinishBossFall(); //ボスが起き上がりきった
@@ -104,6 +106,12 @@ namespace App
 		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
+		bool isTimeUpFall_ = false; //揺れているのが時間切れのせいか。それならダメージなしで落ちる
+
+		//制限時間
+		float timeLeft_ = 0.0f; //この層の残り秒数
+		float timeLimit_ = 0.0f; //この層の制限時間の秒数。0なら制限時間なし
+		int32_t timerLayer_ = -100; //制限時間を数えている層。変わったら数え直す
 
 		GameUi gameUi_; //ハートとボスのHPゲージと操作方法
 		PlayerCommand uiCommand_{}; //このフレームのプレイヤーの入力。操作方法のラベルに使う

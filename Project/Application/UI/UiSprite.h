@@ -23,6 +23,9 @@ namespace App {
 		void SetCrop(const RyoEngine::Vector2& leftTop, const RyoEngine::Vector2& rightBottom);
 
 		//調整した値の上から掛ける。フェードや押したときの見た目に使い、ParamEditorには出さない
+		//最初のスケールを決める。ParamEditorに保存した値があればそちらになるので、RegisterParamsより前に呼ぶ
+		void SetScale(const RyoEngine::Vector2& scale) { scale_ = scale; }
+
 		void SetAlpha(float alpha) { alphaRate_ = alpha; }           // 透明度に掛ける
 		void SetScaleRate(float rate) { scaleRate_ = rate; }         // スケールに掛ける
 		void SetBrightness(float brightness) { brightness_ = brightness; } // 色の明るさに掛ける

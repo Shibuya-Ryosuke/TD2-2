@@ -2,6 +2,7 @@
 #include "Scene/SceneSetup.h"
 #include "Direction/Player/PlayerParticles.h"
 #include "Object/Boss/Phase/BossPhaseTable.h"
+#include "Scene/Game/TimeLimitTable.h"
 
 using namespace RyoEngine;
 
@@ -15,11 +16,17 @@ namespace App
 		LightManager::SetFolderPath(jsonFolder);
 		ParticleManager::SetFolderPath(jsonFolder);
 		BossPhaseTable::SetFolderPath(jsonFolder);
+		
+		
+		
+		
+		TimeLimitTable::SetFolderPath(jsonFolder);
 		ParamEditor::Load();
 		LightManager::Load();
 		ParticleManager::Load();
 		PlayerParticles::Initialize();
 		BossPhaseTable::Load();
+		TimeLimitTable::Load();
 
 		//シーンを登録して起動時のシーンを決める
 		SetupScenes();

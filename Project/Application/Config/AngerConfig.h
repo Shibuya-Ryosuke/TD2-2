@@ -6,18 +6,7 @@
 //床を壊すほどボスが怒って防御力が下がり、落としたときのダメージが増える値と、怒りの見た目の値
 namespace App::AngerConfig
 {
-	//怒りの段階1つ
-	struct AngerStep
-	{
-		int32_t minBroken; //その層でハンマーで壊したマスがこの数からこの段階
-		float damageRate; //落としたときの落下ダメージにかける倍率
-	};
-	inline constexpr std::array<AngerStep, 5> kSteps = { {
-		{ 0, 1.0f },
-		{ 5, 1.5f },
-		{ 10, 2.0f },
-		{ 15, 3.0f },
-		{ 20, 4.0f } } };
+	//怒りの段階ごとの壊した数と倍率は、ボス調整の全形態共通に移した
 
 	//見た目
 	inline constexpr const char* kBossShader = "BossAnger"; //黒以外を赤くして怒りの明滅を足すボスのシェーダー
