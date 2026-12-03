@@ -227,6 +227,10 @@ namespace App {
 			j["landingSafetyMargin"] = phase.landingSafetyMargin;
 			j["thinkInterval"] = phase.thinkInterval;
 			j["randomness"] = phase.randomness;
+			j["moveStyle"] = kBossMoveStyleIds[static_cast<int32_t>(phase.moveStyle)];
+			j["keepDistance"] = phase.keepDistance;
+			j["rushFallsIntoHole"] = phase.rushFallsIntoHole;
+			j["canEvadeCollapse"] = phase.canEvadeCollapse;
 			j["moves"] = json::array();
 			for (const BossMoveEntry& move : phase.moves) {
 				json m;
@@ -260,6 +264,16 @@ namespace App {
 			phase.evacuateJumpDuration = j.value("evacuateJumpDuration", phase.evacuateJumpDuration);
 			phase.landingSafetyMargin = j.value("landingSafetyMargin", phase.landingSafetyMargin);
 			phase.thinkInterval = j.value("thinkInterval", phase.thinkInterval);
+			//動き方は名前で探す。見つからなければ追いかける
+			const std::string moveStyleId = j.value("moveStyle", std::string(kBossMoveStyleIds[0]));
+			for (int32_t i = 0; i < kBossMoveStyleCount; ++i) {
+				if (moveStyleId == kBossMoveStyleIds[i]) {
+					phase.moveStyle = static_cast<BossMoveStyle>(i);
+				}
+			}
+			phase.keepDistance = j.value("keepDistance", phase.keepDistance);
+			phase.rushFallsIntoHole = j.value("rushFallsIntoHole", phase.rushFallsIntoHole);
+			phase.canEvadeCollapse = j.value("canEvadeCollapse", phase.canEvadeCollapse);
 			phase.randomness = j.value("randomness", phase.randomness);
 			if (j.contains("moves") && j["moves"].is_array()) {
 				for (const json& m : j["moves"]) {
@@ -937,6 +951,14 @@ namespace App {
 		//changed |= ImGui::Checkbox("先回り避難", &phase.evacuateSmallIsland);
 		changed |= ImGui::DragFloat("考える間隔の秒数", &phase.thinkInterval, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::DragFloat("迷い", &phase.randomness, 0.01f, 0.0f, 10.0f);
+		int32_t moveStyle = static_cast<int32_t>(phase.moveStyle);
+		if (ImGui::Combo("動き方", &moveStyle, kBossMoveStyleNames, kBossMoveStyleCount)) {
+			phase.moveStyle = static_cast<BossMoveStyle>(moveStyle);
+			changed = true;
+		}
+		changed |= ImGui::DragFloat("距離を保つときのマスの数", &phase.keepDistance, 0.01f, 0.0f, 20.0f);
+		changed |= ImGui::Checkbox("突進で穴に落ちる", &phase.rushFallsIntoHole);
+		changed |= ImGui::Checkbox("足元が崩れるとき逃げる", &phase.canEvadeCollapse);
 		if (changed) {
 			isDirty_ = true;
 		}

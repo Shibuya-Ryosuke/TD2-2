@@ -27,6 +27,7 @@
     <ClCompile Include="Application\Object\Boss\Phase\BossComboRunner.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseController.cpp" />
     <ClCompile Include="Application\Object\Boss\Phase\BossPhaseTable.cpp" />
+    <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp" />
     <ClCompile Include="Application\UI\GameUi.cpp" />
     <ClCompile Include="Application\UI\PauseUi.cpp" />
     <ClCompile Include="Application\UI\TitleUi.cpp" />
@@ -105,6 +106,7 @@
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseController.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseData.h" />
     <ClInclude Include="Application\Object\Boss\Phase\BossPhaseTable.h" />
+    <ClInclude Include="Application\Scene\Game\TimeLimitTable.h" />
     <ClInclude Include="Application\UI\GameUi.h" />
     <ClInclude Include="Application\UI\PauseUi.h" />
     <ClInclude Include="Application\UI\TitleUi.h" />

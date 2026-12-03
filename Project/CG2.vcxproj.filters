@@ -427,6 +427,9 @@
     <ClCompile Include="Application\UI\TitleUi.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Test\TestPlayer.h">
@@ -686,6 +689,9 @@
     </ClInclude>
     <ClInclude Include="Application\UI\TitleUi.h">
       <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
+      <Filter>Application\Scene\Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

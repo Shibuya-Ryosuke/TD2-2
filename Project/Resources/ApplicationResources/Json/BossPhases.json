@@ -126,14 +126,17 @@
                     "speed": 14.0
                 }
             },
+            "canEvadeCollapse": true,
             "canJump": true,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
             "jumpHeight": 1.25,
+            "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
             "maxHp": 1000,
             "moveSpeed": 1.0,
+            "moveStyle": "CircleIsland",
             "moves": [
                 {
                     "attack": "GroundPunch",
@@ -142,6 +145,7 @@
             ],
             "name": "第1形態",
             "randomness": 0.0,
+            "rushFallsIntoHole": false,
             "thinkInterval": 0.30000001192092896
         },
         {
@@ -234,14 +238,17 @@
                     "speed": 14.0
                 }
             },
+            "canEvadeCollapse": true,
             "canJump": true,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
             "jumpHeight": 1.25,
+            "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
             "maxHp": 1000,
             "moveSpeed": 1.5,
+            "moveStyle": "Chase",
             "moves": [
                 {
                     "combo": "ロックオン突進から槍",
@@ -250,6 +257,7 @@
             ],
             "name": "第2形態",
             "randomness": 0.0,
+            "rushFallsIntoHole": false,
             "thinkInterval": 0.0
         },
         {
@@ -342,14 +350,17 @@
                     "speed": 14.0
                 }
             },
+            "canEvadeCollapse": true,
             "canJump": true,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
             "jumpHeight": 1.25,
+            "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
             "maxHp": 1500,
             "moveSpeed": 1.5,
+            "moveStyle": "Chase",
             "moves": [
                 {
                     "combo": "スタンプから突起",
@@ -358,6 +369,7 @@
             ],
             "name": "第3形態",
             "randomness": 0.0,
+            "rushFallsIntoHole": false,
             "thinkInterval": 0.0
         },
         {
@@ -450,14 +462,17 @@
                     "speed": 14.0
                 }
             },
+            "canEvadeCollapse": true,
             "canJump": true,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
             "jumpHeight": 1.25,
+            "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
             "maxHp": 1800,
             "moveSpeed": 1.5,
+            "moveStyle": "Chase",
             "moves": [
                 {
                     "attack": "SpearVolley",
@@ -474,6 +489,7 @@
             ],
             "name": "第4形態",
             "randomness": 0.0,
+            "rushFallsIntoHole": false,
             "thinkInterval": 0.0
         }
     ]

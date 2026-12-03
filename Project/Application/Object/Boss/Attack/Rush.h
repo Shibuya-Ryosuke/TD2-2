@@ -15,8 +15,9 @@ namespace App {
 		int32_t Update(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& target, const BossTuning& tuning, float deltaTime) override;
 
 		// ターゲットまで一直線の道を作成
+		// canFallがtrueなら穴では止まらず、ステージの外の手前でだけ止まる。穴のマスはrouteに入れない
 		static float BuildRoute(const Floor& floor, const RyoEngine::Vector3& bossPos, const RyoEngine::Vector3& targetPos,
-			float maxDistance, float bodyRadius, std::vector<Cell>& route);
+			float maxDistance, float bodyRadius, std::vector<Cell>& route, bool canFall = false);
 
 		//突進中のボスの位置
 		const RyoEngine::Vector3& GetPosition() const { return position_; }
@@ -28,6 +29,8 @@ namespace App {
 		const std::vector<RyoEngine::Vector3>& GetRouteCenters() const { return routeCenters_; }
 		//1マスの大きさ
 		const RyoEngine::Vector2& GetTileSize() const { return tileSize_; }
+		//このフレームで穴に落ちたか
+		bool IsFellThisTick() const { return isFellThisTick_; }
 
 		void Cancel() override;
 	private:
@@ -44,6 +47,7 @@ namespace App {
 		float limit_ = 0.0f;            //進む距離の上限。プレイヤーの位置まで
 		float traveled_ = 0.0f;         //進んだ距離
 		bool hasHit_ = false;           //この突進でもう当たったか
+		bool isFellThisTick_ = false;   //このフレームで穴に落ちたか
 
 		std::vector<Cell> route_{}; // 通るルートの保持
 

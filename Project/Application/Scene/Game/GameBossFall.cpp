@@ -6,6 +6,8 @@
 #include "SpawnPlanner.h"
 #include "StuckCheck.h"
 #include "../../Config/FloorConfig.h"
+#include "TimeLimitTable.h"
+#include <algorithm>
 #include <vector>
 
 using namespace RyoEngine;
@@ -61,7 +63,54 @@ namespace App
 			return;
 		}
 		floor.Release();
-		FailFall();
+		//時間切れで落ちるときはハートを減らさない
+		const bool hasDamage = !isTimeUpFall_;
+		isTimeUpFall_ = false;
+		FailFall(hasDamage);
+	}
+
+	//層ごとの制限時間を進める。時間切れになったらtrue
+	bool Game::UpdateTimeLimit(float deltaTime)
+	{
+		//層が変わったら、その層の秒数で最初から数える
+		const int32_t layer = floors_.GetLayer();
+		if (layer != timerLayer_)
+		{
+			timerLayer_ = layer;
+			timeLimit_ = TimeLimitTable::GetSeconds(layer);
+			timeLeft_ = timeLimit_;
+		}
+		//制限時間のない層は数えない
+		if (timeLimit_ <= 0.0f)
+		{
+			return false;
+		}
+		timeLeft_ = std::max(0.0f, timeLeft_ - deltaTime);
+		return timeLeft_ <= 0.0f;
+	}
+
+	//時間切れなのでその層の床を全部揺らし始める
+	void Game::BeginTimeUpFall()
+	{
+		boss_->Stop();
+		Floor& floor = floors_.GetCurrent();
+		//残っている床のマスを全部集めて切り離す
+		std::vector<Cell> region;
+		for (size_t i = 0; i < floor.GetTileCount(); ++i)
+		{
+			const Cell cell = floor.ToCell(i);
+			if (floor.IsSolid(cell))
+			{
+				region.push_back(cell);
+			}
+		}
+		floor.IsolateRegion(region);
+		//詰んだときと同じ揺れから落ちる流れを使う
+		stuckTimer_ = FloorConfig::kEscapeDelay;
+		isTimeUpFall_ = true;
+		//同じ層に戻ってきたときにまた数え直せるように、数えている層を忘れる
+		timerLayer_ = -100;
+		phase_ = GamePhase::StuckShake;
 	}
 
 	//ボスが下の層へ落ち始める

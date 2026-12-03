@@ -26,6 +26,23 @@ namespace App {
 	//JSONに書く攻撃の名前
 	inline constexpr const char* kBossAttackIds[kBossAttackTypeCount] = { "Rush", "GroundPunch", "Stamp", "Missile", "CenterJump", "Spike", "SpearVolley" };
 
+	//攻撃していない間のボスの動き方
+	enum class BossMoveStyle : int32_t {
+		Chase,        //プレイヤーを追いかける
+		CircleIsland, //自分のいる島の外周を回る
+		KeepDistance, //プレイヤーと決めた距離を保つ
+		RunAway,      //プレイヤーから逃げる
+
+		Count,
+	};
+
+	//動き方の種類の数
+	inline constexpr int32_t kBossMoveStyleCount = static_cast<int32_t>(BossMoveStyle::Count);
+	//エディタに出す動き方の名前
+	inline constexpr const char* kBossMoveStyleNames[kBossMoveStyleCount] = { "追いかける", "島の外周を回る", "距離を保つ", "逃げる" };
+	//JSONに書く動き方の名前
+	inline constexpr const char* kBossMoveStyleIds[kBossMoveStyleCount] = { "Chase", "CircleIsland", "KeepDistance", "RunAway" };
+
 	//組み合わせ技の1段
 	struct BossComboStep {
 		BossAttackType attack = BossAttackType::Rush; //出す攻撃
@@ -79,6 +96,12 @@ namespace App {
 		bool evacuateSmallIsland = false; //今いる島が小さいと大きい島へ先回りして移る
 		float thinkInterval = 0.0f; //考える間隔の秒数
 		float randomness = 0.0f; //迷い。大きいほど点数の低い行動も選ぶ
+
+		//動き方
+		BossMoveStyle moveStyle = BossMoveStyle::Chase; //攻撃していない間の動き方
+		float keepDistance = 4.0f; //距離を保つときの、プレイヤーからのマスの数
+		bool rushFallsIntoHole = false; //突進で穴があっても止まらずに落ちる。ステージの外の手前では止まる
+		bool canEvadeCollapse = true; //足元が崩れるときに逃げる。オフなら崩されたらそのまま落ちる
 
 		//選ばれる技
 		std::vector<BossMoveEntry> moves;
