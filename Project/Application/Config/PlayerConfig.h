@@ -35,6 +35,8 @@ namespace App::PlayerConfig
 	inline constexpr const char* kArmShaderRight = "PlayerArmRight"; //右腕を肩から大きくするシェーダー
 	inline constexpr const char* kArmJointLeft = "UpperArm.L"; //左腕を大きくする中心の肩のボーン
 	inline constexpr const char* kArmJointRight = "UpperArm.R"; //右腕を大きくする中心の肩のボーン
+	inline constexpr const char* kHandJointLeft = "Hand.L"; //ギャルピースのハートと星を出す左手のボーン
+	inline constexpr const char* kHandJointRight = "Hand.R"; //ギャルピースのハートと星を出す右手のボーン
 	inline constexpr const char* kSleeveNode = "Sleeve.R"; //体と両方の袖がまとめて入っているglbのノードの名前
 	inline constexpr const char* kSleeveMaterialLeft = "マテリアル.014"; //そのノードの中の左の袖のマテリアルの名前
 	inline constexpr const char* kSleeveMaterialRight = "マテリアル.025"; //そのノードの中の右の袖のマテリアルの名前

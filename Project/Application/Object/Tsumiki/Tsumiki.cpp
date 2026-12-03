@@ -1,5 +1,6 @@
 #include "Tsumiki.h"
 #include "../../Config/ModelConfig.h"
+#include "../../Config/FloorConfig.h"
 #include <cmath>
 #include <numbers>
 
@@ -38,5 +39,33 @@ namespace App::Tsumiki
 		model.SetScale(scale);
 		model.SetRotate(rotateDeg);
 		model.SetTranslate({ center.x - afterZ.x, center.y - afterZ.y, center.z - afterZ.z });
+	}
+
+	//足場と同じ割合で、足場のカラフルな絵とかける色をランダムに選ぶ
+	const FloorConfig::TileTexture& PickTileTexture(std::mt19937& random)
+	{
+		uint32_t total = 0;
+		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
+		{
+			total += texture.weight;
+		}
+		std::uniform_int_distribution<uint32_t> pickRange(0, total - 1);
+		uint32_t pick = pickRange(random);
+		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
+		{
+			if (pick < texture.weight)
+			{
+				return texture;
+			}
+			pick -= texture.weight;
+		}
+		return FloorConfig::kTileTextures[0];
+	}
+
+	//modelに足場のカラフルな絵と、その絵にかける色をつける
+	void ApplyTileTexture(Model& model, const FloorConfig::TileTexture& texture)
+	{
+		model.SetTex(texture.path);
+		model.SetColor(texture.tint);
 	}
 }

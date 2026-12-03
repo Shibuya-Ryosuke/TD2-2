@@ -89,7 +89,6 @@ namespace App
 	{
 		stage_ = stage;
 		timer_ = 0.0f;
-		rumbleTimer_ = 0.0f;
 	}
 
 	//全部つながって立っている所まで飛ばす
@@ -199,6 +198,7 @@ namespace App
 		if (attachIndex_ >= kPieceCount)
 		{
 			SetStage(Stage::Roar);
+			threat_.Begin();
 			direction.Shake(kRoarShake);
 			return;
 		}
@@ -244,23 +244,6 @@ namespace App
 		timer_ = -kAttachGap;
 	}
 
-	//両腕を大きく広げて胸をそらし、上を向いて吠える
-	BossPose BossEntrance::MakeRoarPose() const
-	{
-		const float shout = std::sin(timer_ * 20.0f);
-		BossPose pose;
-		pose.sink = 0.05f;
-		pose.bodyLean = -20.0f;
-		pose.headNod = -28.0f + 3.0f * shout;
-		pose.armForwardL = 35.0f;
-		pose.armForwardR = 35.0f;
-		pose.armOutL = 85.0f + 4.0f * shout;
-		pose.armOutR = 85.0f - 4.0f * shout;
-		pose.legOutL = 16.0f;
-		pose.legOutR = 16.0f;
-		return pose;
-	}
-
 	//場面ごとに胴体とパーツを動かし、つぶれと光を戻して、姿勢と怒りを決めて行列を確定する
 	void BossEntrance::Update(float deltaTime, Floor& floor, GameDirection& direction)
 	{
@@ -289,23 +272,17 @@ namespace App
 			UpdateAssemble(floor, direction);
 		}
 
-		//威嚇の間は赤くなって湯気を吹き、最後に赤さが引いて立ち姿へ戻る
+		//威嚇の間は赤くなって湯気を吹き、ほえる、足踏み、指さすの順に見せる
 		BossPose pose{};
 		float anger = 0.0f;
 		bool isRisen = false;
 		if (stage_ == Stage::Roar)
 		{
-			const float calm = Smooth((timer_ - (kRoarTime - kRoarCalmTime)) / kRoarCalmTime);
-			pose = LerpBossPose(LerpBossPose(BossPose{}, MakeRoarPose(), Smooth(timer_ / kRoarBlendTime)), BossPose{}, calm);
-			anger = 1.0f - calm;
+			threat_.Update(deltaTime, floor, direction, feet_);
+			pose = threat_.MakePose();
+			anger = 1.0f;
 			isRisen = timer_ <= deltaTime;
-			rumbleTimer_ -= deltaTime;
-			if (rumbleTimer_ <= 0.0f && calm <= 0.0f)
-			{
-				rumbleTimer_ = kRoarRumbleInterval;
-				direction.Shake(kRoarRumble);
-			}
-			if (timer_ >= kRoarTime)
+			if (threat_.GetStep() == EntranceThreat::Step::Done)
 			{
 				SetStage(Stage::Done);
 			}

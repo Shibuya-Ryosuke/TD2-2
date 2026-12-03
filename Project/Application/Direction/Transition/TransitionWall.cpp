@@ -4,6 +4,7 @@
 #include <cmath>
 #include <numbers>
 #include <random>
+#include "../../Object/Tsumiki/Tsumiki.h"
 
 using namespace RyoEngine;
 
@@ -42,7 +43,10 @@ namespace App
 			const size_t colorIndex = static_cast<size_t>(random()) % DirectionConfig::kTransitionPopColors.size();
 			const Vector4& color = DirectionConfig::kTransitionPopColors[colorIndex];
 			TransitionPiece& piece = pieces_[i];
-			piece.SetColor({ 0.72f + color.x * 0.28f, 0.72f + color.y * 0.28f, 0.72f + color.z * 0.28f, 1.0f });
+			//形は積み木のまま、ゲームの足場と同じカラフルな絵にする
+			const FloorConfig::TileTexture& texture = Tsumiki::PickTileTexture(random);
+			piece.SetTex(texture.path);
+			piece.SetColor(texture.tint);
 			piece.shaderParams1 = { color.x, color.y, color.z, 0.0f };
 		}
 		Hide();

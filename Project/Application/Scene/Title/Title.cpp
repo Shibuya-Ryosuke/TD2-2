@@ -2,7 +2,7 @@
 #include <algorithm>
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
-#include "../Tutorial/Tutorial.h"
+#include "../Game/Game.h"
 #include "../../Config/TitleConfig.h"
 #include "../../Config/ShowcaseConfig.h"
 #include "../../Input/GameInput.h"
@@ -151,11 +151,12 @@ namespace App
 		drop_.MakeCamera(eye, target);
 		stage_.LookAt(eye, target);
 
-		//落ちていくところで、チュートリアルへ
+		//落ちていくところで、チュートリアルから始まるゲームへ
 		if (!isTransitionStarted_ && drop_.GetFallTime() >= TitleConfig::kTransitionDelay)
 		{
 			isTransitionStarted_ = true;
-			transition_.Start<Tutorial>();
+			Game::SetStartMode(Game::StartMode::Tutorial);
+			transition_.Start<Game>();
 		}
 	}
 

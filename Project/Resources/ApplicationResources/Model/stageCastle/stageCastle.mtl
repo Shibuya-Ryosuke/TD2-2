@@ -1,0 +1,101 @@
+# Blender 5.0.1 MTL File: 'castle.blend'
+# www.blender.org
+
+newmtl 木材_ボスの頭
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/boss_head_basecolor.png
+
+newmtl 木材_明るい白木
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_ivory_basecolor.png
+
+newmtl 木材_橙
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_rose_basecolor.png
+
+newmtl 木材_水色
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_aqua_basecolor.png
+
+newmtl 木材_濃紺
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_dark_basecolor.png
+
+newmtl 木材_白木
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_cream_basecolor.png
+
+newmtl 木材_紫
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_lavender_basecolor.png
+
+newmtl 木材_緑
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_mint_basecolor.png
+
+newmtl 木材_赤
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_pink_basecolor.png
+
+newmtl 木材_青
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_blue_basecolor.png
+
+newmtl 木材_黄
+Ka 1.000000 1.000000 1.000000
+Ks 0.220000 0.220000 0.220000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd ../castle/textures/wood_gold_basecolor.png

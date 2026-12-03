@@ -556,8 +556,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\PlayerFallFlow.cpp" />
     <ClCompile Include="Application\Scene\Game\GameFlow.cpp" />
     <ClCompile Include="Application\Stage\Floor\FloorControl.cpp" />
-    <ClCompile Include="Application\Scene\Tutorial\PlayerLaunch.cpp" />
-    <ClCompile Include="Application\Scene\Tutorial\Tutorial.cpp" />
     <ClCompile Include="Application\Object\Tsumiki\Tsumiki.cpp" />
     <ClCompile Include="Application\Scene\Title\TitleDrop.cpp" />
     <ClCompile Include="Application\Scene\Title\TitleRoad.cpp" />
@@ -641,9 +639,13 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Screen\SkipGuide.cpp" />
     <ClCompile Include="Application\Direction\Screen\CloudCover.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\BossEntrance.cpp" />
-    <ClCompile Include="Application\Scene\Tutorial\TutorialCollapse.cpp" />
-    <ClCompile Include="Application\Scene\Tutorial\TutorialPlay.cpp" />
     <ClCompile Include="Application\Scene\Game\GameOpening.cpp" />
+    <ClCompile Include="Application\Stage\Floor\FloorCastle.cpp" />
+    <ClCompile Include="Application\Direction\BossEntrance\BossNameCard.cpp" />
+    <ClCompile Include="Application\Scene\Game\GameTutorial.cpp" />
+    <ClCompile Include="Application\Scene\Game\PlayerLaunch.cpp" />
+    <ClCompile Include="Application\Direction\BossEntrance\EntranceThreat.cpp" />
+    <ClCompile Include="Application\Direction\Talk\PlayerTalk.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Application.h" />
@@ -674,8 +676,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Player\PlayerPose.h" />
     <ClInclude Include="Application\Scene\Game\PlayerFallFlow.h" />
     <ClInclude Include="Application\Config\TutorialConfig.h" />
-    <ClInclude Include="Application\Scene\Tutorial\PlayerLaunch.h" />
-    <ClInclude Include="Application\Scene\Tutorial\Tutorial.h" />
     <ClInclude Include="Application\Object\Tsumiki\Tsumiki.h" />
     <ClInclude Include="Application\Scene\Title\TitleDrop.h" />
     <ClInclude Include="Application\Scene\Title\TitleRoad.h" />
@@ -781,7 +781,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Object\GlbJson.h" />
     <ClInclude Include="Application\Config\BossRigConfig.h" />
     <ClInclude Include="Application\Config\SkipGuideConfig.h" />
-    <ClInclude Include="Application\Config\FallInConfig.h" />
     <ClInclude Include="Application\Config\EntranceConfig.h" />
     <ClInclude Include="Application\Config\OpeningConfig.h" />
     <ClInclude Include="Application\Direction\Boss\BossRig.h" />
@@ -789,10 +788,16 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Boss\BossPoses.h" />
     <ClInclude Include="Application\Direction\Screen\SkipGuide.h" />
     <ClInclude Include="Application\Direction\Screen\CloudCover.h" />
-    <ClInclude Include="Application\Direction\Screen\FallFollow.h" />
     <ClInclude Include="Application\Direction\BossEntrance\BossEntrance.h" />
-    <ClInclude Include="Application\Scene\Tutorial\TutorialCollapse.h" />
     <ClInclude Include="Application\Scene\Game\GameOpening.h" />
+    <ClInclude Include="Application\Config\StageCastleConfig.h" />
+    <ClInclude Include="Application\Stage\Floor\FloorCastle.h" />
+    <ClInclude Include="Application\Direction\BossEntrance\BossNameCard.h" />
+    <ClInclude Include="Application\Scene\Game\GameTutorial.h" />
+    <ClInclude Include="Application\Scene\Game\PlayerLaunch.h" />
+    <ClInclude Include="Application\Direction\BossEntrance\EntranceThreat.h" />
+    <ClInclude Include="Application\Config\TalkConfig.h" />
+    <ClInclude Include="Application\Direction\Talk\PlayerTalk.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

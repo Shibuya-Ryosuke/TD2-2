@@ -67,9 +67,6 @@
     <Filter Include="Application\Scene\Game">
       <UniqueIdentifier>{5b055ce5-560a-42b1-b9fb-50a3850ecc98}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Application\Scene\Tutorial">
-      <UniqueIdentifier>{656ebcd1-bfa0-4cdf-bf1e-022c17bd48b8}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Application\Scene\Showcase">
       <UniqueIdentifier>{85929670-71f9-4689-b60b-a251fb72f8a1}</UniqueIdentifier>
     </Filter>
@@ -213,6 +210,9 @@
     </Filter>
     <Filter Include="Application\Direction\BossEntrance">
       <UniqueIdentifier>{d37982a3-25bc-419b-8fb6-eaf05ce1777d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Application\Direction\Talk">
+      <UniqueIdentifier>{a53de55a-59bf-4cea-a0cb-eea853f614af}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -993,12 +993,6 @@
     <ClCompile Include="Application\Stage\Floor\FloorControl.cpp">
       <Filter>Application\Stage\Floor</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Scene\Tutorial\PlayerLaunch.cpp">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Scene\Tutorial\Tutorial.cpp">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Object\Tsumiki\Tsumiki.cpp">
       <Filter>Application\Object\Tsumiki</Filter>
     </ClCompile>
@@ -1067,12 +1061,6 @@
     </ClInclude>
     <ClInclude Include="Application\Config\TutorialConfig.h">
       <Filter>Application\Config</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Scene\Tutorial\PlayerLaunch.h">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Scene\Tutorial\Tutorial.h">
-      <Filter>Application\Scene\Tutorial</Filter>
     </ClInclude>
     <ClInclude Include="Application\Object\Tsumiki\Tsumiki.h">
       <Filter>Application\Object\Tsumiki</Filter>
@@ -1506,14 +1494,26 @@
     <ClCompile Include="Application\Direction\BossEntrance\BossEntrance.cpp">
       <Filter>Application\Direction\BossEntrance</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Scene\Tutorial\TutorialCollapse.cpp">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Scene\Tutorial\TutorialPlay.cpp">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClCompile>
     <ClCompile Include="Application\Scene\Game\GameOpening.cpp">
       <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Stage\Floor\FloorCastle.cpp">
+      <Filter>Application\Stage\Floor</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossEntrance\BossNameCard.cpp">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameTutorial.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\PlayerLaunch.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossEntrance\EntranceThreat.cpp">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Talk\PlayerTalk.cpp">
+      <Filter>Application\Direction\Talk</Filter>
     </ClCompile>
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h">
       <Filter>Application\Stage\Floor</Filter>
@@ -1563,9 +1563,6 @@
     <ClInclude Include="Application\Config\SkipGuideConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Config\FallInConfig.h">
-      <Filter>Application\Config</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Config\EntranceConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
@@ -1587,17 +1584,35 @@
     <ClInclude Include="Application\Direction\Screen\CloudCover.h">
       <Filter>Application\Direction\Screen</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Direction\Screen\FallFollow.h">
-      <Filter>Application\Direction\Screen</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Direction\BossEntrance\BossEntrance.h">
       <Filter>Application\Direction\BossEntrance</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Scene\Tutorial\TutorialCollapse.h">
-      <Filter>Application\Scene\Tutorial</Filter>
-    </ClInclude>
     <ClInclude Include="Application\Scene\Game\GameOpening.h">
       <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\StageCastleConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Floor\FloorCastle.h">
+      <Filter>Application\Stage\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossEntrance\BossNameCard.h">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\GameTutorial.h">
+      <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\PlayerLaunch.h">
+      <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossEntrance\EntranceThreat.h">
+      <Filter>Application\Direction\BossEntrance</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\TalkConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Talk\PlayerTalk.h">
+      <Filter>Application\Direction\Talk</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -52,27 +52,6 @@ namespace App
 		return range(random_);
 	}
 
-	//床と同じ割合で、積み木の色をランダムに選ぶ
-	const char* CastleRubble::PickTexture()
-	{
-		uint32_t total = 0;
-		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
-		{
-			total += texture.weight;
-		}
-		std::uniform_int_distribution<uint32_t> pickRange(0, total - 1);
-		uint32_t pick = pickRange(random_);
-		for (const FloorConfig::TileTexture& texture : FloorConfig::kTileTextures)
-		{
-			if (pick < texture.weight)
-			{
-				return texture.path;
-			}
-			pick -= texture.weight;
-		}
-		return FloorConfig::kTileTextures[0].path;
-	}
-
 	//床の4つのふちのうち、ふちの外のなだれる所のまん中が画面の中に映っているものを集め、1つもなければ4つとも使う
 	std::vector<CastleRubble::Edge> CastleRubble::FindEdges(const StageCamera& camera, const Floor& floor) const
 	{
@@ -178,7 +157,7 @@ namespace App
 			rock.delay = delay;
 			rock.age = 0.0f;
 			rock.isAlive = true;
-			rock.model->SetTex(PickTexture());
+			Tsumiki::ApplyTileTexture(*rock.model, Tsumiki::PickTileTexture(random_));
 			return;
 		}
 	}

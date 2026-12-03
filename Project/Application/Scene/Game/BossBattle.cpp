@@ -78,15 +78,15 @@ namespace App
 		{
 			return Event::PlayerDefeated;
 		}
-		if (IsStuck(floor, player, boss, tuning))
+		if (IsStuck(floor, player, boss))
 		{
 			return Event::Stuck;
 		}
 		return Event::None;
 	}
 
-	//床が変わったあと2人とも床に立って、崩れる予定のマスもなくなったら1回だけ調べる
-	bool BossBattle::IsStuck(const Floor& floor, const Player& player, const Boss& boss, const BossTuning& tuning)
+	//床が変わったあと2人とも床に立って、崩れる予定のマスもなくなったら1回だけ、動けないか島が別れたかを調べる
+	bool BossBattle::IsStuck(const Floor& floor, const Player& player, const Boss& boss)
 	{
 		if (!separationNeedsCheck_ || !player.IsGrounded() || player.IsJumping() || boss.IsJumping())
 		{
@@ -99,18 +99,6 @@ namespace App
 			return false;
 		}
 		separationNeedsCheck_ = false;
-
-		//プレイヤーは穴を飛び越えられないので、ボスが動けて穴を越えられるかで調べる
-		bool canBossMove = false;
-		if (tuning.moveSpeed > 0.0f)
-		{
-			canBossMove = true;
-		}
-		bool canBossJump = false;
-		if (tuning.canJump && canBossMove)
-		{
-			canBossJump = true;
-		}
-		return StuckCheck::Find(floor, playerCell, bossCell, canBossMove, canBossJump) != StuckCheck::Reason::None;
+		return StuckCheck::Find(floor, playerCell, bossCell) != StuckCheck::Reason::None;
 	}
 }

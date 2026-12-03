@@ -12,7 +12,7 @@ using namespace RyoEngine;
 namespace App
 {
 	//積み木の番号から乱数を作って、選ばれやすさに合わせて色の画像を選ぶ
-	const char* TitleRoad::PickTexture(size_t index)
+	const FloorConfig::TileTexture& TitleRoad::PickTexture(size_t index)
 	{
 		uint32_t hash = static_cast<uint32_t>(index) * 2654435761u;
 		hash ^= hash >> 13;
@@ -28,11 +28,11 @@ namespace App
 		{
 			if (pick < texture.weight)
 			{
-				return texture.path;
+				return texture;
 			}
 			pick -= texture.weight;
 		}
-		return FloorConfig::kTileTextures[0].path;
+		return FloorConfig::kTileTextures[0];
 	}
 
 	//左のはしから右のはしまで、道の幅の数だけ積み木を並べる
@@ -48,7 +48,7 @@ namespace App
 			{
 				Block block;
 				block.model = Tsumiki::Create();
-				block.model->SetTex(PickTexture(blocks_.size()));
+				Tsumiki::ApplyTileTexture(*block.model, PickTexture(blocks_.size()));
 				block.center = { kRoadEndX - kTileSize * (static_cast<float>(column) + 0.5f), -kTileThickness * 0.5f, kRoadZ + kTileSize * (static_cast<float>(row) - static_cast<float>(kRoadRows - 1) * 0.5f) };
 				block.size = { tileSize, kTileThickness, tileSize };
 				Tsumiki::Place(*block.model, block.center, block.size, block.rotate);

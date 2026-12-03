@@ -3,6 +3,7 @@
 #include <array>
 #include "../Boss/BossRig.h"
 #include "../Boss/AngerSteam.h"
+#include "EntranceThreat.h"
 
 namespace App
 {
@@ -10,7 +11,8 @@ namespace App
 	class GameDirection;
 
 	//ゲームの始まりのボスの登場
-	//胴体だけが上から落ちてきてドスン、ぷるぷる震え、頭と両手と両足が降ってきてバタン、1つずつ飛んできてガシャンと合体し、両腕を広げて威嚇する
+	//胴体だけが上から落ちてきてドスン、ぷるぷる震え、頭と両手と両足が降ってきてバタン、1つずつ飛んできてガシャンと合体し、
+	//ほえて、足踏みして、プレイヤーを指さして威嚇する
 	class BossEntrance
 	{
 	public:
@@ -22,7 +24,7 @@ namespace App
 			Tremble, //胴体がぷるぷる震える
 			Rain, //パーツが降ってきて倒れる
 			Assemble, //1つずつ合体する
-			Roar, //威嚇する
+			Roar, //ほえる、足踏み、指さすの威嚇をする
 			Done, //登場し終わって立っている
 		};
 
@@ -62,11 +64,11 @@ namespace App
 		void UpdateTorso(Floor& floor, GameDirection& direction); //胴体の位置と震え
 		void UpdateRain(Floor& floor, GameDirection& direction); //パーツを降らせてバタン
 		void UpdateAssemble(Floor& floor, GameDirection& direction); //1つずつ飛ばしてガシャン
-		BossPose MakeRoarPose() const; //両腕を広げて胸をそらす
 		float GetAttachTime(size_t order) const; //order番目のパーツが飛んでいく秒数
 
 		BossRig rig_; //6つのパーツに分けたボス
 		AngerSteam steam_; //威嚇で吹く湯気
+		EntranceThreat threat_; //ほえる、足踏み、指さすの威嚇
 		std::array<Piece, kPieceCount> pieces_{}; //降ってくるパーツで、合体する順
 		Stage stage_ = Stage::Hidden;
 		RyoEngine::Vector3 feet_{}; //合体したボスの足元
@@ -75,7 +77,6 @@ namespace App
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		float squash_ = 0.0f; //縦につぶす量
 		float flash_ = 0.0f; //白い光の強さ
-		float rumbleTimer_ = 0.0f; //次に揺らし直すまでの秒数
 		size_t attachIndex_ = 0; //今飛んでいるパーツの番号
 	};
 }

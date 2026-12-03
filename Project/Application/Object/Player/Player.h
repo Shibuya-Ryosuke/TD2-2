@@ -102,6 +102,12 @@ namespace App
 		PlayerPose pose_; //じたばたと尻もち
 		PlayerRig rig_; //じたばたと尻もちの間だけ見せる分けたパーツのプレイヤー
 		PlayerArms arms_; //ボーンつきのモデルの腕を肩から大きくする
+		RyoEngine::WorldTransform* handLeft_ = nullptr; //左手のボーン
+		RyoEngine::WorldTransform* handRight_ = nullptr; //右手のボーン
+		RyoEngine::WorldTransform* shoulderLeft_ = nullptr; //左の肩のボーン
+		RyoEngine::WorldTransform* shoulderRight_ = nullptr; //右の肩のボーン
+		//肩から大きくした腕の、見えている手の位置
+		RyoEngine::Vector3 GetShownHand(RyoEngine::WorldTransform* hand, RyoEngine::WorldTransform* shoulder) const;
 		bool isDefeatPose_ = false; //やられ演出中はパーツの姿勢を描く
 		bool isPosing_ = false; //クリアのポーズでカメラの方を向いているか
 		float poseYawDeg_ = 0.0f; //クリアのポーズで向く度数

@@ -1,10 +1,10 @@
 #include "GameOpening.h"
 #include "../../Camera/StageCamera.h"
-#include "../../Config/FallInConfig.h"
-#include "../../Config/OpeningConfig.h"
 #include "../../Config/EntranceConfig.h"
+#include "../../Config/OpeningConfig.h"
+#include "../../Config/TalkConfig.h"
 #include "../../Direction/GameDirection.h"
-#include "../../Direction/Screen/FallFollow.h"
+#include "../../Direction/Transition/TransitionCamera.h"
 #include "../../Input/GameInput.h"
 #include "../../Object/Player/Player.h"
 #include "../../Stage/Floor/Floor.h"
@@ -17,7 +17,7 @@ namespace App
 {
 	namespace
 	{
-		//なめらかに0から1へ
+		//0から1を、はじめと終わりがゆっくりになるように変える
 		float Smooth(float t)
 		{
 			const float x = std::clamp(t, 0.0f, 1.0f);
@@ -25,30 +25,42 @@ namespace App
 		}
 	}
 
-	//ボスの登場と雲の白とスキップの案内を用意する
+	//ボスの登場と遠近法のカメラと白い光とスキップの案内とボスの名前を用意する
 	void GameOpening::Initialize()
 	{
 		entrance_.Initialize();
+		talk_.Initialize();
+		nameCard_.Initialize();
 		cover_.Initialize(0.0f);
 		skipGuide_.Initialize();
+		perspectiveIndex_ = CameraManager::CreateCamera<TransitionCamera>("Entrance");
+		perspective_ = CameraManager::GetCamera<TransitionCamera>(perspectiveIndex_);
+		perspective_->SetFovY(OpeningConfig::kFovY);
+		isPerspective_ = false;
 		stage_ = Stage::None;
 	}
 
-	//チュートリアルの最後と同じ、白くおおわれて落ちている絵から始め、白を晴らす
-	void GameOpening::Begin(Player& player, const Vector3& landing, const Vector3& bossFeet, float yawDeg, StageCamera& camera)
+	//プレイヤーがlandingにいなければぴょんとどかしてから、ボスの胴体を降らせる
+	void GameOpening::Begin(const Player& player, const Vector3& landing, const Vector3& bossFeet, float yawDeg)
 	{
+		from_ = player.GetPosition();
 		landing_ = landing;
 		bossFeet_ = bossFeet;
 		yawDeg_ = yawDeg;
 		floorHeight_ = landing.y;
-		spin_ = 0.0f;
-		player.SetPosition(landing + Vector3{ 0.0f, FallInConfig::kGameFallHeight, 0.0f });
-		player.SetPose(PlayerPose::Kind::Flail);
-		player.SetVisible(true);
-		FallFollow::Apply(camera, player.GetPosition());
-		cover_.Initialize(1.0f);
-		cover_.FadeOut();
-		SetStage(Stage::FallIn);
+		focus_ = { 0.0f, 0.0f, 0.0f };
+		zoom_ = 0.0f;
+		cover_.Initialize(0.0f);
+		SetStage(Stage::Clear);
+	}
+
+	//ボスの方を向いて、胴体を降らせ始める
+	void GameOpening::BeginEntrance(Player& player)
+	{
+		player.Place(landing_);
+		player.SetFacingDirection(bossFeet_ - landing_);
+		entrance_.Begin(bossFeet_, yawDeg_);
+		SetStage(Stage::Entrance);
 	}
 
 	//場面を変える
@@ -58,80 +70,104 @@ namespace App
 		timer_ = 0.0f;
 	}
 
-	//登場しきって立ち、ボスの方を向いて、いつものカメラにする
+	//遠近法のカメラで映している間はそのカメラ
+	const Camera* GameOpening::GetPerspective() const
+	{
+		if (isPerspective_)
+		{
+			return perspective_;
+		}
+		return nullptr;
+	}
+
+	//今のいつものカメラの番号を覚えて遠近法のカメラに切り替え、最初の映し方にすぐ合わせる
+	void GameOpening::BeginPerspective()
+	{
+		stageIndex_ = CameraManager::GetActiveIndex();
+		CameraManager::SetActive(perspectiveIndex_);
+		isPerspective_ = true;
+	}
+
+	//登場しきって立ち、ボスの方を向いて、いつものカメラに戻し、戦い始める前のセリフを読み始める
 	void GameOpening::Finish(Player& player, StageCamera& camera)
 	{
 		entrance_.Skip();
+		nameCard_.HideNow();
 		player.Place(landing_);
 		player.SetPose(PlayerPose::Kind::Normal);
 		player.SetFacingDirection(bossFeet_ - landing_);
+		if (isPerspective_)
+		{
+			CameraManager::SetActive(stageIndex_);
+			isPerspective_ = false;
+		}
 		camera.SetFloorHeight(floorHeight_);
 		camera.ResetShot();
 		skipGuide_.Hide();
-		stage_ = Stage::None;
+		talk_.Begin(TalkConfig::kBattleFirst, TalkConfig::kBattleCount);
+		SetStage(Stage::Talk);
 	}
 
-	//今の場面で映したい所と広さと傾き。落ちてくる胴体は見上げて追い、ボスには寄って、驚くときは二人を映す
-	void GameOpening::MakeShot(const Player& player, Vector3& target, float& ortho, float& pitch, float& speed) const
+	//今の場面で遠近法のカメラを置く所と見る所。威嚇はボスの正面の足元から見上げてゆっくり寄り、指さしたらぐっと寄る
+	//プレイヤーは斜め前の少し低い所から上半身を映し、構えたら少し寄る
+	void GameOpening::MakeShot(const Player& player, Vector3& eye, Vector3& target) const
 	{
 		using namespace OpeningConfig;
-		const Vector3 chest = bossFeet_ + Vector3{ 0.0f, kChestHeight, 0.0f };
-		target = chest;
-		ortho = kBossOrthoSize;
-		pitch = 0.0f;
-		speed = kFollowSpeed;
-		if (stage_ == Stage::Sit)
+		Vector3 forward = landing_ - bossFeet_;
+		forward.y = 0.0f;
+		forward = Normalize(forward);
+		const Vector3 side = { forward.z, 0.0f, -forward.x };
+		const Vector3 up = { 0.0f, 1.0f, 0.0f };
+		if (stage_ == Stage::Player || stage_ == Stage::Flash)
 		{
-			target = player.GetPosition() + Vector3{ 0.0f, FallInConfig::kFocusHeight, 0.0f };
-			ortho = FallInConfig::kOrthoSize;
+			const Vector3 feet = player.GetPosition();
+			const float push = Smooth((timer_ - kBreatheTime) / kPlayerShotPushTime) * kPlayerShotPush;
+			eye = feet - forward * (kPlayerShotFront - push) + side * kPlayerShotSide + up * kPlayerShotHeight;
+			target = feet + up * kPlayerShotLook;
 			return;
 		}
-		if (stage_ == Stage::Startle || stage_ == Stage::Return)
-		{
-			target = (chest + player.GetPosition()) * 0.5f;
-			ortho = kBothOrthoSize;
-			return;
-		}
-		const BossEntrance::Stage show = entrance_.GetStage();
-		if (show == BossEntrance::Stage::TorsoFall)
-		{
-			const Vector3 torso = entrance_.GetTorsoPosition();
-			const float height = std::clamp((torso.y - bossFeet_.y) / EntranceConfig::kTorsoHeight, 0.0f, 1.0f);
-			target = { torso.x, std::max(torso.y, chest.y), torso.z };
-			ortho = kTorsoOrthoSize;
-			pitch = kLookUpPitch * height;
-			speed = kTorsoFollowSpeed;
-		}
-		else if (show == BossEntrance::Stage::Roar || show == BossEntrance::Stage::Done)
-		{
-			ortho = kRoarOrthoSize;
-		}
+		const float threatTime = EntranceConfig::kRoarTime + EntranceConfig::kStompTime + EntranceConfig::kPointTime;
+		const float pointStart = EntranceConfig::kRoarTime + EntranceConfig::kStompTime;
+		const float push = Smooth(timer_ / threatTime) * kBossShotPush + Smooth((timer_ - pointStart) / kPointPushTime) * kPointPush;
+		eye = bossFeet_ + forward * (kBossShotDistance - push) + side * kBossShotSide + up * kBossShotHeight;
+		target = bossFeet_ + up * kBossShotTarget;
 	}
 
-	//映し方を目当てへなめらかに寄せ、戻る間はいつもの映し方へ混ぜていく
-	void GameOpening::ApplyCamera(float deltaTime, const Player& player, StageCamera& camera)
+	//いつものカメラのまま、プレイヤーとボスの間のボス寄りを画面のまん中へ寄せて、少し大きく映す
+	void GameOpening::ApplyStageShot(float deltaTime, const Player& player, StageCamera& camera)
 	{
-		Vector3 target{};
-		float ortho = 0.0f;
-		float pitch = 0.0f;
-		float speed = 0.0f;
-		MakeShot(player, target, ortho, pitch, speed);
-		const float rate = 1.0f - std::exp(-speed * deltaTime);
-		focus_ = focus_ + (target - focus_) * rate;
-		ortho_ = ortho_ + (ortho - ortho_) * rate;
-		pitch_ = pitch_ + (pitch - pitch_) * rate;
-		float back = 0.0f;
-		if (stage_ == Stage::Return)
+		using namespace OpeningConfig;
+		if (zoom_ <= 0.0f)
 		{
-			back = Smooth(timer_ / OpeningConfig::kReturnTime);
+			zoom_ = camera.GetBaseOrthoSize();
 		}
-		camera.SetFloorHeight(floorHeight_);
-		camera.SetFocusOffset(camera.GetCenteringOffset(focus_) * (1.0f - back));
-		camera.SetOrthoSize(std::lerp(ortho_, camera.GetBaseOrthoSize(), back));
-		camera.SetPitchOffset(pitch_ * (1.0f - back));
+		const Vector3 bossFocus = bossFeet_ + Vector3{ 0.0f, kStageFocusHeight, 0.0f };
+		const Vector3 middle = player.GetPosition() + (bossFocus - player.GetPosition()) * kStageFocusBoss;
+		const float rate = 1.0f - std::exp(-kStageShotSpeed * deltaTime);
+		focus_ = focus_ + (camera.GetCenteringOffset(middle) - focus_) * rate;
+		zoom_ += (camera.GetBaseOrthoSize() * kStageZoom - zoom_) * rate;
+		camera.SetFocusOffset(focus_);
+		camera.SetOrthoSize(zoom_);
 	}
 
-	//落ちてきて尻もち、ボスの登場、驚いて構える、カメラを戻すの順に進め、登場からはAで飛ばせる
+	//遠近法のカメラを目当てへなめらかに寄せて、画面の揺れを足して見る所を向く
+	void GameOpening::ApplyPerspective(float deltaTime, const Player& player, const GameDirection& direction)
+	{
+		Vector3 eye{};
+		Vector3 target{};
+		MakeShot(player, eye, target);
+		const float rate = 1.0f - std::exp(-OpeningConfig::kShotSpeed * deltaTime);
+		eye_ = eye_ + (eye - eye_) * rate;
+		target_ = target_ + (target - target_) * rate;
+		const Vector3 shaken = eye_ + direction.GetShakeOffset();
+		const Vector3 to = target_ - shaken;
+		const float flat = std::sqrt(to.x * to.x + to.z * to.z);
+		perspective_->SetTranslate(shaken);
+		perspective_->SetRotate({ std::atan2(-to.y, flat), std::atan2(to.x, to.z), 0.0f });
+		perspective_->Update();
+	}
+
+	//どく、ボスの登場と威嚇、プレイヤーが構える、白く光っていつものカメラに切り替えるの順に進め、Aで飛ばせる
 	bool GameOpening::Update(float deltaTime, Floor& floor, Player& player, StageCamera& camera, GameDirection& direction)
 	{
 		using namespace OpeningConfig;
@@ -141,7 +177,18 @@ namespace App
 		}
 		timer_ += deltaTime;
 		cover_.Update(deltaTime);
-		const bool canSkip = stage_ == Stage::Entrance || stage_ == Stage::Startle || stage_ == Stage::Return;
+		nameCard_.Update(deltaTime);
+		//戦い始める前のセリフを読み終えたら終わる
+		if (stage_ == Stage::Talk)
+		{
+			if (!talk_.Update(deltaTime))
+			{
+				return false;
+			}
+			stage_ = Stage::None;
+			return true;
+		}
+		const bool canSkip = stage_ != Stage::Flash;
 		if (canSkip)
 		{
 			skipGuide_.Show();
@@ -150,90 +197,127 @@ namespace App
 		if (canSkip && GameInput::IsEnterTriggered())
 		{
 			Finish(player, camera);
-			return true;
+			return false;
 		}
 		floor.Tick(deltaTime);
 
-		//チュートリアルと同じ速さと映し方で落ちてきて、着いたら尻もち
-		if (stage_ == Stage::FallIn)
+		//ボスの降りる所にいたら、ぴょんと跳んでどく
+		if (stage_ == Stage::Clear)
 		{
-			spin_ += FallInConfig::kSpinSpeed * deltaTime;
-			Vector3 position = player.GetPosition() - Vector3{ 0.0f, FallInConfig::kMaxFallSpeed * deltaTime, 0.0f };
-			player.SetPoseSpin(spin_);
-			if (position.y > landing_.y)
+			const Vector3 move = landing_ - from_;
+			if (std::sqrt(move.x * move.x + move.z * move.z) < 0.01f)
 			{
-				player.SetPosition(position);
-				FallFollow::Apply(camera, position);
-				return false;
+				BeginEntrance(player);
 			}
-			player.Place(landing_);
-			player.SetPose(PlayerPose::Kind::Sit);
-			player.PlayLandingParticles();
-			floor.Jiggle(floor.GetCellAt(landing_), FallInConfig::kLandJiggle);
-			direction.Shake(FallInConfig::kLandShake);
-			FallFollow::Apply(camera, landing_);
-			focus_ = landing_ + Vector3{ 0.0f, FallInConfig::kFocusHeight, 0.0f };
-			ortho_ = FallInConfig::kOrthoSize;
-			pitch_ = 0.0f;
-			SetStage(Stage::Sit);
-			return false;
-		}
-
-		//立ち上がってボスの来る方を向いたら、ボスの胴体が落ちてくる
-		if (stage_ == Stage::Sit && timer_ >= FallInConfig::kSitTime)
-		{
-			player.SetPose(PlayerPose::Kind::Normal);
-			player.SetFacingDirection(bossFeet_ - landing_);
-			entrance_.Begin(bossFeet_, yawDeg_);
-			SetStage(Stage::Entrance);
+			else
+			{
+				if (timer_ - deltaTime <= 0.0f)
+				{
+					player.SetFacingDirection(move);
+					player.PlayHopAnimation();
+				}
+				const float hop = std::clamp(timer_ / kClearHopTime, 0.0f, 1.0f);
+				player.SetPosition(from_ + move * hop + Vector3{ 0.0f, 4.0f * kClearHopHeight * hop * (1.0f - hop), 0.0f });
+				if (hop >= 1.0f)
+				{
+					player.PlayLandingParticles();
+					floor.Jiggle(floor.GetCellAt(landing_), kClearLandJiggle);
+					BeginEntrance(player);
+				}
+			}
 		}
 		if (stage_ == Stage::Entrance)
 		{
+			const BossEntrance::Stage before = entrance_.GetStage();
 			entrance_.Update(deltaTime, floor, direction);
+			//合体しきって威嚇し始めたら、遠近法のカメラで肩ごしに見上げて名前をドン！と出す
+			if (before != BossEntrance::Stage::Roar && entrance_.GetStage() == BossEntrance::Stage::Roar)
+			{
+				timer_ = 0.0f;
+				nameCard_.Show();
+				BeginPerspective();
+				MakeShot(player, eye_, target_);
+			}
+			//威嚇し終わったら名前を消して、プレイヤーを映す所へ切り替え、じっと呼吸させる
 			if (entrance_.GetStage() == BossEntrance::Stage::Done)
 			{
-				player.SetFacingDirection(bossFeet_ - landing_);
-				player.PlayHopAnimation();
-				SetStage(Stage::Startle);
-			}
-		}
-		else if (stage_ == Stage::Startle)
-		{
-			//ビクッと跳ねて、着いたらハンマーを出して構える
-			const float hop = std::clamp(timer_ / kStartleHopTime, 0.0f, 1.0f);
-			player.SetPosition(landing_ + Vector3{ 0.0f, 4.0f * kStartleHopHeight * hop * (1.0f - hop), 0.0f });
-			if (timer_ - deltaTime < kStartleHopTime && timer_ >= kStartleHopTime)
-			{
+				nameCard_.Hide();
 				player.Place(landing_);
-				player.StartSwing();
-			}
-			if (timer_ >= kStartleTime)
-			{
-				SetStage(Stage::Return);
+				player.SetFacingDirection(bossFeet_ - landing_);
+				player.SetPose(PlayerPose::Kind::Breathe);
+				SetStage(Stage::Player);
+				MakeShot(player, eye_, target_);
 			}
 		}
-		else if (stage_ == Stage::Return && timer_ >= kReturnTime)
+		else if (stage_ == Stage::Player)
 		{
-			Finish(player, camera);
-			return true;
+			//呼吸し終わったら、ぴょこっと小さく跳ねてファイティングポーズで構える
+			if (timer_ - deltaTime < kBreatheTime && timer_ >= kBreatheTime)
+			{
+				player.SetPose(PlayerPose::Kind::Fight);
+			}
+			const float hop = std::clamp((timer_ - kBreatheTime) / kFightHopTime, 0.0f, 1.0f);
+			player.SetPosition(landing_ + Vector3{ 0.0f, 4.0f * kFightHopHeight * hop * (1.0f - hop), 0.0f });
+			if (timer_ >= kBreatheTime + kFightTime)
+			{
+				SetStage(Stage::Flash);
+			}
 		}
-		ApplyCamera(deltaTime, player, camera);
+		else if (stage_ == Stage::Flash)
+		{
+			//白くなりきったらいつものカメラに切り替え、白を晴らしきったら終わる
+			if (timer_ < kFlashInTime)
+			{
+				cover_.SetAlpha(timer_ / kFlashInTime);
+			}
+			else
+			{
+				if (isPerspective_)
+				{
+					CameraManager::SetActive(stageIndex_);
+					isPerspective_ = false;
+					camera.SetFloorHeight(floorHeight_);
+					camera.ResetShot();
+					player.SetPose(PlayerPose::Kind::Normal);
+				}
+				cover_.SetAlpha(1.0f - (timer_ - kFlashInTime) / kFlashOutTime);
+				if (timer_ >= kFlashInTime + kFlashOutTime)
+				{
+					Finish(player, camera);
+					return false;
+				}
+			}
+		}
+		if (isPerspective_)
+		{
+			ApplyPerspective(deltaTime, player, direction);
+		}
+		else if (stage_ == Stage::Clear || stage_ == Stage::Entrance)
+		{
+			ApplyStageShot(deltaTime, player, camera);
+		}
 		return false;
 	}
 
-	//登場するボスを描く。始まりの演出が終わったらゲームのボスに任せる
+	//登場するボスを描く。登場が終わったらゲームのボスに任せる
 	void GameOpening::Draw()
 	{
-		const bool isShown = stage_ == Stage::Entrance || stage_ == Stage::Startle || stage_ == Stage::Return;
+		const bool isShown = stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash || stage_ == Stage::Talk;
 		if (isShown)
 		{
 			entrance_.Draw();
 		}
 	}
 
-	//雲の白とスキップの案内を描く
+	//登場の間だけ、ボスの名前と白い光とスキップの案内を描く
 	void GameOpening::DrawScreen()
 	{
+		talk_.Draw();
+		if (stage_ == Stage::None || stage_ == Stage::Talk)
+		{
+			return;
+		}
+		nameCard_.Draw();
 		cover_.Draw();
 		skipGuide_.Draw();
 	}

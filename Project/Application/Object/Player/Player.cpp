@@ -8,6 +8,7 @@
 #include "../../Stage/Grid/GridDirection.h"
 #include "../ModelColor.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 using namespace RyoEngine;
@@ -30,6 +31,21 @@ namespace App
 
 		//体のシェーダーをつけたあとに、腕のメッシュだけ肩から大きくするシェーダーにする
 		arms_.Initialize(*body_, PlayerConfig::kPlayerModel);
+		//ギャルピースのハートと星を手から出すために、手と肩のボーンを覚えておく
+		handLeft_ = body_->GetJointTransform(PlayerConfig::kHandJointLeft);
+		handRight_ = body_->GetJointTransform(PlayerConfig::kHandJointRight);
+		shoulderLeft_ = body_->GetJointTransform(PlayerConfig::kArmJointLeft);
+		shoulderRight_ = body_->GetJointTransform(PlayerConfig::kArmJointRight);
+	}
+
+	//腕はシェーダーで肩から大きくしているので、肩から手までの長さを同じだけのばした所が見えている手
+	Vector3 Player::GetShownHand(WorldTransform* hand, WorldTransform* shoulder) const
+	{
+		hand->UpdateMatrix();
+		shoulder->UpdateMatrix();
+		const Vector3 handPosition = hand->GetWorldPosition();
+		const Vector3 shoulderPosition = shoulder->GetWorldPosition();
+		return shoulderPosition + (handPosition - shoulderPosition) * PlayerConfig::kArmScale;
 	}
 
 	//位置に置いて動きの状態を全部戻す
@@ -269,9 +285,27 @@ namespace App
 		bounce_.Burst(contact, DirectionConfig::kHammerImpactHearts, DirectionConfig::kHammerHeartSizeScale);
 	}
 
-	//顔の前を空けて肩の外で淡いハートと白い星を弾けさせる
+	//ピースしている両手のすぐ外にハートと星を出す。手のボーンがなければ肩の外に出す
 	void Player::PlayVictoryParticles(const Vector3& center, const Vector3& right, const Vector3& up, const Vector3& forward)
 	{
+		const bool hasHands = handLeft_ != nullptr && handRight_ != nullptr && shoulderLeft_ != nullptr && shoulderRight_ != nullptr;
+		if (hasHands)
+		{
+			const std::array<Vector3, 2> hands = { GetShownHand(handLeft_, shoulderLeft_), GetShownHand(handRight_, shoulderRight_) };
+			for (const Vector3& hand : hands)
+			{
+				//画面で体のまん中より右の手は右へ、左の手は左へ出す
+				Vector3 out = right;
+				if (Dot(hand - center, right) < 0.0f)
+				{
+					out = right * -1.0f;
+				}
+				const Vector3 origin = hand + out * DirectionConfig::kVictoryHandOut - forward * DirectionConfig::kVictoryHandForward;
+				bounce_.BurstVictory(origin, out, up);
+				PlayerParticles::VictoryStars(origin + out * DirectionConfig::kVictoryStarOut);
+			}
+			return;
+		}
 		const Vector3 foreground = center - forward * DirectionConfig::kVictoryForward + up * DirectionConfig::kVictoryLift;
 		const Vector3 left = right * -1.0f;
 		const Vector3 leftShoulder = foreground + left * DirectionConfig::kVictoryShoulder;

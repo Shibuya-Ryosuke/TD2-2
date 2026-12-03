@@ -20,8 +20,8 @@ namespace App
 		WarningArea& operator=(WarningArea&&) = delete;
 
 		void Begin(); //このフレームの警告を空にする
-		//centersのマスをひとつの範囲として、床からheightだけ上に色colorで出す。flowが0でなければその向きへ流れるしましまを出す
-		void Add(const std::vector<RyoEngine::Vector3>& centers, const RyoEngine::Vector2& tileSize, float height, const RyoEngine::Vector4& color, const RyoEngine::Vector3& flow);
+		//centersのマスをひとつの範囲として、床からheightだけ上に色colorで出す。flowが0でなければその向きへ流れるしましまを出し、isLockedなら場所が決まったので濃く速く脈打つ
+		void Add(const std::vector<RyoEngine::Vector3>& centers, const RyoEngine::Vector2& tileSize, float height, const RyoEngine::Vector4& color, const RyoEngine::Vector3& flow, bool isLocked = false);
 		void Draw();
 
 	private:

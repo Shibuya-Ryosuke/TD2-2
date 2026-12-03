@@ -61,7 +61,6 @@ namespace App
 		//空いている積み木を、床の高さのpointの真上からdelay秒あとに降らせる
 		void Drop(std::vector<Rock>& rocks, const RyoEngine::Vector3& point, float size, float delay);
 		bool UpdateRock(Rock& rock, float deltaTime); //積み木を1つ動かして、消えたらfalse
-		const char* PickTexture(); //床と同じ割合で、積み木の色をランダムに選ぶ
 		float Random(float low, float high); //lowからhighのばらばらな値
 
 		std::vector<Rock> bigs_; //大きいかたまり

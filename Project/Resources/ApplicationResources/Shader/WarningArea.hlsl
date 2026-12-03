@@ -1,13 +1,14 @@
 //床に寝かせた板に、ボスの攻撃の警告の範囲を描く
 //となりに警告のマスがある方には線を引かず、範囲のふちだけに線を引いて、中はうすく光ってゆっくり脈打つ
-//ブルームはほんの少しだけかかるように、発光は弱く、色も少し暗くする
+//床の絵にまぎれないように中を濃くふちの線を太くするが、ブルームはほんの少しだけかかるように発光は弱くする
+//場所が決まった警告は、中をもっと濃くして速く脈打つ
 //params[0].xyzwは+x、-x、+z、-zのとなりに警告のマスがあれば1
-//params[1].xyは突進で進む向き、params[1].zはその向きへ流れるしましまを出すなら1、params[1].wは1マスの大きさ
+//params[1].xyは突進で進む向き、params[1].zはその向きへ流れるしましまを出すなら1で、場所が決まっていれば2を足す、params[1].wは1マスの大きさ
 
-static const float kLineWidth = 0.08f; //ふちの線の太さで、マスの半分に対する割合
+static const float kLineWidth = 0.13f; //ふちの線の太さで、マスの半分に対する割合
 static const float kLineSoft = 0.04f; //ふちの線のぼかし
-static const float kFillAlpha = 0.28f; //中の濃さ
-static const float kLineAlpha = 0.85f; //ふちの線の濃さ
+static const float kFillAlpha = 0.42f; //中の濃さ
+static const float kLineAlpha = 0.95f; //ふちの線の濃さ
 static const float kPulseSpeed = 3.0f; //脈打つ速さ
 static const float kPulseDepth = 0.35f; //脈打つ深さ
 static const float kInnerGlow = 0.35f; //ふちに近いほど中が濃くなる幅
@@ -15,8 +16,10 @@ static const float kStripeScale = 1.6f; //1マスに入るしましまの数
 static const float kStripeSpeed = 1.8f; //しましまが流れる速さ
 static const float kStripeBend = 0.5f; //しましまを進む向きをさす山形に曲げる強さ
 static const float kStripeAlpha = 0.3f; //しましまの濃さ
-static const float kDarken = 0.75f; //色を少し暗くする割合
+static const float kDarken = 0.9f; //色を少し暗くする割合
 static const float kGlow = 0.22f; //弱い発光の強さ
+static const float kLockedPulseRate = 2.5f; //場所が決まった警告の脈打つ速さの倍率
+static const float kLockedFill = 0.15f; //場所が決まった警告の中に足す濃さ
 
 #define USE_CUSTOM_VERTEX
 //板の面の中の位置をUVにする。板はXで90度倒すので、UVのyが床のZのプラスになる
@@ -39,7 +42,8 @@ void Surface(SurfaceInput input, inout SurfaceOutput output)
 #endif
     float4 neighbor = saturate(input.params[0]);
     float2 flow = input.params[1].xy;
-    float hasFlow = step(0.5f, input.params[1].z);
+    float locked = step(1.5f, input.params[1].z);
+    float hasFlow = step(0.5f, input.params[1].z - locked * 2.0f);
     float tile = max(input.params[1].w, 0.01f);
 
     //となりに警告のないふちまでの近さ。となりがある方は遠いことにする
@@ -49,9 +53,10 @@ void Surface(SurfaceInput input, inout SurfaceOutput output)
     float border = 1.0f - smoothstep(kLineWidth, kLineWidth + kLineSoft, edge);
 
     //中はふちに近いほど少し濃く、ゆっくり脈打つ
-    float pulse = 1.0f - kPulseDepth * (0.5f + 0.5f * sin(input.time * kPulseSpeed));
+    float pulseSpeed = kPulseSpeed * lerp(1.0f, kLockedPulseRate, locked);
+    float pulse = 1.0f - kPulseDepth * (0.5f + 0.5f * sin(input.time * pulseSpeed));
     float inner = 1.0f + (1.0f - smoothstep(0.0f, kInnerGlow, edge)) * 0.6f;
-    float fill = kFillAlpha * pulse * inner;
+    float fill = (kFillAlpha + kLockedFill * locked) * pulse * inner;
 
     //突進の道は、進む向きをさす山形のしましまを流す。前後はとなりのマスとつながるように場所から決める
     float2 side = float2(-flow.y, flow.x);

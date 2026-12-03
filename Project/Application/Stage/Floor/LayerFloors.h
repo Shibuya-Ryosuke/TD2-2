@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <memory>
 #include "Floor.h"
+#include "FloorCastle.h"
 
 namespace App
 {
@@ -36,7 +37,9 @@ namespace App
 		int32_t GetLayer() const { return layer_; } //0から数えた今いる層で、チュートリアルは-1
 
 		void UpdateVisuals(); //3つの床の見た目を確定する
-		void Draw(); //下の層、今の層、上の層の順に描く
+		//ゲームの層の床にはめたお城を置き、プレイヤーかボスが手前か右のふちの近くにいたらその壁を透かす。チュートリアルの床にははめない
+		void UpdateCastles(const RyoEngine::Vector3& player, const RyoEngine::Vector3& boss, float deltaTime);
+		void Draw(); //下の層、今の層、上の層の順に描いて、お城を描く
 
 		//1層目のマスで決めた位置をfloorのマスの数に合わせる
 		static RyoEngine::Vector3 GetSpawnPosition(const Floor& floor, int32_t firstLayerX, int32_t firstLayerZ);
@@ -49,5 +52,9 @@ namespace App
 		std::unique_ptr<Floor> current_{}; //今いる層
 		std::unique_ptr<Floor> below_{}; //暗く見えている下の層
 		std::unique_ptr<Floor> upper_{}; //足場がボスへ飛んでいく間だけある上の層
+		std::unique_ptr<FloorCastle> castleCurrent_{}; //今いる層のお城
+		std::unique_ptr<FloorCastle> castleBelow_{}; //下の層のお城
+		std::unique_ptr<FloorCastle> castleUpper_{}; //上の層のお城
+		float nearAlpha_ = 1.0f; //カメラに近い手前と右の壁の濃さ
 	};
 }

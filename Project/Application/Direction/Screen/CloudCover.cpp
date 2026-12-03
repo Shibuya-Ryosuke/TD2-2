@@ -28,6 +28,14 @@ namespace App
 		isIn_ = false;
 	}
 
+	//濃さをすぐにalphaにする
+	void CloudCover::SetAlpha(float alpha)
+	{
+		alpha_ = std::clamp(alpha, 0.0f, 1.0f);
+		sprite_.SetAlpha(alpha_);
+		sprite_.Update();
+	}
+
 	//おおっていく途中なら濃く、晴らす途中ならうすくする
 	void CloudCover::Update(float deltaTime)
 	{
