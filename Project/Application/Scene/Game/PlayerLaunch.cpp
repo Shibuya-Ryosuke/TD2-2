@@ -77,22 +77,23 @@ namespace App
 			return false;
 		}
 
-		//横はまっすぐ、縦は高く上がって、くるくる回りながらじたばた
+		//横はまっすぐ、縦は高く上がって、くるくる回りながらじたばたし、向いていた方を向いて着く
 		if (stage_ == Stage::Fly)
 		{
 			const float t = std::clamp(timer_ / TutorialConfig::kLaunchTime, 0.0f, 1.0f);
 			Vector3 position = from_ + (target_ - from_) * t;
 			position.y += 4.0f * TutorialConfig::kLaunchHeight * t * (1.0f - t);
 			player.SetPosition(position);
-			const float spin = timer_ * TutorialConfig::kLaunchSpinSpeed;
-			player.SetFacingDirection({ std::sin(spin), 0.0f, std::cos(spin) });
+			//向きは変えずに体だけ回し、ちょうど何回転かして飛ぶ前と同じ向きで着く
+			player.SetPoseSpin(360.0f * static_cast<float>(TutorialConfig::kLaunchSpinTurns) * t);
 			if (t < 1.0f)
 			{
 				return false;
 			}
 
 			//どすんと尻もち
-			player.Place(target_);
+			player.SetPoseSpin(0.0f);
+			player.Land(target_);
 			player.SetPose(PlayerPose::Kind::Sit);
 			floor.Jiggle(floor.GetCellAt(target_), TutorialConfig::kLaunchLandJiggle);
 			player.PlayLandingParticles();

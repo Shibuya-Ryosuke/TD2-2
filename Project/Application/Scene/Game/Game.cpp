@@ -46,6 +46,7 @@ namespace App
 		boss_->Initialize();
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
+		bossDefeat_.Initialize(); //ボスのやられ演出を用意する
 		direction_.Initialize(camera_); //UpdateVisualsより先に画面の演出とお城のがれきを用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
@@ -116,6 +117,8 @@ namespace App
 		BossPhaseTable::DrawEditor(boss_.get());
 		//制限時間のエディタ。デバッグのときだけ出る
 		TimeLimitTable::DrawEditor(floors_.GetLayer(), timeLeft_, timeLimit_);
+		//ボスのやられ演出を試すエディタ。デバッグのときだけ出る
+		DrawDefeatEditor();
 
 		//場面切り替えの間は操作もゲームも止める
 		if (transition_.Update())
@@ -146,8 +149,8 @@ namespace App
 			clouds_.Update(*camera_, 0.0f);
 			return;
 		}
-		//クリアはプレイヤーのポーズを見せてから
-		if (isCleared_ && clearPose_.Update(GetDeltaTime(), *camera_, *player_))
+		//クリアはボスのやられを見せてから
+		if (isCleared_ && bossDefeat_.Update(GetDeltaTime(), floors_, *player_, *camera_, direction_))
 		{
 			transition_.Start<Clear>();
 		}
@@ -294,10 +297,12 @@ namespace App
 			steam_.Draw();
 		}
 		bossFall_.Draw();
+		bossDefeat_.Draw();
 		opening_.Draw();
 		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内
 		transition_.Draw();
 		opening_.DrawScreen();
+		bossDefeat_.DrawScreen();
 		//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
 		gameUi_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)

@@ -135,7 +135,7 @@ namespace App
 		}
 		if (before < kIntroFallTime)
 		{
-			player.Place(start_);
+			player.Land(start_);
 			player.PlayLandingParticles();
 			player.SetPose(PlayerPose::Kind::Sit);
 			floor.Jiggle(floor.GetCellAt(start_), kIntroLandJiggle);

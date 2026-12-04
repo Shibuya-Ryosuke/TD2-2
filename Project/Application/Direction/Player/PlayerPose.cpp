@@ -15,6 +15,7 @@ namespace App
 		sit_ = 0.0f;
 		breathe_ = 0.0f;
 		fight_ = 0.0f;
+		cheer_ = 0.0f;
 		spin_ = 0.0f;
 		time_ = 0.0f;
 	}
@@ -38,6 +39,11 @@ namespace App
 		{
 			breatheTarget = 1.0f;
 		}
+		float cheerTarget = 0.0f;
+		if (kind_ == Kind::Cheer)
+		{
+			cheerTarget = 1.0f;
+		}
 		float fightTarget = 0.0f;
 		if (kind_ == Kind::Fight)
 		{
@@ -57,6 +63,7 @@ namespace App
 		//構えるのはぱっと速く
 		const float fightBlend = 1.0f - std::exp(-DirectionConfig::kFightBlendSpeed * deltaTime);
 		fight_ += (fightTarget - fight_) * fightBlend;
+		cheer_ += (cheerTarget - cheer_) * fightBlend;
 	}
 
 	//今のじたばたと尻もちの割合からパーツの姿勢を作る
@@ -133,7 +140,21 @@ namespace App
 		fight.bob = DirectionConfig::kFightBounce * bounce;
 		fight.squash = 1.0f - 0.05f * (1.0f - bounce);
 
+		//わーいは両手を真上より少し開いてふりふりし、胸をそらして上を向き、足を少し開く
+		const float wave = std::sin(time_ * DirectionConfig::kCheerWaveSpeed);
+		RigPose cheer;
+		cheer.armForwardL = 160.0f + 8.0f * wave;
+		cheer.armForwardR = 160.0f - 8.0f * wave;
+		cheer.armOutL = 30.0f + 12.0f * wave;
+		cheer.armOutR = 30.0f - 12.0f * wave;
+		cheer.waistLean = -10.0f;
+		cheer.headNod = -12.0f;
+		cheer.headRoll = 6.0f * wave;
+		cheer.legOutL = 12.0f;
+		cheer.legOutR = 12.0f;
+
 		RigPose pose = LerpPose(RigPose{}, flail, flail_);
+		pose = LerpPose(pose, cheer, cheer_);
 		pose = LerpPose(pose, breathe, breathe_);
 		pose = LerpPose(pose, fight, fight_);
 		return LerpPose(pose, sit, sit_);

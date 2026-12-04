@@ -156,7 +156,17 @@ namespace App
 
 		//ドスンのつぶれと、足場が当たったつぶれを足す
 		const float squash = Spring(slamTimer_, BossFallConfig::kSlamSquash) + Spring(hitTimer_, hitSquash_);
-		rig_.Apply(MakePose(), feet_, yawDeg_, squash);
+		const BossPose pose = MakePose();
+		rig_.Apply(pose, feet_, yawDeg_, squash);
+		//座りこみや起き上がりで足が床にうまったら、その分だけ体ごと持ち上げる
+		if (state_ == State::Hurt || state_ == State::GetUp)
+		{
+			const float sunk = feet_.y - rig_.GetLowestFootY();
+			if (sunk > 0.0f)
+			{
+				rig_.Apply(pose, feet_ + Vector3{ 0.0f, sunk, 0.0f }, yawDeg_, squash);
+			}
+		}
 		ApplyFlash(deltaTime);
 	}
 

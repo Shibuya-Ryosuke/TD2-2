@@ -6,7 +6,7 @@
 #include "BossFallFlow.h"
 #include "../../Object/Boss/BossTuning.h"
 #include "GamePhase.h"
-#include "ClearPose.h"
+#include "BossDefeatShow.h"
 #include "DefeatSequence.h"
 #include "PauseMenu.h"
 #include "PlayerAction.h"
@@ -93,6 +93,8 @@ namespace App
 		void BeginBossDrop(); //ボスが落ち始める
 		void OnArrivedBelow(); //下の層に着いた
 		void FinishBossFall(); //ボスが起き上がりきった
+		void LandPlayer(); //演出の始まりで、跳んでいる途中でも床の上に立たせる
+		void DrawDefeatEditor(); //押したらすぐボスのやられ演出を始めるエディタで、デバッグのときだけ出る
 
 		//持ち物
 		LayerFloors floors_; //今いる層と下の層と上の層
@@ -127,7 +129,7 @@ namespace App
 		bool isGameOver_ = false;
 		bool isCleared_ = false;
 		DefeatSequence defeatSequence_; //やられ演出でカメラとプレイヤーだけ進める
-		ClearPose clearPose_; //クリアのときにプレイヤーへ寄せてポーズを見せる
+		BossDefeatShow bossDefeat_; //第四形態を倒したときのボスのやられ演出
 
 		NearFadeSwitch nearFade_; //ゲーム中だけNearFadeを切る
 		ToneMapSwitch toneMap_; //ゲーム中だけACESを切り替える

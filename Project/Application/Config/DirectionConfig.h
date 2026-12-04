@@ -146,6 +146,7 @@ namespace App::DirectionConfig
 	inline constexpr float kFightBlendSpeed = 22.0f; //ファイティングポーズになるまでの速さ
 	inline constexpr float kFightBounceSpeed = 7.0f; //ファイティングポーズでぴょこぴょこはずむ速さ
 	inline constexpr float kFightBounce = 0.06f; //ファイティングポーズではずむ高さ
+	inline constexpr float kCheerWaveSpeed = 12.0f; //わーいで両手をふりふりする速さ
 	inline constexpr float kFlailSpeed = 22.0f; //じたばたで手足を振る速さ
 	inline constexpr float kSitSink = 1.0f; //尻もちで沈む高さで、プレイヤーの倍率をかける前の長さ
 

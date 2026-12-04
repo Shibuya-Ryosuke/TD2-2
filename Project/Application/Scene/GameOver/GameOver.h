@@ -3,8 +3,8 @@
 #include "GameOverBury.h"
 #include "GameOverMenu.h"
 #include "../Showcase/ShowcaseStage.h"
-#include <memory>
 #include "../../Stage/Sky/CloudIsland.h"
+#include "../../Object/Tsumiki/TsumikiRoad.h"
 #include "../../Direction/Transition/BlockTransition.h"
 
 namespace App
@@ -19,15 +19,15 @@ namespace App
 		GameOver(const GameOver&) = delete;
 		GameOver& operator=(const GameOver&) = delete;
 
-		void Initialize() override; //カメラと空と足元の雲とプレイヤーと積み木を用意する
+		void Initialize() override; //カメラと空と足元の積み木の道とプレイヤーと積み木を用意する
 		void Update() override; //埋もれる演出を進めて、埋もれたら選んだ方へ積み木で切り替える
-		void Draw() override; //空と足元の雲と積み木とプレイヤーと文字を描く
+		void Draw() override; //空と足元の道と奥の雲と積み木とプレイヤーと文字を描く
 		void Finalize() override; //ACESを元に戻す
 
 	private:
 		ShowcaseStage stage_; //カメラと空
-		std::unique_ptr<RyoEngine::Model> ground_; //足元の大きい雲1つ
-		CloudIsland edgeClouds_; //大きい雲の奥と左右のふちのもこもこ
+		TsumikiRoad road_; //足元の、左右の画面の外まで続く積み木の道
+		CloudIsland edgeClouds_; //道の奥のもこもこ
 		GameOverBury bury_; //積み木に埋もれるプレイヤー
 		BlockTransition transition_; //場面切り替えの積み木
 		GameOverMenu menu_; //やり直すかタイトルに戻るか

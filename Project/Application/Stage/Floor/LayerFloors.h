@@ -39,6 +39,7 @@ namespace App
 		void UpdateVisuals(); //3つの床の見た目を確定する
 		//ゲームの層の床にはめたお城を置き、プレイヤーかボスが手前か右のふちの近くにいたらその壁を透かす。チュートリアルの床にははめない
 		void UpdateCastles(const RyoEngine::Vector3& player, const RyoEngine::Vector3& boss, float deltaTime);
+		FloorCastle* GetCurrentCastle() { return castleCurrent_.get(); } //今いる層のお城で、まだなければnullptr
 		void Draw(); //下の層、今の層、上の層の順に描いて、お城を描く
 
 		//1層目のマスで決めた位置をfloorのマスの数に合わせる

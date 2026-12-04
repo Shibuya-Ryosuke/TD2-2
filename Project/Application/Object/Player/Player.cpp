@@ -48,27 +48,6 @@ namespace App
 		return shoulderPosition + (handPosition - shoulderPosition) * PlayerConfig::kArmScale;
 	}
 
-	//位置に置いて動きの状態を全部戻す
-	void Player::Place(const Vector3& position)
-	{
-		position_ = position;
-		facing_ = { 0, 1 };
-		facingYawDeg_ = 0.0f;
-		floorHeight_ = position.y;
-		verticalSpeed_ = 0.0f;
-		isJumping_ = false;
-		knockbackTime_ = 0.0f;
-		knockbackVelocity_ = { 0.0f, 0.0f, 0.0f };
-		isKnockbackOverFence_ = false;
-		isGrounded_ = true;
-		turnAround_.Reset(facingYawDeg_);
-		isDefeatPose_ = false;
-		isPosing_ = false;
-		pose_.Reset();
-		animation_.PlayIdle();
-		hammer_.Hide();
-	}
-
 	//落ちるときのじたばたや尻もちは待機の最初の姿勢で止めてから脚を動かす
 	void Player::SetPose(PlayerPose::Kind kind)
 	{

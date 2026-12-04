@@ -2,7 +2,7 @@
 #include <RyoEngine.h>
 #include "TitleIntro.h"
 #include "TitleDrop.h"
-#include "TitleRoad.h"
+#include "../../Object/Tsumiki/TsumikiRoad.h"
 #include "../Showcase/ShowcaseStage.h"
 #include "../../Object/Player/Rig/PlayerRig.h"
 #include "../../Stage/Sky/CloudIsland.h"
@@ -11,6 +11,7 @@
 #include "../../Direction/Screen/SkipGuide.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../UI/TitleUi.h"
+#include "../../UI/TitleLogo.h"
 
 namespace App
 {
@@ -49,13 +50,14 @@ namespace App
 		FloatingCastle castle_; //入城の大きいお城
 		CloudIsland gateIsland_; //お城の門までの雲の道
 		CloudIsland skyClouds_; //タイトル画面のまわりの空の雲
-		TitleRoad road_; //タイトル画面の積み木の道
+		TsumikiRoad road_; //タイトル画面の積み木の道
 		TitleIntro intro_; //入城の流れ
 		TitleDrop drop_; //道を歩いてきて待ち、落ちる流れ
 		BlackFade fade_; //暗転
 		SkipGuide skipGuide_; //入城と歩いてくる間に出す「Aボタンでスキップ」
 		BlockTransition transition_; //場面切り替えの積み木
 		TitleUi titleUi_; //はじめるとやめる
+		TitleLogo logo_; //タイトルロゴ
 		Phase phase_ = Phase::Intro;
 		bool isTransitionStarted_ = false; //場面切り替えを始めたか
 		float byeTimer_ = 0.0f; //ばいばいを始めてからの秒数

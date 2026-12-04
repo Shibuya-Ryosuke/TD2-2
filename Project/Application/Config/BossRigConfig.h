@@ -21,4 +21,8 @@ namespace App::BossRigConfig
 	inline constexpr RyoEngine::Vector3 kRightShoulderPivot = { 0.72f, 2.25f, 0.0f }; //右の肩
 	inline constexpr RyoEngine::Vector3 kLeftHipPivot = { -0.39f, 1.15f, 0.05f }; //左の足のつけ根
 	inline constexpr RyoEngine::Vector3 kRightHipPivot = { 0.39f, 1.15f, 0.05f }; //右の足のつけ根
+
+	//左の足のモデルを囲む箱で、右の足はXを反対にする。足が床にうまらないように一番低い所を調べるのに使う
+	inline constexpr RyoEngine::Vector3 kLeftLegMin = { -0.715f, 0.01f, -0.235f };
+	inline constexpr RyoEngine::Vector3 kLeftLegMax = { -0.065f, 1.24f, 0.515f };
 }

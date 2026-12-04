@@ -21,6 +21,8 @@ namespace App {
 		//canChooseがtrueになったら上から出てきて、出きってから入力で選べる。選んだら左へ飛んでいく。見た目は毎フレーム合わせる
 		Choice Update(bool canChoose, float deltaTime);
 		void Draw();
+		//出てくる、飛んでいく動き。タイトルロゴを同じ動きにするのに使う
+		const UiInOutMotion& GetMotion() const { return motion_; }
 
 	private:
 		//入力で選んでいるボタンを動かして、決定したものを返す

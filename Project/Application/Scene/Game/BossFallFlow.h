@@ -55,6 +55,8 @@ namespace App
 		bool IsPlayerFalling() const { return dive_.IsActive(); }
 		//パーツのボスとダメージの演出を描く
 		void Draw() { show_.Draw(); damage_.Draw(); }
+		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
+		const RyoEngine::Vector3& GetBossFeet() const { return show_.GetFeet(); } //パーツのボスの足元
 		//パーツのボスを怒りの強さlevelとプンプンpuffで赤くする
 		void SetAnger(float level, float puff) { show_.SetAnger(level, puff); }
 		//一瞬止めていた時の速さを元に戻す

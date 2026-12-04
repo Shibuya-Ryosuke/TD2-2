@@ -26,7 +26,7 @@ namespace App
 		}
 	}
 
-	//数字の絵とかけらのモデルと星を用意する
+	//数字の絵とかけらのモデルと星を用意し、数字の間隔と大きさをParamEditorに出す
 	void BossDamageShow::Initialize()
 	{
 		using namespace BossDamageConfig;
@@ -73,6 +73,12 @@ namespace App
 			ParticleManager::Create(kStarName, star);
 		}
 		timer_ = -1.0f;
+
+		//数字の間隔と大きさはParamEditorで変えられる
+		ParamEditor::BeginGroup("ボスのダメージの数字");
+		ParamEditor::RegisterValue("数字と数字の間のピクセル", &digitSpacing_, 1.0f, 0.0f, 400.0f);
+		ParamEditor::RegisterValue("数字の大きさ", &digitScale_, 0.01f, 0.05f, 3.0f);
+		ParamEditor::EndGroup();
 	}
 
 	//minからmaxの乱数
@@ -165,19 +171,19 @@ namespace App
 		const float alpha = 1.0f - fade;
 		const Vector2 head = camera.WorldToScreen(feet_ + Vector3{ 0.0f, kHeadHeight, 0.0f });
 		const float rise = kRise * (Smooth(timer_ / kShowTime) + fade);
-		const float spacing = kDigitSpacing * kDigitScale * scale;
+		const float spacing = digitSpacing_ * digitScale_ * scale;
 		const float firstX = -spacing * static_cast<float>(digitCount_ - 1) * 0.5f;
 		for (int32_t i = 0; i < digitCount_; ++i)
 		{
 			const Vector2 position = { head.x + firstX + spacing * static_cast<float>(i), head.y - rise };
 			UiSprite& shadow = shadows_[static_cast<size_t>(i)];
 			shadow.SetOffset(position + kShadowOffset * scale);
-			shadow.SetScaleRate(kDigitScale * scale);
+			shadow.SetScaleRate(digitScale_ * scale);
 			shadow.SetAlpha(alpha);
 			shadow.Update();
 			UiSprite& digit = digits_[static_cast<size_t>(i)];
 			digit.SetOffset(position);
-			digit.SetScaleRate(kDigitScale * scale);
+			digit.SetScaleRate(digitScale_ * scale);
 			digit.SetAlpha(alpha);
 			digit.Update();
 		}
