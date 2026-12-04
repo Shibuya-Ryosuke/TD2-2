@@ -46,6 +46,7 @@ namespace App
 		boss_->Initialize();
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
+		stuckTalk_.Initialize(); //詰んだときのひとりごとのふきだしを用意する
 		bossDefeat_.Initialize(); //ボスのやられ演出を用意する
 		direction_.Initialize(camera_); //UpdateVisualsより先に画面の演出とお城のがれきを用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
@@ -260,58 +261,6 @@ namespace App
 		}
 	}
 
-	//見た目を確定する
-	void Game::UpdateVisuals()
-	{
-		//層を降りる間は落ちる線を出し、揺れはカメラに渡す
-		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling();
-		direction_.Update(health_, isFalling, *player_, *boss_, floors_.GetCurrent());
-		camera_->SetShakeOffset(direction_.GetShakeOffset());
-
-		//戦闘中とチュートリアルで動かせる間だけ床に正面の1マスの予告を出す
-		action_.UpdatePreview(floors_.GetCurrent(), *player_, phase_ == GamePhase::Battle || tutorial_.IsPlayable());
-		floors_.UpdateVisuals();
-		floors_.UpdateCastles(player_->GetPosition(), boss_->GetPosition(), GetDeltaTime());
-		player_->UpdateVisuals();
-		boss_->UpdateVisuals();
-		//怒りの赤さを近づけ、戦っている間だけ頭の上に湯気を出して、普段のボスにも落ちていくパーツのボスにも渡す
-		const bool isSteamVisible = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake;
-		steam_.Update(anger_.GetLevel(), anger_.ConsumeRise(), boss_->GetPosition(), isSteamVisible, GetDeltaTime());
-		boss_->SetAnger(steam_.GetLevel(), steam_.GetPuff());
-		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
-		//ハートとボスのHPゲージと操作方法
-		UpdateUi(GetDeltaTime());
-		UpdateSky();
-	}
-
-	void Game::Draw()
-	{
-		//背景の天球、床とキャラと落ちている間のパーツのボスと積み木の順に描く
-		DrawSky();
-		direction_.DrawBackground();
-		floors_.Draw();
-		player_->Draw();
-		boss_->Draw();
-		if (!isGameOver_)
-		{
-			steam_.Draw();
-		}
-		bossFall_.Draw();
-		bossDefeat_.Draw();
-		opening_.Draw();
-		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内
-		transition_.Draw();
-		opening_.DrawScreen();
-		bossDefeat_.DrawScreen();
-		//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
-		gameUi_.Draw();
-		if (!transition_.IsBusy() && !isGameOver_)
-		{
-			//GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
-			pauseMenu_.Draw();
-		}
-	}
-
 	//床を元に戻して最初の位置からすぐに戦闘を始める
 	void Game::ResetFloor(bool showBelow)
 	{
@@ -374,6 +323,8 @@ namespace App
 	void Game::Defeat()
 	{
 		isGameOver_ = true;
+		//やられ演出の間はひとりごとの更新が止まるので、ここですぐ消す
+		stuckTalk_.HideNow();
 	}
 
 	//ボスや床を止めたまま倒れる姿を映し、最後に積み木で画面を覆う
@@ -387,24 +338,6 @@ namespace App
 		clouds_.Update(*camera_, 0.0f);
 		//やられたあともUIのフェードアウトを進める
 		UpdateUi(GetDeltaTime());
-	}
-
-	//今の場面に合わせてハートとボスのHPゲージと操作方法を出すか決めて進める
-	void Game::UpdateUi(float deltaTime) {
-		//プレイヤーかボスがやられたら全部消す
-		const bool isDown = isGameOver_ || boss_->IsDefeated();
-		//ゲームの始まりの間は、チュートリアルで動かせる間の操作方法だけ出し、決まった数を壊すまで「おとす」を光らせる
-		gameUi_.SetShowControls(!isDown && (phase_ != GamePhase::Opening || tutorial_.IsPlayable()));
-		gameUi_.SetBreakHint(tutorial_.IsHinting());
-		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
-		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
-		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく
-		const bool isTimerPhase = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::PlayerFall;
-		const bool isTimerShown = isTimerPhase && timeLimit_ > 0.0f && !transition_.IsBusy();
-		gameUi_.SetTimer(isTimerShown, timeLeft_);
-		gameUi_.SetAngerStage(anger_.GetStage());
-		gameUi_.SetInput(uiCommand_);
-		gameUi_.Update(health_, *boss_, deltaTime);
 	}
 
 	//今の形態のボスの強さ。速さや攻撃の変数は全部形態から入れる

@@ -183,6 +183,11 @@ namespace App
 		//ボスとプレイヤーのセリフを読み終えたら終わる
 		if (stage_ == Stage::BossTalk || stage_ == Stage::Talk)
 		{
+			//ふきだしは話す人の頭の上に、もう1人にかからないように出す
+			const TalkTarget playerTarget = { player.GetPosition(), TalkConfig::kPlayerBody };
+			const TalkTarget bossTarget = { bossFeet_, TalkConfig::kBossBody };
+			playerTalk_.Follow(camera, playerTarget, &bossTarget, deltaTime);
+			bossTalk_.Follow(camera, bossTarget, &playerTarget, deltaTime);
 			if (!UpdateTalk(deltaTime, floor, direction))
 			{
 				return false;

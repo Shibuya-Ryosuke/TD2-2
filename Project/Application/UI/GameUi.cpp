@@ -324,4 +324,33 @@ namespace App {
 			angerIcons_[static_cast<size_t>(angerStage_ - 1)].Draw();
 		}
 	}
+
+	//今見えているUIの画面の四角を集める
+	void GameUi::CollectScreenRects(std::vector<UiRect>& rects) const {
+		rects.clear();
+		UiRect rect{};
+		//雲とコントローラーは画面と同じ大きさの画像なので、描いてある所だけにする
+		if (controller_.GetScreenRect({ 0.0f, 689.0f }, { 602.0f, 1080.0f }, rect)) {
+			rects.push_back(rect);
+		}
+		for (const ControlLabel& label : labels_) {
+			if (label.sprite.GetScreenRect(rect)) {
+				rects.push_back(rect);
+			}
+		}
+		const std::array<const UiSprite*, 7> sprites = { &playerHpBase_, &heartEmpty_, &playerIcon_, &bossHpFrame_, &bossName_, &bossHpGauge_, &bossIcon_ };
+		for (const UiSprite* sprite : sprites) {
+			if (sprite->GetScreenRect(rect)) {
+				rects.push_back(rect);
+			}
+		}
+		if (isTimerShown_ && timerBase_.GetScreenRect(rect)) {
+			rects.push_back(rect);
+		}
+		if (angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size())) {
+			if (angerIcons_[static_cast<size_t>(angerStage_ - 1)].GetScreenRect(rect)) {
+				rects.push_back(rect);
+			}
+		}
+	}
 }

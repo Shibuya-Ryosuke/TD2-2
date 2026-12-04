@@ -52,6 +52,8 @@ namespace App
 		floor.IsolateRegion(region);
 		stuckTimer_ = FloorConfig::kEscapeDelay;
 		phase_ = GamePhase::StuckShake;
+		//揺れている間はプレイヤーの頭の上に「まずい…どこにもいけない…！」を出す
+		stuckTalk_.Show();
 	}
 
 	//島を揺らして、時間が来たら穴にしてプレイヤーごと落とす
@@ -65,6 +67,8 @@ namespace App
 			return;
 		}
 		floor.Release();
+		//落ち始めたらひとりごとをはじけさせて消す
+		stuckTalk_.Burst();
 		//時間切れで落ちるときはハートを減らさない
 		const bool hasDamage = !isTimeUpFall_;
 		isTimeUpFall_ = false;

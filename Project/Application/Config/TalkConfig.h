@@ -46,10 +46,43 @@ namespace App::TalkConfig
 		const char* paramGroup; //ParamEditorで位置や大きさをずらすグループの名前
 		RyoEngine::Vector2 offset; //画面のまん中からふきだしをずらすピクセルで、ParamEditorでさらに変えられる
 	};
-	inline constexpr RyoEngine::Vector2 kBubbleOffset = { 50.0f, 300.0f }; //ふきだしを画面の下の方の、キャラの足元にかからない所へずらす
+	inline constexpr RyoEngine::Vector2 kBubbleOffset = { 0.0f, 0.0f }; //頭の上に決めた置き場所から、さらにずらすピクセル
 	inline constexpr TalkStyle kPlayerStyle = { kPlayerBase, kPlayerPressA, kPlayerLines.data(), kPlayerLines.size(), false, "セリフ プレイヤー", kBubbleOffset };
 	inline constexpr TalkStyle kBossStyle = { kBossBase, kBossPressA, kBossLines.data(), kBossLines.size(), true, "セリフ ボス", kBubbleOffset };
 	inline constexpr size_t kMaxLines = 5; //1つのふきだしが持てるセリフの数
+
+	//話す人の頭の上に出す置き方
+	struct TalkBody
+	{
+		float height; //足元から頭のてっぺんまでの高さ
+		float halfWidth; //体の横の幅の半分
+	};
+	inline constexpr TalkBody kPlayerBody = { 3.3f, 0.9f }; //プレイヤーのモデルを囲む大きさ
+	inline constexpr TalkBody kBossBody = { 6.3f, 2.8f }; //腕まで入れたボスのモデルを囲む大きさ
+	inline constexpr float kBubbleScale = 0.65f; //画面と同じ大きさの絵から切り出したふきだしを小さくする倍率
+	inline constexpr float kHeadGap = 72.0f; //話す人とふきだしのすき間のピクセルで、しっぽの丸が入る広さにする
+	inline constexpr float kScreenMargin = 24.0f; //ふきだしを画面のはしから離すピクセル
+	inline constexpr float kFollowSpeed = 10.0f; //ふきだしが置き場所へ寄っていく速さ
+	inline constexpr float kAboveShiftStep = 0.2f; //頭の上か足の下でよけるとき、1回ずつ横へずらす量をふきだしの幅の半分に掛ける割合
+	inline constexpr size_t kAboveShiftCount = 7; //頭の上か足の下で片側へずらす回数
+
+	//ふきだしから話す人へ並べる、ふきだしの絵を小さくした丸のしっぽ
+	inline constexpr std::array<float, 3> kTailDotSizes = { 0.14f, 0.1f, 0.065f }; //ふきだしに近い方から、丸の直径をふきだしの高さに掛ける割合
+	inline constexpr float kTailMinSpace = 3.0f; //丸どうしのすき間がこれより狭くなるなら丸を縮めるピクセル
+	inline constexpr float kTailEdgeTuck = 6.0f; //丸を並べ始めるふちを、ふきだしの内側へ入れるピクセル
+	inline constexpr float kTailHeadInset = 0.3f; //話す人を囲む四角の内側へ、丸を向ける点を入れる割合
+	inline constexpr float kTailEndGap = 8.0f; //いちばん小さい丸と話す人のすき間のピクセル
+	inline constexpr float kTailMinLength = 24.0f; //ふちから話す人までがこれより短いと丸を出さないピクセル
+
+	//詰んだときにプレイヤーの頭の上に出す、ボタンなしのひとりごと
+	inline constexpr TalkImage kStuckLine = { "Resources/ApplicationResources/UI/Talk/playertext_mazui.png", { 23.0f, 41.0f }, { 645.0f, 85.0f } }; //まずい…どこにもいけない…！
+	inline constexpr float kStuckScale = 0.65f; //ひとりごとのふきだしの大きさ
+	inline constexpr float kStuckLineRise = 26.0f; //ふきだしの下の厚みのぶん、文字をまん中より上げるピクセル
+	inline constexpr float kStuckPopTime = 0.25f; //ひとりごとがぽよんと出るまでの秒数
+	inline constexpr float kStuckBurstTime = 0.15f; //落ち始めたときにぱちんとはじけて消えるまでの秒数
+	inline constexpr float kStuckBurstScale = 0.35f; //はじけるときにふくらむ量
+	inline constexpr float kStuckShiverSpeed = 38.0f; //あせって文字がぷるぷるする速さ
+	inline constexpr float kStuckShiver = 2.0f; //あせって文字がぷるぷるするピクセル
 
 	//動き
 	inline constexpr float kPopTime = 0.3f; //ふきだしがぽよんと出るまでの秒数

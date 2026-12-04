@@ -1,0 +1,49 @@
+#pragma once
+#include <RyoEngine.h>
+#include "../../UI/UiSprite.h"
+#include "TalkPlacement.h"
+#include "TalkTail.h"
+#include <vector>
+
+namespace App
+{
+	class StageCamera;
+
+	//詰んだときにプレイヤーの頭の上へ出す「まずい…どこにもいけない…！」のふきだし
+	//会話ではないのでボタンは待たずに出したままにして、島が落ち始めたらぱちんとはじけて消える
+	class StuckTalk
+	{
+	public:
+		//ふきだしとひとりごとの絵を読む
+		void Initialize();
+		//ぽよんと出し始める
+		void Show();
+		//ぱちんとはじけて消し始める
+		void Burst();
+		//すぐに消す
+		void HideNow();
+		//1フレーム進めて、プレイヤーの頭の上へ寄せる。プレイヤーとボスとUIの四角uiにはかぶらないようにする
+		void Update(float deltaTime, const StageCamera& camera, const TalkTarget& player, const TalkTarget& boss, const std::vector<UiRect>& ui);
+		void Draw();
+
+	private:
+		//今のふきだし
+		enum class State
+		{
+			Hidden, //出していない
+			Show, //出している
+			Burst, //はじけて消えている途中
+		};
+
+		float GetScale() const; //今の大きさの倍率
+		float GetAlpha() const; //今の濃さ
+
+		UiSprite base_; //ふきだし
+		UiSprite line_; //ひとりごと
+		TalkPlacement placement_; //プレイヤーの頭の上の置き場所
+		TalkTail tail_; //ふきだしからプレイヤーへ並べる丸
+		State state_ = State::Hidden;
+		float timer_ = 0.0f; //今のふきだしに入ってからの秒数
+		float scale_ = TalkConfig::kStuckScale; //ふきだしの大きさで、ParamEditorで変えられる
+	};
+}

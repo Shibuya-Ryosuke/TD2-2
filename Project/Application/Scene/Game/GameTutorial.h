@@ -17,6 +17,7 @@ namespace App
 
 	//ゲームシーンの最初のチュートリアル
 	//空から落ちてきて尻もち、立ち上がってセリフを読み、足場を決まった数だけ壊し、着地したら足場がばねのようにボヨンと降ってきた所へ飛ばし、
+	//決まった数を壊す前に動けなくなったときも、同じボヨンで降ってきた所へ飛ばして続けさせ、
 	//壊した足場が落ちきったら、壊した順にぽぽぽっと元に戻す
 	class GameTutorial
 	{
@@ -55,7 +56,11 @@ namespace App
 		void RecordBroken(const Floor& floor); //崩れ始めたマスを壊した順に覚える
 		bool IsStanding(const Floor& floor, const Player& player) const; //足場の上に立ってハンマーをしまったか
 		bool IsSettled(const Floor& floor, const Player& player) const; //立っていて、壊した足場が落ちきったか
-		RyoEngine::Vector3 FindRescueTarget(const Floor& floor) const; //穴に落ちたときに戻す、降ってきた所にいちばん近い床
+		bool IsLasting(const Floor& floor, const Cell& cell) const; //今床があって崩れる予定もないか
+		bool HasLastingNeighbor(const Floor& floor, const Cell& cell) const; //上下左右のとなりに残る床があるか
+		bool IsTrapped(const Floor& floor, const Player& player) const; //決まった数を壊す前に、どこにも動けず壊せなくなったか
+		bool CanKeepBreaking(const Floor& floor) const; //となりに床がある床が残っていて、飛ばせばまだ壊せるか
+		RyoEngine::Vector3 FindRescueTarget(const Floor& floor) const; //穴に落ちたときや動けなくなったときに戻す、降ってきた所にいちばん近い、となりに床がある床
 		void SetStage(Stage stage); //場面を変える
 
 		PlayerLaunch launch_; //穴に落ちたときに下からはね返して戻す
@@ -65,6 +70,7 @@ namespace App
 		Stage beforeRescue_ = Stage::Play; //穴に落ちる前の場面で、戻ったらここへ
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		int32_t breakCount_ = 0; //壊した足場の数
+		float trappedTimer_ = 0.0f; //動けなくなってからの秒数
 		bool isSprung_ = false; //決まった数を壊したあと、降ってきた所へ飛ばして戻したか
 		size_t poppedCount_ = 0; //戻し始めた足場の数
 		RyoEngine::Vector3 start_{}; //降ってくる所

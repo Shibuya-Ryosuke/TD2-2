@@ -649,9 +649,14 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Floor\FloorCastle.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\BossNameCard.cpp" />
     <ClCompile Include="Application\Scene\Game\GameTutorial.cpp" />
+    <ClCompile Include="Application\Scene\Game\GameTutorialFloor.cpp" />
+    <ClCompile Include="Application\Scene\Game\GameView.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerLaunch.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\EntranceThreat.cpp" />
     <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp" />
+    <ClCompile Include="Application\Direction\Talk\TalkPlacement.cpp" />
+    <ClCompile Include="Application\Direction\Talk\StuckTalk.cpp" />
+    <ClCompile Include="Application\Direction\Talk\TalkTail.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp" />
     <ClCompile Include="Application\Stage\Floor\CastleFlags.cpp" />
@@ -811,6 +816,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\BossEntrance\EntranceThreat.h" />
     <ClInclude Include="Application\Config\TalkConfig.h" />
     <ClInclude Include="Application\Direction\Talk\TalkBubble.h" />
+    <ClInclude Include="Application\Direction\Talk\TalkPlacement.h" />
+    <ClInclude Include="Application\Direction\Talk\StuckTalk.h" />
+    <ClInclude Include="Application\Direction\Talk\TalkTail.h" />
     <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h" />
     <ClInclude Include="Application\Direction\BossFall\BossDamageShow.h" />
     <ClInclude Include="Application\Config\BossDamageConfig.h" />

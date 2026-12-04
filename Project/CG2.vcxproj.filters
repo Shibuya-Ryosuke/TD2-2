@@ -1524,6 +1524,12 @@
     <ClCompile Include="Application\Scene\Game\GameTutorial.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameTutorialFloor.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameView.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\PlayerLaunch.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1531,6 +1537,15 @@
       <Filter>Application\Direction\BossEntrance</Filter>
     </ClCompile>
     <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Talk\TalkPlacement.cpp">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Talk\StuckTalk.cpp">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Talk\TalkTail.cpp">
       <Filter>Application\Direction\Talk</Filter>
     </ClCompile>
     <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp">
@@ -1651,6 +1666,15 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Talk\TalkBubble.h">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Talk\TalkPlacement.h">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Talk\StuckTalk.h">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Talk\TalkTail.h">
       <Filter>Application\Direction\Talk</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h">
