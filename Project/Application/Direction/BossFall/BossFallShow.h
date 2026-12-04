@@ -24,6 +24,7 @@ namespace App
 		void StartFlail();
 		//落ちている間の足元の位置
 		void SetFeet(const RyoEngine::Vector3& feet) { feet_ = feet; }
+		const RyoEngine::Vector3& GetFeet() const { return feet_; } //足元の位置
 		//ドスンと叩きつけられて座りこむ
 		void Slam();
 		//足場が当たってsquashだけむぎゅっとつぶれて白く光る

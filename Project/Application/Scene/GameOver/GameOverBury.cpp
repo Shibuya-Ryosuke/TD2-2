@@ -46,7 +46,7 @@ namespace App
 			block.position = {
 				GameOverConfig::kOverPlayer.x + spread(random_),
 				GameOverConfig::kShowerHeight + unit(random_) * 3.0f,
-				GameOverConfig::kOverPlayer.z + spread(random_) };
+				GameOverConfig::kOverPlayer.z + std::clamp(spread(random_), -GameOverConfig::kShowerMaxDepth, GameOverConfig::kShowerMaxDepth) };
 			block.rotate = { unit(random_) * 90.0f, unit(random_) * 90.0f, unit(random_) * 90.0f };
 			block.spin = { (unit(random_) - 0.5f) * 600.0f, (unit(random_) - 0.5f) * 600.0f, (unit(random_) - 0.5f) * 600.0f };
 			block.velocityY = -GameOverConfig::kShowerSpeed * (0.8f + unit(random_) * 0.4f);
@@ -128,6 +128,11 @@ namespace App
 			float lowestHeight = here;
 			for (const Vector3& side : sides)
 			{
+				//道の手前と奥のはしより外へは転がさない
+				if (std::abs(block.position.z + side.z - GameOverConfig::kOverPlayer.z) > GameOverConfig::kShowerMaxDepth)
+				{
+					continue;
+				}
 				const float height = PileAt(block.position + side);
 				if (height < lowestHeight)
 				{

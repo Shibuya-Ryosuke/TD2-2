@@ -33,6 +33,7 @@
     <ClCompile Include="Application\UI\PauseUi.cpp" />
     <ClCompile Include="Application\UI\ResultUi.cpp" />
     <ClCompile Include="Application\UI\TitleUi.cpp" />
+    <ClCompile Include="Application\UI\TitleLogo.cpp" />
     <ClCompile Include="Application\UI\UiInOutMotion.cpp" />
     <ClCompile Include="Application\UI\UiSprite.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
@@ -115,6 +116,7 @@
     <ClInclude Include="Application\UI\PauseUi.h" />
     <ClInclude Include="Application\UI\ResultUi.h" />
     <ClInclude Include="Application\UI\TitleUi.h" />
+    <ClInclude Include="Application\UI\TitleLogo.h" />
     <ClInclude Include="Application\UI\UiInOutMotion.h" />
     <ClInclude Include="Application\UI\UiSprite.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleCommon.h" />
@@ -561,7 +563,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Floor\FloorControl.cpp" />
     <ClCompile Include="Application\Object\Tsumiki\Tsumiki.cpp" />
     <ClCompile Include="Application\Scene\Title\TitleDrop.cpp" />
-    <ClCompile Include="Application\Scene\Title\TitleRoad.cpp" />
+    <ClCompile Include="Application\Object\Tsumiki\TsumikiRoad.cpp" />
     <ClCompile Include="Application\Scene\Title\TitleIntro.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearBoss.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearPoses.cpp" />
@@ -583,6 +585,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Object\Player\PlayerArms.cpp" />
     <ClCompile Include="Application\Object\Player\FrontBreak.cpp" />
     <ClCompile Include="Application\Object\Player\PlayerHealth.cpp" />
+    <ClCompile Include="Application\Object\Player\PlayerPlace.cpp" />
     <ClCompile Include="Application\Scene\Clear\Clear.cpp" />
     <ClCompile Include="Application\Scene\Game\BossBattle.cpp" />
     <ClCompile Include="Application\Scene\Game\BossContact.cpp" />
@@ -651,6 +654,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp" />
+    <ClCompile Include="Application\Stage\Floor\CastleFlags.cpp" />
+    <ClCompile Include="Application\Direction\BossDefeat\DefeatBossPoses.cpp" />
+    <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp" />
+    <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp" />
+    <ClCompile Include="Application\Scene\Game\BossDefeatShot.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Application\Application.h" />
@@ -682,7 +690,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\TutorialConfig.h" />
     <ClInclude Include="Application\Object\Tsumiki\Tsumiki.h" />
     <ClInclude Include="Application\Scene\Title\TitleDrop.h" />
-    <ClInclude Include="Application\Scene\Title\TitleRoad.h" />
+    <ClInclude Include="Application\Object\Tsumiki\TsumikiRoad.h" />
     <ClInclude Include="Application\Scene\Title\TitleIntro.h" />
     <ClInclude Include="Application\Scene\Clear\ClearBoss.h" />
     <ClInclude Include="Application\Scene\Clear\ClearPoses.h" />
@@ -694,6 +702,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\SkyConfig.h" />
     <ClInclude Include="Application\Config\ModelConfig.h" />
     <ClInclude Include="Application\Config\TitleConfig.h" />
+    <ClInclude Include="Application\Config\TitleLogoConfig.h" />
     <ClInclude Include="Application\Config\LightConfig.h" />
     <ClInclude Include="Application\Config\ClearConfig.h" />
     <ClInclude Include="Application\Config\GameOverConfig.h" />
@@ -805,6 +814,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h" />
     <ClInclude Include="Application\Direction\BossFall\BossDamageShow.h" />
     <ClInclude Include="Application\Config\BossDamageConfig.h" />
+    <ClInclude Include="Application\Config\BossDefeatConfig.h" />
+    <ClInclude Include="Application\Stage\Floor\CastleFlags.h" />
+    <ClInclude Include="Application\Direction\BossDefeat\DefeatBossPoses.h" />
+    <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h" />
+    <ClInclude Include="Application\Scene\Game\BossDefeatShow.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

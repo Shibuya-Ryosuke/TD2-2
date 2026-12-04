@@ -8,6 +8,7 @@
 #include "../../Config/FloorConfig.h"
 #include "TimeLimitTable.h"
 #include <algorithm>
+#include <imgui.h>
 #include <vector>
 
 using namespace RyoEngine;
@@ -34,6 +35,7 @@ namespace App
 	//詰んだらプレイヤーの島を切り離して揺らし始め、ボスも同じ島にいるならプレイヤーの足元だけにする
 	void Game::BeginStuckFall()
 	{
+		LandPlayer();
 		boss_->Stop();
 		Floor& floor = floors_.GetCurrent();
 		const Cell playerCell = GetPlayerCell();
@@ -93,6 +95,7 @@ namespace App
 	void Game::BeginTimeUpFall()
 	{
 		boss_->Stop();
+		LandPlayer();
 		Floor& floor = floors_.GetCurrent();
 		//残っている床のマスを全部集めて切り離す
 		std::vector<Cell> region;
@@ -136,16 +139,58 @@ namespace App
 		bossFall_.SetPlayerLanding(SpawnPlanner::FindPlayerPosition(floor, bossPosition));
 	}
 
-	//ボスが起き上がりきったらクリアか次の戦闘へ
+	//ボスが起き上がりきったら次の戦闘へ。倒しきったらボスのやられ演出からクリアへ
 	void Game::FinishBossFall()
 	{
 		if (boss_->IsDefeated())
 		{
 			boss_->SetActive(false);
 			isCleared_ = true;
-			clearPose_.Start(*camera_, *player_);
+			bossDefeat_.Start(bossFall_.GetBossFeet(), *player_, floors_);
+			bossFall_.HideBoss();
 			return;
 		}
 		StartBattle();
+	}
+
+	//演出の始まりで、跳んでいる途中ならその行き先に、そうでなければ今のマスの床の上に向きはそのままで立たせる
+	void Game::LandPlayer()
+	{
+		const Floor& floor = floors_.GetCurrent();
+		Vector3 stand = player_->GetPosition();
+		if (player_->IsJumping() && floor.IsSolid(player_->GetJumpDestination()))
+		{
+			stand = floor.GetCellCenter(player_->GetJumpDestination());
+		}
+		stand.y = floor.GetHeight();
+		player_->Land(stand);
+	}
+
+	//押したらすぐボスのやられ演出を始めるエディタ。戦闘中だけ押せる
+	void Game::DrawDefeatEditor()
+	{
+#ifdef NRELEASE
+		if (!ImGui::Begin("ボスのやられ演出"))
+		{
+			ImGui::End();
+			return;
+		}
+		const bool canDefeat = phase_ == GamePhase::Battle && !isCleared_ && !isGameOver_ && !transition_.IsBusy();
+		if (!canDefeat)
+		{
+			ImGui::Text("戦闘中だけ押せるよ");
+		}
+		else if (ImGui::Button("今すぐボスを撃破"))
+		{
+			//ボスを止めて隠し、プレイヤーを今いる床に立たせて、やられ演出を始める
+			boss_->Stop();
+			boss_->SetActive(false);
+			bossFall_.HideBoss();
+			LandPlayer();
+			isCleared_ = true;
+			bossDefeat_.Start(boss_->GetPosition(), *player_, floors_);
+		}
+		ImGui::End();
+#endif
 	}
 }

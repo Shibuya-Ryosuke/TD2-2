@@ -208,6 +208,9 @@
     <Filter Include="Application\Direction\BossEntrance">
       <UniqueIdentifier>{d37982a3-25bc-419b-8fb6-eaf05ce1777d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Application\Direction\BossDefeat">
+      <UniqueIdentifier>{2364e911-4d54-4817-8db7-8fb57d1c635b}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Application\Direction\Talk">
       <UniqueIdentifier>{a53de55a-59bf-4cea-a0cb-eea853f614af}</UniqueIdentifier>
     </Filter>
@@ -428,6 +431,9 @@
       <Filter>Application\UI</Filter>
     </ClCompile>
     <ClCompile Include="Application\UI\TitleUi.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\UI\TitleLogo.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
     <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
@@ -700,6 +706,9 @@
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\UI\TitleUi.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\TitleLogo.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
@@ -1005,8 +1014,8 @@
     <ClCompile Include="Application\Scene\Title\TitleDrop.cpp">
       <Filter>Application\Scene\Title</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Scene\Title\TitleRoad.cpp">
-      <Filter>Application\Scene\Title</Filter>
+    <ClCompile Include="Application\Object\Tsumiki\TsumikiRoad.cpp">
+      <Filter>Application\Object\Tsumiki</Filter>
     </ClCompile>
     <ClCompile Include="Application\Scene\Title\TitleIntro.cpp">
       <Filter>Application\Scene\Title</Filter>
@@ -1071,8 +1080,8 @@
     <ClInclude Include="Application\Scene\Title\TitleDrop.h">
       <Filter>Application\Scene\Title</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Scene\Title\TitleRoad.h">
-      <Filter>Application\Scene\Title</Filter>
+    <ClInclude Include="Application\Object\Tsumiki\TsumikiRoad.h">
+      <Filter>Application\Object\Tsumiki</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Title\TitleIntro.h">
       <Filter>Application\Scene\Title</Filter>
@@ -1105,6 +1114,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\TitleConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\TitleLogoConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\LightConfig.h">
@@ -1216,6 +1228,9 @@
       <Filter>Application\Object\Player</Filter>
     </ClInclude>
     <ClCompile Include="Application\Object\Player\PlayerHealth.cpp">
+      <Filter>Application\Object\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Object\Player\PlayerPlace.cpp">
       <Filter>Application\Object\Player</Filter>
     </ClCompile>
     <ClInclude Include="Application\Object\Player\PlayerHealth.h">
@@ -1524,6 +1539,21 @@
     <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp">
       <Filter>Application\Direction\BossFall</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Stage\Floor\CastleFlags.cpp">
+      <Filter>Application\Stage\Floor</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossDefeat\DefeatBossPoses.cpp">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\BossDefeatShot.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClInclude Include="Application\Stage\Floor\LayerFloors.h">
       <Filter>Application\Stage\Floor</Filter>
     </ClInclude>
@@ -1631,6 +1661,21 @@
     </ClInclude>
     <ClInclude Include="Application\Config\BossDamageConfig.h">
       <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossDefeatConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Floor\CastleFlags.h">
+      <Filter>Application\Stage\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossDefeat\DefeatBossPoses.h">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\BossDefeatShow.h">
+      <Filter>Application\Scene\Game</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

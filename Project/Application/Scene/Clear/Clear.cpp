@@ -10,12 +10,13 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//カメラと空と雲の島とお城とプレイヤーとボスを用意する
+	//カメラと空と積み木の道と奥の雲とお城とプレイヤーとボスを用意する
 	void Clear::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
 		stage_.Initialize(ClearConfig::kWalkEye, ClearConfig::kWalkTarget, false);
-		island_.Initialize(ClearConfig::kIsland);
+		road_.Initialize(RoadConfig::kClearRoad);
+		backClouds_.Initialize(ClearConfig::kBackClouds);
 		castle_.Initialize(ClearConfig::kCastle);
 		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
@@ -33,7 +34,7 @@ namespace App
 	void Clear::Update()
 	{
 		const float deltaTime = GetDeltaTime();
-		island_.Update(deltaTime);
+		backClouds_.Update(deltaTime);
 		castle_.Update(deltaTime);
 		show_.Update(deltaTime);
 		Vector3 eye{};
@@ -65,12 +66,13 @@ namespace App
 		}
 	}
 
-	//空とお城と雲の島とキャラと爆発と文字を描く
+	//空とお城と積み木の道と奥の雲とキャラと爆発と文字を描く
 	void Clear::Draw()
 	{
 		stage_.Draw();
 		castle_.Draw();
-		island_.Draw();
+		road_.Draw();
+		backClouds_.Draw();
 		show_.Draw();
 
 		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー

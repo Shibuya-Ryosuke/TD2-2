@@ -32,6 +32,8 @@ namespace App
 
 		//位置に置いて動きの状態を全部戻す
 		void Place(const RyoEngine::Vector3& position);
+		//位置に着地させて動きの状態を戻すが、向いている向きはそのままにする
+		void Land(const RyoEngine::Vector3& position);
 
 		//上下左右のどれかの向きにはじく
 		void ApplyKnockback(const Floor& floor, const RyoEngine::Vector3& direction, float speed, float duration, float liftSpeed, bool overFence);

@@ -1,6 +1,7 @@
 #pragma once
 #include <RyoEngine.h>
 #include <array>
+#include "BossDefeatConfig.h"
 #include "TitleConfig.h"
 #include "CastleConfig.h"
 #include "SkyConfig.h"
@@ -33,9 +34,11 @@ namespace App::LoadingConfig
 	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
 
 	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
-	inline constexpr std::array<const char*, 19> kPreloadModels = { {
+	inline constexpr std::array<const char*, 21> kPreloadModels = { {
 		CastleConfig::kModel,
 		StageCastleConfig::kModel, //床のまわりのお城。大きいOBJなのでチュートリアルに入るときに止まる
+		StageCastleConfig::kBossFlagModel, //お城の上のボスの旗
+		StageCastleConfig::kPlayerFlagModel, //ボスをやっつけたら出すプレイヤーの旗
 		SkyConfig::kSkyDomeModel,
 		SkyConfig::kCloudModel,
 		ModelConfig::kTsumikiModel,
@@ -71,6 +74,7 @@ namespace App::LoadingConfig
 
 	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
 	inline constexpr std::array<const char*, 15> kPreloadShaders = { {
+		BossDefeatConfig::kBossShader,
 		DirectionConfig::kPlayerPopShader,
 		DirectionConfig::kHeartPopShader,
 		DirectionConfig::kTransitionBlockShader,
@@ -83,12 +87,12 @@ namespace App::LoadingConfig
 		SkyConfig::kCloudShader,
 		SkyConfig::kSkyDomeShader,
 		WarningConfig::kShader,
-		GameOverConfig::kGroundShader,
 		ShowcaseFxConfig::kBlastShader,
 		ShowcaseFxConfig::kRingShader } };
 
 	//ポストエフェクトのシェーダー
-	inline constexpr std::array<const char*, 3> kPreloadPostEffects = { {
+	inline constexpr std::array<const char*, 4> kPreloadPostEffects = { {
+		BossDefeatConfig::kScreenShader,
 		DirectionConfig::kDamageVignetteShader,
 		DirectionConfig::kFallLinesShader,
 		ShowcaseFxConfig::kFlashShader } };

@@ -39,7 +39,7 @@ namespace App::TutorialConfig
 	inline constexpr float kLaunchWindupSink = 0.5f; //ためるときに沈む深さ
 	inline constexpr float kLaunchTime = 1.1f; //吹っ飛んでいる秒数
 	inline constexpr float kLaunchHeight = 8.0f; //吹っ飛ぶ高さ
-	inline constexpr float kLaunchSpinSpeed = 14.0f; //吹っ飛びながら回る1秒のラジアン
+	inline constexpr int32_t kLaunchSpinTurns = 2; //吹っ飛びながら回る回数で、ちょうど回りきって向いていた方を向いて着く
 	inline constexpr float kLaunchJiggle = 3.0f; //ボヨン！で足場がはねる強さ
 	inline constexpr float kLaunchLandJiggle = 1.6f; //尻もちで足場が揺れる強さ
 	inline constexpr float kLaunchShake = 0.3f; //ボヨン！と尻もちで画面が揺れる強さ

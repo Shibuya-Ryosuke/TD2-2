@@ -64,7 +64,7 @@ namespace App::BossFallPoses
 	{
 		const float sway = std::sin(time * BossFallConfig::kHurtSwaySpeed);
 		BossPose pose;
-		pose.sink = BossFallConfig::kSitSink;
+		pose.sink = BossFallConfig::kHurtSitSink;
 		pose.bodyLean = -16.0f;
 		pose.bodyRoll = -6.0f;
 		pose.bodyTwist = 8.0f;
@@ -74,9 +74,9 @@ namespace App::BossFallPoses
 		pose.armOutR = 160.0f;
 		pose.armForwardL = -45.0f;
 		pose.armOutL = -10.0f;
-		pose.legForwardL = 82.0f;
-		pose.legForwardR = 96.0f;
-		pose.legOutL = 14.0f;
+		pose.legForwardL = 84.0f;
+		pose.legForwardR = 86.0f;
+		pose.legOutL = 10.0f;
 		pose.legOutR = 20.0f;
 		return pose;
 	}

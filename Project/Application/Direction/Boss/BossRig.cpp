@@ -50,6 +50,7 @@ namespace App
 	void BossRig::Initialize()
 	{
 		using namespace BossRigConfig;
+		root_.SetParent(&base_);
 		AttachJoint(joints_[kPelvis], root_, kPelvisPivot);
 		AttachJoint(joints_[kNeck], joints_[kPelvis], kNeckPivot - kPelvisPivot);
 		AttachJoint(joints_[kShoulderL], joints_[kPelvis], kLeftShoulderPivot - kPelvisPivot);
@@ -112,10 +113,12 @@ namespace App
 		const float scale = BossRigConfig::kScale;
 		const float height = std::max(1.0f - squash, 0.2f);
 		const float widen = 1.0f / std::sqrt(height);
-		root_.SetLocal({
+		base_.SetLocal({
 			{ scale * widen, scale * height, scale * widen },
 			{ 0.0f, yawDeg, 0.0f },
 			{ feet.x, feet.y - pose.sink * scale * height, feet.z } });
+		//体ごと倒すのは上半身を前へ倒すのと同じXで、足元を中心に回す。マイナスで後ろへ倒れる
+		root_.SetLocal({ { 1.0f, 1.0f, 1.0f }, { tiltDeg_, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } });
 
 		//前へはXのマイナス、外へは左がZのマイナスで右がZのプラス、上半身を前へ倒すのはXのプラス
 		SetJointRotate(kPelvis, { pose.bodyLean, pose.bodyTwist, -pose.bodyRoll });
@@ -126,6 +129,7 @@ namespace App
 		SetJointRotate(kHipR, { -pose.legForwardR, 0.0f, pose.legOutR });
 
 		//親から順に行列を確定する
+		base_.UpdateMatrix();
 		root_.UpdateMatrix();
 		for (WorldTransform& joint : joints_)
 		{
@@ -182,6 +186,51 @@ namespace App
 		return joints_[static_cast<size_t>(joints[static_cast<size_t>(part)])].GetWorldPosition();
 	}
 
+	//最後にApplyしたときの、関節につながっている足を囲む箱の角のうち、いちばん低い所のワールドの高さ
+	float BossRig::GetLowestFootY() const
+	{
+		using namespace BossRigConfig;
+		float lowest = 100000.0f;
+		const std::array<BossPart, 2> legs = { { BossPart::LegL, BossPart::LegR } };
+		const std::array<Joint, 2> hips = { { kHipL, kHipR } };
+		const std::array<Vector3, 2> pivots = { { kLeftHipPivot, kRightHipPivot } };
+		for (size_t leg = 0; leg < legs.size(); ++leg)
+		{
+			const size_t index = static_cast<size_t>(legs[leg]);
+			if (isFree_[index] || !isVisible_[index])
+			{
+				continue;
+			}
+			//右の足は左の足の箱のXを反対にする
+			Vector3 boxMin = kLeftLegMin;
+			Vector3 boxMax = kLeftLegMax;
+			if (leg == 1)
+			{
+				boxMin.x = -kLeftLegMax.x;
+				boxMax.x = -kLeftLegMin.x;
+			}
+			const Matrix4x4& world = joints_[hips[leg]].GetWorldMatrix();
+			for (int32_t corner = 0; corner < 8; ++corner)
+			{
+				Vector3 point = boxMin;
+				if ((corner & 1) != 0)
+				{
+					point.x = boxMax.x;
+				}
+				if ((corner & 2) != 0)
+				{
+					point.y = boxMax.y;
+				}
+				if ((corner & 4) != 0)
+				{
+					point.z = boxMax.z;
+				}
+				lowest = std::min(lowest, TransformPoint(point - pivots[leg], world).y);
+			}
+		}
+		return lowest;
+	}
+
 	//白く光る強さ
 	void BossRig::SetFlash(float flash)
 	{
@@ -204,6 +253,25 @@ namespace App
 		{
 			part->SetShaderParam(0, level);
 			part->SetShaderParam(1, puff);
+		}
+	}
+
+	//全部のパーツのシェーダーをnameに変える
+	void BossRig::SetShader(const char* name)
+	{
+		const uint32_t shader = ShaderManager::Load(name);
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			part->SetShader(shader);
+		}
+	}
+
+	//全部のパーツのシェーダーにindex番目の値を渡す
+	void BossRig::SetShaderParam(uint32_t index, float value)
+	{
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			part->SetShaderParam(index, value);
 		}
 	}
 

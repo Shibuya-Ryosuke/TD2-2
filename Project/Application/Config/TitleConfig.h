@@ -42,16 +42,9 @@ namespace App::TitleConfig
 	//真っ黒にする画像
 	inline constexpr const char* kBlackTexture = "Resources/ApplicationResources/Direction/black.png"; //1x1の黒い画像
 
-	//タイトル画面の積み木の道とカメラ
+	//タイトル画面のカメラで、積み木の道はRoadConfig
 	inline constexpr RyoEngine::Vector3 kEye = { 0.4f, 2.8f, -9.4f }; //カメラの位置
 	inline constexpr RyoEngine::Vector3 kTarget = { 0.6f, 1.5f, 0.0f }; //カメラが見る所
-	inline constexpr float kTileSize = 1.0f; //道の積み木の1辺
-	inline constexpr float kTileGap = 0.06f; //道の積み木のすき間の割合
-	inline constexpr float kTileThickness = 0.45f; //道の積み木の厚さ
-	inline constexpr int32_t kRoadRows = 3; //道の幅のマスの数
-	inline constexpr float kRoadStartX = -16.0f; //道の左のはしで、画面の外
-	inline constexpr float kRoadEndX = 18.0f; //道の右のはしで、画面の外
-	inline constexpr float kRoadZ = 0.0f; //道のまん中のZ
 
 	//タイトル画面のプレイヤー
 	inline constexpr RyoEngine::Vector3 kPlayer = { 3.0f, 0.0f, 0.0f }; //止まって待つ所で、画面の右寄り

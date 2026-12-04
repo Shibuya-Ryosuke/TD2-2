@@ -108,7 +108,7 @@ namespace App
 		floors.AdvanceLayer();
 		floors.ReleaseUpper();
 		camera.SetFloorHeight(floors.GetCurrent().GetHeight());
-		player.Place(landing_);
+		player.Land(landing_);
 		player.SetPose(PlayerPose::Kind::Sit);
 
 		//着地で足場が揺れてピンクの光が弾ける

@@ -3,6 +3,7 @@
 #include "ClearShow.h"
 #include "../Showcase/ShowcaseStage.h"
 #include "../../Stage/Sky/CloudIsland.h"
+#include "../../Object/Tsumiki/TsumikiRoad.h"
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../GameOver/GameOverMenu.h"
@@ -19,14 +20,15 @@ namespace App
 		Clear(const Clear&) = delete;
 		Clear& operator=(const Clear&) = delete;
 
-		void Initialize() override; //カメラと空と雲の島とお城とプレイヤーとボスを用意する
+		void Initialize() override; //カメラと空と積み木の道と奥の雲とお城とプレイヤーとボスを用意する
 		void Update() override; //流れを進めて、お城がはじけ終わったらEnterかAでタイトルへ
-		void Draw() override; //空とお城と雲の島とキャラと爆発と文字を描く
+		void Draw() override; //空とお城と積み木の道と奥の雲とキャラと爆発と文字を描く
 		void Finalize() override; //ACESとNearFadeを元に戻す
 
 	private:
 		ShowcaseStage stage_; //カメラと空
-		CloudIsland island_; //足元の雲の島
+		TsumikiRoad road_; //足元の、左右の画面の外まで続く積み木の道
+		CloudIsland backClouds_; //道の奥のもこもこ
 		FloatingCastle castle_; //奥の空に浮かぶお城
 		ClearShow show_; //かっ飛ばして大爆発する流れ
 		BlockTransition transition_; //場面切り替えの積み木

@@ -27,19 +27,14 @@ namespace App::GameOverConfig
 	inline constexpr int32_t kPileRollLimit = 4; //高すぎるときに転がすいちばん多い升目の数
 	inline constexpr float kMenuDelay = 0.6f; //埋もれきってからメニューを出すまでの秒数
 
-	//足元の地面は、いつもの雲のモデル1つを大きくして、ゲームクリアと同じ明るさで画面の左右のはしまで広げる
-	//横に長い面をカメラに向けて、上のもこもこが平らに近くなるように縦だけ少しつぶし、平らな所をプレイヤーと積み木の下に合わせる
-	inline constexpr const char* kGroundShader = "CloudGround"; //平らな上の面に丸いもこもこの影を描く雲のシェーダー
-	inline constexpr RyoEngine::Vector3 kGroundScale = { 7.0f, 1.2f, 7.0f }; //雲のモデルに掛ける大きさ
-	inline constexpr RyoEngine::Vector3 kGroundPosition = { -2.1f, -1.78f, 0.0f }; //雲のモデルの原点の位置で、上の平らな所が床の高さになる
+	//足元は積み木の道で、並べ方はRoadConfig。積み木はこの奥行きより外へは降らせず転がさない
+	inline constexpr float kShowerMaxDepth = 2.1f; //プレイヤーから手前と奥へ積み木を降らせるいちばん遠い長さで、道の幅の半分より少し内側
 
-	//大きい雲の奥と左右のふちに、いつもの雲を少しだけ置いて、空とのさかい目をもこもこにする
-	//積み木が積もるまん中からははなして、上の面は大きい雲より少し高くする
-	inline constexpr std::array<SkyConfig::IslandCloud, 6> kEdgeClouds = { {
-		{ { -6.4f, 0.35f, 4.6f }, 2.3f, 0.0f, 0.0f },
-		{ { -1.8f, 0.45f, 5.2f }, 2.6f, 20.0f, 1.3f },
-		{ { 3.0f, 0.4f, 4.8f }, 2.4f, -15.0f, 2.6f },
-		{ { 7.6f, 0.3f, 4.2f }, 2.2f, 35.0f, 3.9f },
-		{ { -7.4f, 0.2f, 0.4f }, 2.0f, 75.0f, 5.2f },
-		{ { 7.2f, 0.2f, -0.6f }, 2.0f, -70.0f, 0.7f } } };
+	//道の奥に、いつもの雲を少しだけ置いて、空とのさかい目をもこもこにする。上の面は道より少し低くする
+	inline constexpr std::array<SkyConfig::IslandCloud, 5> kEdgeClouds = { {
+		{ { -9.0f, -0.25f, 5.4f }, 2.3f, 0.0f, 0.0f },
+		{ { -4.4f, -0.15f, 5.9f }, 2.6f, 20.0f, 1.3f },
+		{ { 0.4f, -0.2f, 5.6f }, 2.4f, -15.0f, 2.6f },
+		{ { 5.0f, -0.15f, 5.9f }, 2.5f, 35.0f, 3.9f },
+		{ { 9.6f, -0.25f, 5.4f }, 2.2f, -20.0f, 5.2f } } };
 }

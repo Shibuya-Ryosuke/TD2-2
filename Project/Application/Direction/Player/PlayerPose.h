@@ -17,6 +17,7 @@ namespace App
 			Dangle, //空中で足をぶらつかせる
 			Breathe, //じっと立って、肩で静かに呼吸する
 			Fight, //こぶしを両方ぐっと握って、ぴょこぴょこはずむファイティングポーズ
+			Cheer, //両手を上にあげてふりふり、わーいわーいと喜ぶ
 		};
 
 		//なりたい姿勢を決める
@@ -39,6 +40,7 @@ namespace App
 		float sit_ = 0.0f; //尻もちの割合
 		float breathe_ = 0.0f; //じっと立つ呼吸の割合
 		float fight_ = 0.0f; //ファイティングポーズの割合
+		float cheer_ = 0.0f; //わーいの割合
 		float spin_ = 0.0f; //落下演出で体を回す角度
 		float time_ = 0.0f; //じたばたの手足を動かす時間
 	};

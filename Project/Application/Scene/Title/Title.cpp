@@ -39,6 +39,7 @@ namespace App
 		isQuitRequested_ = false;
 		transition_.Initialize(stage_.GetCamera());
 		titleUi_.Initialize(); //はじめるとやめるを読み込んで、調整をParamEditorに出す
+		logo_.Initialize(); //タイトルロゴを読み込んで、位置と動きをParamEditorに出す
 		UpdateIntro(0.0f);
 	}
 
@@ -127,6 +128,7 @@ namespace App
 		//待っている間だけ、はじめるとやめるを選べる。飛ばした押し方で、そのままはじめるにならないようにする
 		const bool canChoose = !transition_.IsBusy() && drop_.IsWaiting() && !isSkipped;
 		const TitleUi::Choice choice = titleUi_.Update(canChoose, deltaTime);
+		logo_.Update(titleUi_.GetMotion(), deltaTime);
 		if (choice == TitleUi::Choice::Start)
 		{
 			Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
@@ -200,6 +202,7 @@ namespace App
 			
 			//はじめるとやめるは、出てくる動きと飛んでいく動きのときだけ自分で描く
 			titleUi_.Draw();
+			logo_.Draw(titleUi_.GetMotion());
 		}
 
 		//スキップの案内と暗転と、いちばん手前に場面切り替えの積み木

@@ -17,7 +17,7 @@ namespace App::BossDamageConfig
 	inline constexpr int32_t kMaxDigits = 5; //出せる桁の数
 	inline constexpr float kHeadHeight = 6.5f; //数字を出す、ボスの足元からの高さ
 	inline constexpr float kDigitScale = 0.65f; //数字の絵の大きさの倍率
-	inline constexpr float kDigitSpacing = 80.0f; //数字と数字の間のピクセル
+	inline constexpr float kDigitSpacing = 120.0f; //数字と数字の間のピクセルで、となりの数字と重ならないくらい
 	inline constexpr RyoEngine::Vector4 kDigitColor = { 1.0f, 0.82f, 0.2f, 1.0f }; //数字の色で、こい黄色
 	inline constexpr RyoEngine::Vector4 kShadowColor = { 0.75f, 0.1f, 0.15f, 1.0f }; //数字のうしろに重ねる影の色で、こい赤
 	inline constexpr RyoEngine::Vector2 kShadowOffset = { 6.0f, 6.0f }; //影をずらすピクセル

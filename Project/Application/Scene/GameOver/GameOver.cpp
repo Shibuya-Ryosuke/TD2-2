@@ -12,20 +12,14 @@ using namespace RyoEngine;
 
 namespace App
 {
-	//カメラと空と足元の雲とプレイヤーと積み木を用意する
+	//カメラと空と足元の積み木の道とプレイヤーと積み木を用意する
 	void GameOver::Initialize()
 	{
 		Audio::PlayBGM(SoundConfig::kGameOver, SoundConfig::kBgmVolume);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget);
 		stage_.Initialize(GameOverConfig::kOverEye, GameOverConfig::kOverTarget, false);
-		//いつもの雲を1つ大きく置き、平らな上の面にもこもこを描いて、ふちにいつもの雲を少し足す
-		ground_ = Model::Create(SkyConfig::kCloudModel);
-		ground_->SetShader(ShaderManager::Load(GameOverConfig::kGroundShader));
-		ground_->SetCastShadow(false);
-		ground_->SetScale(GameOverConfig::kGroundScale);
-		ground_->SetRotate({ 0.0f, SkyConfig::kCloudFaceYawDeg, 0.0f });
-		ground_->SetTranslate(GameOverConfig::kGroundPosition);
-		ground_->TransferMatrix();
+		//タイトルと同じ積み木の道を広く置き、道の奥にいつもの雲を少し足す
+		road_.Initialize(RoadConfig::kGameOverRoad);
 		edgeClouds_.Initialize(GameOverConfig::kEdgeClouds);
 		bury_.Initialize();
 		menuTimer_ = 0.0f;
@@ -73,11 +67,11 @@ namespace App
 		}
 	}
 
-	//空と足元の雲と積み木とプレイヤーと文字を描く
+	//空と足元の道と奥の雲と積み木とプレイヤーと文字を描く
 	void GameOver::Draw()
 	{
 		stage_.Draw();
-		ground_->Draw();
+		road_.Draw();
 		edgeClouds_.Draw();
 		bury_.Draw();
 

@@ -73,6 +73,10 @@ namespace App
 	void Game::UpdateSky()
 	{
 		const Camera* perspective = opening_.GetPerspective();
+		if (perspective == nullptr)
+		{
+			perspective = bossDefeat_.GetPerspective();
+		}
 		if (perspective != nullptr)
 		{
 			sky_.UpdatePerspective(*perspective);
@@ -86,7 +90,7 @@ namespace App
 	void Game::DrawSky()
 	{
 		sky_.Draw();
-		if (opening_.GetPerspective() == nullptr)
+		if (opening_.GetPerspective() == nullptr && bossDefeat_.GetPerspective() == nullptr)
 		{
 			clouds_.Draw();
 		}

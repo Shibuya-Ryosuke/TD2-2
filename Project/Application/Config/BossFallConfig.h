@@ -49,6 +49,7 @@ namespace App::BossFallConfig
 	//ボスのパーツ
 	inline constexpr float kFaceCameraOffsetDeg = 25.0f; //座りこむときにカメラの方から少しななめを向ける度数
 	inline constexpr float kSitSink = 0.85f; //座りこむときに体を下げる高さで、倍率をかける前の長さ
+	inline constexpr float kHurtSitSink = 0.7f; //頭を押さえて座りこむときに体を下げる高さで、投げ出した足の裏側がちょうど床に着く
 	inline constexpr float kFlailSpeed = 20.0f; //落ちながら手足をじたばたさせる速さ
 	inline constexpr float kHurtSwaySpeed = 3.0f; //痛そうに頭をゆらす速さ
 	inline constexpr float kPoseBlendTime = 0.12f; //じたばたし始めるときと、ドスンで手足が投げ出されるまでの秒数

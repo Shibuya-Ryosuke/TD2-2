@@ -55,5 +55,7 @@ namespace App
 		RyoEngine::Vector3 feet_{}; //ダメージを受けたボスの足元
 		int32_t digitCount_ = 0; //出している桁の数
 		float timer_ = -1.0f; //出してからの秒数で、マイナスなら出していない
+		float digitSpacing_ = BossDamageConfig::kDigitSpacing; //数字と数字の間のピクセルで、ParamEditorで変えられる
+		float digitScale_ = BossDamageConfig::kDigitScale; //数字の絵の大きさの倍率で、ParamEditorで変えられる
 	};
 }
