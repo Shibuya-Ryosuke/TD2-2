@@ -3,10 +3,13 @@
 #include <array>
 #include "../../Config/TalkConfig.h"
 #include "../../UI/UiSprite.h"
+#include "TalkPlacement.h"
+#include "TalkTail.h"
 
 namespace App
 {
-	//画面のまん中に出すセリフのふきだし。いつも右下に「Aボタンでつぎ」を出し、Aで次のセリフへ進む
+	//話す人の頭の上に出すセリフのふきだし。いつも右下に「Aボタンでつぎ」を出し、Aで次のセリフへ進む
+	//話す人ともう1人のモデルにかぶるなら、横や下へ逃がす
 	//プレイヤーはぽよんと出てセリフが変わるたびに文字がぷるん、ボスはドン！と出てセリフが変わるたびにガタガタ揺れる
 	//ふきだし全体の位置と大きさ、セリフと「Aボタンでつぎ」の位置、動きの秒数はParamEditorでずらせる
 	class TalkBubble
@@ -18,6 +21,8 @@ namespace App
 		void Begin(size_t first, size_t count);
 		//1フレーム進めて、最後のセリフを読み終えて消えきったフレームだけtrue
 		bool Update(float deltaTime);
+		//話す人の頭の上へふきだしを寄せる。otherはかぶらないようにするもう1人で、いなければnullptr。毎フレーム呼ぶ
+		void Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, float deltaTime);
 		bool IsActive() const { return state_ != State::Hidden; } //ふきだしを出しているか
 		size_t GetLine() const { return line_ - first_; } //読み始めてから何番目のセリフか
 		float GetLineTime() const { return lineTimer_; } //今のセリフが出てからの秒数
@@ -51,11 +56,13 @@ namespace App
 		size_t first_ = 0; //最初のセリフの番号
 		size_t line_ = 0; //今のセリフの番号
 		size_t last_ = 0; //最後のセリフの番号
-		RyoEngine::Vector2 center_{}; //ふきだしのまん中の画面の位置
+		RyoEngine::Vector2 center_{}; //絵の中のふきだしのまん中の位置
+		TalkPlacement placement_; //話す人の頭の上の置き場所
+		TalkTail tail_; //ふきだしから話す人へ並べる丸
 
 		//ParamEditorでずらす値
 		RyoEngine::Vector2 offset_{}; //ふきだし全体をずらすピクセル
-		float scale_ = 1.0f; //ふきだし全体の大きさ
+		float scale_ = TalkConfig::kBubbleScale; //ふきだし全体の大きさ
 		RyoEngine::Vector2 lineOffset_{}; //ふきだしの中でセリフをずらすピクセル
 		RyoEngine::Vector2 pressOffset_{}; //ふきだしの中で「Aボタンでつぎ」をずらすピクセル
 		float openTime_ = TalkConfig::kPopTime; //出るまでの秒数

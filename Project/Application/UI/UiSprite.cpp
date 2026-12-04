@@ -106,6 +106,51 @@ namespace App {
 		sprite_.TransferMatrix();
 	}
 
+	//画像のpartLeftTopからpartRightBottomの所が、画面のどこに出ているか
+	bool UiSprite::GetScreenRect(const Vector2& partLeftTop, const Vector2& partRightBottom, UiRect& rect) const {
+		if (!isVisible_ || color_.w * alphaRate_ <= 0.01f) {
+			return false;
+		}
+		//切り出しているなら切り出した所が、そうでなければ画像全体が描かれている
+		Vector2 origin = { 0.0f, 0.0f };
+		Vector2 size = sprite_.GetSourceTexSize();
+		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
+			origin = cropLeftTop_;
+			size = cropRightBottom_ - cropLeftTop_;
+		}
+		const Vector2 scale = { scale_.x * scaleRate_ * stretch_.x, scale_.y * scaleRate_ * stretch_.y };
+		//位置を合わせているスプライトの中の点
+		Vector2 pivot = { size.x * 0.5f, size.y * 0.5f };
+		switch (anchor_) {
+		case Anchor::Top: pivot = { size.x * 0.5f, 0.0f }; break;
+		case Anchor::Bottom: pivot = { size.x * 0.5f, size.y }; break;
+		case Anchor::Left: pivot = { 0.0f, size.y * 0.5f }; break;
+		case Anchor::Right: pivot = { size.x, size.y * 0.5f }; break;
+		case Anchor::LeftTop: pivot = { 0.0f, 0.0f }; break;
+		case Anchor::LeftBottom: pivot = { 0.0f, size.y }; break;
+		case Anchor::RightTop: pivot = { size.x, 0.0f }; break;
+		case Anchor::RightBottom: pivot = { size.x, size.y }; break;
+		case Anchor::Center: break;
+		}
+		const Vector2 leftTop = position_ + offset_ - pivot * scale;
+		const Vector2 a = leftTop + (partLeftTop - origin) * scale;
+		const Vector2 b = leftTop + (partRightBottom - origin) * scale;
+		rect.min = { std::min(a.x, b.x), std::min(a.y, b.y) };
+		rect.max = { std::max(a.x, b.x), std::max(a.y, b.y) };
+		return true;
+	}
+
+	//描いている所全体が、画面のどこに出ているか
+	bool UiSprite::GetScreenRect(UiRect& rect) const {
+		Vector2 leftTop = { 0.0f, 0.0f };
+		Vector2 rightBottom = sprite_.GetSourceTexSize();
+		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
+			leftTop = cropLeftTop_;
+			rightBottom = cropRightBottom_;
+		}
+		return GetScreenRect(leftTop, rightBottom, rect);
+	}
+
 	//表示するときだけ描く
 	void UiSprite::Draw() {
 		if (!isVisible_) {

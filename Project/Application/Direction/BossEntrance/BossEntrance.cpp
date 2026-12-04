@@ -330,7 +330,7 @@ namespace App
 			pose = LerpBossPose(calmFrom_, BossPose{}, Smooth(timer_ / kTalkBlendTime));
 		}
 		const bool isSteaming = stage_ == Stage::Roar || stage_ == Stage::Talk;
-		steam_.Update(anger, isRisen, feet_, isSteaming, deltaTime);
+		steam_.Update(anger, isRisen, feet_, yawDeg_, isSteaming, deltaTime);
 		rig_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		rig_.SetFlash(flash_);
 		rig_.Apply(pose, feet, yawDeg_, squash_);

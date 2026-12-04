@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <array>
 #include <random>
+#include <vector>
 #include "UiSprite.h"
 #include "../Config/PlayerConfig.h"
 #include "../Input/GameInput.h"
@@ -36,6 +37,8 @@ namespace App {
 		//今のHPに合わせる。deltaTimeはフェードやゲージが追いつく速さに使う
 		void Update(const PlayerHealth& health, const Boss& boss, float deltaTime);
 		void Draw();
+		//今見えているUIの画面の四角を集める。ふきだしをUIにかぶせないために使う
+		void CollectScreenRects(std::vector<UiRect>& rects) const;
 
 	private:
 		//操作方法のラベル1つ

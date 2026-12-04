@@ -3,6 +3,12 @@
 #include <string>
 
 namespace App {
+	//画面の上の四角
+	struct UiRect {
+		RyoEngine::Vector2 min; //左上
+		RyoEngine::Vector2 max; //右下
+	};
+
 	//画面に出すスプライト1枚と、ParamEditorで調整する値をまとめたもの
 	//毎フレームUpdateで調整した値をスプライトに写してからDrawする
 	class UiSprite {
@@ -47,6 +53,10 @@ namespace App {
 		RyoEngine::Vector2& Position() { return position_; }
 		const RyoEngine::Vector2& GetPosition() const { return position_; }
 		bool IsVisible() const { return isVisible_; }
+		//画像のpartLeftTopからpartRightBottomの所が、画面のどこに出ているか。見えていなければfalseで、回転は見ない
+		bool GetScreenRect(const RyoEngine::Vector2& partLeftTop, const RyoEngine::Vector2& partRightBottom, UiRect& rect) const;
+		//描いている所全体が、画面のどこに出ているか。見えていなければfalse
+		bool GetScreenRect(UiRect& rect) const;
 
 	private:
 		RyoEngine::Sprite sprite_;

@@ -54,6 +54,7 @@ namespace App
 		player.SetVisible(false);
 		broken_.clear();
 		breakCount_ = 0;
+		trappedTimer_ = 0.0f;
 		poppedCount_ = 0;
 		isSprung_ = false;
 		camera.ResetShot();
@@ -159,6 +160,9 @@ namespace App
 		if (stage_ == Stage::Talk)
 		{
 			ApplyIntroCamera(player, camera, 0.0f);
+			//ふきだしはプレイヤーの頭の上に出す
+			const TalkTarget playerTarget = { player.GetPosition(), TalkConfig::kPlayerBody };
+			talk_->Follow(camera, playerTarget, nullptr, deltaTime);
 			if (talk_->Update(deltaTime))
 			{
 				SetStage(Stage::PullBack);
@@ -211,7 +215,29 @@ namespace App
 		if (breakCount_ >= kBreakCount)
 		{
 			SetStage(Stage::Settle);
+			return;
 		}
+		//決まった数を壊す前に動けなくなったら、少し待ってから、壊しきったときと同じボヨンで降ってきた所へ飛ばす
+		if (!IsTrapped(floor, player))
+		{
+			trappedTimer_ = 0.0f;
+			return;
+		}
+		trappedTimer_ += deltaTime;
+		if (trappedTimer_ < kTrappedDelay)
+		{
+			return;
+		}
+		trappedTimer_ = 0.0f;
+		//飛ばしてもまた動けない床しか残っていなければ、壊しきったときと同じ流れでチュートリアルを終える
+		if (!CanKeepBreaking(floor))
+		{
+			SetStage(Stage::Settle);
+			return;
+		}
+		launch_.Begin(player.GetPosition(), FindRescueTarget(floor));
+		beforeRescue_ = Stage::Play;
+		SetStage(Stage::Spring);
 	}
 
 	//操作を止めて、跳んでいる途中ならそのまま着地させ、ハンマーをしまったら足場がボヨンとなって降ってきた所へ飛ばす
@@ -292,77 +318,5 @@ namespace App
 			}
 			SetStage(Stage::Done);
 		}
-	}
-
-	//崩れる予定になったか穴になったマスを、まだ覚えていなければ壊した順に足す
-	void GameTutorial::RecordBroken(const Floor& floor)
-	{
-		for (int32_t z = 0; z < floor.GetDepth(); ++z)
-		{
-			for (int32_t x = 0; x < floor.GetWidth(); ++x)
-			{
-				const Cell cell = { x, z };
-				const bool isBroken = floor.IsCollapseScheduled(cell) || (floor.IsHole(cell) && floor.GetTile(cell).isSolidAtStart);
-				if (isBroken && std::find(broken_.begin(), broken_.end(), cell) == broken_.end())
-				{
-					broken_.push_back(cell);
-				}
-			}
-		}
-	}
-
-	//プレイヤーが足場の上に立ってハンマーをしまったか
-	bool GameTutorial::IsStanding(const Floor& floor, const Player& player) const
-	{
-		return player.IsGrounded() && !player.IsJumping() && !player.IsHammerOut() && floor.IsSolid(floor.GetCellAt(player.GetPosition()));
-	}
-
-	//プレイヤーが立っていて、崩れる予定の足場がなく、穴になった足場が下へ落ちきったか
-	bool GameTutorial::IsSettled(const Floor& floor, const Player& player) const
-	{
-		if (!IsStanding(floor, player))
-		{
-			return false;
-		}
-		for (const Cell& cell : broken_)
-		{
-			//穴になったマスも崩れる予定の残りが0で残るので、床があるときだけ崩れる予定と見る
-			const bool isWaiting = floor.IsSolid(cell) && floor.IsCollapseScheduled(cell);
-			if (isWaiting || floor.GetTile(cell).isVisible)
-			{
-				return false;
-			}
-		}
-		return true;
-	}
-
-	//降ってきた所が床ならそこ、穴なら降ってきた所にいちばん近い床
-	Vector3 GameTutorial::FindRescueTarget(const Floor& floor) const
-	{
-		const Cell startCell = floor.GetCellAt(start_);
-		if (floor.IsSolid(startCell))
-		{
-			return start_;
-		}
-		Vector3 best = start_;
-		float bestDistance = std::numeric_limits<float>::infinity();
-		for (int32_t z = 0; z < floor.GetDepth(); ++z)
-		{
-			for (int32_t x = 0; x < floor.GetWidth(); ++x)
-			{
-				if (!floor.IsSolid({ x, z }))
-				{
-					continue;
-				}
-				const Vector3 center = floor.GetCellCenter({ x, z });
-				const float distance = std::hypot(center.x - start_.x, center.z - start_.z);
-				if (distance < bestDistance)
-				{
-					bestDistance = distance;
-					best = center;
-				}
-			}
-		}
-		return best;
 	}
 }

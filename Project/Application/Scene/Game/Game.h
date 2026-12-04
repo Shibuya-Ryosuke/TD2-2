@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <cstdint>
 #include <memory>
+#include <vector>
 #include "BossBattle.h"
 #include "BossFallFlow.h"
 #include "../../Object/Boss/BossTuning.h"
@@ -22,6 +23,7 @@
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Direction/Boss/AngerSteam.h"
+#include "../../Direction/Talk/StuckTalk.h"
 #include "BossAnger.h"
 #include "../../UI/GameUi.h"
 
@@ -113,6 +115,8 @@ namespace App
 		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
+		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
+		std::vector<UiRect> uiRects_; //今見えているUIの四角で、ひとりごとをかぶせないために使う
 		bool isTimeUpFall_ = false; //揺れているのが時間切れのせいか。それならダメージなしで落ちる
 
 		//制限時間

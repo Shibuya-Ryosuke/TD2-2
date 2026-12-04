@@ -34,6 +34,7 @@ namespace App
 		center_ = GetCenter(style.base);
 		LoadImage(base_, style.base);
 		LoadImage(pressA_, style.pressA);
+		tail_.Load(style.base);
 		const size_t count = std::min(style.lineCount, lines_.size());
 		for (size_t i = 0; i < count; ++i)
 		{
@@ -80,7 +81,19 @@ namespace App
 		line_ = first_;
 		last_ = std::min(first_ + std::max(count, static_cast<size_t>(1)) - 1, lastIndex);
 		lineTimer_ = 0.0f;
+		placement_.Reset();
 		SetState(State::Open);
+	}
+
+	//話す人の頭の上へふきだしを寄せる
+	void TalkBubble::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, float deltaTime)
+	{
+		if (state_ == State::Hidden)
+		{
+			return;
+		}
+		const Vector2 size = (style_->base.rightBottom - style_->base.leftTop) * scale_;
+		placement_.Follow(camera, speaker, other, nullptr, size, deltaTime);
 	}
 
 	//ふきだしを変える
@@ -183,7 +196,8 @@ namespace App
 	//ふきだしと今のセリフと「Aボタンでつぎ」を描く
 	void TalkBubble::Draw()
 	{
-		if (state_ == State::Hidden)
+		//頭の上の置き場所が決まるまでは描かない
+		if (state_ == State::Hidden || !placement_.IsPlaced())
 		{
 			return;
 		}
@@ -193,7 +207,13 @@ namespace App
 		{
 			alpha = 1.0f - std::clamp(timer_ / closeTime_, 0.0f, 1.0f);
 		}
-		const Vector2 move = offset_ + GetShake();
+		//絵の中のふきだしのまん中を、頭の上の置き場所へ動かす
+		const Vector2 move = placement_.GetCenter() - center_ + offset_ + GetShake();
+		//しっぽの丸を、ふきだしの後ろに話す人へ向けて並べる
+		const Vector2 drawnCenter = center_ + move;
+		const Vector2 half = (style_->base.rightBottom - style_->base.leftTop) * (scale * 0.5f);
+		tail_.Place(drawnCenter, half, placement_.GetSpeakerRect(), alpha);
+		tail_.Draw();
 		Place(base_, style_->base, scale, alpha, move);
 		base_.Draw();
 

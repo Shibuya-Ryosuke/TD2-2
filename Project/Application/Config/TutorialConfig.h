@@ -27,6 +27,7 @@ namespace App::TutorialConfig
 
 	//決まった数を壊したら、着地して足場がボヨンとなって降ってきた所へ飛ばし、壊した足場が落ちきるのを待って、壊した順にぽっと戻す
 	inline constexpr float kSpringDelay = 0.25f; //着地してハンマーをしまってからボヨンとなるまでの秒数
+	inline constexpr float kTrappedDelay = 0.6f; //決まった数を壊す前に動けなくなってから、ボヨンと飛ばすまでの秒数
 	inline constexpr float kRegrowDelay = 0.35f; //落ちきってから戻し始めるまでの秒数
 	inline constexpr float kRegrowInterval = 0.14f; //1つ戻してから次を戻し始めるまでの秒数
 	inline constexpr float kRegrowPopTime = 0.35f; //小さい所から元の大きさになるまでの秒数

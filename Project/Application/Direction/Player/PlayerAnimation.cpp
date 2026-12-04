@@ -1,12 +1,14 @@
 #include "PlayerAnimation.h"
 #include "../../Config/DirectionConfig.h"
 #include "../../Config/PlayerConfig.h"
+#include <algorithm>
+#include <cmath>
 
 using namespace RyoEngine;
 
 namespace App
 {
-	//別のファイルのアニメーションを足して待機をループで流す
+	//別のファイルのアニメーションを足して待機を流す
 	void PlayerAnimation::Initialize(Model& body)
 	{
 		body_ = &body;
@@ -38,10 +40,43 @@ namespace App
 		body_->SetAnimationSpeed(speed);
 	}
 
-	//待機をループで流す
+	//待機を往復で流す。最後から最初へ飛ばないように、アニメーションの秒はUpdateで決める
 	void PlayerAnimation::PlayIdle()
 	{
-		Play(DirectionConfig::kPlayerIdleClip, true, 1.0f, State::Idle);
+		Play(DirectionConfig::kPlayerIdleClip, false, 0.0f, State::Idle);
+		idleTime_ = 0.0f;
+	}
+
+	//行ってはしで止まり、逆向きに戻ってはしで止まる往復の、アニメーションの秒
+	float PlayerAnimation::GetIdleClipTime() const
+	{
+		using namespace DirectionConfig;
+		const float duration = body_->GetAnimationDuration();
+		if (duration <= 0.0f)
+		{
+			return 0.0f;
+		}
+		const float move = duration / kPlayerIdleSpeed;
+		const float cycle = (move + kPlayerIdleHold) * 2.0f;
+		const float t = std::fmod(idleTime_, cycle);
+		//0で最初の姿勢、1で最後の姿勢
+		float progress = 0.0f;
+		if (t < move)
+		{
+			progress = t / move;
+		}
+		else if (t < move + kPlayerIdleHold)
+		{
+			progress = 1.0f;
+		}
+		else if (t < move * 2.0f + kPlayerIdleHold)
+		{
+			progress = 1.0f - (t - move - kPlayerIdleHold) / move;
+		}
+		//はしでゆっくり止まって、ゆっくり動き出す
+		const float smooth = progress * progress * (3.0f - 2.0f * progress);
+		const float eased = progress + (smooth - progress) * kPlayerIdleEase;
+		return std::clamp(eased, 0.0f, 1.0f) * duration;
 	}
 
 	//まっすぐ立った待機の最初の姿勢で止めて、脚を動かすシェーダーが使いやすいようにする
@@ -89,6 +124,13 @@ namespace App
 			isAfterImpact_ = true;
 			isImpactNow_ = true;
 			body_->SetAnimationSpeed(DirectionConfig::kPlayerSwingAfterSpeed);
+		}
+
+		//待機は往復の今の秒にする
+		if (state_ == State::Idle && !isClipMissing_)
+		{
+			idleTime_ += GetDeltaTime();
+			body_->SetAnimationTime(GetIdleClipTime());
 		}
 
 		//移動と足場を壊すのは終わったら待機へ、ポーズは最後の姿勢のまま

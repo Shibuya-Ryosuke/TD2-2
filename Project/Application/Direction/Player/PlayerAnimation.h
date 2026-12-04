@@ -7,10 +7,10 @@ namespace App
 	class PlayerAnimation
 	{
 	public:
-		//別のファイルのアニメーションを足して待機をループで流す
+		//別のファイルのアニメーションを足して待機を流す
 		void Initialize(RyoEngine::Model& body);
 
-		void PlayIdle(); //待機をループで流す
+		void PlayIdle(); //待機を行って戻る往復で流す
 		void PlayJump(); //1回跳ぶけどハンマーを振っている間は振るのを続ける
 		void PlaySwing(); //ハンマーを振り下ろして首をかしげる
 		void PlayPose(); //クリアのポーズを1回する
@@ -40,11 +40,14 @@ namespace App
 		void Play(const char* clip, bool isLoop, float speed, State state);
 		//混ぜる秒数も決めて流す
 		void Play(const char* clip, bool isLoop, float speed, State state, float blend);
+		//待機を流し始めてからの秒数で、行ってはしで止まり、逆向きに戻ってはしで止まる往復の、アニメーションの秒
+		float GetIdleClipTime() const;
 
 		RyoEngine::Model* body_ = nullptr; //持ち主はPlayer
 		State state_ = State::Idle; //今流しているアニメーション
 		bool isAfterImpact_ = false; //振るアニメーションでハンマーが当たったあとか
 		bool isImpactNow_ = false; //このフレームでハンマーが床に当たったか
 		bool isClipMissing_ = false; //流そうとしたアニメーションが見つからなかったか
+		float idleTime_ = 0.0f; //待機を流し始めてからの秒数
 	};
 }

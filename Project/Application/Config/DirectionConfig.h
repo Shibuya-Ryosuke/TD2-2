@@ -82,7 +82,10 @@ namespace App::DirectionConfig
 	inline constexpr const char* kPlayerJumpFile = "Model/player/animation/Player/playerJump.glb"; //移動のアニメーションのファイル
 	inline constexpr const char* kPlayerSwingFile = "Model/player/animation/Player/playerSwingDown.glb"; //足場を壊すアニメーションのファイル
 	inline constexpr const char* kPlayerPoseFile = "Model/player/animation/Player/playerPice.glb"; //クリアのポーズのファイル
-	inline constexpr const char* kPlayerIdleClip = "Animation"; //モデルのplayerIdol.glbに入っている待機のループ
+	inline constexpr const char* kPlayerIdleClip = "Animation"; //モデルのplayerIdol.glbに入っている、片側を見てから反対側を見る待機
+	inline constexpr float kPlayerIdleSpeed = 0.85f; //待機を行きと帰りで流す速さ
+	inline constexpr float kPlayerIdleHold = 0.4f; //待機の行きと帰りのはしで止まる秒数
+	inline constexpr float kPlayerIdleEase = 0.6f; //待機のはしでゆっくり止まって動き出す強さで、0で一定の速さ
 	inline constexpr const char* kPlayerJumpClip = "Jump"; //移動で1回跳ぶ
 	inline constexpr const char* kPlayerSwingClip = "Swing"; //ハンマーを振り下ろして首をかしげる
 	inline constexpr const char* kPlayerPoseClip = "Pose"; //クリアのポーズ
