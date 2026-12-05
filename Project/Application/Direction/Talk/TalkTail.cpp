@@ -88,6 +88,11 @@ namespace App
 		{
 			shrink = std::max(room, 0.0f) / total;
 		}
+		//小さくなりすぎる丸は、かえって変に見えるので出さない
+		if (shrink < TalkConfig::kTailMinShrink)
+		{
+			return;
+		}
 		const float space = (length - total * shrink) / gapCount;
 		float along = 0.0f;
 		for (size_t i = 0; i < count; ++i)

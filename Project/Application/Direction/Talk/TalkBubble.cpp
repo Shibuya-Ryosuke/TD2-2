@@ -86,14 +86,20 @@ namespace App
 	}
 
 	//話す人の頭の上へふきだしを寄せる
-	void TalkBubble::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, float deltaTime)
+	void TalkBubble::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, bool isBelow, float deltaTime)
 	{
 		if (state_ == State::Hidden)
 		{
 			return;
 		}
 		const Vector2 size = (style_->base.rightBottom - style_->base.leftTop) * scale_;
-		placement_.Follow(camera, speaker, other, nullptr, size, deltaTime);
+		//下に出すときは、ふきだしの種類ごとに決めた割合だけもう1人の方へ寄せる
+		float toward = 0.0f;
+		if (isBelow)
+		{
+			toward = style_->belowToward;
+		}
+		placement_.Follow(camera, speaker, other, nullptr, size, isBelow, toward, deltaTime);
 	}
 
 	//ふきだしを変える

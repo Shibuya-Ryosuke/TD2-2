@@ -104,6 +104,7 @@ namespace App
 		}
 		camera.SetFloorHeight(floorHeight_);
 		camera.ResetShot();
+		talkBackTimer_ = -1.0f;
 		skipGuide_.Hide();
 		bossTalk_.Begin(0, TalkConfig::kBossLines.size());
 		entrance_.BeginTalk();
@@ -133,23 +134,6 @@ namespace App
 		const float push = Smooth(timer_ / threatTime) * kBossShotPush + Smooth((timer_ - pointStart) / kPointPushTime) * kPointPush;
 		eye = bossFeet_ + forward * (kBossShotDistance - push) + side * kBossShotSide + up * kBossShotHeight;
 		target = bossFeet_ + up * kBossShotTarget;
-	}
-
-	//いつものカメラのまま、プレイヤーとボスの間のボス寄りを画面のまん中へ寄せて、少し大きく映す
-	void GameOpening::ApplyStageShot(float deltaTime, const Player& player, StageCamera& camera)
-	{
-		using namespace OpeningConfig;
-		if (zoom_ <= 0.0f)
-		{
-			zoom_ = camera.GetBaseOrthoSize();
-		}
-		const Vector3 bossFocus = bossFeet_ + Vector3{ 0.0f, kStageFocusHeight, 0.0f };
-		const Vector3 middle = player.GetPosition() + (bossFocus - player.GetPosition()) * kStageFocusBoss;
-		const float rate = 1.0f - std::exp(-kStageShotSpeed * deltaTime);
-		focus_ = focus_ + (camera.GetCenteringOffset(middle) - focus_) * rate;
-		zoom_ += (camera.GetBaseOrthoSize() * kStageZoom - zoom_) * rate;
-		camera.SetFocusOffset(focus_);
-		camera.SetOrthoSize(zoom_);
 	}
 
 	//遠近法のカメラを目当てへなめらかに寄せて、画面の揺れを足して見る所を向く
@@ -183,12 +167,24 @@ namespace App
 		//ボスとプレイヤーのセリフを読み終えたら終わる
 		if (stage_ == Stage::BossTalk || stage_ == Stage::Talk)
 		{
-			//ふきだしは話す人の頭の上に、もう1人にかからないように出す
+			//話す人へ少しカメラを寄せ、ふきだしは2人の下に、2人にかからないように出す
 			const TalkTarget playerTarget = { player.GetPosition(), TalkConfig::kPlayerBody };
-			const TalkTarget bossTarget = { bossFeet_, TalkConfig::kBossBody };
-			playerTalk_.Follow(camera, playerTarget, &bossTarget, deltaTime);
-			bossTalk_.Follow(camera, bossTarget, &playerTarget, deltaTime);
-			if (!UpdateTalk(deltaTime, floor, direction))
+			const TalkTarget bossTarget = { bossFeet_, TalkConfig::kBossTalkBody };
+			playerTalk_.Follow(camera, playerTarget, &bossTarget, true, deltaTime);
+			bossTalk_.Follow(camera, bossTarget, &playerTarget, true, deltaTime);
+			if (talkBackTimer_ < 0.0f)
+			{
+				ApplyTalkShot(deltaTime, player, camera);
+				if (!UpdateTalk(deltaTime, floor, direction))
+				{
+					return false;
+				}
+				talkBackTimer_ = 0.0f;
+			}
+			//しゃべり終えたら、寄せたカメラをいつもの映し方へなめらかに戻してから戦いを始める
+			floor.Tick(deltaTime);
+			entrance_.Update(deltaTime, floor, direction);
+			if (!ApplyTalkBack(deltaTime, camera))
 			{
 				return false;
 			}

@@ -59,6 +59,8 @@ namespace App
 		void SetStage(Stage stage); //場面を変える
 		void BeginEntrance(Player& player); //ボスの方を向いて、胴体を降らせ始める
 		void ApplyStageShot(float deltaTime, const Player& player, StageCamera& camera); //いつものカメラをボスの方へ少し寄せる
+		void ApplyTalkShot(float deltaTime, const Player& player, StageCamera& camera); //会話の間、話す人へ少し寄せて、2人を上寄りに映す
+		bool ApplyTalkBack(float deltaTime, StageCamera& camera); //会話のあと、寄せたカメラをいつもの映し方へ戻す。戻しきったらtrue
 		void BeginPerspective(); //遠近法のカメラに切り替える
 		void Finish(Player& player, StageCamera& camera); //登場しきって立ち、いつものカメラにして、ボスのセリフを読み始める
 		bool UpdateTalk(float deltaTime, Floor& floor, GameDirection& direction); //ボスとプレイヤーのセリフを読み、読み終えたらtrue
@@ -86,6 +88,7 @@ namespace App
 		float floorHeight_ = 0.0f; //床の高さ
 		RyoEngine::Vector3 focus_{}; //いつものカメラの今の寄せ
 		float zoom_ = 0.0f; //いつものカメラの今の映す大きさ
+		float talkBackTimer_ = -1.0f; //会話を終えてカメラを戻し始めてからの秒数で、まだ戻していなければ負
 		RyoEngine::Vector3 eye_{}; //遠近法のカメラの今の位置
 		RyoEngine::Vector3 target_{}; //遠近法のカメラが今見ている所
 	};

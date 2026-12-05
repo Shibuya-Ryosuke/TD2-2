@@ -45,10 +45,12 @@ namespace App::TalkConfig
 		bool isAngry; //怒った出し方にするか
 		const char* paramGroup; //ParamEditorで位置や大きさをずらすグループの名前
 		RyoEngine::Vector2 offset; //画面のまん中からふきだしをずらすピクセルで、ParamEditorでさらに変えられる
+		float belowToward; //足の下に出すとき、話す人の真下からもう1人の方へ寄せる割合
 	};
 	inline constexpr RyoEngine::Vector2 kBubbleOffset = { 0.0f, 0.0f }; //頭の上に決めた置き場所から、さらにずらすピクセル
-	inline constexpr TalkStyle kPlayerStyle = { kPlayerBase, kPlayerPressA, kPlayerLines.data(), kPlayerLines.size(), false, "セリフ プレイヤー", kBubbleOffset };
-	inline constexpr TalkStyle kBossStyle = { kBossBase, kBossPressA, kBossLines.data(), kBossLines.size(), true, "セリフ ボス", kBubbleOffset };
+	inline constexpr float kBossBelowToward = 0.45f; //ボス登場のあとの会話で、ボスのふきだしをボスの真下からプレイヤーの方へ寄せる割合
+	inline constexpr TalkStyle kPlayerStyle = { kPlayerBase, kPlayerPressA, kPlayerLines.data(), kPlayerLines.size(), false, "セリフ プレイヤー", kBubbleOffset, 0.0f };
+	inline constexpr TalkStyle kBossStyle = { kBossBase, kBossPressA, kBossLines.data(), kBossLines.size(), true, "セリフ ボス", kBubbleOffset, kBossBelowToward };
 	inline constexpr size_t kMaxLines = 5; //1つのふきだしが持てるセリフの数
 
 	//話す人の頭の上に出す置き方
@@ -59,7 +61,8 @@ namespace App::TalkConfig
 	};
 	inline constexpr TalkBody kPlayerBody = { 3.3f, 0.9f }; //プレイヤーのモデルを囲む大きさ
 	inline constexpr TalkBody kBossBody = { 6.3f, 2.8f }; //腕まで入れたボスのモデルを囲む大きさ
-	inline constexpr float kBubbleScale = 0.72f; //画面と同じ大きさの絵から切り出したふきだしを小さくする倍率
+	inline constexpr TalkBody kBossTalkBody = { 6.3f, 1.4f }; //ボス登場のあとの会話で使う、体にぴったりめのボスを囲む大きさで、ふきだしと丸をボスに近づける
+	inline constexpr float kBubbleScale = 0.85f; //画面と同じ大きさの絵から切り出したふきだしを小さくする倍率
 	inline constexpr float kHeadGap = 72.0f; //話す人とふきだしのすき間のピクセルで、しっぽの丸が入る広さにする
 	inline constexpr float kScreenMargin = 24.0f; //ふきだしを画面のはしから離すピクセル
 	inline constexpr float kFollowSpeed = 10.0f; //ふきだしが置き場所へ寄っていく速さ
@@ -71,6 +74,7 @@ namespace App::TalkConfig
 	//ふきだしから話す人へ並べる、ふきだしの絵を小さくした丸のしっぽ
 	inline constexpr std::array<float, 3> kTailDotSizes = { 0.14f, 0.1f, 0.065f }; //ふきだしに近い方から、丸の直径をふきだしの高さに掛ける割合
 	inline constexpr float kTailMinSpace = 3.0f; //丸どうしのすき間がこれより狭くなるなら丸を縮めるピクセル
+	inline constexpr float kTailMinShrink = 0.45f; //丸をこれより小さく縮めないと入らないときは、丸を出さない
 	inline constexpr float kTailEdgeTuck = 6.0f; //丸を並べ始めるふちを、ふきだしの内側へ入れるピクセル
 	inline constexpr float kTailHeadInset = 0.3f; //話す人を囲む四角の内側へ、丸を向ける点を入れる割合
 	inline constexpr float kTailEndGap = 8.0f; //いちばん小さい丸と話す人のすき間のピクセル
