@@ -65,10 +65,16 @@ namespace App
 	}
 
 	//置き場所の候補のindex番目で、ふきだしのまん中を返す
-	Vector2 TalkPlacement::MakeCandidate(int32_t index, const UiRect& speaker, const UiRect* other, const Vector2& half)
+	Vector2 TalkPlacement::MakeCandidate(int32_t index, const UiRect& speaker, const UiRect* other, const Vector2& half, float toward)
 	{
 		const float gap = TalkConfig::kHeadGap;
 		const float centerX = (speaker.min.x + speaker.max.x) * 0.5f;
+		//足の下に出すときは、話す人の真下からもう1人の方へtowardの割合だけ寄せる
+		float belowX = centerX;
+		if (other)
+		{
+			belowX += ((other->min.x + other->max.x) * 0.5f - centerX) * toward;
+		}
 		const float aboveY = speaker.min.y - gap - half.y;
 		//もう1人がいない側を先に使う
 		float away = 1.0f;
@@ -102,15 +108,17 @@ namespace App
 			{
 				bottom = std::max(bottom, other->max.y);
 			}
-			return { centerX, bottom + gap + half.y };
+			return { belowX, bottom + gap + half.y };
 		}
 		if (index < kAboveBoth || index >= kBelowShiftFirst)
 		{
 			int32_t shift = index - kShiftFirst;
+			float x = centerX;
 			float y = aboveY;
 			if (index >= kBelowShiftFirst)
 			{
 				shift = index - kBelowShiftFirst;
+				x = belowX;
 				y = belowY;
 			}
 			const float step = static_cast<float>(shift / 2 + 1) * TalkConfig::kAboveShiftStep * half.x;
@@ -119,7 +127,7 @@ namespace App
 			{
 				side = -away;
 			}
-			return { centerX + side * step, y };
+			return { x + side * step, y };
 		}
 		if (index == kAboveBoth)
 		{
@@ -139,7 +147,7 @@ namespace App
 		{
 			return { centerX - away * ((speaker.max.x - speaker.min.x) * 0.5f + gap + half.x), sideY };
 		}
-		return { centerX, belowY };
+		return { belowX, belowY };
 	}
 
 	//まん中がcenterのふきだしを画面の中に収める
@@ -174,8 +182,8 @@ namespace App
 		return area;
 	}
 
-	//候補を順に試して、キャラにもUIにもかぶらない最初の場所を選ぶ。どれもかぶるなら、かぶりがいちばん少ない場所にする
-	void TalkPlacement::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const Vector2& size, float deltaTime)
+	//候補を決めた順番に試して、キャラにもUIにもかぶらない最初の場所を選ぶ。isBelowなら下から試す。どれもかぶるなら、かぶりがいちばん少ない場所にする
+	void TalkPlacement::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const Vector2& size, bool isBelow, float toward, float deltaTime)
 	{
 		const Vector2 half = size * 0.5f;
 		speakerRect_ = MakeRect(camera, speaker);
@@ -193,22 +201,50 @@ namespace App
 		for (int32_t i = 0; i < kCandidateCount; ++i)
 		{
 			const size_t at = static_cast<size_t>(i);
-			centers[at] = KeepOnScreen(MakeCandidate(i, speakerRect, otherPointer, half), half);
+			centers[at] = KeepOnScreen(MakeCandidate(i, speakerRect, otherPointer, half, toward), half);
 			overlaps[at] = GetOverlap(centers[at], half, avoid);
 		}
-		//かぶらない最初の候補と、かぶりがいちばん少ない候補
-		int32_t best = 0;
-		int32_t firstFree = -1;
+		//試す順番。下に出すときは、2人より下、足の下、足の下で左右へずらした所を先に試す
+		std::array<int32_t, kCandidateCount> order{};
+		size_t filled = 0;
+		if (isBelow)
+		{
+			order[filled++] = kBelowBoth;
+			order[filled++] = kBelow;
+			for (int32_t i = kBelowShiftFirst; i < kBelowBoth; ++i)
+			{
+				order[filled++] = i;
+			}
+		}
 		for (int32_t i = 0; i < kCandidateCount; ++i)
 		{
-			const size_t at = static_cast<size_t>(i);
+			if (isBelow && i >= kBelow)
+			{
+				continue;
+			}
+			order[filled++] = i;
+		}
+		//試す順番で、かぶらない最初の候補と、かぶりがいちばん少ない候補
+		int32_t best = order[0];
+		int32_t firstFree = -1;
+		size_t firstFreeRank = 0;
+		size_t choiceRank = kCandidateCount;
+		for (size_t rank = 0; rank < order.size(); ++rank)
+		{
+			const int32_t index = order[rank];
+			const size_t at = static_cast<size_t>(index);
 			if (firstFree < 0 && overlaps[at] <= 0.0f)
 			{
-				firstFree = i;
+				firstFree = index;
+				firstFreeRank = rank;
 			}
 			if (overlaps[at] < overlaps[static_cast<size_t>(best)])
 			{
-				best = i;
+				best = index;
+			}
+			if (index == choice_)
+			{
+				choiceRank = rank;
 			}
 		}
 		int32_t next = best;
@@ -217,7 +253,7 @@ namespace App
 			next = firstFree;
 		}
 		//今の場所がかぶっていなければ、すき間ぶん広げてもかぶらない前の候補が空いたときだけ移る。境目でふきだしが行ったり来たりしないようにする
-		if (choice_ >= 0 && firstFree >= 0 && overlaps[static_cast<size_t>(choice_)] <= 0.0f && firstFree < choice_)
+		if (choiceRank < order.size() && firstFree >= 0 && overlaps[static_cast<size_t>(choice_)] <= 0.0f && firstFreeRank < choiceRank)
 		{
 			const Vector2 wide = half + Vector2{ TalkConfig::kHeadGap, TalkConfig::kHeadGap };
 			if (GetOverlap(centers[static_cast<size_t>(firstFree)], wide, avoid) > 0.0f)

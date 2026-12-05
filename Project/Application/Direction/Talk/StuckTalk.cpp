@@ -80,7 +80,7 @@ namespace App
 		}
 		const TalkConfig::TalkImage& image = TalkConfig::kPlayerBase;
 		const Vector2 size = (image.rightBottom - image.leftTop) * scale_;
-		placement_.Follow(camera, player, &boss, &ui, size, deltaTime);
+		placement_.Follow(camera, player, &boss, &ui, size, false, 0.0f, deltaTime);
 	}
 
 	//出るときはぽよん、はじけるときはふくらむ

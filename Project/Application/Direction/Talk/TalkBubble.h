@@ -21,8 +21,8 @@ namespace App
 		void Begin(size_t first, size_t count);
 		//1フレーム進めて、最後のセリフを読み終えて消えきったフレームだけtrue
 		bool Update(float deltaTime);
-		//話す人の頭の上へふきだしを寄せる。otherはかぶらないようにするもう1人で、いなければnullptr。毎フレーム呼ぶ
-		void Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, float deltaTime);
+		//話す人の頭の上へふきだしを寄せる。isBelowなら下へ寄せる。otherはかぶらないようにするもう1人で、いなければnullptr。毎フレーム呼ぶ
+		void Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, bool isBelow, float deltaTime);
 		bool IsActive() const { return state_ != State::Hidden; } //ふきだしを出しているか
 		size_t GetLine() const { return line_ - first_; } //読み始めてから何番目のセリフか
 		float GetLineTime() const { return lineTimer_; } //今のセリフが出てからの秒数

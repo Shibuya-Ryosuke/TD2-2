@@ -15,6 +15,14 @@ namespace App::OpeningConfig
 	inline constexpr float kStageZoom = 0.8f; //いつもの映す大きさにかける倍率で、小さいほど大きく映る
 	inline constexpr float kStageShotSpeed = 3.0f; //寄っていく速さ
 
+	//ボス登場のあとの会話の間のカメラ
+	inline constexpr float kTalkPlayerHeight = 1.5f; //プレイヤーの足元からの、寄せる目当ての高さ
+	inline constexpr float kTalkFocusSpeaker = 0.35f; //2人のまん中から話す人へ、画面のまん中をずらす割合
+	inline constexpr float kTalkZoom = 0.72f; //いつもの映す大きさにかける倍率で、小さいほど大きく映る
+	inline constexpr float kTalkLift = 1.8f; //目当てを下げて2人を画面の上寄りに映し、下にふきだしの場所を空ける高さ
+	inline constexpr float kTalkShotSpeed = 2.5f; //話す人が変わったときに寄っていく速さ
+	inline constexpr float kTalkBackTime = 0.6f; //会話を終えて、いつもの映し方へ戻す秒数
+
 	//威嚇のあと、プレイヤーがじっと呼吸してから、ぴょこっと跳ねてファイティングポーズで構える
 	inline constexpr float kBreatheTime = 0.8f; //じっと呼吸している秒数
 	inline constexpr float kFightTime = 1.0f; //構えてから白く光り始めるまでの秒数

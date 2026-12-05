@@ -648,6 +648,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Screen\CloudCover.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\BossEntrance.cpp" />
     <ClCompile Include="Application\Scene\Game\GameOpening.cpp" />
+    <ClCompile Include="Application\Scene\Game\GameOpeningCamera.cpp" />
     <ClCompile Include="Application\Stage\Floor\FloorCastle.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\BossNameCard.cpp" />
     <ClCompile Include="Application\Scene\Game\GameTutorial.cpp" />

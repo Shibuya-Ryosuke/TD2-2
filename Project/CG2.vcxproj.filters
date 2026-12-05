@@ -1524,6 +1524,9 @@
     <ClCompile Include="Application\Scene\Game\GameOpening.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameOpeningCamera.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Stage\Floor\FloorCastle.cpp">
       <Filter>Application\Stage\Floor</Filter>
     </ClCompile>

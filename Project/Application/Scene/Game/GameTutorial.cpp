@@ -169,7 +169,7 @@ namespace App
 			ApplyIntroCamera(player, camera, 0.0f);
 			//ふきだしはプレイヤーの頭の上に出す
 			const TalkTarget playerTarget = { player.GetPosition(), TalkConfig::kPlayerBody };
-			talk_->Follow(camera, playerTarget, nullptr, deltaTime);
+			talk_->Follow(camera, playerTarget, nullptr, false, deltaTime);
 			if (talk_->Update(deltaTime))
 			{
 				SetStage(Stage::PullBack);
