@@ -47,6 +47,7 @@ namespace App
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
 		stuckTalk_.Initialize(); //詰んだときのひとりごとのふきだしを用意する
+		tutorialGoal_.Initialize(); //チュートリアルのめあての絵を用意する
 		bossDefeat_.Initialize(); //ボスのやられ演出を用意する
 		direction_.Initialize(camera_); //UpdateVisualsより先に画面の演出とお城のがれきを用意する
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する

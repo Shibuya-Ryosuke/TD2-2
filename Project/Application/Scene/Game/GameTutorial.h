@@ -45,6 +45,8 @@ namespace App
 		bool IsActive() const { return stage_ != Stage::None; } //チュートリアルの途中か
 		bool IsPlayable() const { return stage_ == Stage::Play || stage_ == Stage::Rescue; } //動かせる間か
 		bool IsHinting() const; //まだ決まった数を壊していないので「おとす」を光らせるか
+		bool IsGoalShown() const; //まだ決まった数を壊していないので、穴や詰みから戻る間も含めて画面の上にめあてを出すか
+		int32_t GetBreakCount() const { return breakCount_; } //壊した足場の数
 
 	private:
 		void UpdateFallIn(float deltaTime, Floor& floor, Player& player, StageCamera& camera, GameDirection& direction); //空から落ちて尻もち

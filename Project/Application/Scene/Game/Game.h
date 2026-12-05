@@ -24,6 +24,7 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Direction/Boss/AngerSteam.h"
 #include "../../Direction/Talk/StuckTalk.h"
+#include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
 #include "../../UI/GameUi.h"
 
@@ -116,6 +117,7 @@ namespace App
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
+		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう
 		std::vector<UiRect> uiRects_; //今見えているUIの四角で、ひとりごとをかぶせないために使う
 		bool isTimeUpFall_ = false; //揺れているのが時間切れのせいか。それならダメージなしで落ちる
 

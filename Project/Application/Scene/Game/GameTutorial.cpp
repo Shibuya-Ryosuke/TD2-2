@@ -68,6 +68,13 @@ namespace App
 		return IsPlayable() && breakCount_ < TutorialConfig::kBreakCount;
 	}
 
+	//動かせる間か、動かせる間に詰んでボヨンと戻っている間で、まだ決まった数を壊していないか
+	bool GameTutorial::IsGoalShown() const
+	{
+		const bool isBackToPlay = stage_ == Stage::Spring && beforeRescue_ == Stage::Play;
+		return (IsPlayable() || isBackToPlay) && breakCount_ < TutorialConfig::kBreakCount;
+	}
+
 	//場面ごとに進めて、壊した足場を戻しきったフレームだけtrue
 	bool GameTutorial::Update(float deltaTime, Floor& floor, Player& player, PlayerAction& action, StageCamera& camera, GameDirection& direction, PlayerCommand& command)
 	{
