@@ -436,6 +436,9 @@
     <ClCompile Include="Application\UI\TitleLogo.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\TutorialGoal.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -709,6 +712,9 @@
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\UI\TitleLogo.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\TutorialGoal.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
@@ -1117,6 +1123,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\TitleLogoConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\TutorialGoalConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\LightConfig.h">

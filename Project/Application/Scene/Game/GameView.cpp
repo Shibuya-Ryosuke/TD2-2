@@ -61,6 +61,7 @@ namespace App
 		bossDefeat_.DrawScreen();
 		//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
 		gameUi_.Draw();
+		tutorialGoal_.Draw();
 		if (!transition_.IsBusy() && !isGameOver_)
 		{
 			//GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
@@ -85,5 +86,7 @@ namespace App
 		gameUi_.SetAngerStage(anger_.GetStage());
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
+		//チュートリアルで決まった数を壊すまで、画面の上にめあてを出す
+		tutorialGoal_.Update(tutorial_.IsGoalShown() && !isGameOver_, tutorial_.GetBreakCount(), deltaTime);
 	}
 }

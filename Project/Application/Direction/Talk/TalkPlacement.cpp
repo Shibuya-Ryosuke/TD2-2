@@ -154,15 +154,15 @@ namespace App
 		return result;
 	}
 
-	//まん中がcenterのふきだしが、話す人ともう1人とUIにかぶる広さ
+	//まん中がcenterのふきだしが、話す人ともう1人とUIにかぶる広さで、話す人、もう1人、UIの順にかぶらせたくないので重さをかける
 	float TalkPlacement::GetOverlap(const Vector2& center, const Vector2& half, const Avoid& avoid)
 	{
 		const Vector2 min = center - half;
 		const Vector2 max = center + half;
-		float area = OverlapArea(min, max, avoid.speaker->min, avoid.speaker->max);
+		float area = OverlapArea(min, max, avoid.speaker->min, avoid.speaker->max) * TalkConfig::kSpeakerOverlapWeight;
 		if (avoid.other)
 		{
-			area += OverlapArea(min, max, avoid.other->min, avoid.other->max);
+			area += OverlapArea(min, max, avoid.other->min, avoid.other->max) * TalkConfig::kOtherOverlapWeight;
 		}
 		if (avoid.ui)
 		{

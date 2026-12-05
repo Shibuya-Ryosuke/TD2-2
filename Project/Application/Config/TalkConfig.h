@@ -59,10 +59,12 @@ namespace App::TalkConfig
 	};
 	inline constexpr TalkBody kPlayerBody = { 3.3f, 0.9f }; //プレイヤーのモデルを囲む大きさ
 	inline constexpr TalkBody kBossBody = { 6.3f, 2.8f }; //腕まで入れたボスのモデルを囲む大きさ
-	inline constexpr float kBubbleScale = 0.65f; //画面と同じ大きさの絵から切り出したふきだしを小さくする倍率
+	inline constexpr float kBubbleScale = 0.72f; //画面と同じ大きさの絵から切り出したふきだしを小さくする倍率
 	inline constexpr float kHeadGap = 72.0f; //話す人とふきだしのすき間のピクセルで、しっぽの丸が入る広さにする
 	inline constexpr float kScreenMargin = 24.0f; //ふきだしを画面のはしから離すピクセル
 	inline constexpr float kFollowSpeed = 10.0f; //ふきだしが置き場所へ寄っていく速さ
+	inline constexpr float kSpeakerOverlapWeight = 8.0f; //どこに置いてもかぶるとき、話す人にかぶる広さにかける重さで、いちばんかぶらせたくない
+	inline constexpr float kOtherOverlapWeight = 3.0f; //どこに置いてもかぶるとき、もう1人にかぶる広さにかける重さ
 	inline constexpr float kAboveShiftStep = 0.2f; //頭の上か足の下でよけるとき、1回ずつ横へずらす量をふきだしの幅の半分に掛ける割合
 	inline constexpr size_t kAboveShiftCount = 7; //頭の上か足の下で片側へずらす回数
 
@@ -76,7 +78,7 @@ namespace App::TalkConfig
 
 	//詰んだときにプレイヤーの頭の上に出す、ボタンなしのひとりごと
 	inline constexpr TalkImage kStuckLine = { "Resources/ApplicationResources/UI/Talk/playertext_mazui.png", { 23.0f, 41.0f }, { 645.0f, 85.0f } }; //まずい…どこにもいけない…！
-	inline constexpr float kStuckScale = 0.65f; //ひとりごとのふきだしの大きさ
+	inline constexpr float kStuckScale = 0.68f; //ひとりごとのふきだしの大きさ
 	inline constexpr float kStuckLineRise = 26.0f; //ふきだしの下の厚みのぶん、文字をまん中より上げるピクセル
 	inline constexpr float kStuckPopTime = 0.25f; //ひとりごとがぽよんと出るまでの秒数
 	inline constexpr float kStuckBurstTime = 0.15f; //落ち始めたときにぱちんとはじけて消えるまでの秒数
