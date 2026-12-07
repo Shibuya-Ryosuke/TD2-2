@@ -1,6 +1,8 @@
 #pragma once
 #include <RyoEngine.h>
 #include <cstdint>
+#include <vector>
+#include "../../Stage/Grid/Cell.h"
 
 namespace App
 {
@@ -18,6 +20,9 @@ namespace App
 
 		//positionの真下にいちばん近い立てる床の真ん中で、どこにもなければ床の真ん中
 		static RyoEngine::Vector3 FindNearestStand(const Floor& floor, const RyoEngine::Vector3& position, bool avoidPerimeter = false);
+
+		//positionにいちばん近い立てる床の真ん中で、avoidのマスは使わない。どこにもなければposition
+		static RyoEngine::Vector3 FindStandAvoiding(const Floor& floor, const RyoEngine::Vector3& position, const std::vector<Cell>& avoid, bool avoidPerimeter = false);
 
 	private:
 		//プレイヤーを反対側に置けたらtrueで、置けないときはいちばん遠いマスをbestに入れる

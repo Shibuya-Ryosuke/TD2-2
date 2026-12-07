@@ -573,6 +573,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Clear\ClearBoss.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearPoses.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearShow.cpp" />
+    <ClCompile Include="Application\Scene\Clear\RankingTable.cpp" />
+    <ClCompile Include="Application\Scene\Clear\RankingUi.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\PlayerRig.cpp" />
     <ClCompile Include="Application\Scene\Showcase\ShowcaseStage.cpp" />
@@ -718,6 +720,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Clear\ClearBoss.h" />
     <ClInclude Include="Application\Scene\Clear\ClearPoses.h" />
     <ClInclude Include="Application\Scene\Clear\ClearShow.h" />
+    <ClInclude Include="Application\Scene\Clear\RankingTable.h" />
+    <ClInclude Include="Application\Scene\Clear\RankingUi.h" />
     <ClInclude Include="Application\Config\FloorConfig.h" />
     <ClInclude Include="Application\Config\LayerConfig.h" />
     <ClInclude Include="Application\Config\PlayerConfig.h" />
@@ -730,6 +734,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\BossGaugeConfig.h" />
     <ClInclude Include="Application\Config\LightConfig.h" />
     <ClInclude Include="Application\Config\ClearConfig.h" />
+    <ClInclude Include="Application\Config\RankingConfig.h" />
     <ClInclude Include="Application\Config\GameOverConfig.h" />
     <ClInclude Include="Application\Object\Player\Rig\RigPose.h" />
     <ClInclude Include="Application\Object\Player\Rig\PlayerRig.h" />

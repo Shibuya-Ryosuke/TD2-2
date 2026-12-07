@@ -9,6 +9,7 @@
 #include <cmath>
 #include <imgui.h>
 #include <iterator>
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -124,6 +125,21 @@ namespace App
 			{
 				seatedIndex = i;
 				break;
+			}
+		}
+		//座りこむ形態の1つ前の形態を残りHP1にすると、落とせばすぐ真下に落ちてまん中へ歩く流れが見られる
+		if (canShow && seatedIndex >= 1)
+		{
+			ImGui::Separator();
+			const std::string label = std::string(kNames[std::min(seatedIndex - 1, nameCount - 1)]) + "形態の残りHPを1にする";
+			if (ImGui::Button(label.c_str()))
+			{
+				const int32_t before = seatedIndex - 1;
+				boss_->DebugForcePhase(before);
+				knownPhase_ = before;
+				formShow_.SetShownPhase(before);
+				gameUi_.SnapGauge(before);
+				DamageBoss(boss_->GetHp() - 1);
 			}
 		}
 		if (seatedIndex >= 0)

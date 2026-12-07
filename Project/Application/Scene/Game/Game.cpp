@@ -56,6 +56,7 @@ namespace App
 		knownPhase_ = boss_->GetPhaseController().GetIndex();
 		formShow_.Initialize(knownPhase_); //ボスの形態が変わる演出とオーラを用意する
 		coat_.Reset(); //ボスにつやつやのコーティングをつける
+		clearTime_ = 0.0f; //クリアタイムは0から数える
 		coatChips_.Initialize(); //コーティングのかけらと火花を用意する
 		pops_.Initialize(); //タコ殴りの星とハートとキラキラを用意する
 		beatShow_.Initialize(); //剥がれる演出とフィニッシュの白いフラッシュを用意する
@@ -150,6 +151,11 @@ namespace App
 			Audio::SetBGMVolume(SoundConfig::kGameScene, SoundConfig::kPausedBgmVolume);
 			UpdateVisuals();
 			return;
+		}
+		//クリアタイムは、スローの間はゆっくり進める
+		if (IsCountingClearTime())
+		{
+			clearTime_ += GetScaleTime();
 		}
 		UpdateGame(GetDeltaTime());
 		UpdateVisuals();

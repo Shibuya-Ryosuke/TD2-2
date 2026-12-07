@@ -7,10 +7,11 @@
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../GameOver/GameOverMenu.h"
+#include "RankingUi.h"
 
 namespace App
 {
-	//雲の島で倒れたボスをお城へかっ飛ばし、ギャルピースの瞬間にお城がハートで大爆発して、はじけ終わったらタイトルに戻れるクリアシーン
+	//雲の島で倒れたボスをお城へかっ飛ばし、ギャルピースの瞬間にお城がハートで大爆発して、はじけ終わったらランキングとメニューを出すクリアシーン
 	class Clear : public RyoEngine::BaseScene
 	{
 	public:
@@ -33,5 +34,6 @@ namespace App
 		ClearShow show_; //かっ飛ばして大爆発する流れ
 		BlockTransition transition_; //場面切り替えの積み木
 		GameOverMenu menu_; //タイトルに戻るかボス戦の最初からやり直すか。ゲームオーバーと同じメニュー
+		RankingUi ranking_; //右側に出す、上位3つと自分のクリアタイム
 	};
 }

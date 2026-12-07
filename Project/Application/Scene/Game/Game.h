@@ -121,7 +121,11 @@ namespace App
 		void BeginBeatFinish(); //最後の1発で、スローとズームと白いフラッシュのフィニッシュを始める
 		void UpdateBeatFinish(float deltaTime); //フィニッシュを進めて、終わったらボスのやられ演出へ
 		RyoEngine::Vector3 GetSeatedFocus(float height) const; //座りこんだボスの足元からheightだけ上の所
-		void DrawDefeatEditor(); //押したらすぐボスのやられ演出を始めるエディタで、デバッグのときだけ出る
+		RyoEngine::Vector3 GetSeatCenter() const; //座りこむボスがやられまでいる、床のまん中の足元
+		std::vector<Cell> GetSeatPath(const RyoEngine::Vector3& from) const; //fromから床のまん中まで歩くときに通るマス
+		void StartSeatWalk(); //コーティングが剥がれたら、まん中へ歩かせてから座りこませる
+		void DrawDefeatEditor(); //押したらすぐボスのやられ演出を始めるエディタで、デバッグのときだけ出る。クリアタイムとランキングを消すボタンもここに出す
+		bool IsCountingClearTime() const; //クリアタイムを数える場面か
 
 		//持ち物
 		LayerFloors floors_; //今いる層と下の層と上の層
@@ -155,6 +159,7 @@ namespace App
 		float timeLeft_ = 0.0f; //この層の残り秒数
 		float timeLimit_ = 0.0f; //この層の制限時間の秒数。0なら制限時間なし
 		int32_t timerLayer_ = -100; //制限時間を数えている層。変わったら数え直す
+		float clearTime_ = 0.0f; //会話のあとにボスが動き出してからの、操作できる間だけ数えるクリアタイムの秒数
 
 		GameUi gameUi_; //ハートとボスのHPゲージと操作方法
 		PlayerCommand uiCommand_{}; //このフレームのプレイヤーの入力。操作方法のラベルに使う

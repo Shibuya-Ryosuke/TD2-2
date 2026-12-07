@@ -153,6 +153,32 @@ namespace App
 		return best;
 	}
 
+	//positionにいちばん近い立てる床の真ん中で、avoidのマスは使わない
+	Vector3 SpawnPlanner::FindStandAvoiding(const Floor& floor, const Vector3& position, const std::vector<Cell>& avoid, bool avoidPerimeter)
+	{
+		Vector3 best = position;
+		float bestDistance = std::numeric_limits<float>::infinity();
+		for (int32_t z = 0; z < floor.GetDepth(); ++z)
+		{
+			for (int32_t x = 0; x < floor.GetWidth(); ++x)
+			{
+				const Cell cell = { x, z };
+				if (!CanStand(floor, x, z, avoidPerimeter) || std::find(avoid.begin(), avoid.end(), cell) != avoid.end())
+				{
+					continue;
+				}
+				const Vector3 center = floor.GetCellCenter(cell);
+				const float distance = FlatDistanceSquared(center, position);
+				if (distance < bestDistance)
+				{
+					bestDistance = distance;
+					best = center;
+				}
+			}
+		}
+		return best;
+	}
+
 	//プレイヤーを反対側に置けたらtrueで、置けないときはいちばん遠いマスをbestに入れる
 	bool SpawnPlanner::TryFindPlayerPosition(const Floor& floor, const Vector3& bossPosition, Vector3& best, bool avoidPerimeter)
 	{

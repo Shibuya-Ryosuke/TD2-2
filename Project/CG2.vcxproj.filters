@@ -1056,6 +1056,12 @@
     <ClCompile Include="Application\Scene\Clear\ClearShow.cpp">
       <Filter>Application\Scene\Clear</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\RankingTable.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\RankingUi.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp">
       <Filter>Application\Object\Player\Rig</Filter>
     </ClCompile>
@@ -1125,6 +1131,12 @@
     <ClInclude Include="Application\Scene\Clear\ClearShow.h">
       <Filter>Application\Scene\Clear</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\RankingTable.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\RankingUi.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Config\FloorConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
@@ -1159,6 +1171,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\ClearConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\RankingConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\GameOverConfig.h">
