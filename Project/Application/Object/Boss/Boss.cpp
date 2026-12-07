@@ -745,11 +745,11 @@ namespace App
 		landedThisTick_ = true;
 	}
 
-	void Boss::UpdateVisuals()
+	void Boss::UpdateVisuals(const Vector3& playerFeet, const Vector3& viewForward)
 	{
 		//当たってつぶれたのがだんだん戻る
 		flinch_ = std::max(0.0f, flinch_ - RyoEngine::GetDeltaTime() * GameConfig::kBossFlinchRecover);
-		view_.Update(*this);
+		view_.Update(*this, playerFeet, viewForward);
 	}
 
 	//足場が当たってむぎゅっとつぶれる

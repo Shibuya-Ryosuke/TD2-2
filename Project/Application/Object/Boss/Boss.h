@@ -59,7 +59,7 @@ namespace App
 		int32_t Tick(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime, bool canDamagePlayer);
 
 		//動かし終わったあとに行列を確定する
-		void UpdateVisuals();
+		void UpdateVisuals(const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 		void Draw(); //体と拳と攻撃の予告を描く
 
 		//跳んでいるか。スタンプと中央へ跳ぶ攻撃で空中にいる間も跳んでいることにする

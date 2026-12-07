@@ -30,7 +30,7 @@ namespace App
 		floors_.UpdateCastles(GetDeltaTime());
 		player_->UpdateVisuals();
 		boss_->SetLookTarget(player_->GetPosition());
-		boss_->UpdateVisuals();
+		boss_->UpdateVisuals(player_->GetPosition(), camera_->GetViewForward());
 		//怒りの赤さを近づけ、戦っている間だけ頭の上に湯気を出して、普段のボスにも落ちていくパーツのボスにも渡す
 		const bool isSteamVisible = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::BossTransform;
 		steam_.Update(anger_.GetLevel(), anger_.ConsumeRise(), boss_->GetPosition(), boss_->GetShownYawDeg(), isSteamVisible, GetDeltaTime());

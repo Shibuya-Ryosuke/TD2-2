@@ -6,6 +6,10 @@
 using namespace RyoEngine;
 
 namespace App {
+	namespace {
+		constexpr float kButtonSlideScale = 2.0f; //最初にボタン全体が右の画面外に隠れる長さにする
+	}
+
 	//画像を読み込んで、調整する値をParamEditorに出す
 	void PauseUi::Initialize() {
 		const std::string folder = "Resources/ApplicationResources/UI/Pause/";
@@ -43,6 +47,8 @@ namespace App {
 	//開いた瞬間に呼ぶ
 	void PauseUi::Reset() {
 		elapsed_ = 0.0f;
+		buttonMotion_.Reset(1);
+		buttonMotion_.Appear();
 	}
 
 	//選んでいるボタンに合わせる
@@ -50,15 +56,32 @@ namespace App {
 		selected_ = selected;
 		elapsed_ += deltaTime;
 		icon_.Update(deltaTime);
+		buttonMotion_.Update(deltaTime);
+
+		//上から着地する動きの縦横を入れ替え、ボタンを右から滑り込ませる
+		Vector2 motionOffset{};
+		Vector2 motionStretch{};
+		buttonMotion_.Make(0, motionOffset, motionStretch);
+		const Vector2 buttonOffset = { -motionOffset.y * kButtonSlideScale, 0.0f };
+		const Vector2 buttonStretch = { motionStretch.y, motionStretch.x };
+		buttons_.SetOffset(buttonOffset);
+		buttons_.SetStretch(buttonStretch);
 
 		// カーソルは選んでいるボタンの行へ。左右にゆらゆら揺らす
 		const float swing = std::sin(elapsed_ * cursorSwingSpeed_ * 2.0f * std::numbers::pi_v<float>) * cursorSwingWidth_;
 		cursor_.Position() = cursorFirstPosition_ + cursorSpacing_ * static_cast<float>(selected_) + Vector2{ swing, 0.0f };
+		//カーソルも選んでいるボタンの横に付けたまま動かす
+		const Vector2 cursorFromButtons = cursor_.GetPosition() - buttons_.GetPosition();
+		cursor_.SetOffset(buttonOffset + Vector2{ cursorFromButtons.x * (buttonStretch.x - 1.0f),
+			cursorFromButtons.y * (buttonStretch.y - 1.0f) });
+		cursor_.SetStretch(buttonStretch);
 
 		background_.Update();
 		title_.Update();
 		buttons_.Update();
 		for (UiSprite& button : pushedButtons_) {
+			button.SetOffset(buttonOffset);
+			button.SetStretch(buttonStretch);
 			button.Update();
 		}
 		cursor_.Update();

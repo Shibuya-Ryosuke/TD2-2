@@ -4,8 +4,11 @@
 #include "../../Config/GameConfig.h"
 #include "BossDetail.h"
 #include "../../Config/BossClipConfig.h"
+#include "../../Config/StageCastleConfig.h"
+#include "../../Config/TalkConfig.h"
 #include "../Tsumiki/Tsumiki.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <numbers>
 
@@ -19,6 +22,19 @@ namespace App
 	{
 		constexpr char kSpikeBodyTexture[] = "Model/stageCastle/textures/mint.png";
 		constexpr char kSpikeRoofTexture[] = "Model/stageCastle/textures/green.png";
+
+		//プレイヤーの体の前に、突起の体かてっぺんがあるか
+		bool CoversPlayer(const Vector3& center, float width, float bodyHeight, float roofHeight, const std::array<Ray, 9>& rays)
+		{
+			const Vector3 bodyHalfWidth = { width * 0.5f, 0.0f, width * 0.5f };
+			const Vector3 roofHalfWidth = bodyHalfWidth * 1.15f;
+			const Vector3 roofBottom = center + Vector3{ 0.0f, bodyHeight, 0.0f };
+			const AABB body = { center - bodyHalfWidth, roofBottom + bodyHalfWidth };
+			const AABB roof = { roofBottom - roofHalfWidth, roofBottom + roofHalfWidth + Vector3{ 0.0f, roofHeight, 0.0f } };
+			return std::any_of(rays.begin(), rays.end(), [&](const Ray& ray) {
+				return IsCollision(body, ray) || IsCollision(roof, ray);
+			});
+		}
 	}
 
 	//パーツのボスを作って待機の立ち姿にする
@@ -122,10 +138,28 @@ namespace App
 	}
 
 	//突起の予告の板と突起の行列を確定する
-	void BossView::UpdateSpike(const Boss& boss) {
+	void BossView::UpdateSpike(const Boss& boss, const Vector3& playerFeet, const Vector3& viewForward) {
 		const Spike& spike = boss.GetFloorSpikes();
 		const Vector2& tileSize = spike.GetTileSize();
 		const std::vector<Spike::Tower>& towers = spike.GetTowers();
+		const bool canFade = spike.IsPerimeter() && !towers.empty();
+		std::array<Ray, 9> playerRays{};
+		if (canFade) {
+			//平行投影なので、プレイヤーの脚・体・頭からカメラ側へ平行な線を伸ばす
+			const Vector3 right = Normalize(Vector3{ viewForward.z, 0.0f, -viewForward.x });
+			const Vector3 towardCamera = viewForward * -1.0f;
+			const auto& playerBody = TalkConfig::kPlayerBody;
+			size_t rayIndex = 0;
+			for (const float heightRate : { 0.2f, 0.5f, 0.85f }) {
+				const Vector3 atHeight = playerFeet + Vector3{ 0.0f, playerBody.height * heightRate, 0.0f };
+				for (const float sideRate : { -0.75f, 0.0f, 0.75f }) {
+					playerRays[rayIndex++] = { atHeight + right * (playerBody.halfWidth * sideRate), towardCamera };
+				}
+			}
+		} else {
+			spikeAlphas_.clear();
+		}
+		const float fadeStep = std::min(StageCastleConfig::kNearFadeSpeed * GetDeltaTime(), 1.0f);
 
 		//予告。出す突起のマスだけを警告の範囲にする
 		std::vector<Vector3> tellCenters;
@@ -151,16 +185,30 @@ namespace App
 			const float roofHeight = height * spikeRoofRate_;
 			const float bodyHeight = height - roofHeight;
 			const Vector3& center = tower.center;
+			float alpha = 1.0f;
+			if (canFade) {
+				auto fade = spikeAlphas_.try_emplace({ tower.cell.x, tower.cell.z }, 1.0f).first;
+				const float goal = CoversPlayer(center, width, bodyHeight, roofHeight, playerRays) ? StageCastleConfig::kNearAlpha : 1.0f;
+				fade->second += (goal - fade->second) * fadeStep;
+				alpha = fade->second;
+			}
+			const BlendMode blendMode = alpha < 0.999f ? BlendMode::Normal : BlendMode::None;
 			const size_t i = static_cast<size_t>(spikeCount_);
 			++spikeCount_;
 			Model& body = *spikeBodies_[i];
-			body.SetColor(spikeBodyColor_);
+			Vector4 bodyColor = spikeBodyColor_;
+			bodyColor.w *= alpha;
+			body.SetColor(bodyColor);
+			body.SetBlendMode(blendMode);
 			Tsumiki::Place(body, center + Vector3{ 0.0f, bodyHeight * 0.5f, 0.0f }, { width, std::max(0.001f, bodyHeight), width }, { 0.0f, 0.0f, 0.0f });
 			body.TransferMatrix();
 
 			//てっぺんは体より少し太くする
 			Model& roof = *spikeRoofs_[i];
-			roof.SetColor(spikeRoofColor_);
+			Vector4 roofColor = spikeRoofColor_;
+			roofColor.w *= alpha;
+			roof.SetColor(roofColor);
+			roof.SetBlendMode(blendMode);
 			Tsumiki::Place(roof, center + Vector3{ 0.0f, bodyHeight + roofHeight * 0.5f, 0.0f }, { width * 1.15f, std::max(0.001f, roofHeight), width * 1.15f }, { 0.0f, 0.0f, 0.0f });
 			roof.TransferMatrix();
 		}
@@ -180,7 +228,7 @@ namespace App
 	}
 
 	//ボスの位置と向きと攻撃に合わせて行列を確定する
-	void BossView::Update(const Boss& boss)
+	void BossView::Update(const Boss& boss, const Vector3& playerFeet, const Vector3& viewForward)
 	{
 		UpdateBody(boss);
 
@@ -236,7 +284,7 @@ namespace App
 
 		//中央へ跳んで槍と、突起
 		UpdateCenterJump(boss);
-		UpdateSpike(boss);
+		UpdateSpike(boss, playerFeet, viewForward);
 	}
 
 	//体と拳と攻撃の予告を描く

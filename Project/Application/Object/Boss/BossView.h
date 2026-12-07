@@ -1,6 +1,8 @@
 #pragma once
 #include <RyoEngine.h>
+#include <map>
 #include <memory>
+#include <utility>
 #include <vector>
 #include "../../Direction/Boss/BossMotion.h"
 #include "../../Direction/Boss/BossClipBody.h"
@@ -30,7 +32,7 @@ namespace App
 		//調整する値をParamEditorに登録する
 		void RegisterParams();
 		//ボスの位置と向きと攻撃に合わせて行列を確定する
-		void Update(const Boss& boss);
+		void Update(const Boss& boss, const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 		//倒したボス以外の体と、パンチ中の拳と予告を描く
 		void Draw(const Boss& boss);
 		//体と拳をalphaの濃さに透かして、0なら描かない
@@ -81,6 +83,7 @@ namespace App
 		//突起
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeBodies_{}; //突起の体
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeRoofs_{};  //突起のてっぺん
+		std::map<std::pair<int32_t, int32_t>, float> spikeAlphas_; //外周の突起の濃さをマスごとに持つ
 		int32_t spikeCount_ = 0;
 		float spikeRoofRate_ = 0.26f; //高さに対するてっぺんの割合
 		RyoEngine::Vector4 spikeTellColor_ = { 1.0f, 0.55f, 0.6f, 1.0f };  //予告の色
@@ -89,7 +92,7 @@ namespace App
 
 		//中央の光るマスと槍と突起の行列を確定する
 		void UpdateCenterJump(const Boss& boss);
-		void UpdateSpike(const Boss& boss);
+		void UpdateSpike(const Boss& boss, const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 
 		//警告の板の数をcount個以上にする
 		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color, const char* texturePath = nullptr);

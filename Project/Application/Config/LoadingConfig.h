@@ -22,10 +22,12 @@
 //アプリを起動したときだけ出るロード画面の値
 namespace App::LoadingConfig
 {
-	inline constexpr const char* kBlackTexture = TitleConfig::kBlackTexture; //画面いっぱいに広げる黒
+	inline constexpr const char* kBlackTexture = TitleConfig::kBlackTexture; //タイトルへ切り替えるときの暗転
 	inline constexpr const char* kTextTexture = "Resources/ApplicationResources/UI/Loading/loadingtext.png"; //画面と同じ大きさの「ロード中」の文字
 	inline constexpr const char* kDotTexture = "Resources/ApplicationResources/UI/Loading/loading_dot.png"; //文字の後ろに並べるドット1つ
-	inline constexpr const char* kIconTexture = "Resources/ApplicationResources/UI/InGame/playericon.png"; //まん中で回るプレイヤーのアイコン
+	inline constexpr std::array<const char*, 2> kAnimationTextures = { {
+		"Resources/ApplicationResources/UI/Loading/loadinganimation1.png",
+		"Resources/ApplicationResources/UI/Loading/loadinganimation2.png" } };
 
 	inline constexpr RyoEngine::Vector2 kDesignSize = { 1920.0f, 1080.0f }; //文字の画像を作った画面の大きさで、ドットの位置もこの大きさで決める
 	//ドットを並べる所で、ロード中のあとに3つ並んだ見本の画像と同じ位置
@@ -147,7 +149,5 @@ namespace App::LoadingConfig
 	inline constexpr float kFadeOutTime = 0.5f; //ロード画面が黒へ消えていく秒数
 	inline constexpr float kDotStepTime = 0.35f; //ドットが1つ増えるまでの秒数で、3つ並んだあと全部消えてくり返す
 
-	inline constexpr float kIconScale = 2.0f; //アイコンの画像に掛ける大きさ
-	inline constexpr float kIconSpinTime = 0.55f; //アイコンが右回りにくるっと1周する秒数
-	inline constexpr float kIconRestTime = 0.45f; //1周したあと止まっている秒数
+	inline constexpr float kAnimationFrameTime = 0.18f; //アニメーションの1枚を見せる秒数
 }
