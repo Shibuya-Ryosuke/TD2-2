@@ -4,6 +4,7 @@
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossConfig.h"
 #include "../../Config/BossFallConfig.h"
+#include "../../Config/BossBeatConfig.h"
 #include "../../Config/FloorConfig.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/LayerFloors.h"
@@ -88,11 +89,24 @@ namespace App
 		show_.Update(deltaTime);
 	}
 
+	//タコ殴りの1発で、むにゅっと大きくつぶれて白く光り、ダメージの数字を出して、2つの音を交互に鳴らす
 	void BossFallFlow::HitSeated(int32_t damage)
 	{
-		show_.Hit(BossFallConfig::kHitSquash);
+		show_.Hit(BossBeatConfig::kHitSquash);
 		damage_.Play(show_.GetFeet(), damage);
-		Audio::PlaySE(SoundConfig::kBossHit1, SoundConfig::kSeVolume);
+		const char* sound = SoundConfig::kBossHit1;
+		if (seatedHitCount_ % 2 == 1)
+		{
+			sound = SoundConfig::kBossHit2;
+		}
+		++seatedHitCount_;
+		Audio::PlaySE(sound, SoundConfig::kSeVolume);
+	}
+
+	//座りこんだボスを、squashだけむぎゅっとつぶして白く光らせる
+	void BossFallFlow::PokeSeated(float squash)
+	{
+		show_.Hit(squash);
 	}
 
 	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる

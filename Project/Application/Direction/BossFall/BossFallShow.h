@@ -29,6 +29,8 @@ namespace App
 		void Slam();
 		//足場が当たってsquashだけむぎゅっとつぶれて白く光る
 		void Hit(float squash);
+		//座りこんだまま前へうなだれて頭を前に出すか、起こして元の座りこみに戻す
+		void SetBowed(bool isBowed) { isBowed_ = isBowed; }
 		//yawDeg度の向きへ回りながら起き上がる
 		void BeginGetUp(float yawDeg);
 		//起き上がり終わったか
@@ -43,11 +45,15 @@ namespace App
 		void SetAnger(float level, float puff) { rig_.SetAnger(level, puff); }
 		//形態ごとのふちの光の強さrimと色rimColorを渡す
 		void SetGlow(float rim, const RyoEngine::Vector3& rimColor) { rig_.SetGlow(0.0f, rim, rimColor); }
+		//つやつやのコーティングの値を渡す
+		void SetCoat(float packed) { rig_.SetCoat(packed); }
 
 		//カメラで映すときの胸のあたり
 		RyoEngine::Vector3 GetFocus() const;
 		//足場が飛んでいく先
 		RyoEngine::Vector3 GetHitTarget() const;
+		//首の関節から見たlocalの所で、localは倍率をかける前の長さ
+		RyoEngine::Vector3 GetHeadPoint(const RyoEngine::Vector3& local) const { return rig_.GetHeadPoint(local); }
 
 	private:
 		void ApplyFlash(float deltaTime); //白い光か、ダメージの赤白のチカチカをパーツに渡す
@@ -74,6 +80,8 @@ namespace App
 		float hitTimer_ = -1.0f; //最後に足場が当たってからの秒数で、マイナスならまだ
 		float hitSquash_ = 0.0f; //最後に足場が当たったときのつぶれる量
 		float flash_ = 0.0f; //白い光の強さ
+		float bow_ = 0.0f; //うなだれている割合
+		bool isBowed_ = false; //うなだれるか
 		float damageTimer_ = -1.0f; //赤白にチカチカし始めてからの秒数で、マイナスならしていない
 		BossPose flailAtSlam_{}; //ドスンの瞬間のじたばたの姿勢
 		BossPose noticeAtFlail_{}; //じたばたし始めた瞬間の姿勢

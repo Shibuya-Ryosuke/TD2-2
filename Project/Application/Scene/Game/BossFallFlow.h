@@ -59,6 +59,10 @@ namespace App
 		//パーツのボスとダメージの演出を描く
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
+		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
+		void SetSeatedBowed(bool isBowed) { show_.SetBowed(isBowed); } //座りこんだボスを前へうなだれさせるか
+		//座りこんだボスの、首の関節から見たlocalの所
+		RyoEngine::Vector3 GetSeatedHeadPoint(const RyoEngine::Vector3& local) const { return show_.GetHeadPoint(local); }
 		//エディタから直接座りこむ形態にしたときも、同じ尻もちの姿勢を使う
 		void BeginSeated(const RyoEngine::Vector3& feet, const StageCamera& camera);
 		void UpdateSeated(float deltaTime, const StageCamera& camera);
@@ -68,6 +72,10 @@ namespace App
 		void SetAnger(float level, float puff) { show_.SetAnger(level, puff); }
 		//パーツのボスの体のふちを、形態ごとの強さrimと色rimColorで光らせる
 		void SetGlow(float rim, const RyoEngine::Vector3& rimColor) { show_.SetGlow(rim, rimColor); }
+		//パーツのボスにつやつやのコーティングの値を渡す
+		void SetCoat(float packed) { show_.SetCoat(packed); }
+		//座りこんだボスを、squashだけむぎゅっとつぶして白く光らせる。剥がれる演出のピキッやぷるぷるに使う
+		void PokeSeated(float squash);
 		//一瞬止めていた時の速さを元に戻す
 		void RestoreTime();
 
@@ -132,5 +140,6 @@ namespace App
 		float playerZoomTimer_ = 0.0f; //プレイヤーへ寄り始めてからの秒数
 		float hitStop_ = 0.0f; //一瞬止める残りの秒数
 		std::optional<float> previousTimeScale_; //止める前の時の速さ
+		int32_t seatedHitCount_ = 0; //タコ殴りで叩かれた数で、音を交互にするのに使う
 	};
 }

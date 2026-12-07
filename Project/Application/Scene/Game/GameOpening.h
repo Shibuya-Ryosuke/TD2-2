@@ -40,6 +40,15 @@ namespace App
 		//遠近法のカメラで映している間はそのカメラで、そうでなければnullptr
 		const RyoEngine::Camera* GetPerspective() const;
 		void Draw(); //登場するボスを描く
+		//登場するボスにつやつやのコーティングの値を渡す
+		void SetCoat(float packed) { entrance_.SetCoat(packed); }
+		//合体しきって威嚇し始めたフレームだけtrueを返し、そのあとはfalse。コーティングをキラーンと光らせるのに使う
+		bool ConsumeRoarStart()
+		{
+			const bool isStarted = isRoarStarted_;
+			isRoarStarted_ = false;
+			return isStarted;
+		}
 		//ボスが降りてきて構えるまでのムービーの間か。ボスとプレイヤーがしゃべる所からはゲームのカメラ
 		bool IsEntranceMovie() const { return stage_ == Stage::Clear || stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash; }
 		//パーツが降って合体するまではプレイヤーも描き、合体しきってカメラがボスへ行って威嚇する間だけ、ボスにかぶらないようにプレイヤーを描かない。構えるカットから描く
@@ -83,6 +92,7 @@ namespace App
 		uint32_t perspectiveIndex_ = 0; //遠近法のカメラの番号
 		uint32_t stageIndex_ = 0; //いつものカメラの番号
 		bool isPerspective_ = false; //遠近法のカメラで映しているか
+		bool isRoarStarted_ = false; //合体しきって威嚇し始めたのを、まだ知らせていないか
 		Stage stage_ = Stage::None;
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		RyoEngine::Vector3 from_{}; //ぴょんとどく前のプレイヤーの位置

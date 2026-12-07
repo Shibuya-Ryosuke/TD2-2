@@ -41,6 +41,7 @@ namespace App
 		void SetFlash(float flash, const RyoEngine::Vector3& color); //colorの色で光る強さ
 		void SetAnger(float level, float puff); //怒りの強さlevelとプンプンpuffでパーツを赤くする
 		void SetGlow(float flash, float rim, const RyoEngine::Vector3& rimColor); //形態が変わるときの白さflashと、形態ごとのふちの光の強さrimと色rimColor
+		void SetCoat(float packed); //つやつやのコーティングの、つやとひびとピカッをまとめた値を怒りのシェーダーに渡す
 		void SetFade(float alpha); //alphaの濃さに透かして、透けている間は影を落とさない
 		void SetShader(const char* name); //全部のパーツのシェーダーをnameに変える
 		void SetShaderParam(uint32_t index, float value); //全部のパーツのシェーダーにindex番目の値を渡す
@@ -53,6 +54,8 @@ namespace App
 		void SetVisible(BossPart part, bool isVisible); //partを見せるか
 		//最後にApplyしたときの、partがつながる関節のワールドの位置
 		RyoEngine::Vector3 GetJointPosition(BossPart part) const;
+		//最後にApplyしたときの、首の関節から見たlocalの所のワールドの位置で、localは倍率をかける前の長さ
+		RyoEngine::Vector3 GetHeadPoint(const RyoEngine::Vector3& local) const;
 		//最後にApplyしたときの、関節につながっている足のいちばん低い所のワールドの高さ
 		float GetLowestFootY() const;
 

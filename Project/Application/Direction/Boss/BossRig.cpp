@@ -186,6 +186,12 @@ namespace App
 		return joints_[static_cast<size_t>(joints[static_cast<size_t>(part)])].GetWorldPosition();
 	}
 
+	//最後にApplyしたときの、首の関節から見たlocalの所のワールドの位置
+	Vector3 BossRig::GetHeadPoint(const Vector3& local) const
+	{
+		return TransformPoint(local, joints_[kNeck].GetWorldMatrix());
+	}
+
 	//最後にApplyしたときの、関節につながっている足を囲む箱の角のうち、いちばん低い所のワールドの高さ
 	float BossRig::GetLowestFootY() const
 	{
@@ -263,7 +269,19 @@ namespace App
 		{
 			part->SetShaderParam(2, flash);
 			part->SetShaderParam(3, rim);
-			part->SetShaderParams(1, { rimColor.x, rimColor.y, rimColor.z, 0.0f });
+			//8番目はコーティングに使うので、色の3つだけ渡す
+			part->SetShaderParam(4, rimColor.x);
+			part->SetShaderParam(5, rimColor.y);
+			part->SetShaderParam(6, rimColor.z);
+		}
+	}
+
+	//つやつやのコーティングの値を、怒りのシェーダーの8番目に渡す
+	void BossRig::SetCoat(float packed)
+	{
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			part->SetShaderParam(7, packed);
 		}
 	}
 

@@ -38,6 +38,8 @@ namespace App
 		bossFall_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		//形態が変わる演出の見た目と、形態ごとの体のふちの光
 		ApplyFormLook();
+		//つやつやのコーティングと、そのかけらとタコ殴りの粒
+		ApplyCoatLook();
 		//ハートとボスのHPゲージと操作方法
 		UpdateUi(GetDeltaTime());
 		//詰んだときのひとりごとを、プレイヤーの頭の上へボスとUIにかからないように寄せる
@@ -66,6 +68,8 @@ namespace App
 			steam_.Draw();
 		}
 		bossFall_.Draw();
+		coatChips_.Draw();
+		pops_.Draw();
 		bossDefeat_.Draw();
 		opening_.Draw();
 		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内

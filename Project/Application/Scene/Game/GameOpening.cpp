@@ -38,6 +38,7 @@ namespace App
 		perspective_ = CameraManager::GetCamera<TransitionCamera>(perspectiveIndex_);
 		perspective_->SetFovY(OpeningConfig::kFovY);
 		isPerspective_ = false;
+		isRoarStarted_ = false;
 		stage_ = Stage::None;
 	}
 
@@ -237,6 +238,7 @@ namespace App
 			if (before != BossEntrance::Stage::Roar && entrance_.GetStage() == BossEntrance::Stage::Roar)
 			{
 				timer_ = 0.0f;
+				isRoarStarted_ = true;
 				nameCard_.Show();
 				BeginPerspective();
 				MakeShot(player, eye_, target_);

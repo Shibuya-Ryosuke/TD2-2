@@ -44,6 +44,8 @@ namespace App
 		//攻撃や待機のときに体を向けるプレイヤーの足元
 		void SetLookTarget(const RyoEngine::Vector3& target) { facing_.SetTarget(target); }
 		float GetShownYawDeg() const { return facing_.GetYawDeg(); } //今描いている体の向き
+		//つやつやのコーティングの値をパーツとglbのボスに渡す
+		void SetCoat(float packed);
 
 	private:
 		void UpdateBody(const Boss& boss); //動きに合わせてパーツのボスの行列を確定する

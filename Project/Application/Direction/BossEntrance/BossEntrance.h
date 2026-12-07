@@ -46,6 +46,8 @@ namespace App
 		void Update(float deltaTime, Floor& floor, GameDirection& direction);
 		void Skip(); //全部つながって立っている所まで飛ばす
 		void Draw();
+		//つやつやのコーティングの値をパーツに渡す
+		void SetCoat(float packed) { rig_.SetCoat(packed); }
 
 		Stage GetStage() const { return stage_; }
 		RyoEngine::Vector3 GetTorsoPosition() const { return torso_; } //胴体の下の位置で、カメラで追う

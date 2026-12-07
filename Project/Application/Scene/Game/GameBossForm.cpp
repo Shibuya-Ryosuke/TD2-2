@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossFormConfig.h"
+#include "../../Config/BossCoatConfig.h"
 #include "../../Config/SoundConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include "../../Object/Boss/Boss.h"
@@ -54,6 +55,8 @@ namespace App
 			}
 			floor.Bounce(steps, kWaveHeight, kWaveStepDelay, kWaveSpeed, kWaveDamping);
 			direction_.Shake(kBoingShake);
+			//まだまだ平気と、コーティングがキラーンと光る
+			coat_.Shine(BossCoatConfig::kFormShine);
 			Audio::PlaySE(SoundConfig::kBossGroundPunch, SoundConfig::kSeVolume);
 		}
 		if (!formShow_.IsActive())
@@ -75,6 +78,7 @@ namespace App
 	}
 
 	//押したらボスが前の形態から次の形態へ変わる演出をすぐ見せるエディタ。戦闘中だけ押せて、そのまま次の形態で戦闘が続く
+	//座りこむ形態があれば、コーティングが剥がれる演出から始めるボタンも出す。戦闘中か座りこんだボスを殴っている間に押せる
 	void Game::DrawFormEditor()
 	{
 #ifdef NRELEASE
@@ -83,26 +87,54 @@ namespace App
 			ImGui::End();
 			return;
 		}
-		const bool canShow = phase_ == GamePhase::Battle && !isCleared_ && !isGameOver_ && !transition_.IsBusy();
-		if (!canShow)
+		const bool isIdle = !isCleared_ && !isGameOver_ && !transition_.IsBusy();
+		const bool canShow = phase_ == GamePhase::Battle && isIdle;
+		const bool canBreak = (phase_ == GamePhase::Battle || phase_ == GamePhase::SeatedBoss) && isIdle;
+		if (!canShow && !canBreak)
 		{
 			ImGui::Text("戦闘中だけ押せるよ");
 			ImGui::End();
 			return;
 		}
-		const int32_t phaseCount = static_cast<int32_t>(BossPhaseTable::GetPhases().size());
+		const std::vector<BossPhaseData>& phases = BossPhaseTable::GetPhases();
+		const int32_t phaseCount = static_cast<int32_t>(phases.size());
 		static const char* const kNames[] = { "第一", "第二", "第三", "第四", "第五", "第六" };
 		const int32_t nameCount = static_cast<int32_t>(std::size(kNames));
-		for (int32_t from = 0; from + 1 < phaseCount && from + 1 < nameCount; ++from)
+		if (canShow)
 		{
-			const std::string label = std::string(kNames[from]) + "形態 → " + kNames[from + 1] + "形態";
-			if (ImGui::Button(label.c_str()))
+			for (int32_t from = 0; from + 1 < phaseCount && from + 1 < nameCount; ++from)
 			{
-				//変わる前の形態の満タンのゲージとふちの色にしてから、ボスを次の形態にすると、次のフレームで演出が始まる
-				boss_->DebugForcePhase(from + 1);
-				knownPhase_ = from;
-				formShow_.SetShownPhase(from);
-				gameUi_.SnapGauge(from);
+				const std::string label = std::string(kNames[from]) + "形態 → " + kNames[from + 1] + "形態";
+				if (ImGui::Button(label.c_str()))
+				{
+					//変わる前の形態の満タンのゲージとふちの色にしてから、ボスを次の形態にすると、次のフレームで演出が始まる
+					boss_->DebugForcePhase(from + 1);
+					knownPhase_ = from;
+					formShow_.SetShownPhase(from);
+					gameUi_.SnapGauge(from);
+				}
+			}
+		}
+
+		//座りこむ形態にして、コーティングをつけ直してから座りこませると、剥がれる演出からタコ殴りまで見られる
+		int32_t seatedIndex = -1;
+		for (int32_t i = 0; i < phaseCount; ++i)
+		{
+			if (phases[static_cast<size_t>(i)].isSeated)
+			{
+				seatedIndex = i;
+				break;
+			}
+		}
+		if (seatedIndex >= 0)
+		{
+			ImGui::Separator();
+			if (ImGui::Button("コーティングが剥がれる演出から始める"))
+			{
+				boss_->DebugForcePhase(seatedIndex);
+				knownPhase_ = seatedIndex;
+				coat_.Reset();
+				BeginSeatedBoss(false);
 			}
 		}
 		ImGui::End();

@@ -906,6 +906,12 @@
     <ClCompile Include="Application\Scene\Game\GameBossForm.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameBossBeat.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Game\BossBeatShow.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClInclude Include="Application\Scene\Game\PauseMenu.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
@@ -1332,6 +1338,18 @@
     <ClCompile Include="Application\Direction\Boss\BossFormShow.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\BossCoat.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\CoatChips.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\PopBurst.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\EdgeSparkle.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Boss\BossFacing.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
@@ -1351,6 +1369,9 @@
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
     <ClInclude Include="Application\Scene\Game\BossFallFlow.h">
+      <Filter>Application\Scene\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Game\BossBeatShow.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossFall\BossFallPoses.h">
@@ -1395,6 +1416,18 @@
     <ClInclude Include="Application\Direction\Boss\BossFormShow.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossCoat.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\CoatChips.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\PopBurst.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\EdgeSparkle.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Direction\Boss\BossFormLook.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
@@ -1420,6 +1453,12 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossFormConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossCoatConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossBeatConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossFaceConfig.h">

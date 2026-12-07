@@ -113,6 +113,8 @@ namespace App
 		//攻撃や待機のときに体を向けるプレイヤーの足元を渡す
 		void SetLookTarget(const RyoEngine::Vector3& target) { view_.SetLookTarget(target); }
 		float GetShownYawDeg() const { return view_.GetShownYawDeg(); } //今描いている体の向きで、攻撃や待機ではプレイヤーの方
+		//つやつやのコーティングの値を体に渡す
+		void SetCoat(float packed) { view_.SetCoat(packed); }
 
 		// 警告表示で使う
 		const Rush& GetRush() const { return rush_; }

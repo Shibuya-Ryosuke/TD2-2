@@ -24,6 +24,10 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Direction/Boss/AngerSteam.h"
 #include "../../Direction/Boss/BossFormShow.h"
+#include "../../Direction/Boss/BossCoat.h"
+#include "../../Direction/Boss/CoatChips.h"
+#include "../../Direction/Boss/PopBurst.h"
+#include "BossBeatShow.h"
 #include "../../Direction/Talk/StuckTalk.h"
 #include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
@@ -81,6 +85,7 @@ namespace App
 		void BeginEntrance(); //ボスの降りる所からプレイヤーをどかして、ボスの登場を始める
 		void UpdateSky(); //空と雲を今のカメラに合わせる。登場の遠近法のカメラの間は空だけ合わせる
 		void DrawSky(); //空と、登場の遠近法のカメラでなければ雲を描く
+		const RyoEngine::Camera* GetMovieCamera() const; //登場かやられのムービーで使っている遠近法のカメラで、使っていなければnullptr
 		void UpdatePlayerFall(float deltaTime); //穴に落ちて下の層へ行く流れを進める
 
 		//ダメージ
@@ -106,6 +111,16 @@ namespace App
 		void UpdateBossForm(float deltaTime); //形態が変わる演出を進めて、ボヨン！で床を跳ねさせ、終わったら戦闘へ戻る
 		void ApplyFormLook(); //形態が変わる演出の見た目をボスと落ちる間のパーツのボスに渡し、HPゲージを待たせるか決める
 		void DrawFormEditor(); //押したらすぐボスの形態が変わる演出を見せるエディタで、デバッグのときだけ出る
+		//つやつやのコーティングとタコ殴り
+		void ApplyCoatLook(); //コーティングの値をボスたちに渡して、かけらと粒とフラッシュを進める
+		int32_t BurstCount(int32_t count) const; //今の1発の盛り上がりの分だけ増やした粒の数
+		void OnFallKakiin(int32_t phaseIndex); //落下ダメージでコーティングがカキーンと光り、形態phaseIndexが進むほどかけらを多く散らす
+		void BeginCoatBreak(); //座りこんだボスのコーティングが剥がれる演出を始める
+		void UpdateCoatBreak(float deltaTime); //ひび、パリーン、ぷるぷるを進めて、終わったらタコ殴りへ
+		void OnSeatedHit(); //タコ殴りの1発で、星とハートとキラキラをはじけさせて揺らす
+		void BeginBeatFinish(); //最後の1発で、スローとズームと白いフラッシュのフィニッシュを始める
+		void UpdateBeatFinish(float deltaTime); //フィニッシュを進めて、終わったらボスのやられ演出へ
+		RyoEngine::Vector3 GetSeatedFocus(float height) const; //座りこんだボスの足元からheightだけ上の所
 		void DrawDefeatEditor(); //押したらすぐボスのやられ演出を始めるエディタで、デバッグのときだけ出る
 
 		//持ち物
@@ -126,6 +141,10 @@ namespace App
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
 		BossFormShow formShow_; //ボスの形態が変わるときのぷるぷるボヨン！とオーラと、形態ごとのふちの光
 		int32_t knownPhase_ = 0; //形態が変わる演出を見せ終わったボスの形態
+		BossCoat coat_; //ボスのつやつやのコーティングの、つやとひびとピカッ
+		CoatChips coatChips_; //コーティングのかけらと火花
+		PopBurst pops_; //タコ殴りではじける星とハートとキラキラ
+		BossBeatShow beatShow_; //コーティングが剥がれる演出と最後の1発のフィニッシュの、時間とカメラとフラッシュ
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
 		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう

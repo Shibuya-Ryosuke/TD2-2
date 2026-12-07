@@ -72,7 +72,20 @@ namespace App
 		}
 		model_->SetShaderParam(2, flash);
 		model_->SetShaderParam(3, rim);
-		model_->SetShaderParams(1, { rimColor.x, rimColor.y, rimColor.z, 0.0f });
+		//8番目はコーティングに使うので、色の3つだけ渡す
+		model_->SetShaderParam(4, rimColor.x);
+		model_->SetShaderParam(5, rimColor.y);
+		model_->SetShaderParam(6, rimColor.z);
+	}
+
+	//つやつやのコーティングの値を、怒りのシェーダーの8番目に渡す
+	void BossClipBody::SetCoat(float packed)
+	{
+		if (!model_)
+		{
+			return;
+		}
+		model_->SetShaderParam(7, packed);
 	}
 
 	//もとの色の濃さにalphaを掛け、透けている間は半透明で描いて影を落とさない

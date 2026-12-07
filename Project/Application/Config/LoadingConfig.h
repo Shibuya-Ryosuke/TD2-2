@@ -11,6 +11,7 @@
 #include "BossRigConfig.h"
 #include "BossClipConfig.h"
 #include "DiveBlurConfig.h"
+#include "BossBeatConfig.h"
 #include "PlayerConfig.h"
 #include "AngerConfig.h"
 #include "StageCastleConfig.h"
@@ -78,7 +79,7 @@ namespace App::LoadingConfig
 		{ DirectionConfig::kPlayerPoseFile, DirectionConfig::kPlayerPoseClip } } };
 
 	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
-	inline constexpr std::array<const char*, 16> kPreloadShaders = { {
+	inline constexpr std::array<const char*, 17> kPreloadShaders = { {
 		BossDefeatConfig::kBossShader,
 		DirectionConfig::kPlayerPopShader,
 		DirectionConfig::kHeartPopShader,
@@ -88,6 +89,7 @@ namespace App::LoadingConfig
 		PlayerConfig::kArmShaderRight,
 		AngerConfig::kBossShader,
 		AngerConfig::kSteamShader,
+		BossBeatConfig::kPopShader, //タコ殴りの星とハートとキラキラ
 		StageCastleConfig::kShader,
 		StageCastleConfig::kNearShader,
 		SkyConfig::kCloudShader,
@@ -97,12 +99,13 @@ namespace App::LoadingConfig
 		ShowcaseFxConfig::kRingShader } };
 
 	//ポストエフェクトのシェーダー
-	inline constexpr std::array<const char*, 5> kPreloadPostEffects = { {
+	inline constexpr std::array<const char*, 6> kPreloadPostEffects = { {
 		BossDefeatConfig::kScreenShader,
 		DirectionConfig::kDamageVignetteShader,
 		DirectionConfig::kFallLinesShader,
 		DiveBlurConfig::kShader,
-		ShowcaseFxConfig::kFlashShader } };
+		ShowcaseFxConfig::kFlashShader,
+		BossBeatConfig::kEdgeShader } }; //タコ殴りの画面のふちのキラキラ
 
 	//UIの画像のフォルダ。Resources/ApplicationResources/からの場所で、中の画像を全部読む
 	inline constexpr std::array<const char*, 8> kPreloadTextureFolders = { {

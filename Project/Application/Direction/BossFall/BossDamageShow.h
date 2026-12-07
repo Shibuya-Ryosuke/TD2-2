@@ -30,6 +30,7 @@ namespace App
 		//1フレーム進めて、数字をcameraで見たボスの頭の上に置く
 		void Update(float deltaTime, const StageCamera& camera);
 		void Draw();
+		void Clear(); //数字とかけらと星をすぐに消す
 
 	private:
 		//はじけ飛ぶ積み木のかけら1つ

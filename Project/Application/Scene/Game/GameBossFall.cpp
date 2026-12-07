@@ -21,6 +21,11 @@ namespace App
 	void Game::UpdateBossFall(float deltaTime)
 	{
 		const BossFallFlow::Result result = bossFall_.Update(deltaTime, floors_, *player_, *boss_, *camera_, direction_);
+		//落下ダメージの瞬間に、コーティングがカキーンと光ってかけらを散らす
+		if (result.bossDamage > 0)
+		{
+			OnFallKakiin(boss_->GetPhaseController().GetIndex());
+		}
 		DamageBoss(result.bossDamage);
 		phase_ = bossFall_.GetPhase();
 		if (result.isArrived)
@@ -187,7 +192,17 @@ namespace App
 		boss_->SetActive(false);
 		player_->SetBlockedCells({ floor.GetCellAt(boss_->GetPosition()) });
 		anger_.Reset();
+		beatShow_.ResetHits();
 		phase_ = GamePhase::SeatedBoss;
+		//コーティングが残っていれば、タコ殴りの前にパリーンと剥がす
+		if (coat_.IsCoated())
+		{
+			BeginCoatBreak();
+		}
+		else
+		{
+			bossFall_.SetSeatedBowed(true);
+		}
 	}
 
 	void Game::UpdateSeatedBoss(float deltaTime)
@@ -212,12 +227,13 @@ namespace App
 			const int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
 			DamageBoss(damage);
 			bossFall_.HitSeated(damage);
-			direction_.Shake(BossFallConfig::kHitShake);
+			//倒しきった1発はスローのフィニッシュ、それまではドパッとはじけさせる
 			if (boss_->IsDefeated())
 			{
-				BeginBossDefeat(boss_->GetPosition());
+				BeginBeatFinish();
 				return;
 			}
+			OnSeatedHit();
 		}
 		bossFall_.UpdateSeated(deltaTime, *camera_);
 	}
@@ -231,6 +247,10 @@ namespace App
 		isCleared_ = true;
 		bossDefeat_.Start(feet, *player_, floors_);
 		bossFall_.HideBoss();
+		//叩いたときの数字とかけらと粒を残さずに、やられ演出へ入る
+		bossFall_.ClearDamage();
+		coatChips_.Clear();
+		pops_.Clear();
 	}
 
 	//演出の始まりで、跳んでいる途中ならその行き先に、そうでなければ今のマスの床の上に向きはそのままで立たせる

@@ -27,6 +27,7 @@ namespace App
 		void Apply(const char* clip, float clipTime, int32_t cycle, const RyoEngine::Vector3& feet, float yawDeg, float squash);
 		void SetAnger(float level, float puff); //怒りの強さlevelとプンプンpuffで赤くする
 		void SetGlow(float flash, float rim, const RyoEngine::Vector3& rimColor); //形態が変わるときの白さflashと、形態ごとのふちの光の強さrimと色rimColor
+		void SetCoat(float packed); //つやつやのコーティングの、つやとひびとピカッをまとめた値を怒りのシェーダーに渡す
 		void SetFade(float alpha); //alphaの濃さに透かして、透けている間は影を落とさない
 		void Draw(); //透けきっていなければ描く
 

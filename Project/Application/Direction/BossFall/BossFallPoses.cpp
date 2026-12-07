@@ -81,6 +81,26 @@ namespace App::BossFallPoses
 		return pose;
 	}
 
+	//足をそろえて座ったまま前へうなだれて、頭のてっぺんを前に出す
+	BossPose BowSitPose(float time)
+	{
+		const float sway = std::sin(time * BossFallConfig::kHurtSwaySpeed);
+		BossPose pose;
+		pose.sink = BossFallConfig::kHurtSitSink;
+		pose.bodyLean = BossFallConfig::kBowLean;
+		pose.headNod = BossFallConfig::kBowNod;
+		pose.headRoll = -6.0f + 3.0f * sway;
+		pose.armForwardR = 15.0f;
+		pose.armOutR = 160.0f;
+		pose.armForwardL = -10.0f;
+		pose.armOutL = 15.0f;
+		pose.legForwardL = 86.0f;
+		pose.legForwardR = 86.0f;
+		pose.legOutL = 2.0f;
+		pose.legOutR = 2.0f;
+		return pose;
+	}
+
 	//いつもの立ち姿
 	BossPose StandPose()
 	{
