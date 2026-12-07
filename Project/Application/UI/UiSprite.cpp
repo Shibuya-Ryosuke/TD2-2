@@ -61,11 +61,11 @@ namespace App {
 	}
 
 	//ゲージとして使う
-	void UiSprite::SetFill(float rate, float startX, float endX) {
+	void UiSprite::SetFill(float rate, const Vector2& leftTop, const Vector2& rightBottom) {
 		isFill_ = true;
 		fillRate_ = std::clamp(rate, 0.0f, 1.0f);
-		fillStartX_ = startX;
-		fillEndX_ = endX;
+		fillLeftTop_ = leftTop;
+		fillRightBottom_ = rightBottom;
 	}
 
 	//画像の一部だけを切り出して使う
@@ -80,12 +80,12 @@ namespace App {
 		// ゲージなら、見せる範囲だけ画像を切り出す。スプライトの大きさも切り出した幅になる
 		// 画像が読めなくて小さい画像に差し替わっていると切り出せないので、切り出す左上が画像の中にあるときだけ切り出す
 		const Vector2& sourceSize = sprite_.GetSourceTexSize();
-		if (isFill_ && fillStartX_ < sourceSize.x) {
-			const float height = sprite_.GetSourceTexSize().y;
-			const float endX = fillStartX_ + (fillEndX_ - fillStartX_) * fillRate_;
+		if (isFill_ && fillLeftTop_.x < sourceSize.x && fillLeftTop_.y < sourceSize.y) {
+			const float endX = GetFillRightX();
 			// 幅が1ピクセルもないときは切り出せないので描かない
-			if (endX - fillStartX_ >= 1.0f) {
-				sprite_.SetTextureRect(static_cast<uint32_t>(fillStartX_), 0, static_cast<uint32_t>(endX), static_cast<uint32_t>(height));
+			if (endX - fillLeftTop_.x >= 1.0f) {
+				sprite_.SetTextureRect(static_cast<uint32_t>(fillLeftTop_.x), static_cast<uint32_t>(fillLeftTop_.y),
+					static_cast<uint32_t>(endX), static_cast<uint32_t>(fillRightBottom_.y));
 			}
 		}
 		// 切り出すなら、決めた範囲だけにする。右下が左上より大きいときだけ
@@ -114,7 +114,10 @@ namespace App {
 		//切り出しているなら切り出した所が、そうでなければ画像全体が描かれている
 		Vector2 origin = { 0.0f, 0.0f };
 		Vector2 size = sprite_.GetSourceTexSize();
-		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
+		if (isFill_) {
+			origin = fillLeftTop_;
+			size = Vector2{ GetFillRightX(), fillRightBottom_.y } - origin;
+		} else if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
 			origin = cropLeftTop_;
 			size = cropRightBottom_ - cropLeftTop_;
 		}
@@ -142,6 +145,10 @@ namespace App {
 
 	//描いている所全体が、画面のどこに出ているか
 	bool UiSprite::GetScreenRect(UiRect& rect) const {
+		if (isFill_) {
+			const float endX = GetFillRightX();
+			return endX - fillLeftTop_.x >= 1.0f && GetScreenRect(fillLeftTop_, { endX, fillRightBottom_.y }, rect);
+		}
 		Vector2 leftTop = { 0.0f, 0.0f };
 		Vector2 rightBottom = sprite_.GetSourceTexSize();
 		if (isCrop_ && cropRightBottom_.x > cropLeftTop_.x && cropRightBottom_.y > cropLeftTop_.y) {
@@ -161,7 +168,7 @@ namespace App {
 			return;
 		}
 		// ゲージが空のときは描かない
-		if (isFill_ && (fillEndX_ - fillStartX_) * fillRate_ < 1.0f) {
+		if (isFill_ && GetFillRightX() - fillLeftTop_.x < 1.0f) {
 			return;
 		}
 		sprite_.Draw();

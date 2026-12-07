@@ -196,8 +196,45 @@ namespace App
 			return;
 		}
 
+		//エディタで形態を切り替えたときも、尻もちの戦闘へ切り替える
+		const bool isSeated = boss_->GetPhaseController().GetPhase().isSeated;
+		if (phase_ == GamePhase::Battle && isSeated)
+		{
+			BeginSeatedBoss(false);
+		}
+		if (phase_ == GamePhase::SeatedBoss)
+		{
+			if (isSeated || boss_->IsDefeated())
+			{
+				UpdateSeatedBoss(deltaTime);
+				return;
+			}
+			bossFall_.HideBoss();
+			boss_->SetFade(1.0f);
+			boss_->SetActive(true);
+			StartBattle();
+		}
+
 		//プレイヤーとボスは時間の速さをかけた時間で動かす。ボス停止で時間の速さを0にすると止まる
 		const float scaledDeltaTime = GetScaleTime();
+
+		Floor& floor = floors_.GetCurrent();
+		//その場で形態が変わったときも、外周に突起が出る前に内側へ着地させる
+		if (phase_ == GamePhase::Battle && boss_->GetPhaseController().GetPhase().hasPerimeterSpikes &&
+			!boss_->GetFloorSpikes().IsActive())
+		{
+			const Cell landing = player_->IsJumping() ? player_->GetJumpDestination() : GetPlayerCell();
+			if (floor.IsPerimeter(landing))
+			{
+				const Vector3 stand = SpawnPlanner::FindPlayerPosition(floor, boss_->GetPosition(), true);
+				const Cell standCell = floor.GetCellAt(stand);
+				if (floor.IsSolid(standCell) && !floor.IsIsolated(standCell) && !floor.IsPerimeter(standCell))
+				{
+					player_->Land(stand);
+				}
+			}
+			boss_->PreparePerimeterSpikes(floor, GetTuning());
+		}
 
 		//入力を読んで、向きの入力か進む方を向く
 		const PlayerCommand command = GameInput::ReadCommand();
@@ -205,9 +242,8 @@ namespace App
 		action_.ApplyLook(command, *player_);
 
 		//ボスと同時に正面の床を崩して移動する
-		Floor& floor = floors_.GetCurrent();
 		//ボスの突起が出ているマスへは跳べない
-		player_->SetBlockedCells(boss_->GetSpike().GetBlockingCells());
+		player_->SetBlockedCells(boss_->GetFloorSpikes().GetBlockingCells());
 		if (action_.Apply(command, *player_, floor, scaledDeltaTime))
 		{
 			FailFall();

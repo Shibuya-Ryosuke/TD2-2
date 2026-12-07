@@ -13,6 +13,12 @@ using namespace App::BossDetail;
 
 namespace App
 {
+	namespace
+	{
+		constexpr char kSpikeBodyTexture[] = "Model/stageCastle/textures/mint.png";
+		constexpr char kSpikeRoofTexture[] = "Model/stageCastle/textures/green.png";
+	}
+
 	//パーツのボスを作って待機の立ち姿にする
 	void BossView::Initialize()
 	{
@@ -97,7 +103,7 @@ namespace App
 
 	//突起の予告の板と突起の行列を確定する
 	void BossView::UpdateSpike(const Boss& boss) {
-		const Spike& spike = boss.GetSpike();
+		const Spike& spike = boss.GetFloorSpikes();
 		const Vector2& tileSize = spike.GetTileSize();
 		const std::vector<Spike::Tower>& towers = spike.GetTowers();
 
@@ -114,8 +120,8 @@ namespace App
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
-		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_);
-		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_);
+		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_, kSpikeBodyTexture);
+		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_, kSpikeRoofTexture);
 		const float width = spike.GetWidth();
 		for (const Spike::Tower& tower : towers) {
 			const float height = spike.GetHeight() * tower.rise;
@@ -141,9 +147,12 @@ namespace App
 	}
 
 	//警告の板の数をcount個以上にする。足りない分だけ作る
-	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color) {
+	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color, const char* texturePath) {
 		while (tells.size() < count) {
 			std::unique_ptr<Model> tell = Tsumiki::Create();
+			if (texturePath != nullptr) {
+				tell->SetTex(texturePath);
+			}
 			tell->SetColor(color);
 			tell->SetCastShadow(false);
 			tells.push_back(std::move(tell));

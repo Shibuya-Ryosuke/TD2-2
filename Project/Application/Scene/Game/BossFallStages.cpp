@@ -131,7 +131,8 @@ namespace App
 	{
 		const Floor& lower = floors.GetCurrent();
 		const Cell below = lower.GetCellAt(diveHole_);
-		if (lower.IsSolid(below) && below != lower.GetCellAt(bossLanding_))
+		if (lower.IsSolid(below) && below != lower.GetCellAt(bossLanding_) &&
+			(!avoidPerimeterLanding_ || !lower.IsPerimeter(below)))
 		{
 			playerLanding_ = lower.GetCellCenter(below);
 		}
@@ -188,7 +189,7 @@ namespace App
 		if (!isGetUpDecided_)
 		{
 			isGetUpDecided_ = true;
-			isBossStaysDown_ = boss.IsDefeated();
+			isBossStaysDown_ = boss.IsDefeated() || boss.GetPhaseController().GetPhase().isSeated;
 			if (!isBossStaysDown_)
 			{
 				show_.BeginGetUp(ToYawDeg(boss.GetForward()));

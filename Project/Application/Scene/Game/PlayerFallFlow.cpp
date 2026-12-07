@@ -39,7 +39,8 @@ namespace App
 		floors.EnsureBelow();
 		const Floor& below = *floors.GetBelow();
 		fallStart_ = player.GetPosition();
-		landing_ = SpawnPlanner::FindNearestStand(below, fallStart_);
+		const bool avoidPerimeter = boss.GetPhaseController().GetPhase().hasPerimeterSpikes;
+		landing_ = SpawnPlanner::FindNearestStand(below, fallStart_, avoidPerimeter);
 		bossLanding_ = SpawnPlanner::FindPlayerPosition(below, landing_);
 		startFloorHeight_ = floors.GetCurrent().GetHeight();
 		landingFloorHeight_ = below.GetHeight();

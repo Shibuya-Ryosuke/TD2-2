@@ -104,8 +104,9 @@ namespace App {
 		UiSprite bossHpGauge_;  // HPのゲージ。枠の下に描く
 		UiSprite bossHpFrame_;  // HPの枠
 		UiSprite bossName_;     // 「ツミキング」の文字
-		float gaugeStartX_ = 37.0f;  // ゲージの画像で、色が始まる左端のピクセル
-		float gaugeEndX_ = 938.0f;   // ゲージの画像で、色が終わる右端のピクセル
+		float gaugeStartX_ = 1173.0f; // ゲージの画像で、色が始まる左端のピクセル
+		float gaugeEndX_ = 1902.0f;   // ゲージの画像で、色が終わる右端のピクセル
+		int32_t gaugePhase_ = 0;    // 今の形態。第5形態からはゲージを描かない
 		float gaugeRate_ = 1.0f;     // 今見せているゲージの割合
 		float gaugeFollowSpeed_ = 1.5f; // ゲージが本当のHPに追いつく速さ。1秒にどれだけの割合動くか
 

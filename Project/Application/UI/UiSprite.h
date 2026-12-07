@@ -29,8 +29,8 @@ namespace App {
 		//見た目だけをほかのUiSpriteからまねる。位置はまねない
 		void CopyLook(const UiSprite& other);
 
-		//ゲージとして使う。画像の横のstartXからendXのピクセルのうち、左からrateの割合だけ見せる
-		void SetFill(float rate, float startX, float endX);
+		//ゲージとして使う。画像の指定範囲のうち、横を左からrateの割合だけ見せる
+		void SetFill(float rate, const RyoEngine::Vector2& leftTop, const RyoEngine::Vector2& rightBottom);
 		//画像のうちleftTopからrightBottomのピクセルだけを切り出して使う。スプライトの大きさも切り出した大きさになる
 		void SetCrop(const RyoEngine::Vector2& leftTop, const RyoEngine::Vector2& rightBottom);
 
@@ -59,6 +59,7 @@ namespace App {
 		bool GetScreenRect(UiRect& rect) const;
 
 	private:
+		float GetFillRightX() const { return fillLeftTop_.x + (fillRightBottom_.x - fillLeftTop_.x) * fillRate_; }
 		RyoEngine::Sprite sprite_;
 
 		// ParamEditorで調整する値
@@ -75,8 +76,8 @@ namespace App {
 		// ゲージ
 		bool isFill_ = false;  // ゲージとして横を削るか
 		float fillRate_ = 1.0f; // 見せる割合
-		float fillStartX_ = 0.0f; // 削る範囲の左端のピクセル
-		float fillEndX_ = 0.0f;   // 削る範囲の右端のピクセル
+		RyoEngine::Vector2 fillLeftTop_{};     // 削る範囲の左上のピクセル
+		RyoEngine::Vector2 fillRightBottom_{}; // 削る範囲の右下のピクセル
 
 		// 切り出し
 		bool isCrop_ = false;                         // 画像の一部だけを使うか

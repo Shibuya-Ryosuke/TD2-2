@@ -25,6 +25,8 @@ namespace App
 		RyoEngine::Vector3 ClampToBoundary(const RyoEngine::Vector3& position, float radius) const;
 		//床の範囲の中か
 		bool Contains(const Cell& cell) const;
+		//床のいちばん外側のマスか
+		bool IsPerimeter(const Cell& cell) const;
 
 		size_t ToIndex(const Cell& cell) const; //マスから手前の行から順の配列の番号へ
 		Cell ToCell(size_t index) const; //配列の番号からマスへ

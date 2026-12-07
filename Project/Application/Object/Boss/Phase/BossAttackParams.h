@@ -78,10 +78,12 @@ namespace App {
 		int32_t offset = 0;         //最初の列の番号
 		bool isAlongZ = true;       //trueならxを決めてzの方向に伸びる列、falseならzを決めてxの方向に伸びる列
 		bool isCross = false;       //trueなら反対向きの列にも出して格子にする
+		bool fillTwoSections = false; //田の形に並べ、空いた4区画のうち2つを埋める
 		float crossDelay = 0.3f;    //格子のとき、反対向きの列が遅れてせり上がる秒数
 		float height = 3.8f;        //突起の高さ
 		float width = 0.6f;         //1マスに対する突起の太さ
 		float recovery = 0.0f;      //全部沈んでからの硬直の秒数
+		float cooldown = 0.0f;      //選ばれてから次に選べるようになるまでの秒数
 	};
 
 	//一斉射撃。その場から槍を何本かずつまとめて撃つ

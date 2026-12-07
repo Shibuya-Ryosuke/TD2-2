@@ -36,6 +36,9 @@ namespace App {
 		if (attack == BossAttackType::SpearVolley) {
 			return tuning.volleyCooldown;
 		}
+		if (attack == BossAttackType::Spike) {
+			return tuning.spikeCooldown;
+		}
 		return 0.0f;
 	}
 

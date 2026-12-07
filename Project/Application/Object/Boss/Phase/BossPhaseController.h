@@ -18,6 +18,8 @@ namespace App {
 		void Reset();
 		//今の形態のHPを減らす。尽きたら次の形態へ進む
 		Event Damage(int32_t amount);
+		//このダメージで次の座りこむ形態に進むか
+		bool WillEnterSeatedPhase(int32_t amount) const;
 		//表が編集されて形態が減ったりHPが変わったりしたら、今の番号とHPを収める
 		void Sync();
 		//指定した形態にHP満タンで切り替える

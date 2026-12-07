@@ -60,6 +60,7 @@ namespace App
 		slamTimer_ = -1.0f;
 		hitTimer_ = -1.0f;
 		flash_ = 0.0f;
+		damageTimer_ = -1.0f;
 		Update(0.0f);
 	}
 

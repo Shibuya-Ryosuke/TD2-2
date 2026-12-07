@@ -71,14 +71,14 @@ namespace App
 		int32_t spikeCount_ = 0;
 		float spikeRoofRate_ = 0.26f; //高さに対するてっぺんの割合
 		RyoEngine::Vector4 spikeTellColor_ = { 1.0f, 0.55f, 0.6f, 1.0f };  //予告の色
-		RyoEngine::Vector4 spikeBodyColor_ = { 0.65f, 0.45f, 0.9f, 1.0f }; //体の色で、むらさき
-		RyoEngine::Vector4 spikeRoofColor_ = { 0.95f, 0.2f, 0.25f, 1.0f };  //てっぺんの色で、赤
+		RyoEngine::Vector4 spikeBodyColor_ = { 1.0f, 1.0f, 1.0f, 1.0f }; //体の画像にかける色
+		RyoEngine::Vector4 spikeRoofColor_ = { 1.0f, 1.0f, 1.0f, 1.0f }; //てっぺんの画像にかける色
 
 		//中央の光るマスと槍と突起の行列を確定する
 		void UpdateCenterJump(const Boss& boss);
 		void UpdateSpike(const Boss& boss);
 
 		//警告の板の数をcount個以上にする
-		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color);
+		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color, const char* texturePath = nullptr);
 	};
 }
