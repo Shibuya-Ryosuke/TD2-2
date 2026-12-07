@@ -54,6 +54,8 @@ namespace App
 		void MakeShot(const Player& player, RyoEngine::Vector3& eye, RyoEngine::Vector3& target) const; //今の場面のカメラ
 		void ApplyCamera(float deltaTime, const Player& player, const GameDirection& direction); //カメラを目当てへ寄せる
 		RyoEngine::Vector3 GetBossShotEye() const; //ボスを正面から映すカメラの位置
+		void SetCameraBounds(const Floor& floor); //カメラを寄せておく、床のふちより少し内側の範囲を決める
+		RyoEngine::Vector3 ClampEye(const RyoEngine::Vector3& eye) const; //旗の場面でなければ、柵が間に入らないようにカメラを床の内側へ寄せる
 		void ChooseFlag(LayerFloors& floors); //カメラから近い方の旗と、その顔の面の向きを選ぶ
 		RyoEngine::Vector3 ChooseForward(const Floor& floor) const; //後ろへ倒れても柵やプレイヤーに当たらない正面の向き
 		void Finish(LayerFloors& floors, Player& player, StageCamera& camera); //旗を変えきり、いつものカメラに戻す
@@ -75,6 +77,8 @@ namespace App
 		RyoEngine::Vector3 flagFace_{}; //見る旗の顔の面が向いている水平の向き
 		RyoEngine::Vector3 eye_{}; //カメラの今の位置
 		RyoEngine::Vector3 target_{}; //カメラの今の見る所
+		RyoEngine::Vector3 eyeMin_{}; //カメラを寄せておく範囲の小さい方の角
+		RyoEngine::Vector3 eyeMax_{}; //カメラを寄せておく範囲の大きい方の角
 		BossPose pose_{}; //今のボスの姿勢
 		BossPose from_{}; //場面が変わったときのボスの姿勢
 		float pale_ = 0.0f; //真っ青の割合

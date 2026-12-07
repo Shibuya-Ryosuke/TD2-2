@@ -41,6 +41,8 @@ namespace App
 		void Draw(); //見えているときだけパーツを描く
 		//怒りの強さlevelとプンプンpuffでパーツを赤くする
 		void SetAnger(float level, float puff) { rig_.SetAnger(level, puff); }
+		//形態ごとのふちの光の強さrimと色rimColorを渡す
+		void SetGlow(float rim, const RyoEngine::Vector3& rimColor) { rig_.SetGlow(0.0f, rim, rimColor); }
 
 		//カメラで映すときの胸のあたり
 		RyoEngine::Vector3 GetFocus() const;

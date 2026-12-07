@@ -3,6 +3,10 @@
 #include <memory>
 #include <vector>
 #include "../../Direction/Boss/BossMotion.h"
+#include "../../Direction/Boss/BossClipBody.h"
+#include "../../Direction/Boss/BossClipMotion.h"
+#include "../../Direction/Boss/BossFormLook.h"
+#include "../../Direction/Boss/BossFacing.h"
 #include "../../Direction/Boss/BossRig.h"
 #include "../../Direction/Boss/WarningArea.h"
 #include "../../Direction/Boss/WarningMark.h"
@@ -33,15 +37,24 @@ namespace App
 		void SetFade(float alpha);
 		//怒りの強さlevelとプンプンpuffで体を赤くする
 		void SetAnger(float level, float puff);
+		//形態が変わる演出で体に足す、つぶれと震えと白さとふちの光
+		void SetFormLook(const BossFormLook& look);
+		//攻撃や待機のときに体を向けるプレイヤーの足元
+		void SetLookTarget(const RyoEngine::Vector3& target) { facing_.SetTarget(target); }
+		float GetShownYawDeg() const { return facing_.GetYawDeg(); } //今描いている体の向き
 
 	private:
 		void UpdateBody(const Boss& boss); //動きに合わせてパーツのボスの行列を確定する
 		BossRig rig_{}; //6つのパーツに分けたボス
 		BossMotion motion_{}; //パーツのボスの動き
+		BossClipBody clipBody_{}; //アニメーションつきのglbのボスで、BossClipConfig::kEnabledなら戦闘中はこちらを描く
+		BossClipMotion clipMotion_{}; //glbのボスで見せるアニメーションと秒
 		WarningArea warnings_{}; //床に描く攻撃の警告の範囲
 		WarningMark warningMarks_{}; //警告の範囲の上に浮かべるビックリマーク
 		float rushFinalWarningTime_ = 0.6f; //突進のためが残りこの秒数になったらビックリマークを点滅させる
 		float fade_ = 1.0f; //体と拳の濃さで、1で透けていない
+		BossFormLook formLook_{}; //形態が変わる演出で体に足す見た目
+		BossFacing facing_{}; //攻撃や待機のときにプレイヤーの方へくるっと回す見た目の向き
 
 		//突進の警告の板
 		float rushTellY_ = 0.05f;       //床からの高さ

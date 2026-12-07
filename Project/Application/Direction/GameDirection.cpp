@@ -17,8 +17,10 @@ namespace App
 		rubble_.Initialize();
 		rubbleTimer_ = -1.0f;
 		lastBrokenLevel_ = 0.0f;
+		diveBlur_.Initialize();
 		fallLines_.Initialize();
 		damage_.Initialize();
+		isDiving_ = false;
 		lastHearts_ = -1;
 		wasBossJumping_ = false;
 	}
@@ -50,7 +52,8 @@ namespace App
 		rubble_.Update(deltaTime);
 		shakeOffset_ = shake_.Update(deltaTime);
 
-		//層を降りている間だけ落ちる線を出す
+		//層を降りている間だけ落ちる線を出し、ボスが落ちた穴へ飛びこんで落ちる間は外をぼかす
+		diveBlur_.Update(isDiving_);
 		fallLines_.Update(isFalling);
 
 		//プレイヤーが着地した足元のマスをぷるるんと揺らす

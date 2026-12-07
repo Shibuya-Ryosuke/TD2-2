@@ -73,6 +73,7 @@ namespace App
 		player.Land(playerFeet_);
 		//後ろへ倒れても柵やプレイヤーに当たらない向きを向く
 		forward_ = ChooseForward(floor);
+		SetCameraBounds(floor);
 		yawDeg_ = std::atan2(forward_.x, forward_.z) * (180.0f / std::numbers::pi_v<float>);
 		player.SetPose(PlayerPose::Kind::Normal);
 		player.SetFacingDirection(feet_ - playerFeet_);
@@ -178,14 +179,10 @@ namespace App
 		if (isCut)
 		{
 			MakeShot(player, eye_, target_);
+			eye_ = ClampEye(eye_);
 		}
+		//柵は透かさずに、カメラを柵の内側に寄せてボスを映す
 		ApplyCamera(deltaTime, player, direction);
-		//見ている所とカメラの間にある柵を透かす
-		FloorCastle* castle = floors.GetCurrentCastle();
-		if (castle != nullptr)
-		{
-			castle->SetFocus(true, target_);
-		}
 		return false;
 	}
 
@@ -373,7 +370,11 @@ namespace App
 		{
 			return;
 		}
-		rig_.Draw();
+		//わーいわーいはプレイヤーだけのカットなので、ボスがプレイヤーにかぶらないように描かない
+		if (stage_ != Stage::Cheer)
+		{
+			rig_.Draw();
+		}
 		if (stage_ != Stage::None)
 		{
 			effects_.Draw();

@@ -40,6 +40,7 @@ namespace App
 		void SetFlash(float flash); //白く光る強さ
 		void SetFlash(float flash, const RyoEngine::Vector3& color); //colorの色で光る強さ
 		void SetAnger(float level, float puff); //怒りの強さlevelとプンプンpuffでパーツを赤くする
+		void SetGlow(float flash, float rim, const RyoEngine::Vector3& rimColor); //形態が変わるときの白さflashと、形態ごとのふちの光の強さrimと色rimColor
 		void SetFade(float alpha); //alphaの濃さに透かして、透けている間は影を落とさない
 		void SetShader(const char* name); //全部のパーツのシェーダーをnameに変える
 		void SetShaderParam(uint32_t index, float value); //全部のパーツのシェーダーにindex番目の値を渡す

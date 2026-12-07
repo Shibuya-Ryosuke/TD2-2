@@ -12,18 +12,18 @@ namespace App::BossFallConfig
 	inline constexpr float kWideReturnTime = 0.5f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
 	inline constexpr float kSettleTime = 0.2f; //跳んでいる途中だったプレイヤーが近くの足場へ着地しなおす秒数
 	inline constexpr float kSettleHop = 0.3f; //着地しなおすときの山の高さ
-	inline constexpr float kChaseHopTime = 0.3f; //ボスを追いかけて穴のふちまで1マスぴょこっと進む秒数
-	inline constexpr float kHopHeight = 0.9f; //ぴょんの山の高さ
-	inline constexpr float kChaseMaxTime = 1.8f; //着地点の真上まで跳んでいくいちばん長い秒数で、マスが多いときは1マスを速く跳ぶ
-	inline constexpr float kChaseMinHopTime = 0.14f; //1マスを跳ぶいちばん短い秒数
-	inline constexpr float kSmashHoleWait = 0.08f; //ハンマーで足元に穴があいてから落ち始めるまでの秒数
-	inline constexpr float kCrouchTime = 0.25f; //穴のふちでぐっとためる秒数
-	inline constexpr float kCrouchSink = 0.15f; //ためるときに沈む深さ
-	inline constexpr float kDiveHopTime = 0.3f; //えいっと穴の上まで飛ぶ秒数で、ためる間からここまででカメラがプレイヤーへ寄る
-	inline constexpr float kDiveHopHeight = 1.2f; //えいっと飛ぶ山の高さ
-	inline constexpr float kDiveFallTime = 0.85f; //穴の上から下の層までじたばた落ちる秒数
-	inline constexpr float kDiveFadeTime = 0.7f; //飛びこんでから上の層のタイルが透けて消えきるまでの秒数
-	inline constexpr float kLandPause = 0.45f; //きれいに着地したのを見せてからボスが起き上がり始めるまでの秒数
+	inline constexpr float kSpringWindupTime = 0.3f; //チュートリアルのばねと同じく、足場ごとぐっと沈んでためる秒数
+	inline constexpr float kSpringWindupSink = 0.5f; //ためるときに沈む深さ
+	inline constexpr float kSpringTime = 1.1f; //ボヨン！と飛んで下の層の着地点に着くまでの秒数
+	inline constexpr float kSpringHeight = 8.0f; //飛ぶ山の高さ
+	inline constexpr int32_t kSpringSpinTurns = 2; //飛びながら回る回数で、ちょうど回りきって飛ぶ前と同じ向きで着く
+	inline constexpr float kSpringSitTime = 0.45f; //下の層に着いてから尻もちをついている秒数
+	inline constexpr float kSpringFocusTime = 0.6f; //ため始めてからカメラがプレイヤーへ寄りきるまでの秒数
+	inline constexpr float kSpringJiggle = 3.0f; //ボヨン！で上の層の足場がはねる強さ
+	inline constexpr float kSpringShake = 0.3f; //ボヨン！で画面が揺れる強さ
+	inline constexpr float kTopCollapseStep = 0.035f; //飛び立ったとき、飛び立った足場から1マス離れるごとに上の層の床が遅れて崩れる秒数
+	inline constexpr float kTopCollapseMax = 0.35f; //上の層の床がいちばん遅れて崩れる秒数
+	inline constexpr float kLandPause = 0.45f; //尻もちで着いたのを見せてからボスが起き上がり始めるまでの秒数
 	inline constexpr float kLiftTime = 0.5f; //ドンのあとカメラが引いて、上の足場がふわっと浮く秒数
 	inline constexpr float kBarrageWindow = 0.15f; //穴のとなりの足場とふつうの足場が、それぞれ全部飛び立ち終わるまでの秒数
 	inline constexpr float kBarrageFlight = 0.45f; //足場が1枚ボスまで飛ぶ秒数
@@ -36,7 +36,7 @@ namespace App::BossFallConfig
 	inline constexpr float kBossFocusHeight = 3.0f; //ボスへ寄るときに画面のまん中に来る足元からの高さ
 	inline constexpr float kWideHeight = 0.5f; //上の層と下の層の両方を映すときに、上の層から下の層までのどこを映すかで0.5はまん中
 	inline constexpr float kWideZoom = 1.15f; //両方の層を映すときにいつもより引く倍率
-	inline constexpr float kDiveZoomOrthoSize = 4.5f; //落ちるプレイヤーについていくときに画面の縦の半分に映す長さ
+	inline constexpr float kDiveZoomOrthoSize = 4.5f; //飛んでいくプレイヤーについていくときに画面の縦の半分に映す長さ
 	inline constexpr float kDiveFocusHeight = 1.2f; //プレイヤーへ寄るときに画面のまん中に来る足元からの高さ
 	inline constexpr float kTileFadeAlpha = 0.0f; //落ちるのを見せる間の今の層のタイルの濃さで、0で消える
 	inline constexpr float kBarrageZoomOrthoSize = 8.0f; //足場が当たるのを見せるときにボスへ寄る映す広さ
@@ -79,9 +79,8 @@ namespace App::BossFallConfig
 	inline constexpr float kLiftHoverPhaseStep = 1.7f; //となりの足場とふわふわをずらすラジアン
 
 	//プレイヤーが着地する
-	inline constexpr float kLandJiggle = 1.2f; //着地で下の層の床が揺れる強さ
-	inline constexpr float kLandShake = 0.2f; //着地で画面が揺れる強さ
-	inline constexpr float kDiveSpinSpeed = 720.0f; //落ちながらくるくる回る1秒の度数
+	inline constexpr float kLandJiggle = 1.6f; //尻もちで下の層の床が揺れる強さ
+	inline constexpr float kLandShake = 0.3f; //尻もちで画面が揺れる強さ
 
 	//ハンマーで地面をドン
 	inline constexpr float kHammerJiggle = 2.4f; //ドンで床がぷるるんとなる強さ

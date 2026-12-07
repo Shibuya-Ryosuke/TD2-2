@@ -40,6 +40,10 @@ namespace App
 		//遠近法のカメラで映している間はそのカメラで、そうでなければnullptr
 		const RyoEngine::Camera* GetPerspective() const;
 		void Draw(); //登場するボスを描く
+		//ボスが降りてきて構えるまでのムービーの間か。ボスとプレイヤーがしゃべる所からはゲームのカメラ
+		bool IsEntranceMovie() const { return stage_ == Stage::Clear || stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash; }
+		//パーツが降って合体するまではプレイヤーも描き、合体しきってカメラがボスへ行って威嚇する間だけ、ボスにかぶらないようにプレイヤーを描かない。構えるカットから描く
+		bool IsPlayerHidden() const { return stage_ == Stage::Entrance && isPerspective_; }
 		void DrawScreen(); //セリフと白い光とスキップの案内とボスの名前を描く
 		TalkBubble& GetTalk() { return playerTalk_; } //プレイヤーのセリフのふきだし
 

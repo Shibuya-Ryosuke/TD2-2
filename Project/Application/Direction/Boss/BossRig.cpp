@@ -256,6 +256,17 @@ namespace App
 		}
 	}
 
+	//形態が変わるときの白さと、形態ごとのふちの光の強さと色を怒りのシェーダーに渡す
+	void BossRig::SetGlow(float flash, float rim, const Vector3& rimColor)
+	{
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			part->SetShaderParam(2, flash);
+			part->SetShaderParam(3, rim);
+			part->SetShaderParams(1, { rimColor.x, rimColor.y, rimColor.z, 0.0f });
+		}
+	}
+
 	//全部のパーツのシェーダーをnameに変える
 	void BossRig::SetShader(const char* name)
 	{

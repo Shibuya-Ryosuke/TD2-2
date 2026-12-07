@@ -7,7 +7,8 @@
 namespace App::StageCastleConfig
 {
 	inline constexpr const char* kModel = "Model/stageCastle/stageCastle.obj"; //床のまわりをかこむお城
-	inline constexpr const char* kShader = "StageCastle"; //下の層の上を切ったり、手前の壁を透かしたりするシェーダー
+	inline constexpr const char* kShader = "StageCastle"; //下の層の上を切り、透かす手前の壁は描かない不透明のシェーダー
+	inline constexpr const char* kNearShader = "StageCastleNear"; //透かす手前の壁だけを半透明でうすく描くシェーダー
 	inline constexpr float kYawDeg = -90.0f; //大きい門と時計塔を奥へ向ける度数
 
 	//回したあとのモデルの中で、床がはまる内側
@@ -20,11 +21,13 @@ namespace App::StageCastleConfig
 	//下の層のお城は、今の層の床にかからないように上を切る
 	inline constexpr float kBelowClipMargin = 0.6f; //今の層の床の上の面から、下の層のお城を切る所までの深さ
 
-	//カメラに近い手前と右の壁の近くにプレイヤーかボスがいるときは、その壁を透かす
-	inline constexpr float kNearRange = 3.0f; //手前か右の床のふちからこの長さまでにいたら透かす
-	inline constexpr float kNearWallDepth = 1.2f; //手前と右の床のふちからさらに外で、透かす壁の厚み
+	//カメラに近い手前と右の壁は、いちばん手前の列の床や穴が見えるように、いつも透かす
+	//ここからの3つは、回したあとのモデルの中の長さ
+	inline constexpr float kNearOverhang = 1.0f; //手前と右の壁の家の屋根が床の上へはみ出す分も透かすように、壁の内側から床の方へ広げる長さ
+	inline constexpr float kFrontNearStart = 29.9f; //手前の壁はこのXより右だけ透かし、左はしの家は透かさない
+	inline constexpr float kRightNearEnd = -3.15f; //右の壁はこのZより手前だけ透かし、奥の塔と家は透かさない
 	inline constexpr float kNearAlpha = 0.35f; //透かしたときの濃さ
-	inline constexpr float kNearFadeSpeed = 8.0f; //透かしたり戻したりする速さ
+	inline constexpr float kNearFadeSpeed = 8.0f; //層が始まったときに透かしていく速さ
 	inline constexpr float kFocusAlpha = 0.2f; //演出で見ている所の手前の壁を透かす濃さ
 
 	//お城の中の旗は最初から隠し、かわりにボスの顔の旗を奥の左右の角に2本立てる。ボスをやっつけたらプレイヤーの顔の旗に変える

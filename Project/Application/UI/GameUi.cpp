@@ -268,23 +268,17 @@ namespace App {
 		sprite.SetTexture("Resources/ApplicationResources/UI/Number/" + std::to_string(digit) + ".png");
 	}
 
-	//HPのゲージを本当のHPに少しずつ合わせる
+	//HPのゲージを本当のHPに少しずつ合わせる。形態が変わったら0まで減らしきってから、次の形態のHPを左からぐーんと入れてぽよんとゆらす
 	void GameUi::UpdateGauge(const Boss& boss, float deltaTime) {
 		float targetRate = 0.0f;
 		if (boss.GetMaxHp() > 0) {
 			targetRate = static_cast<float>(boss.GetHp()) / static_cast<float>(boss.GetMaxHp());
 		}
-		targetRate = std::clamp(targetRate, 0.0f, 1.0f);
-		const float step = gaugeFollowSpeed_ * deltaTime;
-		if (gaugeFollowSpeed_ <= 0.0f) {
-			// 速さが0ならすぐに合わせる
-			gaugeRate_ = targetRate;
-		} else if (gaugeRate_ > targetRate) {
-			gaugeRate_ = std::max(targetRate, gaugeRate_ - step);
-		} else {
-			gaugeRate_ = std::min(targetRate, gaugeRate_ + step);
-		}
-		bossHpGauge_.SetFill(gaugeRate_, gaugeStartX_, gaugeEndX_);
+		gaugeMotion_.Update(boss.GetPhaseController().GetIndex(), targetRate, gaugeFollowSpeed_, deltaTime);
+		bossHpGauge_.SetFill(gaugeMotion_.GetRate(), gaugeStartX_, gaugeEndX_);
+		const Vector2 pop = { 1.0f, gaugeMotion_.GetPopStretch() };
+		bossHpGauge_.SetStretch(pop);
+		bossHpFrame_.SetStretch(pop);
 	}
 
 	//後ろから順に描く

@@ -8,7 +8,6 @@
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/LayerFloors.h"
 #include "SpawnPlanner.h"
-#include "ChasePath.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
 #include <algorithm>
@@ -146,14 +145,6 @@ namespace App
 		{
 			UpdateWiden(floors, player, camera);
 		}
-		else if (stage_ == Stage::Hop)
-		{
-			UpdateHop(deltaTime, floors, player, camera);
-		}
-		else if (stage_ == Stage::Smash)
-		{
-			UpdateSmash(deltaTime, floors, player, camera);
-		}
 		else if (stage_ == Stage::Dive)
 		{
 			UpdateDive(deltaTime, floors, player, boss, camera, direction);
@@ -165,6 +156,11 @@ namespace App
 		else
 		{
 			UpdateGetUp(floors, boss, camera, result);
+		}
+		//着いてから尻もちで座っている間も進めて、立ち上がらせる
+		if (stage_ == Stage::Land || stage_ == Stage::GetUp)
+		{
+			spring_.Update(deltaTime, player);
 		}
 		show_.Update(deltaTime);
 		return result;
@@ -247,7 +243,7 @@ namespace App
 		SetStage(Stage::Widen);
 	}
 
-	//両方の層を映す所まで引いて、透かしたタイルを戻し、プレイヤーが跳ぶ穴のふちを決める
+	//両方の層を映す所まで引いて透かしたタイルを戻し、引ききったら足場ごとぐっと沈み始める
 	void BossFallFlow::UpdateWiden(LayerFloors& floors, Player& player, StageCamera& camera)
 	{
 		const float t = stageTimer_ / BossFallConfig::kWideReturnTime;
@@ -258,25 +254,7 @@ namespace App
 			return;
 		}
 		SetTopFade(floors, 1.0f);
-
-		//下の層の着地点の真上まで、床があるマスをつないで跳んでいく。真上が穴ならとなりまで行って飛びこみ、床なら足元をハンマーで壊す
-		diveHole_ = player.GetPosition();
-		isSmash_ = true;
-		smashCell_ = {};
-		std::vector<Vector3> path;
-		const Floor* top = GetTopFloor(floors);
-		if (top != nullptr)
-		{
-			const ChasePath chase = ChasePath::Find(*top, player.GetPosition(), playerLanding_);
-			if (chase.isFound)
-			{
-				path = chase.path;
-				diveHole_ = chase.hole;
-				isSmash_ = chase.isSmash;
-				smashCell_ = chase.smashCell;
-			}
-		}
-		hop_.Begin(player.GetPosition(), path, player);
-		SetStage(Stage::Hop);
+		spring_.Begin(player.GetPosition(), playerLanding_, player);
+		SetStage(Stage::Dive);
 	}
 }

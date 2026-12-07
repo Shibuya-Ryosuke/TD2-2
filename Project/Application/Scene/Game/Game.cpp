@@ -53,6 +53,8 @@ namespace App
 		sky_.Initialize(); //UpdateVisualsより先に背景の天球を用意する
 		clouds_.Initialize(); //背景に浮かぶ雲を用意する
 		steam_.Initialize(); //ボスの怒りの湯気を用意する
+		knownPhase_ = boss_->GetPhaseController().GetIndex();
+		formShow_.Initialize(knownPhase_); //ボスの形態が変わる演出とオーラを用意する
 		gameUi_.Initialize(); //ハートとボスのHPゲージを読み込んで、調整をParamEditorに出す
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
@@ -121,6 +123,7 @@ namespace App
 		TimeLimitTable::DrawEditor(floors_.GetLayer(), timeLeft_, timeLimit_);
 		//ボスのやられ演出を試すエディタ。デバッグのときだけ出る
 		DrawDefeatEditor();
+		DrawFormEditor();
 
 		//場面切り替えの間は操作もゲームも止める
 		if (transition_.Update())
@@ -193,6 +196,17 @@ namespace App
 		if (BossFallFlow::IsLockedPhase(phase_))
 		{
 			UpdateBossFall(deltaTime);
+			return;
+		}
+
+		//ボスの形態が変わる演出の間はプレイヤーもボスも止めて、戦闘中に形態が進んでいたら演出を始める
+		if (phase_ == GamePhase::BossTransform)
+		{
+			UpdateBossForm(deltaTime);
+			return;
+		}
+		if (phase_ == GamePhase::Battle && CheckFormChange())
+		{
 			return;
 		}
 

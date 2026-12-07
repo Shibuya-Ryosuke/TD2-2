@@ -3,6 +3,7 @@
 #include "Boss.h"
 #include "../../Config/GameConfig.h"
 #include "BossDetail.h"
+#include "../../Config/BossClipConfig.h"
 #include "../Tsumiki/Tsumiki.h"
 #include <algorithm>
 #include <cmath>
@@ -13,19 +14,37 @@ using namespace App::BossDetail;
 
 namespace App
 {
-	//パーツのボスを作って待機の立ち姿にする
+	//パーツのボスを作って待機の立ち姿にする。glbのボスを使うときはglbのボスも作る
 	void BossView::Initialize()
 	{
 		rig_.Initialize();
 		motion_.Reset();
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.Initialize();
+			clipMotion_.Reset();
+		}
 	}
 
 	//動きに合わせた姿勢と足元に、ひるんだときのつぶれを足してパーツのボスの行列を確定する
 	void BossView::UpdateBody(const Boss& boss)
 	{
-		motion_.Update(boss, GetDeltaTime());
-		const float flinch = GameConfig::kBossFlinchSquash * boss.GetFlinch();
-		rig_.Apply(motion_.GetPose(), motion_.GetFeet(), boss.GetYawDeg(), motion_.GetSquash() + flinch);
+		//ひるんだときと形態が変わるときのつぶれを足し、形態が変わるときの震えで足元をずらす
+		const float flinch = GameConfig::kBossFlinchSquash * boss.GetFlinch() + formLook_.squash;
+		//スタンプや槍や待機の間はプレイヤーの方へくるっと回した向きで描く
+		facing_.Update(boss, GetDeltaTime(), fade_ <= 0.0f);
+		const float yawDeg = facing_.GetYawDeg();
+		//glbのボスを使うときは、ボスの動きに合わせたアニメーションの姿勢にする
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipMotion_.Update(boss, GetDeltaTime());
+			clipBody_.Apply(clipMotion_.GetClip(), clipMotion_.GetClipTime(), clipMotion_.GetCycle(), clipMotion_.GetFeet() + formLook_.offset, yawDeg, clipMotion_.GetSquash() + flinch);
+		}
+		else
+		{
+			motion_.Update(boss, GetDeltaTime());
+			rig_.Apply(motion_.GetPose(), motion_.GetFeet() + formLook_.offset, yawDeg, motion_.GetSquash() + flinch);
+		}
 	}
 
 	//調整する値をParamEditorに登録する
@@ -222,7 +241,14 @@ namespace App
 		{
 			return;
 		}
-		rig_.Draw();
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.Draw();
+		}
+		else
+		{
+			rig_.Draw();
+		}
 		//透けている間は床の予告を出さない
 		if (fade_ < 1.0f)
 		{
@@ -251,11 +277,30 @@ namespace App
 	{
 		fade_ = std::clamp(alpha, 0.0f, 1.0f);
 		rig_.SetFade(fade_);
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.SetFade(fade_);
+		}
 	}
 
 	//怒りの強さをパーツに渡す
 	void BossView::SetAnger(float level, float puff)
 	{
 		rig_.SetAnger(level, puff);
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.SetAnger(level, puff);
+		}
+	}
+
+	//形態が変わる演出の見た目を覚えて、白さとふちの光をパーツとglbのボスに渡す
+	void BossView::SetFormLook(const BossFormLook& look)
+	{
+		formLook_ = look;
+		rig_.SetGlow(look.flash, look.rim, look.rimColor);
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.SetGlow(look.flash, look.rim, look.rimColor);
+		}
 	}
 }

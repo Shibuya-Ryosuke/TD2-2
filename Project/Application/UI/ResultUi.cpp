@@ -7,6 +7,14 @@
 using namespace RyoEngine;
 
 namespace App {
+	namespace {
+		//ボタンの土台と押した画像で、ボタン2つが入る所
+		constexpr Vector2 kButtonLeftTop = { 117.0f, 614.0f };
+		constexpr Vector2 kButtonRightBottom = { 485.0f, 874.0f };
+		//上のタイトルと下のリトライの間の高さで、ゲームオーバーで上下を入れかえるときにここで切り分ける
+		constexpr float kButtonSplitY = 744.0f;
+	}
+
 	//画像を読み込んで、調整する値をParamEditorに出す
 	void ResultUi::Initialize(bool isClear) {
 		isClear_ = isClear;
@@ -25,15 +33,22 @@ namespace App {
 			heading_.SetCrop({ 407.0f, 130.0f }, { 1513.0f, 264.0f });
 		}
 		// ボタンの土台と押した画像は、同じ所を切り出して真ん中をそろえる。ぷるぷるしてもずれない
-		const Vector2 buttonLeftTop = { 117.0f, 614.0f };
-		const Vector2 buttonRightBottom = { 485.0f, 874.0f };
-		const Vector2 buttonCenter = { 301.0f, 744.0f };
+		const Vector2 buttonCenter = (kButtonLeftTop + kButtonRightBottom) * 0.5f;
 		buttons_.Load(folder + "resulthudnone.png", buttonCenter);
-		buttons_.SetCrop(buttonLeftTop, buttonRightBottom);
+		buttons_.SetCrop(kButtonLeftTop, kButtonRightBottom);
 		pushedButtons_[0].Load(folder + "resulttitle_ispush.png", buttonCenter);
-		pushedButtons_[0].SetCrop(buttonLeftTop, buttonRightBottom);
+		pushedButtons_[0].SetCrop(kButtonLeftTop, kButtonRightBottom);
 		pushedButtons_[1].Load(folder + "resulretry_ispush.png", buttonCenter);
-		pushedButtons_[1].SetCrop(buttonLeftTop, buttonRightBottom);
+		pushedButtons_[1].SetCrop(kButtonLeftTop, kButtonRightBottom);
+		//ゲームオーバーは、押していないボタンの絵を上のタイトルと下のリトライに切り分け、リトライを1つ上、タイトルを1つ下に置く
+		const Vector2 titleRightBottom = { kButtonRightBottom.x, kButtonSplitY };
+		const Vector2 retryLeftTop = { kButtonLeftTop.x, kButtonSplitY };
+		const Vector2 retryCenter = (retryLeftTop + kButtonRightBottom) * 0.5f;
+		const Vector2 titleCenter = (kButtonLeftTop + titleRightBottom) * 0.5f;
+		swappedButtons_[0].Load(folder + "resulthudnone.png", retryCenter - cursorSpacing_);
+		swappedButtons_[0].SetCrop(retryLeftTop, kButtonRightBottom);
+		swappedButtons_[1].Load(folder + "resulthudnone.png", titleCenter + cursorSpacing_);
+		swappedButtons_[1].SetCrop(kButtonLeftTop, titleRightBottom);
 		// カーソルはポーズの画像の三角の所だけ切り出す
 		cursor_.Load("Resources/ApplicationResources/UI/Pause/pausecursol.png", cursorFirstPosition_);
 		cursor_.SetCrop({ 604.0f, 579.0f }, { 683.0f, 652.0f });
@@ -98,6 +113,15 @@ namespace App {
 			button.SetOffset(buttonOffset);
 			button.SetStretch(buttonStretch);
 		}
+		//ゲームオーバーは上をリトライにするので、押した絵もタイトルは1つ下へ、リトライは1つ上へずらす
+		for (UiSprite& button : swappedButtons_) {
+			button.SetOffset(buttonOffset);
+			button.SetStretch(buttonStretch);
+		}
+		if (IsRetryFirst()) {
+			pushedButtons_[0].SetOffset(buttonOffset + cursorSpacing_);
+			pushedButtons_[1].SetOffset(buttonOffset - cursorSpacing_);
+		}
 		cursor_.SetOffset(buttonOffset);
 		cursor_.SetStretch(buttonStretch);
 
@@ -114,6 +138,9 @@ namespace App {
 		heading_.Update();
 		buttons_.Update();
 		for (UiSprite& button : pushedButtons_) {
+			button.Update();
+		}
+		for (UiSprite& button : swappedButtons_) {
 			button.Update();
 		}
 		cursor_.Update();
@@ -159,10 +186,21 @@ namespace App {
 			return;
 		}
 		heading_.Draw();
-		buttons_.Draw();
-		// 選んでいるボタンだけ押した画像を重ねる
+		//同じ絵を1フレームに2回描くと最後の置き方で2つとも描かれるので、ゲームオーバーは切り分けた別の絵を描く
+		if (IsRetryFirst()) {
+			for (UiSprite& button : swappedButtons_) {
+				button.Draw();
+			}
+		} else {
+			buttons_.Draw();
+		}
+		//選んでいるボタンだけ押した画像を重ねる。ゲームオーバーは上がリトライ
 		if (selected_ >= 0 && selected_ < kButtonCount) {
-			pushedButtons_[static_cast<size_t>(selected_)].Draw();
+			int32_t pushed = selected_;
+			if (IsRetryFirst()) {
+				pushed = kButtonCount - 1 - selected_;
+			}
+			pushedButtons_[static_cast<size_t>(pushed)].Draw();
 		}
 		cursor_.Draw();
 	}

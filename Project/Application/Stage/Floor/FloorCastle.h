@@ -33,7 +33,9 @@ namespace App
 		void Draw();
 
 	private:
-		std::unique_ptr<RyoEngine::Model> model_{};
+		std::unique_ptr<RyoEngine::Model> model_{}; //不透明で描くお城で、透かす手前の壁は描かない
+		std::unique_ptr<RyoEngine::Model> nearModel_{}; //同じお城を半透明にして、透かす手前の壁だけをうすく描く
+		bool isNearShown_ = false; //透かす手前の壁を描くか
 		bool isPlaced_ = false; //床にはめていて見えるか
 		CastleFlags flags_; //奥の左右の角の旗
 		bool isFocused_ = false; //演出で見ている所があるか

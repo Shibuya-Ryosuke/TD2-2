@@ -181,6 +181,7 @@ namespace App
 		Vector3 eye{};
 		Vector3 target{};
 		MakeShot(player, eye, target);
+		eye = ClampEye(eye);
 		if (stage_ == Stage::Zoom && timer_ <= deltaTime)
 		{
 			eye_ = eye;
@@ -195,6 +196,29 @@ namespace App
 		perspective_->SetTranslate(shaken);
 		perspective_->SetRotate({ std::atan2(-to.y, flat), std::atan2(to.x, to.z), 0.0f });
 		perspective_->Update();
+	}
+
+	//カメラを寄せておく、床のふちより少し内側の範囲を決める
+	void BossDefeatShow::SetCameraBounds(const Floor& floor)
+	{
+		const float inset = BossDefeatConfig::kCameraWallInset;
+		const Vector3 first = floor.GetCellCenter({ 0, 0 });
+		const Vector3 last = floor.GetCellCenter({ floor.GetWidth() - 1, floor.GetDepth() - 1 });
+		eyeMin_ = { first.x - floor.GetTileSizeX() * 0.5f + inset, 0.0f, first.z - floor.GetTileSizeZ() * 0.5f + inset };
+		eyeMax_ = { last.x + floor.GetTileSizeX() * 0.5f - inset, 0.0f, last.z + floor.GetTileSizeZ() * 0.5f - inset };
+	}
+
+	//旗を見上げる場面でなければ、柵がカメラと映す所の間に入らないように、カメラを床の内側へ寄せる
+	Vector3 BossDefeatShow::ClampEye(const Vector3& eye) const
+	{
+		if (stage_ == Stage::LookUp || stage_ == Stage::Flag)
+		{
+			return eye;
+		}
+		Vector3 clamped = eye;
+		clamped.x = std::clamp(eye.x, std::min(eyeMin_.x, eyeMax_.x), std::max(eyeMin_.x, eyeMax_.x));
+		clamped.z = std::clamp(eye.z, std::min(eyeMin_.z, eyeMax_.z), std::max(eyeMin_.z, eyeMax_.z));
+		return clamped;
 	}
 
 	//やられの間に使っている遠近法のカメラ
