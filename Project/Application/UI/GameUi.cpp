@@ -278,7 +278,7 @@ namespace App {
 		sprite.SetTexture("Resources/ApplicationResources/UI/Number/" + std::to_string(digit) + ".png");
 	}
 
-	//HPのゲージを本当のHPに少しずつ合わせる
+	//HPのゲージを本当のHPに少しずつ合わせる。形態が変わったら0まで減らしきってから、次の形態のHPを左からぐーんと入れてぽよんとゆらす
 	void GameUi::UpdateGauge(const Boss& boss, float deltaTime) {
 		const int32_t phaseIndex = boss.GetPhaseController().GetIndex();
 		const bool hasGauge = phaseIndex >= 0 && phaseIndex < static_cast<int32_t>(kBossGaugeFiles.size());
@@ -286,23 +286,19 @@ namespace App {
 		if (hasGauge && boss.GetMaxHp() > 0) {
 			targetRate = static_cast<float>(boss.GetHp()) / static_cast<float>(boss.GetMaxHp());
 		}
-		targetRate = std::clamp(targetRate, 0.0f, 1.0f);
-		const float step = gaugeFollowSpeed_ * deltaTime;
+		//形態が変わったら0まで減らしきってから、左からぐーんと次の形態のHPを入れる
+		gaugeMotion_.Update(phaseIndex, targetRate, gaugeFollowSpeed_, deltaTime);
+		//形態が変わったら次の形態のゲージの画像にかえる
 		if (phaseIndex != gaugePhase_) {
 			gaugePhase_ = phaseIndex;
 			if (hasGauge) {
 				bossHpGauge_.SetTexture(std::string(kInGameUiFolder) + kBossGaugeFiles[static_cast<size_t>(phaseIndex)]);
 			}
-			gaugeRate_ = targetRate;
-		} else if (gaugeFollowSpeed_ <= 0.0f) {
-			// 速さが0ならすぐに合わせる
-			gaugeRate_ = targetRate;
-		} else if (gaugeRate_ > targetRate) {
-			gaugeRate_ = std::max(targetRate, gaugeRate_ - step);
-		} else {
-			gaugeRate_ = std::min(targetRate, gaugeRate_ + step);
 		}
-		bossHpGauge_.SetFill(gaugeRate_, { gaugeStartX_, kBossGaugeTop }, { gaugeEndX_, kBossGaugeBottom });
+		bossHpGauge_.SetFill(gaugeMotion_.GetRate(), { gaugeStartX_, kBossGaugeTop }, { gaugeEndX_, kBossGaugeBottom });
+		const Vector2 pop = { 1.0f, gaugeMotion_.GetPopStretch() };
+		bossHpGauge_.SetStretch(pop);
+		bossHpFrame_.SetStretch(pop);
 	}
 
 	//後ろから順に描く

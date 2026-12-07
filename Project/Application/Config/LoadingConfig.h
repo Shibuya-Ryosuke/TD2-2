@@ -9,6 +9,8 @@
 #include "RigConfig.h"
 #include "DirectionConfig.h"
 #include "BossRigConfig.h"
+#include "BossClipConfig.h"
+#include "DiveBlurConfig.h"
 #include "PlayerConfig.h"
 #include "AngerConfig.h"
 #include "StageCastleConfig.h"
@@ -34,7 +36,7 @@ namespace App::LoadingConfig
 	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
 
 	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
-	inline constexpr std::array<const char*, 21> kPreloadModels = { {
+	inline constexpr std::array<const char*, 22> kPreloadModels = { {
 		CastleConfig::kModel,
 		StageCastleConfig::kModel, //床のまわりのお城。大きいOBJなのでチュートリアルに入るときに止まる
 		StageCastleConfig::kBossFlagModel, //お城の上のボスの旗
@@ -55,7 +57,8 @@ namespace App::LoadingConfig
 		BossRigConfig::kLeftArm,
 		BossRigConfig::kRightArm,
 		BossRigConfig::kLeftFeet,
-		BossRigConfig::kRightFeet } };
+		BossRigConfig::kRightFeet,
+		BossClipConfig::kModel } }; //戦闘中のアニメーションつきのボス
 
 	//チュートリアルとゲームが始まった瞬間に固まらないように、ロード画面で先に読んでおくもの
 	//プレイヤーのモデル。読んだあとに、下のアニメーションを足す
@@ -73,7 +76,7 @@ namespace App::LoadingConfig
 		{ DirectionConfig::kPlayerPoseFile, DirectionConfig::kPlayerPoseClip } } };
 
 	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
-	inline constexpr std::array<const char*, 15> kPreloadShaders = { {
+	inline constexpr std::array<const char*, 16> kPreloadShaders = { {
 		BossDefeatConfig::kBossShader,
 		DirectionConfig::kPlayerPopShader,
 		DirectionConfig::kHeartPopShader,
@@ -84,6 +87,7 @@ namespace App::LoadingConfig
 		AngerConfig::kBossShader,
 		AngerConfig::kSteamShader,
 		StageCastleConfig::kShader,
+		StageCastleConfig::kNearShader,
 		SkyConfig::kCloudShader,
 		SkyConfig::kSkyDomeShader,
 		WarningConfig::kShader,
@@ -91,10 +95,11 @@ namespace App::LoadingConfig
 		ShowcaseFxConfig::kRingShader } };
 
 	//ポストエフェクトのシェーダー
-	inline constexpr std::array<const char*, 4> kPreloadPostEffects = { {
+	inline constexpr std::array<const char*, 5> kPreloadPostEffects = { {
 		BossDefeatConfig::kScreenShader,
 		DirectionConfig::kDamageVignetteShader,
 		DirectionConfig::kFallLinesShader,
+		DiveBlurConfig::kShader,
 		ShowcaseFxConfig::kFlashShader } };
 
 	//UIの画像のフォルダ。Resources/ApplicationResources/からの場所で、中の画像を全部読む

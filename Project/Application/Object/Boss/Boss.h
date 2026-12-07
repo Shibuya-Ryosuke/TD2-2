@@ -108,6 +108,11 @@ namespace App
 		void SetFade(float alpha) { view_.SetFade(alpha); }
 		//怒りの強さlevelとプンプンpuffで体を赤くする
 		void SetAnger(float level, float puff) { view_.SetAnger(level, puff); }
+		//形態が変わる演出で体に足す見た目を渡す
+		void SetFormLook(const BossFormLook& look) { view_.SetFormLook(look); }
+		//攻撃や待機のときに体を向けるプレイヤーの足元を渡す
+		void SetLookTarget(const RyoEngine::Vector3& target) { view_.SetLookTarget(target); }
+		float GetShownYawDeg() const { return view_.GetShownYawDeg(); } //今描いている体の向きで、攻撃や待機ではプレイヤーの方
 
 		// 警告表示で使う
 		const Rush& GetRush() const { return rush_; }

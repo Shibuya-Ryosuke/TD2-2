@@ -83,7 +83,13 @@ namespace App
 			return Choice::None;
 		}
 		RyoEngine::Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
-		if (selected_ == 0)
+		//ゲームオーバーは上がリトライ、ゲームクリアは上がタイトル
+		int32_t titleIndex = 0;
+		if (ui_.IsRetryFirst())
+		{
+			titleIndex = 1;
+		}
+		if (selected_ == titleIndex)
 		{
 			return Choice::Title;
 		}

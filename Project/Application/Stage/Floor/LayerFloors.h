@@ -37,8 +37,10 @@ namespace App
 		int32_t GetLayer() const { return layer_; } //0から数えた今いる層で、チュートリアルは-1
 
 		void UpdateVisuals(); //3つの床の見た目を確定する
-		//ゲームの層の床にはめたお城を置き、プレイヤーかボスが手前か右のふちの近くにいたらその壁を透かす。チュートリアルの床にははめない
-		void UpdateCastles(const RyoEngine::Vector3& player, const RyoEngine::Vector3& boss, float deltaTime);
+		//ゲームの層の床にはめたお城を置き、カメラに近い手前と右の壁はいつも透かす。チュートリアルの床にははめない
+		void UpdateCastles(float deltaTime);
+		//ゲーム中はtrueでカメラに近い手前と右の壁を透かし、ムービーの間はfalseで元のまま描く
+		void SetNearSeeThrough(bool isSeeThrough) { isNearSeeThrough_ = isSeeThrough; }
 		FloorCastle* GetCurrentCastle() { return castleCurrent_.get(); } //今いる層のお城で、まだなければnullptr
 		void Draw(); //下の層、今の層、上の層の順に描いて、お城を描く
 
@@ -57,5 +59,6 @@ namespace App
 		std::unique_ptr<FloorCastle> castleBelow_{}; //下の層のお城
 		std::unique_ptr<FloorCastle> castleUpper_{}; //上の層のお城
 		float nearAlpha_ = 1.0f; //カメラに近い手前と右の壁の濃さ
+		bool isNearSeeThrough_ = true; //手前と右の壁を透かすか
 	};
 }

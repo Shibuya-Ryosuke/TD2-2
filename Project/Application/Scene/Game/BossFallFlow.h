@@ -5,8 +5,7 @@
 #include "BossFallCamera.h"
 #include "DescentSequence.h"
 #include "GamePhase.h"
-#include "PlayerDive.h"
-#include "PlayerEdgeHop.h"
+#include "PlayerSpring.h"
 #include "../../Direction/BossFall/BossFallShow.h"
 #include "../../Direction/BossFall/BossDamageShow.h"
 #include "../../Stage/Grid/Cell.h"
@@ -20,7 +19,7 @@ namespace App
 	class StageCamera;
 	class GameDirection;
 
-	//ボスが落ちて尻もちをつき、プレイヤーが下の層の着地点の真上までぴょこぴょこ追いかけて、穴へ飛びこむか足元をハンマーで壊して落ち、上の層が消えて着地し、ボスが起き上がるまでの流れ
+	//ボスが落ちて尻もちをつき、プレイヤーがチュートリアルのばねのようにボヨン！と高く飛んで、飛んでいる間に上の層が足元からガラガラ崩れ、下の層の着地点へ尻もちで着いて、ボスが起き上がるまでの流れ
 	class BossFallFlow
 	{
 	public:
@@ -55,8 +54,8 @@ namespace App
 
 		//1フレーム進める
 		Result Update(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera, GameDirection& direction);
-		//プレイヤーが穴へ飛びこんで落ちている間か
-		bool IsPlayerFalling() const { return dive_.IsActive(); }
+		//プレイヤーがボヨン！と飛んで下の層へ向かっている間か
+		bool IsPlayerFalling() const { return spring_.IsFlying(); }
 		//パーツのボスとダメージの演出を描く
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
@@ -67,6 +66,8 @@ namespace App
 		const RyoEngine::Vector3& GetBossFeet() const { return show_.GetFeet(); } //パーツのボスの足元
 		//パーツのボスを怒りの強さlevelとプンプンpuffで赤くする
 		void SetAnger(float level, float puff) { show_.SetAnger(level, puff); }
+		//パーツのボスの体のふちを、形態ごとの強さrimと色rimColorで光らせる
+		void SetGlow(float rim, const RyoEngine::Vector3& rimColor) { show_.SetGlow(rim, rimColor); }
 		//一瞬止めていた時の速さを元に戻す
 		void RestoreTime();
 
@@ -86,10 +87,8 @@ namespace App
 			Drop, //ボスがじたばた落ちる
 			Slam, //ドスンと座りこむのを寄ったまま見せる
 			Widen, //両方の層を映す所まで引いてタイルが戻る
-			Hop, //プレイヤーが下の層の着地点の真上か、その穴のとなりまでぴょこぴょこ進む
-			Smash, //真上に穴がなければ、足元をハンマーで壊す
-			Dive, //えいっと飛びこんで、上の層が透けて消えていき、寄ったカメラのまま下の層へ落ちる
-			Land, //きれいに着地したのを少し見せる
+			Dive, //足場ごとぐっと沈んでボヨン！と高く飛び、上の層が足元から崩れていき、寄ったカメラのまま下の層の着地点へ尻もちで着く
+			Land, //尻もちをついたのを少し見せる
 			GetUp, //ボスが起き上がってカメラが戻る
 		};
 
@@ -101,12 +100,10 @@ namespace App
 		void UpdateZoomIn(LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera); //ボスへ寄って足元が消える
 		void UpdateDrop(float deltaTime, LayerFloors& floors, Boss& boss, StageCamera& camera, GameDirection& direction, Result& result); //じたばた落ちてドスン
 		void UpdateSlam(StageCamera& camera); //座りこむのを見せる
-		void UpdateWiden(LayerFloors& floors, Player& player, StageCamera& camera); //引いてタイルを戻す
-		void FocusPlayer(float deltaTime, const RyoEngine::Vector3& feet, StageCamera& camera); //ためる間から飛びこむまででプレイヤーへ寄る
-		void UpdateHop(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera); //着地点の真上まで追いかける
-		void UpdateSmash(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera); //足元をハンマーで壊して穴があいたら落ちる
-		void BeginDive(LayerFloors& floors, Player& player); //今の足元から穴の上へ飛んで、真下の着地点へ落ち始める
-		void UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction); //飛びこんで落ちる
+		void UpdateWiden(LayerFloors& floors, Player& player, StageCamera& camera); //引いてタイルを戻し、引ききったらばねで飛ぶ準備をする
+		void FocusPlayer(float deltaTime, const RyoEngine::Vector3& feet, StageCamera& camera); //ためてから飛んでいく間にプレイヤーへ寄る
+		void CollapseTop(LayerFloors& floors, const RyoEngine::Vector3& takeoff) const; //上の層の床を全部、飛び立った足場から近い順に崩す予定にする
+		void UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction); //ばねで飛んで下の層へ尻もちで着く
 		void UpdateLand(LayerFloors& floors, Player& player, StageCamera& camera); //着地を見せてから上の層を消す
 		void UpdateGetUp(LayerFloors& floors, Boss& boss, StageCamera& camera, Result& result); //起き上がってカメラを戻す
 
@@ -114,8 +111,7 @@ namespace App
 		Stage stage_ = Stage::ZoomIn;
 		float stageTimer_ = 0.0f; //今の段階に入ってからの秒数
 		DescentSequence descent_; //ボスが下の層へ落ちる動き
-		PlayerEdgeHop hop_; //プレイヤーが穴のふちまで跳ぶ動き
-		PlayerDive dive_; //プレイヤーが穴へ飛びこんで落ちる動き
+		PlayerSpring spring_; //プレイヤーがばねで飛んで下の層へ着く動き
 		BossFallShow show_; //パーツに分けたボスの動き
 		BossDamageShow damage_; //落下ダメージの数字と星と積み木のかけら
 		BossFallCamera camera_; //映し方のつなぎ
@@ -124,11 +120,7 @@ namespace App
 		bool avoidPerimeterLanding_ = false; //外周に突起が出る層では真下の外周にも着地しない
 		RyoEngine::Vector3 settleFrom_{}; //ボスが落ち始めたときのプレイヤーの位置
 		RyoEngine::Vector3 settleTo_{}; //プレイヤーが立って待つ上の層の足場の位置
-		RyoEngine::Vector3 diveHole_{}; //プレイヤーが飛びこむ穴の上
-		Cell smashCell_{}; //ハンマーで壊すマス
-		bool isSmash_ = false; //真上に穴がなくて足元をハンマーで壊すか
-		float smashHoleTimer_ = -1.0f; //足元に穴があいてからの秒数で、まだならマイナス
-		int32_t fallDamage_ = 0; //怒りと残り時間を反映した今回の落下ダメージ
+		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージ
 		float upperHeight_ = 0.0f; //ボスが落ちる前の層の高さ
 		float lowerHeight_ = 0.0f; //ボスが落ちた先の層の高さ
 		bool isAdvanced_ = false; //層を1つ進めたか
@@ -136,7 +128,7 @@ namespace App
 		bool isGetUpDecided_ = false; //起き上がるか倒れたままか決めたか
 		bool isBossStaysDown_ = false; //倒しきったので起き上がらない
 		bool isBossRevealed_ = false; //いつものボスに戻したか
-		bool isPlayerZoomStarted_ = false; //穴のふちでためてプレイヤーへ寄り始めたか
+		bool isPlayerZoomStarted_ = false; //ためてプレイヤーへ寄り始めたか
 		float playerZoomTimer_ = 0.0f; //プレイヤーへ寄り始めてからの秒数
 		float hitStop_ = 0.0f; //一瞬止める残りの秒数
 		std::optional<float> previousTimeScale_; //止める前の時の速さ

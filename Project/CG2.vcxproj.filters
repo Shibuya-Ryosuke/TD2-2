@@ -439,6 +439,9 @@
     <ClCompile Include="Application\UI\TutorialGoal.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\BossGaugeMotion.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -717,6 +720,9 @@
     <ClInclude Include="Application\UI\TutorialGoal.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Application\UI\BossGaugeMotion.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
@@ -897,6 +903,9 @@
     <ClCompile Include="Application\Scene\Game\GameBossFall.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Game\GameBossForm.cpp">
+      <Filter>Application\Scene\Game</Filter>
+    </ClCompile>
     <ClInclude Include="Application\Scene\Game\PauseMenu.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
@@ -913,6 +922,9 @@
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\DirectionConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\DiveBlurConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClCompile Include="Application\Direction\GameDirection.cpp">
@@ -984,6 +996,9 @@
     <ClCompile Include="Application\Direction\Screen\FallLines.cpp">
       <Filter>Application\Direction\Screen</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Screen\DiveBlur.cpp">
+      <Filter>Application\Direction\Screen</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Screen\ScreenShake.cpp">
       <Filter>Application\Direction\Screen</Filter>
     </ClCompile>
@@ -1051,6 +1066,9 @@
       <Filter>Application\Scene\GameOver</Filter>
     </ClCompile>
     <ClInclude Include="Application\Direction\Screen\FallLines.h">
+      <Filter>Application\Direction\Screen</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Screen\DiveBlur.h">
       <Filter>Application\Direction\Screen</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Screen\ScreenShake.h">
@@ -1126,6 +1144,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\TutorialGoalConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossGaugeConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\LightConfig.h">
@@ -1290,13 +1311,7 @@
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Application\Scene\Game\PlayerDive.cpp">
-      <Filter>Application\Scene\Game</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Scene\Game\PlayerEdgeHop.cpp">
-      <Filter>Application\Scene\Game</Filter>
-    </ClCompile>
-    <ClCompile Include="Application\Scene\Game\ChasePath.cpp">
+    <ClCompile Include="Application\Scene\Game\PlayerSpring.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp">
@@ -1314,6 +1329,12 @@
     <ClCompile Include="Application\Direction\Boss\AngerSteam.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\BossFormShow.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\BossFacing.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Boss\CastleRubble.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
@@ -1321,6 +1342,12 @@
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
     <ClCompile Include="Application\Direction\Boss\BossMotion.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\BossClipMotion.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\BossClipBody.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
     <ClInclude Include="Application\Scene\Game\BossFallFlow.h">
@@ -1338,13 +1365,7 @@
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Application\Scene\Game\PlayerDive.h">
-      <Filter>Application\Scene\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Scene\Game\PlayerEdgeHop.h">
-      <Filter>Application\Scene\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="Application\Scene\Game\ChasePath.h">
+    <ClInclude Include="Application\Scene\Game\PlayerSpring.h">
       <Filter>Application\Scene\Game</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossFallConfig.h">
@@ -1371,6 +1392,15 @@
     <ClInclude Include="Application\Direction\Boss\AngerSteam.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossFormShow.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossFormLook.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossFacing.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Direction\Boss\CastleRubble.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
@@ -1380,7 +1410,19 @@
     <ClInclude Include="Application\Direction\Boss\BossMotion.h">
       <Filter>Application\Direction\Boss</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossClipMotion.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\BossClipBody.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Config\AngerConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossFormConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossFaceConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\PauseIconConfig.h">
@@ -1396,6 +1438,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossMotionConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\BossClipConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClCompile Include="Application\Scene\Game\GameHud.cpp">

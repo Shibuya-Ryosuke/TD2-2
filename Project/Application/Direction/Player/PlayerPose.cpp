@@ -157,6 +157,9 @@ namespace App
 		pose = LerpPose(pose, cheer, cheer_);
 		pose = LerpPose(pose, breathe, breathe_);
 		pose = LerpPose(pose, fight, fight_);
-		return LerpPose(pose, sit, sit_);
+		pose = LerpPose(pose, sit, sit_);
+		//ばねで飛ぶときや空から降ってくるときに、駒みたいに体を回す
+		pose.spin = spin_;
+		return pose;
 	}
 }

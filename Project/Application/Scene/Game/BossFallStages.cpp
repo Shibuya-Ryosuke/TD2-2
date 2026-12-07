@@ -1,5 +1,6 @@
 #include "BossFallFlow.h"
-#include "../../Config/DirectionConfig.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossFallConfig.h"
 #include "../../Direction/GameDirection.h"
@@ -14,19 +15,9 @@
 
 using namespace RyoEngine;
 
-//BossFallFlowのうち、プレイヤーがボスを追いかけて穴へ飛びこみ、ボスが起き上がるまでの段階と、使う計算
+//BossFallFlowのうち、プレイヤーがばねで飛んで足元を崩しながら追いかけ、ボスが起き上がるまでの段階と、使う計算
 namespace App
 {
-	namespace
-	{
-		//ゆっくり始まってゆっくり止まる進み具合
-		float Smooth(float t)
-		{
-			const float clamped = std::clamp(t, 0.0f, 1.0f);
-			return clamped * clamped * (3.0f - 2.0f * clamped);
-		}
-	}
-
 	//水平な向きをパーツのボスの向きの度数にする
 	float BossFallFlow::ToYawDeg(const Vector3& direction)
 	{
@@ -53,7 +44,7 @@ namespace App
 		}
 	}
 
-	//プレイヤーへ寄る映し方へ、ためる間から飛びこむまでで近づける
+	//ためてから飛んでいく間に、プレイヤーへ寄る映し方へ近づける
 	void BossFallFlow::FocusPlayer(float deltaTime, const Vector3& feet, StageCamera& camera)
 	{
 		if (!isPlayerZoomStarted_)
@@ -64,101 +55,69 @@ namespace App
 		}
 		playerZoomTimer_ += deltaTime;
 		const Vector3 focus = feet + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
-		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, playerZoomTimer_ / (BossFallConfig::kCrouchTime + BossFallConfig::kDiveHopTime));
+		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, playerZoomTimer_ / BossFallConfig::kSpringFocusTime);
 	}
 
-	//引いた映し方のまま着地点の真上まで進み、ためる間にプレイヤーへ寄り始め、ためきったら飛びこむか足元をハンマーで壊し始める
-	void BossFallFlow::UpdateHop(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera)
+	//上の層の床を全部、飛び立った足場から1マス離れるごとに遅らせて崩す予定にする
+	void BossFallFlow::CollapseTop(LayerFloors& floors, const Vector3& takeoff) const
 	{
-		const bool isReady = hop_.Update(deltaTime, player);
-		if (hop_.IsCrouching() || isReady)
-		{
-			FocusPlayer(deltaTime, player.GetPosition(), camera);
-		}
-		else
-		{
-			camera_.Wide(camera, upperHeight_, lowerHeight_, 1.0f);
-		}
-		if (!isReady)
-		{
-			return;
-		}
-		if (!isSmash_)
-		{
-			BeginDive(floors, player);
-			return;
-		}
-
-		//足元をハンマーで壊して、当たった瞬間に穴になるようにする
-		Floor* top = GetTopFloor(floors);
-		if (top != nullptr)
-		{
-			top->ScheduleCollapse(smashCell_, DirectionConfig::kSwingImpactDelay);
-		}
-		player.StartSwing();
-		smashHoleTimer_ = -1.0f;
-		SetStage(Stage::Smash);
-	}
-
-	//上の層の崩れる時間を進めて、足元に穴があいたら少し待って落ちる
-	void BossFallFlow::UpdateSmash(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera)
-	{
-		FocusPlayer(deltaTime, player.GetPosition(), camera);
 		Floor* top = GetTopFloor(floors);
 		if (top == nullptr)
 		{
-			BeginDive(floors, player);
 			return;
 		}
-		top->Tick(deltaTime);
-		if (smashHoleTimer_ < 0.0f && !top->IsSolid(smashCell_))
+		const float cellSize = std::max(top->GetTileSizeX(), 0.001f);
+		for (int32_t z = 0; z < top->GetDepth(); ++z)
 		{
-			smashHoleTimer_ = 0.0f;
-		}
-		if (smashHoleTimer_ < 0.0f)
-		{
-			return;
-		}
-		smashHoleTimer_ += deltaTime;
-		if (smashHoleTimer_ >= BossFallConfig::kSmashHoleWait)
-		{
-			BeginDive(floors, player);
+			for (int32_t x = 0; x < top->GetWidth(); ++x)
+			{
+				const Cell cell = { x, z };
+				if (!top->IsSolid(cell))
+				{
+					continue;
+				}
+				const Vector3 center = top->GetCellCenter(cell);
+				const float steps = std::hypot(center.x - takeoff.x, center.z - takeoff.z) / cellSize;
+				const float delay = std::min(steps * BossFallConfig::kTopCollapseStep, BossFallConfig::kTopCollapseMax);
+				top->ScheduleCollapse(cell, delay);
+			}
 		}
 	}
 
-	//着地点を飛びこむ穴の真下にそろえて、今の足元から穴の上へ飛んでまっすぐ落ち始める
-	void BossFallFlow::BeginDive(LayerFloors& floors, Player& player)
-	{
-		const Floor& lower = floors.GetCurrent();
-		const Cell below = lower.GetCellAt(diveHole_);
-		if (lower.IsSolid(below) && below != lower.GetCellAt(bossLanding_) &&
-			(!avoidPerimeterLanding_ || !lower.IsPerimeter(below)))
-		{
-			playerLanding_ = lower.GetCellCenter(below);
-		}
-		dive_.Begin(player.GetPosition(), diveHole_, playerLanding_, player);
-		SetStage(Stage::Dive);
-	}
-
-	//えいっと飛びこむ間にカメラがプレイヤーへ寄って上の層のタイルが透けて消えていき、寄ったまま下の層の着地点まで落ちる
+	//足場ごとぐっと沈んでボヨン！と飛び立ったら上の層を足元から崩し、くるくる回りながら下の層の着地点へ尻もちで着く。その間カメラはプレイヤーへ寄ってついていく
 	void BossFallFlow::UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction)
 	{
-		const bool isLanded = dive_.Update(deltaTime, player);
-		//ハンマーで壊したタイルが落ちていくのを進める
+		const PlayerSpring::Event event = spring_.Update(deltaTime, player);
 		Floor* top = GetTopFloor(floors);
-		if (isSmash_ && top != nullptr)
+
+		//ボヨン！と足場がはねて、そこから上の層がガラガラ崩れ始める
+		if (event == PlayerSpring::Event::Launched)
+		{
+			if (top != nullptr)
+			{
+				const Cell takeoff = top->GetCellAt(spring_.GetTakeoff());
+				if (top->Contains(takeoff))
+				{
+					top->Jiggle(takeoff, BossFallConfig::kSpringJiggle);
+				}
+			}
+			direction.Shake(BossFallConfig::kSpringShake);
+			CollapseTop(floors, spring_.GetTakeoff());
+			RyoEngine::Audio::PlaySE(SoundConfig::kTileFall, SoundConfig::kSeVolume);
+		}
+
+		//上の層の床が崩れて落ちていくのを進める
+		if (top != nullptr)
 		{
 			top->Tick(deltaTime);
 		}
-		FocusPlayer(deltaTime, dive_.GetPosition(), camera);
-		SetTopFade(floors, 1.0f + (BossFallConfig::kTileFadeAlpha - 1.0f) * Smooth(stageTimer_ / BossFallConfig::kDiveFadeTime));
-		if (!isLanded)
+		FocusPlayer(deltaTime, spring_.GetPosition(), camera);
+		if (event != PlayerSpring::Event::Landed)
 		{
 			return;
 		}
 
-		//足からきれいに着地して、ボスの方を向く
-		player.Place(playerLanding_);
+		//どすんと尻もちをついて、ボスの方を向く
 		player.SetFacingDirection(boss.GetPosition() - playerLanding_);
 		Floor& lower = floors.GetCurrent();
 		lower.Jiggle(lower.GetCellAt(playerLanding_), BossFallConfig::kLandJiggle);
@@ -168,7 +127,7 @@ namespace App
 		SetStage(Stage::Land);
 	}
 
-	//寄ったまま着地を少し見せて、消えた上の層をもう描かないようにしてから、ボスの起き上がりへ
+	//寄ったまま尻もちを少し見せて、消えた上の層をもう描かないようにしてから、ボスの起き上がりへ
 	void BossFallFlow::UpdateLand(LayerFloors& floors, Player& player, StageCamera& camera)
 	{
 		const Vector3 focus = player.GetPosition() + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
@@ -192,7 +151,8 @@ namespace App
 			isBossStaysDown_ = boss.IsDefeated() || boss.GetPhaseController().GetPhase().isSeated;
 			if (!isBossStaysDown_)
 			{
-				show_.BeginGetUp(ToYawDeg(boss.GetForward()));
+				//起き上がったあとの待機と同じく、プレイヤーの方を向いて起き上がる
+				show_.BeginGetUp(ToYawDeg(playerLanding_ - boss.GetPosition()));
 			}
 		}
 		camera_.Normal(camera, floors.GetCurrent().GetHeight(), stageTimer_ / BossFallConfig::kReturnTime);
@@ -205,7 +165,8 @@ namespace App
 			show_.Hide();
 		}
 		const bool isBossDone = isBossStaysDown_ || isBossRevealed_;
-		if (stageTimer_ < BossFallConfig::kReturnTime || !isBossDone)
+		//プレイヤーが尻もちから立ち上がるのも待つ
+		if (stageTimer_ < BossFallConfig::kReturnTime || !isBossDone || spring_.IsActive())
 		{
 			return;
 		}

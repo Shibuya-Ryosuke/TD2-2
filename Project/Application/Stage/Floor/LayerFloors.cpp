@@ -66,8 +66,8 @@ namespace App
 	}
 
 	//ゲームの層の床にはめたお城を置く。下の層のお城は今の層の床にかからないように上を切る
-	//プレイヤーかボスが手前のふちの近くにいたら手前の壁をなめらかに透かす
-	void LayerFloors::UpdateCastles(const Vector3& player, const Vector3& boss, float deltaTime)
+	//カメラに近い手前と右の壁は、いちばん手前の列が見えるように、いつもなめらかに透かす
+	void LayerFloors::UpdateCastles(float deltaTime)
 	{
 		using namespace StageCastleConfig;
 		if (castleCurrent_ == nullptr)
@@ -83,18 +83,13 @@ namespace App
 		{
 			return;
 		}
-		//カメラは右手前にあるので、手前のふちと右のふちの近くを見る
-		const float nearEdge = current_->GetCellCenter({ 0, 0 }).z - current_->GetTileSizeZ() * 0.5f;
-		const float rightEdge = current_->GetCellCenter({ current_->GetWidth() - 1, 0 }).x + current_->GetTileSizeX() * 0.5f;
-		const bool isNearFront = std::min(player.z, boss.z) < nearEdge + kNearRange;
-		const bool isNearRight = std::max(player.x, boss.x) > rightEdge - kNearRange;
-		const bool isNear = isNearFront || isNearRight;
-		float target = 1.0f;
-		if (isNear)
+		//ムービーの間は透かさずに元の濃さへ戻す
+		float nearGoal = kNearAlpha;
+		if (!isNearSeeThrough_)
 		{
-			target = kNearAlpha;
+			nearGoal = 1.0f;
 		}
-		nearAlpha_ += (target - nearAlpha_) * std::min(kNearFadeSpeed * deltaTime, 1.0f);
+		nearAlpha_ += (nearGoal - nearAlpha_) * std::min(kNearFadeSpeed * deltaTime, 1.0f);
 
 		const float noClip = 100000.0f;
 		castleCurrent_->Hide();

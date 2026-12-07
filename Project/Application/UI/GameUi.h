@@ -4,6 +4,7 @@
 #include <random>
 #include <vector>
 #include "UiSprite.h"
+#include "BossGaugeMotion.h"
 #include "../Config/PlayerConfig.h"
 #include "../Input/GameInput.h"
 
@@ -32,6 +33,10 @@ namespace App {
 		void SetInput(const PlayerCommand& command) { command_ = command; }
 		//「おとす」を押しているようにぽんぽん光らせて、押してほしいことを知らせるか
 		void SetBreakHint(bool isHint) { isBreakHint_ = isHint; }
+		//trueの間はボスのHPゲージを0のまま待たせ、形態が変わる演出のボヨン！でfalseにすると満タンへ伸び始める
+		void SetGaugeHold(bool isHold) { gaugeMotion_.SetHold(isHold); }
+		//エディタで試すときに、ボスのHPゲージをphaseIndexの形態の満タンにすぐ合わせる
+		void SnapGauge(int32_t phaseIndex) { gaugeMotion_.Snap(phaseIndex); }
 		//フェードを途中にせず、すぐに出すか消すかに合わせる。シーンの最初に使う
 		void FinishFade();
 		//今のHPに合わせる。deltaTimeはフェードやゲージが追いつく速さに使う
@@ -104,10 +109,11 @@ namespace App {
 		UiSprite bossHpGauge_;  // HPのゲージ。枠の下に描く
 		UiSprite bossHpFrame_;  // HPの枠
 		UiSprite bossName_;     // 「ツミキング」の文字
-		float gaugeStartX_ = 1173.0f; // ゲージの画像で、色が始まる左端のピクセル
+
+    float gaugeStartX_ = 1173.0f; // ゲージの画像で、色が始まる左端のピクセル
 		float gaugeEndX_ = 1902.0f;   // ゲージの画像で、色が終わる右端のピクセル
-		int32_t gaugePhase_ = 0;    // 今の形態。第5形態からはゲージを描かない
-		float gaugeRate_ = 1.0f;     // 今見せているゲージの割合
+		int32_t gaugePhase_ = 0;      // 今出しているゲージの画像の形態。第5形態からはゲージを描かない
+		BossGaugeMotion gaugeMotion_; //今見せているゲージの割合と、形態が変わったときに0まで減らしてから次のHPを入れる動き
 		float gaugeFollowSpeed_ = 1.5f; // ゲージが本当のHPに追いつく速さ。1秒にどれだけの割合動くか
 
 		//操作方法

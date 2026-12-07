@@ -27,6 +27,8 @@ namespace App {
 		//飛んでいき終わったか
 		bool IsGone() const { return motion_.IsGone(); }
 
+		bool IsRetryFirst() const { return !isClear_; } //ゲームオーバーのときは上のボタンをリトライにする
+
 	private:
 		//動きと選んでいるボタンに合わせて絵を置く
 		void UpdateSprites(float deltaTime);
@@ -42,6 +44,7 @@ namespace App {
 		UiSprite buttons_;       // 押していないボタン2つの画像
 		std::array<UiSprite, kButtonCount> pushedButtons_; // 選んでいるときのボタン。上から順
 		UiSprite cursor_;        // 選んでいるボタンの横の三角
+		std::array<UiSprite, kButtonCount> swappedButtons_; //ゲームオーバーで、押していないボタンの絵を上下に切り分けて入れかえたもの。上がリトライ、下がタイトル
 
 		UiInOutMotion motion_;   // 上からぷりんと出てきて、選んだら左へ飛んでいく動き
 		int32_t selected_ = 0;   // 選んでいるボタン

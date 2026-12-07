@@ -23,6 +23,7 @@
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Direction/Boss/AngerSteam.h"
+#include "../../Direction/Boss/BossFormShow.h"
 #include "../../Direction/Talk/StuckTalk.h"
 #include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
@@ -100,6 +101,11 @@ namespace App
 		void BeginSeatedBoss(bool keepFallPose); //尻もちのボスに攻撃できるようにする
 		void BeginBossDefeat(const RyoEngine::Vector3& feet); //ボスの撃破演出へ進む
 		void LandPlayer(); //演出の始まりで、跳んでいる途中でも床の上に立たせる
+		//ボスの形態
+		bool CheckFormChange(); //戦闘中にボスの形態が進んでいたら、形態が変わる演出を始めてtrue
+		void UpdateBossForm(float deltaTime); //形態が変わる演出を進めて、ボヨン！で床を跳ねさせ、終わったら戦闘へ戻る
+		void ApplyFormLook(); //形態が変わる演出の見た目をボスと落ちる間のパーツのボスに渡し、HPゲージを待たせるか決める
+		void DrawFormEditor(); //押したらすぐボスの形態が変わる演出を見せるエディタで、デバッグのときだけ出る
 		void DrawDefeatEditor(); //押したらすぐボスのやられ演出を始めるエディタで、デバッグのときだけ出る
 
 		//持ち物
@@ -118,6 +124,8 @@ namespace App
 		GameOpening opening_; //チュートリアルのあとにボスが登場する
 		BossAnger anger_; //その層で壊した数で決まるボスの怒りの段階
 		AngerSteam steam_; //怒りの赤さの強さと頭の上の湯気
+		BossFormShow formShow_; //ボスの形態が変わるときのぷるぷるボヨン！とオーラと、形態ごとのふちの光
+		int32_t knownPhase_ = 0; //形態が変わる演出を見せ終わったボスの形態
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
 		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう

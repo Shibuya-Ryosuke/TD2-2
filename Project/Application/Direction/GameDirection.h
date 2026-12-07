@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include "Screen/DamageFlash.h"
+#include "Screen/DiveBlur.h"
 #include "Screen/FallLines.h"
 #include "Screen/ScreenShake.h"
 #include "Boss/CastleRubble.h"
@@ -27,6 +28,8 @@ namespace App
 		//HPと落ちているかと着地を見て演出を進める
 		void Update(const PlayerHealth& health, bool isFalling, const Player& player, const Boss& boss, Floor& floor);
 
+		//ボスが落ちた穴へ飛びこんで落ちている間か。trueの間はまん中だけ残して外をぼかす
+		void SetDiving(bool isDiving) { isDiving_ = isDiving; }
 		//画面を揺らす
 		void Shake(float power) { shake_.Play(power); }
 		//足場を壊した＝ボスのお城を壊したので、怒りの段階が上がったときだけ、ハンマーが当たるころに怒りの強さlevelに合わせてがれきを降らせて揺らす
@@ -39,6 +42,7 @@ namespace App
 
 	private:
 		DamageFlash damage_;
+		DiveBlur diveBlur_; //飛びこんで落ちる間のぼかしで、落ちる線より先にかける
 		FallLines fallLines_;
 		ScreenShake shake_;
 		CastleRubble rubble_; //床のふちの外をなだれ落ちるお城のがれき
@@ -49,5 +53,6 @@ namespace App
 		RyoEngine::Vector3 shakeOffset_{}; //このフレームの揺れ
 		int32_t lastHearts_ = -1; //前のフレームのHP
 		bool wasBossJumping_ = false; //前のフレームでボスが跳んでいたか
+		bool isDiving_ = false; //ボスが落ちた穴へ飛びこんで落ちている間か
 	};
 }
