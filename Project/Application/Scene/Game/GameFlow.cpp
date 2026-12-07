@@ -69,14 +69,21 @@ namespace App
 		opening_.Begin(*player_, landing, bossPosition, yawDeg);
 	}
 
-	//空と雲を今のカメラに合わせる。登場の遠近法のカメラの間は空だけそのカメラに合わせる
-	void Game::UpdateSky()
+	//登場かやられのムービーで使っている遠近法のカメラで、使っていなければnullptr
+	const Camera* Game::GetMovieCamera() const
 	{
 		const Camera* perspective = opening_.GetPerspective();
 		if (perspective == nullptr)
 		{
 			perspective = bossDefeat_.GetPerspective();
 		}
+		return perspective;
+	}
+
+	//空と雲を今のカメラに合わせる。登場の遠近法のカメラの間は空だけそのカメラに合わせる
+	void Game::UpdateSky()
+	{
+		const Camera* perspective = GetMovieCamera();
 		if (perspective != nullptr)
 		{
 			sky_.UpdatePerspective(*perspective);

@@ -37,6 +37,7 @@ namespace App
 	void BlockTransition::Setup(const Camera* camera)
 	{
 		camera_ = camera;
+		movieCamera_ = nullptr;
 		const uint32_t blockShader = ShaderManager::Load(DirectionConfig::kTransitionBlockShader);
 		wall_.Initialize(&frame_, blockShader);
 		phase_ = Phase::Idle;
@@ -108,11 +109,16 @@ namespace App
 	//カメラの位置と画角に合わせて手前の積み木を配置する
 	void BlockTransition::UpdateFrame()
 	{
-		view_.aspectRatio = camera_->GetAspectRatio();
-		Vector3 position = camera_->GetTranslate();
-		Vector3 rotate = camera_->GetRotate();
+		const Camera* camera = camera_;
+		if (movieCamera_ != nullptr)
+		{
+			camera = movieCamera_;
+		}
+		view_.aspectRatio = camera->GetAspectRatio();
+		Vector3 position = camera->GetTranslate();
+		Vector3 rotate = camera->GetRotate();
 		float scale = DirectionConfig::kTransitionNearScale;
-		if (stageCamera_ != nullptr)
+		if (stageCamera_ != nullptr && movieCamera_ == nullptr)
 		{
 			//平行投影でもほかの場面の遠近法のカメラと同じ画角で積み木を並べ、シェーダーで遠近法の見え方にして床より手前に縮める
 			position = stageCamera_->GetViewPosition();
@@ -125,7 +131,7 @@ namespace App
 		}
 		else
 		{
-			view_.halfHeight = view_.refDepth * std::tan(camera_->GetFovY() * 0.5f);
+			view_.halfHeight = view_.refDepth * std::tan(camera->GetFovY() * 0.5f);
 			view_.orthoWarp = 0.0f;
 			view_.orthoDepthScale = 0.0f;
 		}

@@ -209,4 +209,11 @@ namespace App
 			digits_[static_cast<size_t>(i)].Draw();
 		}
 	}
+
+	//数字とかけらと星をすぐに消す
+	void BossDamageShow::Clear()
+	{
+		timer_ = -1.0f;
+		ParticleManager::Clear(BossDamageConfig::kStarName);
+	}
 }

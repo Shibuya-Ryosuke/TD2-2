@@ -313,4 +313,14 @@ namespace App
 			clipBody_.SetGlow(look.flash, look.rim, look.rimColor);
 		}
 	}
+
+	//つやつやのコーティングの値をパーツとglbのボスに渡す
+	void BossView::SetCoat(float packed)
+	{
+		rig_.SetCoat(packed);
+		if constexpr (BossClipConfig::kEnabled)
+		{
+			clipBody_.SetCoat(packed);
+		}
+	}
 }

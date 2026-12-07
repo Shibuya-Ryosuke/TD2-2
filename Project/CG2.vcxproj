@@ -608,6 +608,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Floor\FloorIsolate.cpp" />
     <ClCompile Include="Application\Direction\Boss\AngerSteam.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossFormShow.cpp" />
+    <ClCompile Include="Application\Direction\Boss\BossCoat.cpp" />
+    <ClCompile Include="Application\Direction\Boss\CoatChips.cpp" />
+    <ClCompile Include="Application\Direction\Boss\PopBurst.cpp" />
+    <ClCompile Include="Application\Direction\Boss\EdgeSparkle.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossFacing.cpp" />
     <ClCompile Include="Application\Direction\Boss\CastleRubble.cpp" />
     <ClCompile Include="Application\Direction\Boss\WarningArea.cpp" />
@@ -624,6 +628,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\GamePause.cpp" />
     <ClCompile Include="Application\Scene\Game\GameBossFall.cpp" />
     <ClCompile Include="Application\Scene\Game\GameBossForm.cpp" />
+    <ClCompile Include="Application\Scene\Game\GameBossBeat.cpp" />
+    <ClCompile Include="Application\Scene\Game\BossBeatShow.cpp" />
     <ClCompile Include="Application\Scene\Game\GameHud.cpp" />
     <ClCompile Include="Application\Scene\Game\TileBarrage.cpp" />
     <ClCompile Include="Application\Scene\GameOver\GameOver.cpp" />
@@ -765,6 +771,11 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Game\BossAnger.h" />
     <ClInclude Include="Application\Direction\Boss\AngerSteam.h" />
     <ClInclude Include="Application\Direction\Boss\BossFormShow.h" />
+    <ClInclude Include="Application\Direction\Boss\BossCoat.h" />
+    <ClInclude Include="Application\Direction\Boss\CoatChips.h" />
+    <ClInclude Include="Application\Direction\Boss\PopBurst.h" />
+    <ClInclude Include="Application\Direction\Boss\EdgeSparkle.h" />
+    <ClInclude Include="Application\Scene\Game\BossBeatShow.h" />
     <ClInclude Include="Application\Direction\Boss\BossFormLook.h" />
     <ClInclude Include="Application\Direction\Boss\BossFacing.h" />
     <ClInclude Include="Application\Direction\Boss\CastleRubble.h" />
@@ -774,6 +785,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Boss\BossClipBody.h" />
     <ClInclude Include="Application\Config\AngerConfig.h" />
     <ClInclude Include="Application\Config\BossFormConfig.h" />
+    <ClInclude Include="Application\Config\BossCoatConfig.h" />
+    <ClInclude Include="Application\Config\BossBeatConfig.h" />
     <ClInclude Include="Application\Config\BossFaceConfig.h" />
     <ClInclude Include="Application\Config\PauseIconConfig.h" />
     <ClInclude Include="Application\Config\LoadingConfig.h" />

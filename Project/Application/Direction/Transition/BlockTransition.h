@@ -20,6 +20,8 @@ namespace App
 
 		void Initialize(const RyoEngine::Camera* camera);
 		void Initialize(const StageCamera* camera);
+		//ムービーで遠近法のカメラに切り替えている間はそのカメラの前に積み木を並べ、nullptrならいつものカメラに戻す
+		void SetMovieCamera(const RyoEngine::Camera* camera) { movieCamera_ = camera; }
 
 		//次のシーンを予約して積み木で画面を覆い始める
 		template <class NextScene>
@@ -54,6 +56,7 @@ namespace App
 
 		const RyoEngine::Camera* camera_ = nullptr;
 		const StageCamera* stageCamera_ = nullptr;
+		const RyoEngine::Camera* movieCamera_ = nullptr; //ムービーの間だけ使う遠近法のカメラ
 		RyoEngine::WorldTransform frame_;
 		TransitionView view_{};
 		TransitionWall wall_;

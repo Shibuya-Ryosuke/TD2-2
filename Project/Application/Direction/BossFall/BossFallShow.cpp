@@ -1,4 +1,5 @@
 #include "BossFallShow.h"
+#include "../../Config/BossBeatConfig.h"
 #include "../../Config/BossDamageConfig.h"
 #include "BossFallParticles.h"
 #include "BossFallPoses.h"
@@ -61,6 +62,8 @@ namespace App
 		hitTimer_ = -1.0f;
 		flash_ = 0.0f;
 		damageTimer_ = -1.0f;
+		bow_ = 0.0f;
+		isBowed_ = false;
 		Update(0.0f);
 	}
 
@@ -125,7 +128,16 @@ namespace App
 			{
 				return LerpBossPose(flailAtSlam_, BossFallPoses::SlamPose(), Smooth(timer_ / blend));
 			}
-			return LerpBossPose(BossFallPoses::SlamPose(), BossFallPoses::HurtSitPose(timer_), Smooth((timer_ - blend) / BossFallConfig::kHurtSettleTime));
+			const BossPose sit = LerpBossPose(BossFallPoses::SlamPose(), BossFallPoses::HurtSitPose(timer_), Smooth((timer_ - blend) / BossFallConfig::kHurtSettleTime));
+			if (bow_ <= 0.0f)
+			{
+				return sit;
+			}
+			//うなだれて、叩かれたら頭がさらにかくんと下がる
+			BossPose bowed = LerpBossPose(sit, BossFallPoses::BowSitPose(timer_), Smooth(bow_));
+			bowed.headNod += Spring(hitTimer_, BossBeatConfig::kBonkNod) * bow_;
+			bowed.bodyLean += Spring(hitTimer_, BossBeatConfig::kBonkLean) * bow_;
+			return bowed;
 		}
 		//起き上がりは座りこみからいつもの立ち姿へ
 		return LerpBossPose(BossFallPoses::HurtSitPose(timer_), BossFallPoses::StandPose(), Smooth(timer_ / BossFallConfig::kGetUpTime));
@@ -148,6 +160,14 @@ namespace App
 			hitTimer_ += deltaTime;
 		}
 		flash_ *= std::exp(-BossFallConfig::kHitFlashDecay * deltaTime);
+		if (isBowed_)
+		{
+			bow_ = std::min(bow_ + deltaTime / BossBeatConfig::kBowTime, 1.0f);
+		}
+		else
+		{
+			bow_ = std::max(bow_ - deltaTime / BossBeatConfig::kUnbowTime, 0.0f);
+		}
 
 		//起き上がるときはいつもの向きへ回る
 		if (state_ == State::GetUp)

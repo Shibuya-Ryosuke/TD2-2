@@ -55,6 +55,10 @@ namespace App
 		steam_.Initialize(); //ボスの怒りの湯気を用意する
 		knownPhase_ = boss_->GetPhaseController().GetIndex();
 		formShow_.Initialize(knownPhase_); //ボスの形態が変わる演出とオーラを用意する
+		coat_.Reset(); //ボスにつやつやのコーティングをつける
+		coatChips_.Initialize(); //コーティングのかけらと火花を用意する
+		pops_.Initialize(); //タコ殴りの星とハートとキラキラを用意する
+		beatShow_.Initialize(); //剥がれる演出とフィニッシュの白いフラッシュを用意する
 		gameUi_.Initialize(); //ハートとボスのHPゲージを読み込んで、調整をParamEditorに出す
 		pauseMenu_.Initialize(); //ポーズの絵を読み込んで、調整をParamEditorに出す
 		anger_.Reset();
@@ -125,6 +129,8 @@ namespace App
 		DrawDefeatEditor();
 		DrawFormEditor();
 
+		//ムービーの遠近法のカメラの間も、場面切り替えの積み木が画面の前に並ぶようにする
+		transition_.SetMovieCamera(GetMovieCamera());
 		//場面切り替えの間は操作もゲームも止める
 		if (transition_.Update())
 		{
@@ -211,6 +217,17 @@ namespace App
 		if (phase_ == GamePhase::Battle && isSeated)
 		{
 			BeginSeatedBoss(false);
+		}
+		//コーティングが剥がれる演出と、最後の1発のフィニッシュの間はプレイヤーを動かせない
+		if (phase_ == GamePhase::CoatBreak)
+		{
+			UpdateCoatBreak(deltaTime);
+			return;
+		}
+		if (phase_ == GamePhase::BeatFinish)
+		{
+			UpdateBeatFinish(deltaTime);
+			return;
 		}
 		if (phase_ == GamePhase::SeatedBoss)
 		{
