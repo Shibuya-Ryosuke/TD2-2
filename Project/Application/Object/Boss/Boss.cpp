@@ -36,6 +36,7 @@ namespace App
 	void Boss::Place(const Floor& floor, const Vector3& position)
 	{
 		Stop();
+		perimeterSpikes_.Cancel();
 		cell_ = floor.GetCellAt(position);
 		next_ = cell_;
 		position_ = position;
@@ -132,10 +133,12 @@ namespace App
 		tuning.spikeOffset = attacks.spike.offset;
 		tuning.spikeIsAlongZ = attacks.spike.isAlongZ;
 		tuning.spikeIsCross = attacks.spike.isCross;
+		tuning.spikeFillTwoSections = attacks.spike.fillTwoSections;
 		tuning.spikeCrossDelay = attacks.spike.crossDelay;
 		tuning.spikeHeight = attacks.spike.height;
 		tuning.spikeWidth = attacks.spike.width;
 		tuning.spikeRecovery = attacks.spike.recovery;
+		tuning.spikeCooldown = attacks.spike.cooldown;
 		//一斉射撃
 		tuning.volleySpearCount = attacks.volley.spearCount;
 		tuning.volleySpearDistance = attacks.volley.spearDistance;
@@ -163,6 +166,8 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		isSpikeRequested_ = false;
+		perimeterSpikes_.Cancel();
 		spearVolley_.Cancel();
 		comboRunner_.Cancel();
 	}
@@ -208,8 +213,9 @@ namespace App
 			centerJump_.Start(floor, position_, target, tuning);
 			break;
 		case BossAttackType::Spike:
-			spike_.SetSkipRecovery(skipRecovery);
-			spike_.Start(floor, position_, target, tuning);
+			if (!perimeterSpikes_.IsActive()) {
+				StartSpike(floor, target, tuning, skipRecovery);
+			}
 			break;
 		case BossAttackType::SpearVolley:
 			spearVolley_.SetSkipRecovery(skipRecovery);
@@ -259,6 +265,34 @@ namespace App
 		}
 	}
 
+	void Boss::StartSpike(const Floor& floor, const Vector3& target, const BossTuning& tuning, bool skipRecovery) {
+		const Cell from = floor.GetCellAt(position_);
+		if (tuning.spikeFillTwoSections && Spike::GetSection(floor, from) < 0) {
+			// 近くの区画のうち、着地まで残るいちばん近いマスを探す
+			Cell landing = from;
+			int32_t bestDistance = 3;
+			for (int32_t z = -1; z <= 1; ++z) {
+				for (int32_t x = -1; x <= 1; ++x) {
+					const Cell cell = from + Cell{ x, z };
+					const int32_t distance = std::abs(x) + std::abs(z);
+					if (distance < bestDistance && Spike::GetSection(floor, cell) >= 0 &&
+						BossPlanner::CanLand(floor, cell, tuning.jumpDuration + tuning.landingSafetyMargin)) {
+						landing = cell;
+						bestDistance = distance;
+					}
+				}
+			}
+			if (landing != from) {
+				StartJump(floor, landing, tuning.jumpDuration);
+				isSpikeRequested_ = true;
+				spike_.SetSkipRecovery(skipRecovery);
+			}
+			return;
+		}
+		spike_.SetSkipRecovery(skipRecovery);
+		spike_.Start(floor, position_, target, tuning);
+	}
+
 	//攻撃とジャンプをやめる
 	void Boss::Stop()
 	{
@@ -270,6 +304,7 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		isSpikeRequested_ = false;
 		spearVolley_.Cancel();
 		comboRunner_.Cancel();
 	}
@@ -372,10 +407,32 @@ namespace App
 	//跳んでいるか攻撃中か
 	bool Boss::IsBusy() const
 	{
-		return isJumping_ || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || spearVolley_.IsActive() || comboRunner_.IsActive();
+		return isJumping_ || rush_.IsActive() || groundPunch_.IsActive() || stamp_.IsActive() || missile_.IsActive() || centerJump_.IsActive() || spike_.IsActive() || isSpikeRequested_ || spearVolley_.IsActive() || comboRunner_.IsActive();
 	}
 
-	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime)
+	void Boss::PreparePerimeterSpikes(const Floor& floor, const BossTuning& tuning)
+	{
+		if (phaseController_.GetPhase().hasPerimeterSpikes) {
+			if (!perimeterSpikes_.IsActive()) {
+				perimeterSpikes_.StartPerimeter(floor, tuning);
+			}
+		} else if (perimeterSpikes_.IsActive()) {
+			perimeterSpikes_.Cancel();
+		}
+	}
+
+	int32_t Boss::Tick(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime, bool canDamagePlayer)
+	{
+		//外周の突起は移動や攻撃中も進める
+		PreparePerimeterSpikes(floor, tuning);
+		int32_t spikeDamage = 0;
+		if (perimeterSpikes_.IsActive()) {
+			spikeDamage = perimeterSpikes_.UpdateForPlayer(floor, target, tuning, deltaTime, canDamagePlayer);
+		}
+		return std::max(spikeDamage, TickAction(floor, target, tuning, moveSpeed, deltaTime, canDamagePlayer));
+	}
+
+	int32_t Boss::TickAction(const Floor& floor, const Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime, bool canDamagePlayer)
 	{
 		//このフレームの結果を消す
 		landedThisTick_ = false;
@@ -482,7 +539,7 @@ namespace App
 
 		//突起を出している間はそれだけ進める。ボスはその場から動かない
 		if (spike_.IsActive()) {
-			return spike_.Update(floor, position_, target, tuning, deltaTime);
+			return spike_.UpdateForPlayer(floor, target, tuning, deltaTime, canDamagePlayer);
 		}
 
 		//一斉射撃の間はそれだけ進める。ボスはその場から動かない
@@ -511,6 +568,14 @@ namespace App
 		if (isEvacuating_ && floor.GetCellAt(position_) == evacuationDestination_)
 		{
 			isEvacuating_ = false;
+		}
+
+		if (isSpikeRequested_) {
+			isSpikeRequested_ = false;
+			if (BossPlanner::CanLand(floor, floor.GetCellAt(position_), 0.0f)) {
+				spike_.Start(floor, position_, target, tuning);
+				return 0;
+			}
 		}
 
 		//コンボの途中なら、行動を選ぶ代わりに次の攻撃を出す。間隔を待っている間はその場で待つ
@@ -629,6 +694,7 @@ namespace App
 		missile_.Cancel();
 		centerJump_.Cancel();
 		spike_.Cancel();
+		isSpikeRequested_ = false;
 		spearVolley_.Cancel();
 		isJumping_ = true;
 		next_ = landing;

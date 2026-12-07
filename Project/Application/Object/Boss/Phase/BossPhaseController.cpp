@@ -29,6 +29,13 @@ namespace App {
 		return Event::Defeated;
 	}
 
+	//下の層で座りこむ形態に入るなら、先に中央を着地点にする
+	bool BossPhaseController::WillEnterSeatedPhase(int32_t amount) const {
+		const auto& phases = BossPhaseTable::GetPhases();
+		const size_t next = static_cast<size_t>(index_) + 1;
+		return !isDefeated_ && amount > 0 && amount >= hp_ && next < phases.size() && phases[next].isSeated;
+	}
+
 	//表が編集されても今の番号とHPが範囲の中に収まるようにする
 	void BossPhaseController::Sync() {
 		const int32_t count = static_cast<int32_t>(BossPhaseTable::GetPhases().size());

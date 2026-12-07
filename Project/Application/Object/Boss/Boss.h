@@ -56,7 +56,7 @@ namespace App
 		bool TryInterruptUnsafeFooting(const Floor& floor, const BossTuning& tuning);
 
 		//1フレーム動かして当たった攻撃のダメージを返す
-		int32_t Tick(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime);
+		int32_t Tick(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime, bool canDamagePlayer);
 
 		//動かし終わったあとに行列を確定する
 		void UpdateVisuals();
@@ -121,6 +121,9 @@ namespace App
 		const Missile& GetMissile() const { return missile_; }
 		const CenterJump& GetCenterJump() const { return centerJump_; }
 		const Spike& GetSpike() const { return spike_; }
+		const Spike& GetFloorSpikes() const { return perimeterSpikes_.IsActive() ? perimeterSpikes_ : spike_; }
+		//外周に突起が出る形態へ入ったら、操作を読む前に出るマスをふさぐ
+		void PreparePerimeterSpikes(const Floor& floor, const BossTuning& tuning);
 		const SpearVolley& GetSpearVolley() const { return spearVolley_; }
 
 		//プレイヤーが床を崩したか(swung)と正面の向きを毎フレーム渡す。崩した直後は槍を跳ね返せる
@@ -131,6 +134,7 @@ namespace App
 		void ResetHealth() {
 			phaseController_.Reset();
 			attackSelector_.Reset();
+			perimeterSpikes_.Cancel();
 		}
 		//今の形態のHPを減らす。尽きたら次の形態へ進み、やりかけの攻撃はやめる
 		void Damage(int32_t amount);
@@ -159,10 +163,13 @@ namespace App
 		float GetHintRemainingTime(const BossTuning& tuning) const;
 
 	private:
+		int32_t TickAction(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, float moveSpeed, float deltaTime, bool canDamagePlayer);
 		//やりかけの攻撃を全部やめる。位置やジャンプはそのまま
 		void CancelAttacks();
 		//スタンプを始めて、プレイヤーの方を向く
 		void StartStamp(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning);
+		//田の線に立っていれば、空ける区画に移ってから突起を出す
+		void StartSpike(const Floor& floor, const RyoEngine::Vector3& target, const BossTuning& tuning, bool skipRecovery);
 		//跳ね返した槍のダメージを受ける。最後の形態では倒しきらずにHPを1残す
 		void DamageBySpear(int32_t amount);
 		//今の形態の技から1つ選んで始める。選べなかったらfalse
@@ -218,6 +225,8 @@ namespace App
 
 		// 突起
 		Spike spike_{};
+		bool isSpikeRequested_ = false; //安全な区画に着地してから突起を出す
+		Spike perimeterSpikes_{}; //形態中、攻撃と別に外周に残す突起
 
 		// 一斉射撃
 		SpearVolley spearVolley_{};

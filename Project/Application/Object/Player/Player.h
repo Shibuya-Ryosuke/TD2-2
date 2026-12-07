@@ -73,8 +73,9 @@ namespace App
 		int32_t GetJumpCount() const { return jumpCount_; }
 		//床を崩す上下左右の向き
 		const Cell& GetFacing() const { return facing_; }
-		//跳んで入れないマス。ボスの突起が出ている間に使う
+		//跳んで入れず、ハンマーで崩せないマス。ボスの突起が出ている間に使う
 		void SetBlockedCells(const std::vector<Cell>& cells) { blockedCells_ = cells; }
+		bool IsBlocked(const Cell& cell) const;
 
 		//動かし終わったあとに行列を確定する
 		void UpdateVisuals();
@@ -134,9 +135,7 @@ namespace App
 		bool isKnockbackOverFence_ = false; //床のふちで止めないか
 
 		bool isVisible_ = true;
-		std::vector<Cell> blockedCells_; //跳んで入れないマス
-		//cellが跳んで入れないマスか
-		bool IsBlocked(const Cell& cell) const;
+		std::vector<Cell> blockedCells_; //跳んで入れず、ハンマーで崩せないマス
 		bool canLeaveFloor_ = false; //穴と床の外へも跳べるか
 		int32_t jumpCount_ = 0; //跳び始めた回数
 	};

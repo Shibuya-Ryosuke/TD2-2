@@ -31,7 +31,7 @@ namespace App
 	}
 
 	//床を崩して移動する
-	bool PlayerAction::Apply(const PlayerCommand& command, Player& player, Floor& floor, float deltaTime)
+	bool PlayerAction::Apply(const PlayerCommand& command, Player& player, Floor& floor, float deltaTime, const Cell* bossTarget)
 	{
 		//床の上か跳んでいる途中なら、ハンマーが当たるときに立っているマスの正面を崩せる
 		const Cell playerCell = GetBaseCell(player, floor);
@@ -44,10 +44,23 @@ namespace App
 		}
 		wasBreakSucceeded_ = false;
 		wasBreakRejected_ = false;
+		wasBossHit_ = false;
 		UpdateReject(floor, deltaTime);
-		UpdateImpact(player, floor);
+		UpdateImpact(player, floor, bossTarget);
 		const Cell front = playerCell + player.GetFacing();
-		if (command.isBreak && canBreak && isLimited_ && !IsTarget(front))
+		if (command.isBreak && canBreak && bossTarget != nullptr)
+		{
+			//座りこんだボスのとなりで、ボスに向けてハンマーを振る
+			if (front == *bossTarget)
+			{
+				player.StartSwing();
+				impactCell_ = front;
+				doesImpactBreak_ = false;
+				isBossImpact_ = true;
+				isWaitingImpact_ = true;
+			}
+		}
+		else if (command.isBreak && canBreak && (player.IsBlocked(front) || (isLimited_ && !IsTarget(front))))
 		{
 			//壊せないマスはハンマーがポヨンとはじかれて床がぷるるんと揺れるだけ
 			if (rejectTimer_ < 0.0f && floor.IsSolid(front))
@@ -57,6 +70,7 @@ namespace App
 				rejectCell_ = front;
 				impactCell_ = front;
 				doesImpactBreak_ = false;
+				isBossImpact_ = false;
 				isWaitingImpact_ = true;
 				wasBreakRejected_ = true;
 			}
@@ -68,6 +82,7 @@ namespace App
 			wasBreakSucceeded_ = true;
 			impactCell_ = front;
 			doesImpactBreak_ = true;
+			isBossImpact_ = false;
 			isWaitingImpact_ = true;
 		}
 
@@ -132,13 +147,18 @@ namespace App
 	}
 
 	//ハンマーの打撃に合わせて足場からハートを出して崩れ始めをそろえる
-	void PlayerAction::UpdateImpact(Player& player, Floor& floor)
+	void PlayerAction::UpdateImpact(Player& player, Floor& floor, const Cell* bossTarget)
 	{
 		if (!isWaitingImpact_ || !player.WasHammerImpact())
 		{
 			return;
 		}
 		isWaitingImpact_ = false;
+		if (isBossImpact_ || bossTarget != nullptr)
+		{
+			wasBossHit_ = isBossImpact_ && bossTarget != nullptr && impactCell_ == *bossTarget;
+			return;
+		}
 		if (floor.IsSolid(impactCell_))
 		{
 			player.BurstHammerHearts(floor.GetCellCenter(impactCell_));
@@ -150,8 +170,12 @@ namespace App
 	}
 
 	//床に、ハンマーが当たるときに立っているマスの正面の1マスの予告を出す
-	void PlayerAction::UpdatePreview(Floor& floor, const Player& player, bool isVisible)
+	void PlayerAction::UpdatePreview(Floor& floor, const Player& player, bool isVisible, const Cell* bossTarget)
 	{
-		frontBreak_.UpdatePreview(floor, GetBaseCell(player, floor), player.GetFacing(), isVisible);
+		const Cell base = GetBaseCell(player, floor);
+		const Cell& facing = player.GetFacing();
+		const Cell front = base + facing;
+		const bool canTarget = bossTarget != nullptr ? front == *bossTarget : !player.IsBlocked(front);
+		frontBreak_.UpdatePreview(floor, base, facing, isVisible && canTarget);
 	}
 }

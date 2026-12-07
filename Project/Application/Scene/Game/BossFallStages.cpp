@@ -148,7 +148,7 @@ namespace App
 		if (!isGetUpDecided_)
 		{
 			isGetUpDecided_ = true;
-			isBossStaysDown_ = boss.IsDefeated();
+			isBossStaysDown_ = boss.IsDefeated() || boss.GetPhaseController().GetPhase().isSeated;
 			if (!isBossStaysDown_)
 			{
 				//起き上がったあとの待機と同じく、プレイヤーの方を向いて起き上がる

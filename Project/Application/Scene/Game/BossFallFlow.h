@@ -43,10 +43,14 @@ namespace App
 
 		//パーツのボスとダメージの演出を用意する
 		void Initialize() { show_.Initialize(); damage_.Initialize(); }
-		//ボスが下の層へ落ち始め、着いたときの落下ダメージに怒りの倍率damageRateをかける
-		void BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate);
+		//ボスが下の層へ落ち始め、怒りの倍率と残り時間の加算を落下ダメージに反映する
+		void BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate, int32_t timeDamageBonus);
 		//下の層でプレイヤーが着地する位置を決める
-		void SetPlayerLanding(const RyoEngine::Vector3& landing) { playerLanding_ = landing; }
+		void SetPlayerLanding(const RyoEngine::Vector3& landing, bool avoidPerimeter)
+		{
+			playerLanding_ = landing;
+			avoidPerimeterLanding_ = avoidPerimeter;
+		}
 
 		//1フレーム進める
 		Result Update(float deltaTime, LayerFloors& floors, Player& player, Boss& boss, StageCamera& camera, GameDirection& direction);
@@ -55,6 +59,10 @@ namespace App
 		//パーツのボスとダメージの演出を描く
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
+		//エディタから直接座りこむ形態にしたときも、同じ尻もちの姿勢を使う
+		void BeginSeated(const RyoEngine::Vector3& feet, const StageCamera& camera);
+		void UpdateSeated(float deltaTime, const StageCamera& camera);
+		void HitSeated(int32_t damage);
 		const RyoEngine::Vector3& GetBossFeet() const { return show_.GetFeet(); } //パーツのボスの足元
 		//パーツのボスを怒りの強さlevelとプンプンpuffで赤くする
 		void SetAnger(float level, float puff) { show_.SetAnger(level, puff); }
@@ -109,6 +117,7 @@ namespace App
 		BossFallCamera camera_; //映し方のつなぎ
 		RyoEngine::Vector3 bossLanding_{}; //ボスが着く下の層の位置
 		RyoEngine::Vector3 playerLanding_{}; //下の層でプレイヤーが着地する位置
+		bool avoidPerimeterLanding_ = false; //外周に突起が出る層では真下の外周にも着地しない
 		RyoEngine::Vector3 settleFrom_{}; //ボスが落ち始めたときのプレイヤーの位置
 		RyoEngine::Vector3 settleTo_{}; //プレイヤーが立って待つ上の層の足場の位置
 		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージ

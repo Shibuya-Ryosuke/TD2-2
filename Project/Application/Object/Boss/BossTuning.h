@@ -90,10 +90,12 @@ namespace App
 		int32_t spikeOffset = 0;         //最初の列の番号
 		bool spikeIsAlongZ = true;       //trueならzの方向に伸びる列
 		bool spikeIsCross = false;       //trueなら反対向きの列にも出して格子にする
+		bool spikeFillTwoSections = false; //田の形に並べ、空いた4区画のうち2つを埋める
 		float spikeCrossDelay = 0.3f;    //格子のとき、反対向きの列が遅れる秒数
 		float spikeHeight = 3.8f;        //突起の高さ
 		float spikeWidth = 0.6f;         //1マスに対する太さ
 		float spikeRecovery = 0.0f;      //全部沈んでからの硬直の秒数
+		float spikeCooldown = 0.0f;      //選ばれてから次に選べるようになるまでの秒数
 
 		//一斉射撃
 		int32_t volleySpearCount = 6;   //槍の本数

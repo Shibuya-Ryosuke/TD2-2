@@ -1,5 +1,7 @@
 #include "TimeLimitTable.h"
 #include <RyoEngine.h>
+#include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 
@@ -27,6 +29,7 @@ namespace App {
 		using json = nlohmann::json;
 		TimeLimitTable& instance = GetInstance();
 		instance.entries_.clear();
+		instance.maxFallDamageBonus_ = kDefaultMaxFallDamageBonus;
 		instance.isDirty_ = false;
 		std::ifstream file(instance.GetFullPath());
 		if (!file.is_open()) {
@@ -43,6 +46,7 @@ namespace App {
 					instance.entries_.push_back(entry);
 				}
 			}
+			instance.maxFallDamageBonus_ = std::clamp(j.value("maxFallDamageBonus", kDefaultMaxFallDamageBonus), 0, kMaxFallDamageBonus);
 		} catch (const json::exception& e) {
 			Logger::LogError("[TimeLimitTable] Load: 読めませんでした: {}\n", e.what());
 			instance.entries_.clear();
@@ -59,6 +63,7 @@ namespace App {
 		std::filesystem::create_directories(instance.folderPath_, error);
 
 		json j;
+		j["maxFallDamageBonus"] = instance.maxFallDamageBonus_;
 		j["limits"] = json::array();
 		for (const TimeLimitEntry& entry : instance.entries_) {
 			j["limits"].push_back({ { "fromLayer", entry.fromLayer }, { "seconds", entry.seconds } });
@@ -88,6 +93,14 @@ namespace App {
 		return seconds;
 	}
 
+	int32_t TimeLimitTable::GetFallDamageBonus(float timeLeft, float timeLimit) {
+		if (timeLimit <= 0.0f) {
+			return 0;
+		}
+		const float remainingRate = std::clamp(timeLeft / timeLimit, 0.0f, 1.0f);
+		return static_cast<int32_t>(std::lround(remainingRate * static_cast<float>(GetInstance().maxFallDamageBonus_)));
+	}
+
 	//制限時間のエディタ
 	void TimeLimitTable::DrawEditor(int32_t layer, float timeLeft, float timeLimit) {
 #ifdef NRELEASE
@@ -105,6 +118,11 @@ namespace App {
 		} else {
 			ImGui::Text("現在の情報  %d層  制限時間なし", layer + 1);
 		}
+		ImGui::Separator();
+
+		instance.isDirty_ |= ImGui::DragInt("残り時間による落下ダメージ加算（最大）", &instance.maxFallDamageBonus_,
+			1.0f, 0, kMaxFallDamageBonus, "%d", ImGuiSliderFlags_AlwaysClamp);
+		ImGui::Text("今の残り時間で落とすと +%d", GetFallDamageBonus(timeLeft, timeLimit));
 		ImGui::Separator();
 
 		if (ImGui::Button("保存")) {

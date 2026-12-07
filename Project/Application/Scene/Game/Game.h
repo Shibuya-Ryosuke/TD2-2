@@ -64,6 +64,7 @@ namespace App
 		void UpdatePause(); //ポーズメニューで選んだものに合わせて戻るかシーンを変える
 		void UpdateGame(float deltaTime);
 		void UpdateBossFall(float deltaTime); //ボスを落とす流れを進める
+		void UpdateSeatedBoss(float deltaTime); //座りこんだボスにハンマーで攻撃する
 		void HandleBattleEvent(BossBattle::Event event); //戦闘中に起きたことに合わせて場面を変える
 		void UpdateVisuals(); //見た目を確定する
 		void UpdateUi(float deltaTime); //今の場面に合わせてハートとボスのHPゲージと操作方法を出すか決めて進める
@@ -97,6 +98,8 @@ namespace App
 		void BeginBossDrop(); //ボスが落ち始める
 		void OnArrivedBelow(); //下の層に着いた
 		void FinishBossFall(); //ボスが起き上がりきった
+		void BeginSeatedBoss(bool keepFallPose); //尻もちのボスに攻撃できるようにする
+		void BeginBossDefeat(const RyoEngine::Vector3& feet); //ボスの撃破演出へ進む
 		void LandPlayer(); //演出の始まりで、跳んでいる途中でも床の上に立たせる
 		//ボスの形態
 		bool CheckFormChange(); //戦闘中にボスの形態が進んでいたら、形態が変わる演出を始めてtrue
@@ -143,7 +146,7 @@ namespace App
 		bool isGameOver_ = false;
 		bool isCleared_ = false;
 		DefeatSequence defeatSequence_; //やられ演出でカメラとプレイヤーだけ進める
-		BossDefeatShow bossDefeat_; //第四形態を倒したときのボスのやられ演出
+		BossDefeatShow bossDefeat_; //最後の形態を倒したときのボスのやられ演出
 
 		NearFadeSwitch nearFade_; //ゲーム中だけNearFadeを切る
 		ToneMapSwitch toneMap_; //ゲーム中だけACESを切り替える

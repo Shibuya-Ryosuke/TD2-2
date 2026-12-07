@@ -61,10 +61,10 @@ namespace App
 	}
 
 	//崩れていなくて切り離されていない床か
-	bool SpawnPlanner::CanStand(const Floor& floor, int32_t x, int32_t z)
+	bool SpawnPlanner::CanStand(const Floor& floor, int32_t x, int32_t z, bool avoidPerimeter)
 	{
 		const Cell cell = { x, z };
-		return floor.IsSolid(cell) && !floor.IsIsolated(cell);
+		return floor.IsSolid(cell) && !floor.IsIsolated(cell) && (!avoidPerimeter || !floor.IsPerimeter(cell));
 	}
 
 	//上から落ちてきた位置をもとに、プレイヤーを反対側に置けるボスの位置
@@ -121,15 +121,15 @@ namespace App
 	}
 
 	//ボスの反対側で決めたマス数より離れたプレイヤーの位置
-	Vector3 SpawnPlanner::FindPlayerPosition(const Floor& floor, const Vector3& bossPosition)
+	Vector3 SpawnPlanner::FindPlayerPosition(const Floor& floor, const Vector3& bossPosition, bool avoidPerimeter)
 	{
 		Vector3 best{};
-		TryFindPlayerPosition(floor, bossPosition, best);
+		TryFindPlayerPosition(floor, bossPosition, best, avoidPerimeter);
 		return best;
 	}
 
 	//positionの真下にいちばん近い立てる床の真ん中
-	Vector3 SpawnPlanner::FindNearestStand(const Floor& floor, const Vector3& position)
+	Vector3 SpawnPlanner::FindNearestStand(const Floor& floor, const Vector3& position, bool avoidPerimeter)
 	{
 		Vector3 best = GetCenterPosition(floor);
 		float bestDistance = std::numeric_limits<float>::infinity();
@@ -137,7 +137,7 @@ namespace App
 		{
 			for (int32_t x = 0; x < floor.GetWidth(); ++x)
 			{
-				if (!CanStand(floor, x, z))
+				if (!CanStand(floor, x, z, avoidPerimeter))
 				{
 					continue;
 				}
@@ -154,7 +154,7 @@ namespace App
 	}
 
 	//プレイヤーを反対側に置けたらtrueで、置けないときはいちばん遠いマスをbestに入れる
-	bool SpawnPlanner::TryFindPlayerPosition(const Floor& floor, const Vector3& bossPosition, Vector3& best)
+	bool SpawnPlanner::TryFindPlayerPosition(const Floor& floor, const Vector3& bossPosition, Vector3& best, bool avoidPerimeter)
 	{
 		//床の真ん中を挟んでボスの反対の点にいちばん近いマスを選ぶ
 		const Vector3 mirror = { -bossPosition.x, floor.GetHeight(), -bossPosition.z };
@@ -169,7 +169,7 @@ namespace App
 		{
 			for (int32_t x = 0; x < floor.GetWidth(); ++x)
 			{
-				if (!CanStand(floor, x, z))
+				if (!CanStand(floor, x, z, avoidPerimeter))
 				{
 					continue;
 				}

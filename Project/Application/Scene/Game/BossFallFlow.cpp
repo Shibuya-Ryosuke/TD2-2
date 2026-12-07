@@ -74,10 +74,31 @@ namespace App
 		}
 	}
 
-	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる
-	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate)
+	void BossFallFlow::BeginSeated(const Vector3& feet, const StageCamera& camera)
 	{
-		fallDamage_ = static_cast<int32_t>(std::lround(static_cast<float>(BossConfig::kBossFallDamage) * damageRate));
+		const Vector3 forward = camera.GetViewForward();
+		show_.Begin(feet, ToYawDeg({ -forward.x, 0.0f, -forward.z }) + BossFallConfig::kFaceCameraOffsetDeg);
+		show_.Slam();
+		show_.Update(0.0f);
+	}
+
+	void BossFallFlow::UpdateSeated(float deltaTime, const StageCamera& camera)
+	{
+		damage_.Update(deltaTime, camera);
+		show_.Update(deltaTime);
+	}
+
+	void BossFallFlow::HitSeated(int32_t damage)
+	{
+		show_.Hit(BossFallConfig::kHitSquash);
+		damage_.Play(show_.GetFeet(), damage);
+		Audio::PlaySE(SoundConfig::kBossHit1, SoundConfig::kSeVolume);
+	}
+
+	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる
+	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate, int32_t timeDamageBonus)
+	{
+		fallDamage_ = static_cast<int32_t>(std::lround(static_cast<float>(BossConfig::kBossFallDamage) * damageRate)) + timeDamageBonus;
 		floors.EnsureBelow();
 		const Floor& current = floors.GetCurrent();
 		const Floor& below = *floors.GetBelow();
@@ -96,7 +117,14 @@ namespace App
 		isSettled_ = false;
 
 		//ボスは下の層の着地点へ落ちて、パーツのボスはカメラの方を少しななめに向く
-		bossLanding_ = SpawnPlanner::FindBossPosition(below, boss.GetPosition());
+		if (boss.GetPhaseController().WillEnterSeatedPhase(fallDamage_))
+		{
+			bossLanding_ = below.GetCellCenter({ below.GetWidth() / 2, below.GetDepth() / 2 });
+		}
+		else
+		{
+			bossLanding_ = SpawnPlanner::FindBossPosition(below, boss.GetPosition());
+		}
 		const Vector3 forward = camera.GetViewForward();
 		show_.Begin(boss.GetPosition(), ToYawDeg({ -forward.x, 0.0f, -forward.z }) + BossFallConfig::kFaceCameraOffsetDeg);
 		boss.SetFade(0.0f);
@@ -214,7 +242,7 @@ namespace App
 			return;
 		}
 
-		//着いたら怒りの倍率をかけた落下ダメージを入れて層を1つ進める
+		//着いたら怒りと残り時間を反映した落下ダメージを入れて層を1つ進める
 		result.bossDamage += fallDamage_;
 		floors.AdvanceLayer();
 		isAdvanced_ = true;
