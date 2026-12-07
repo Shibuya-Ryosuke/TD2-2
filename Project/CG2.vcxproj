@@ -677,6 +677,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Floor\CastleFlags.cpp" />
     <ClCompile Include="Application\Direction\BossDefeat\DefeatBossPoses.cpp" />
     <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp" />
+    <ClCompile Include="Application\Direction\BossDefeat\DizzyStars.cpp" />
     <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp" />
     <ClCompile Include="Application\Scene\Game\BossDefeatShot.cpp" />
   </ItemGroup>
@@ -858,6 +859,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Stage\Floor\CastleFlags.h" />
     <ClInclude Include="Application\Direction\BossDefeat\DefeatBossPoses.h" />
     <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h" />
+    <ClInclude Include="Application\Direction\BossDefeat\DizzyStars.h" />
     <ClInclude Include="Application\Scene\Game\BossDefeatShow.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

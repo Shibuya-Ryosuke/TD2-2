@@ -3,6 +3,7 @@
 #include <cstdint>
 #include "../../Direction/Boss/BossRig.h"
 #include "../../Direction/BossDefeat/DefeatEffects.h"
+#include "../../Direction/BossDefeat/DizzyStars.h"
 #include "../../Direction/Screen/SkipGuide.h"
 #include "../../Direction/Transition/TransitionCamera.h"
 
@@ -15,15 +16,15 @@ namespace App
 	class GameDirection;
 
 	//第四形態のHPが0になったボスのやられ演出
-	//正面から寄る、よろよろ立って壊れたロボットみたいにひざに手をついてぜぇぜぇ、お城の旗を見上げてカメラも旗へ振り上がる、
+	//タコ殴りのあと座ったまま頭の上を星が回ってくらくら、ふらふら立って、体ごと旗の方を向いて見上げ、カメラは旗へパッと切り替わる、
 	//ハートがたくさんはじけて旗がくるっとプレイヤーの顔に変わる、プレイヤーがわーいわーい、
 	//ボスがほっぺに手を当てて真っ青になり、棒みたいに後ろへバターン、で終わる。Aで飛ばせる
 	class BossDefeatShow
 	{
 	public:
 		void Initialize(); //パーツのボスと遠近法のカメラと演出を用意する。いつものカメラを作ったあとに呼ぶ
-		//feetで尻もちをついているボスのやられを始める
-		void Start(const RyoEngine::Vector3& feet, Player& player, LayerFloors& floors);
+		//feetでyawDeg度を向いて座りこんでいるボスのやられを、正面から映して始める。ボスは旗を見上げるときだけ体ごと旗の方を向く
+		void Start(const RyoEngine::Vector3& feet, float yawDeg, Player& player, LayerFloors& floors);
 		//1フレーム進めて、終わったらいつものカメラに戻してtrue
 		bool Update(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera, GameDirection& direction);
 		//やられの間に使っている遠近法のカメラで、使っていなければnullptr
@@ -36,9 +37,8 @@ namespace App
 		enum class Stage
 		{
 			None, //やられの演出をしていない
-			Zoom, //ボスの正面へ寄る
-			GetUp, //よろよろ立ち上がる
-			Tired, //ひざに手をついてぜぇぜぇ息をする
+			Dizzy, //座ったまま頭の上を星が回ってくらくら
+			GetUp, //ふらふら立ち上がる
 			LookUp, //旗を見上げる
 			Flag, //ハートがはじけて旗が変わる
 			Cheer, //プレイヤーがわーいわーい
@@ -57,11 +57,11 @@ namespace App
 		void SetCameraBounds(const Floor& floor); //カメラを寄せておく、床のふちより少し内側の範囲を決める
 		RyoEngine::Vector3 ClampEye(const RyoEngine::Vector3& eye) const; //旗の場面でなければ、柵が間に入らないようにカメラを床の内側へ寄せる
 		void ChooseFlag(LayerFloors& floors); //カメラから近い方の旗と、その顔の面の向きを選ぶ
-		RyoEngine::Vector3 ChooseForward(const Floor& floor) const; //後ろへ倒れても柵やプレイヤーに当たらない正面の向き
 		void Finish(LayerFloors& floors, Player& player, StageCamera& camera); //旗を変えきり、いつものカメラに戻す
 
 		BossRig rig_; //やられるパーツのボス
 		DefeatEffects effects_; //火花と煙とハートとキラキラと画面
+		DizzyStars stars_; //くらくらの間に頭の上を回る星
 		SkipGuide skipGuide_; //「Aボタンでスキップ」
 		TransitionCamera* perspective_ = nullptr; //やられの間だけ使う遠近法のカメラで、持ち主はCameraManager
 		uint32_t perspectiveIndex_ = 0; //遠近法のカメラの番号
@@ -71,7 +71,9 @@ namespace App
 		float time_ = 0.0f; //やられが始まってからの秒数
 		RyoEngine::Vector3 feet_{}; //ボスの足元
 		RyoEngine::Vector3 forward_{}; //ボスの正面で、プレイヤーの方
-		float yawDeg_ = 0.0f; //ボスの向きの度
+		float yawDeg_ = 0.0f; //ボスの今の向きの度
+		float faceYawDeg_ = 0.0f; //座りこんでいた向きの度で、旗を見上げるとき以外はこの向き
+		float flagYawDeg_ = 0.0f; //見上げる旗の方の向きの度
 		RyoEngine::Vector3 playerFeet_{}; //プレイヤーの足元
 		RyoEngine::Vector3 flag_{}; //見上げる旗の布のまん中
 		RyoEngine::Vector3 flagFace_{}; //見る旗の顔の面が向いている水平の向き
@@ -83,7 +85,6 @@ namespace App
 		BossPose from_{}; //場面が変わったときのボスの姿勢
 		float pale_ = 0.0f; //真っ青の割合
 		int32_t heartCount_ = 0; //旗の場面ではじけさせたハートの回数
-		bool isExhaling_ = false; //ぜぇぜぇで吐いているところか
 		bool isSwapped_ = false; //旗を変え始めたか
 		int32_t jumpCount_ = 0; //わーいで跳ね始めた回数
 		bool isLanded_ = false; //倒れて床に当たったか

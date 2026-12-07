@@ -1659,6 +1659,9 @@
     <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp">
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\BossDefeat\DizzyStars.cpp">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1792,6 +1795,9 @@
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossDefeat\DizzyStars.h">
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\BossDefeatShow.h">
