@@ -42,6 +42,9 @@ namespace App
 		//ゲーム中はtrueでカメラに近い手前と右の壁を透かし、ムービーの間はfalseで元のまま描く
 		void SetNearSeeThrough(bool isSeeThrough) { isNearSeeThrough_ = isSeeThrough; }
 		FloorCastle* GetCurrentCastle() { return castleCurrent_.get(); } //今いる層のお城で、まだなければnullptr
+		//layer層目をボスを倒す層にして、1層目と同じお城にする。ほかの2層目からは柵だけ
+		//柵だけだった層は、お城が床から積み上がる
+		void SetFinalLayer(int32_t layer);
 		void Draw(); //下の層、今の層、上の層の順に描いて、お城を描く
 
 		//1層目のマスで決めた位置をfloorのマスの数に合わせる
@@ -50,6 +53,8 @@ namespace App
 	private:
 		//CSVを読んでindex層目の床を作る
 		std::unique_ptr<Floor> CreateFloor(int32_t index, bool isForeground) const;
+		bool IsFenceOnly(int32_t layer) const; //layer層目を、お城のない柵だけにするか
+		float BuildOf(int32_t layer, float build) const; //layer層目のお城が積み上がった割合で、倒す層だけbuildにする
 
 		int32_t layer_ = 0;
 		std::unique_ptr<Floor> current_{}; //今いる層
@@ -60,5 +65,7 @@ namespace App
 		std::unique_ptr<FloorCastle> castleUpper_{}; //上の層のお城
 		float nearAlpha_ = 1.0f; //カメラに近い手前と右の壁の濃さ
 		bool isNearSeeThrough_ = true; //手前と右の壁を透かすか
+		int32_t finalLayer_ = -1; //ボスを倒す層で、まだ決まっていなければ-1
+		float buildTimer_ = 0.0f; //ボスを倒す層のお城が積み上がり始めてからの秒数
 	};
 }

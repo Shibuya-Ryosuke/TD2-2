@@ -7,7 +7,7 @@ namespace App
 {
 	class Floor;
 
-	//ゲームの1つの層の床に、柵のようにぴったりはまるお城
+	//ゲームの1つの層の床に、柵のようにぴったりはまるお城か、お城のない柵だけ
 	//大きい門と時計塔を奥に向けて、床の大きさに合わせて縮め、床の暗さと透け方に合わせる
 	class FloorCastle
 	{
@@ -21,7 +21,9 @@ namespace App
 		FloorCastle(FloorCastle&&) = delete;
 		FloorCastle& operator=(FloorCastle&&) = delete;
 
-		void Initialize(); //お城のモデルを作る
+		void Initialize(); //お城と柵だけのモデルを作る
+		void SetFenceOnly(bool isFenceOnly) { isFenceOnly_ = isFenceOnly; } //お城のない柵だけにするか。柵だけのときは旗も出さない
+		void SetBuild(float build) { build_ = build; } //お城が床から積み上がった割合で、1で積み上がりきり
 		//floorにぴったりはめる。clipTopより上は描かず、nearAlphaの濃さでカメラに近い手前と右の壁を透かす
 		void Place(const Floor& floor, float clipTop, float nearAlpha);
 		void Hide() { isPlaced_ = false; } //床がないので描かない
@@ -35,6 +37,10 @@ namespace App
 	private:
 		std::unique_ptr<RyoEngine::Model> model_{}; //不透明で描くお城で、透かす手前の壁は描かない
 		std::unique_ptr<RyoEngine::Model> nearModel_{}; //同じお城を半透明にして、透かす手前の壁だけをうすく描く
+		std::unique_ptr<RyoEngine::Model> fenceModel_{}; //柵だけのモデルで、お城と同じように描く
+		std::unique_ptr<RyoEngine::Model> fenceNearModel_{}; //柵だけのモデルの、透かす手前の壁を描く方
+		bool isFenceOnly_ = false; //お城のない柵だけにするか
+		float build_ = 1.0f; //お城が床から積み上がった割合
 		bool isNearShown_ = false; //透かす手前の壁を描くか
 		bool isPlaced_ = false; //床にはめていて見えるか
 		CastleFlags flags_; //奥の左右の角の旗

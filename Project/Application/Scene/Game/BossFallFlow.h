@@ -78,6 +78,9 @@ namespace App
 		void SetCoat(float packed) { show_.SetCoat(packed); }
 		//座りこんだボスを、squashだけむぎゅっとつぶして白く光らせる。剥がれる演出のピキッやぷるぷるに使う
 		void PokeSeated(float squash);
+		//座りこんだボスを、ぜぇぜぇとwalkTime秒でgoalまで歩かせて、どすんと座りこませる
+		void WalkSeated(const RyoEngine::Vector3& goal, float walkTime) { show_.BeginTrudge(goal, walkTime); }
+		bool IsSeatedWalking() const { return show_.IsTrudging(); } //座りこむ所へ歩いているか
 		//一瞬止めていた時の速さを元に戻す
 		void RestoreTime();
 

@@ -22,6 +22,8 @@ namespace App
 		Choice Update();
 		//メニューを描く
 		void Draw();
+		//選んで、絵が飛んでいき始めたか
+		bool IsDecided() const { return decided_ != Choice::None; }
 
 	private:
 		//選んでいる項目をstepだけ上下にずらしてはしで回り込む

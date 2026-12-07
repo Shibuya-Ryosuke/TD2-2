@@ -133,7 +133,10 @@ namespace App
 		//ボスは下の層の着地点へ落ちて、パーツのボスはカメラの方を少しななめに向く
 		if (boss.GetPhaseController().WillEnterSeatedPhase(fallDamage_))
 		{
-			bossLanding_ = below.GetCellCenter({ below.GetWidth() / 2, below.GetDepth() / 2 });
+			//空中で横にすべらないように真下のマスへ落とし、まん中へはコーティングが剥がれたあとに歩かせる
+			bossLanding_ = SpawnPlanner::FindNearestStand(below, boss.GetPosition());
+			//ボスを倒す層になるので、柵だけからお城に変える
+			floors.SetFinalLayer(floors.GetLayer() + 1);
 		}
 		else
 		{

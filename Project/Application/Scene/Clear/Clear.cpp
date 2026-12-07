@@ -5,6 +5,7 @@
 #include "../Game/Game.h"
 #include "../../Config/ClearConfig.h"
 #include "../../Input/GameInput.h"
+#include "RankingTable.h"
 
 using namespace RyoEngine;
 
@@ -21,6 +22,18 @@ namespace App
 		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
 		menu_.Initialize(true); //ゲームクリアの絵を読み込んで、調整をParamEditorに出す
+
+		//ゲームで測ったクリアタイムを1回だけランキングに入れて保存する。測っていなければ自分のタイムは出さない
+		int32_t myTime = -1;
+		int32_t rank = RankingTable::kNoRank;
+		RankingTable::Load();
+		if (RankingTable::HasLastTime())
+		{
+			myTime = RankingTable::GetLastTime();
+			rank = RankingTable::Add(myTime);
+			RankingTable::ForgetLastTime();
+		}
+		ranking_.Initialize(RankingTable::GetTimes(), myTime, rank);
 	}
 
 	//ACESとNearFadeを元に戻す
@@ -42,6 +55,16 @@ namespace App
 		show_.GetShot(eye, target);
 		stage_.LookAt(eye, target);
 		stage_.Update(deltaTime);
+		//はじけ終わったらランキングもメニューと一緒に出し、メニューを選んだらメニューと一緒に飛んでいく
+		if (show_.IsFinished())
+		{
+			ranking_.Appear();
+		}
+		if (menu_.IsDecided())
+		{
+			ranking_.Leave();
+		}
+		ranking_.Update(deltaTime, *stage_.GetCamera());
 
 		//演出の間と、お城がはじけ終わるまでは操作させない
 		if (transition_.Update())
@@ -74,11 +97,13 @@ namespace App
 		road_.Draw();
 		backClouds_.Draw();
 		show_.Draw();
+		ranking_.DrawPops();
 
-		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー
+		//はじけ終わったら1920x1080が基準の画面の左寄りにタイトルへ戻るメニュー、右寄りにランキング
 		if (!transition_.IsBusy() && show_.IsFinished())
 		{
 			menu_.Draw();
+			ranking_.Draw();
 		}
 
 		//いちばん手前に場面切り替えの積み木

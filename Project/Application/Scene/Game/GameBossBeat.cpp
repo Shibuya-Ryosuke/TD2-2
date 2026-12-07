@@ -97,10 +97,10 @@ namespace App
 			bossFall_.PokeSeated(kTrembleSquash);
 		}
 		bossFall_.UpdateSeated(deltaTime, *camera_);
-		//剥がれきったらがっくりうなだれて、頭を前に出してタコ殴りへ
+		//剥がれきったら、まん中へぜぇぜぇ歩いて座りこみ、がっくりうなだれてタコ殴りへ
 		if (step.isDone)
 		{
-			bossFall_.SetSeatedBowed(true);
+			StartSeatWalk();
 			phase_ = GamePhase::SeatedBoss;
 		}
 	}

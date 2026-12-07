@@ -8,7 +8,9 @@
 #include "StuckCheck.h"
 #include "../../Config/FloorConfig.h"
 #include "TimeLimitTable.h"
+#include "../Clear/RankingTable.h"
 #include <algorithm>
+#include <cmath>
 #include <imgui.h>
 #include <vector>
 
@@ -149,7 +151,13 @@ namespace App
 		boss_->SetActive(true);
 		boss_->Place(floor, bossPosition);
 		const bool avoidPerimeter = bossPhase.hasPerimeterSpikes;
-		bossFall_.SetPlayerLanding(SpawnPlanner::FindPlayerPosition(floor, bossPosition, avoidPerimeter), avoidPerimeter);
+		Vector3 playerLanding = SpawnPlanner::FindPlayerPosition(floor, bossPosition, avoidPerimeter);
+		//座りこむ形態では、ボスがまん中へ歩く道とまん中のマスをよけてプレイヤーを着地させる
+		if (bossPhase.isSeated)
+		{
+			playerLanding = SpawnPlanner::FindStandAvoiding(floor, playerLanding, GetSeatPath(bossPosition), avoidPerimeter);
+		}
+		bossFall_.SetPlayerLanding(playerLanding, avoidPerimeter);
 	}
 
 	//ボスが起き上がりきったら次の戦闘へ。倒しきったらボスのやられ演出からクリアへ
@@ -172,6 +180,8 @@ namespace App
 	//中央の尻もち姿勢を残し、プレイヤーだけが動けるようにする
 	void Game::BeginSeatedBoss(bool keepFallPose)
 	{
+		//座りこむ層はボスを倒す層なので、エディタで途中から試すときもお城にする
+		floors_.SetFinalLayer(floors_.GetLayer());
 		Floor& floor = floors_.GetCurrent();
 		if (!keepFallPose)
 		{
@@ -201,8 +211,53 @@ namespace App
 		}
 		else
 		{
-			bossFall_.SetSeatedBowed(true);
+			StartSeatWalk();
 		}
+	}
+
+	//床のまん中の足元
+	Vector3 Game::GetSeatCenter() const
+	{
+		const Floor& floor = floors_.GetCurrent();
+		return floor.GetCellCenter({ floor.GetWidth() / 2, floor.GetDepth() / 2 });
+	}
+
+	//fromから床のまん中まで歩くときに通るマス
+	std::vector<Cell> Game::GetSeatPath(const Vector3& from) const
+	{
+		const Floor& floor = floors_.GetCurrent();
+		const Vector3 center = GetSeatCenter();
+		std::vector<Cell> path{};
+		const int32_t steps = 24;
+		for (int32_t i = 0; i <= steps; ++i)
+		{
+			const float t = static_cast<float>(i) / static_cast<float>(steps);
+			const Cell cell = floor.GetCellAt(from + (center - from) * t);
+			if (std::find(path.begin(), path.end(), cell) == path.end())
+			{
+				path.push_back(cell);
+			}
+		}
+		return path;
+	}
+
+	//落ちた所がまん中でなければ、ぜぇぜぇまん中へ歩かせてから座りこませる。まん中ならそのままうなだれる
+	void Game::StartSeatWalk()
+	{
+		const Vector3 feet = bossFall_.GetBossFeet();
+		const Vector3 center = GetSeatCenter();
+		const float dx = center.x - feet.x;
+		const float dz = center.z - feet.z;
+		if (dx * dx + dz * dz < BossFallConfig::kTrudgeMinDistance * BossFallConfig::kTrudgeMinDistance)
+		{
+			bossFall_.SetSeatedBowed(true);
+			return;
+		}
+		//1マスごとにゆっくり時間をかけて、遠いほど長くつらそうに歩く
+		using namespace BossFallConfig;
+		const float tiles = std::sqrt(dx * dx + dz * dz) / floors_.GetCurrent().GetTileSizeX();
+		const float walkTime = std::clamp(tiles * kTrudgeSecondsPerTile, kTrudgeMinWalkTime, kTrudgeMaxWalkTime);
+		bossFall_.WalkSeated(center, walkTime);
 	}
 
 	void Game::UpdateSeatedBoss(float deltaTime)
@@ -213,8 +268,19 @@ namespace App
 			return;
 		}
 
+		//まん中へ歩いている間も、今いるマスを叩けるようにして、プレイヤーは今いるマスと座りこむマスに入れない
 		Floor& floor = floors_.GetCurrent();
+		const bool isWalking = bossFall_.IsSeatedWalking();
+		boss_->SetPosition(bossFall_.GetBossFeet());
 		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
+		if (isWalking)
+		{
+			player_->SetBlockedCells({ bossCell, floor.GetCellAt(GetSeatCenter()) });
+		}
+		else
+		{
+			player_->SetBlockedCells({ bossCell });
+		}
 		uiCommand_ = GameInput::ReadCommand();
 		action_.ApplyLook(uiCommand_, *player_);
 		if (action_.Apply(uiCommand_, *player_, floor, GetScaleTime(), &bossCell))
@@ -224,7 +290,12 @@ namespace App
 		}
 		if (action_.WasBossHit())
 		{
-			const int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
+			int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
+			//歩いている間は倒しきらず、まん中で座りこんでからとどめを刺す
+			if (isWalking)
+			{
+				damage = std::min(damage, boss_->GetHp() - 1);
+			}
 			DamageBoss(damage);
 			bossFall_.HitSeated(damage);
 			//倒しきった1発はスローのフィニッシュ、それまではドパッとはじけさせる
@@ -244,6 +315,8 @@ namespace App
 		boss_->Stop();
 		boss_->SetActive(false);
 		LandPlayer();
+		//やられ演出が始まったらクリアタイムを止めて、クリアシーンへ預ける
+		RankingTable::SetLastTime(RankingTable::ToTime(clearTime_));
 		isCleared_ = true;
 		//座りこんだパーツのボスがいれば、その向きのままやられを見せる
 		float yawDeg = boss_->GetShownYawDeg();
@@ -291,7 +364,31 @@ namespace App
 		{
 			BeginBossDefeat(boss_->GetPosition());
 		}
+		//測っているクリアタイムと、ランキングを空にするボタン
+		ImGui::Separator();
+		const int32_t time = RankingTable::ToTime(clearTime_);
+		ImGui::Text("クリアタイム %d,%02d,%02d", time / 6000, time / 100 % 60, time % 100);
+		if (IsCountingClearTime())
+		{
+			ImGui::Text("数えているよ");
+		}
+		else
+		{
+			ImGui::Text("止まっているよ");
+		}
+		ImGui::Text("ランキングの記録 %d件", static_cast<int32_t>(RankingTable::GetTimes().size()));
+		if (ImGui::Button("ランキングを全部消す"))
+		{
+			RankingTable::ClearAll();
+		}
 		ImGui::End();
 #endif
+	}
+
+	//会話のあとの、操作できる戦闘の間だけ数える。チュートリアルと、ボスの形態変化や落下、穴に落ちる、フィニッシュなどの演出の間は数えない
+	bool Game::IsCountingClearTime() const
+	{
+		const bool isPlayable = phase_ == GamePhase::Battle || phase_ == GamePhase::SeatedBoss;
+		return isPlayable && !isCleared_ && !isGameOver_ && !floors_.IsTutorial();
 	}
 }

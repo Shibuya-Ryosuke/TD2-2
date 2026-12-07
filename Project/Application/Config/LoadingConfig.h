@@ -39,9 +39,10 @@ namespace App::LoadingConfig
 	inline constexpr RyoEngine::Vector2 kDotImageOffset = { -2.0f, 3.0f }; //ドットの画像の中で、ドットの真ん中が画像の真ん中からずれている量
 
 	//ロード画面の間に1フレームに1つずつ先に読み込んでおき、タイトルが始まった瞬間に固まらないようにするモデル
-	inline constexpr std::array<const char*, 22> kPreloadModels = { {
+	inline constexpr std::array<const char*, 23> kPreloadModels = { {
 		CastleConfig::kModel,
 		StageCastleConfig::kModel, //床のまわりのお城。大きいOBJなのでチュートリアルに入るときに止まる
+		StageCastleConfig::kFenceModel, //2層目からの床のまわりの柵だけ。これも大きいOBJ
 		StageCastleConfig::kBossFlagModel, //お城の上のボスの旗
 		StageCastleConfig::kPlayerFlagModel, //ボスをやっつけたら出すプレイヤーの旗
 		SkyConfig::kSkyDomeModel,

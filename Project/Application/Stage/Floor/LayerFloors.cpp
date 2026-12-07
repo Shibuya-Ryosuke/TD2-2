@@ -8,10 +8,18 @@ using namespace RyoEngine;
 
 namespace App
 {
+	namespace
+	{
+		//積み上げ終わったことにする秒数
+		constexpr float kBuildDone = 1000.0f;
+	}
+
 	//layer層目から始める
 	void LayerFloors::Start(int32_t layer)
 	{
 		layer_ = layer;
+		finalLayer_ = -1;
+		buildTimer_ = kBuildDone;
 		current_ = CreateFloor(layer_, true);
 		below_.reset();
 		upper_.reset();
@@ -95,6 +103,15 @@ namespace App
 		castleCurrent_->Hide();
 		castleBelow_->Hide();
 		castleUpper_->Hide();
+		castleCurrent_->SetFenceOnly(IsFenceOnly(layer_));
+		castleBelow_->SetFenceOnly(IsFenceOnly(layer_ + 1));
+		castleUpper_->SetFenceOnly(IsFenceOnly(layer_ - 1));
+		//ボスを倒す層のお城だけ、床から積み上げる
+		buildTimer_ = std::min(buildTimer_ + deltaTime, kBuildDone);
+		const float build = std::min(buildTimer_ / kBuildTime, 1.0f);
+		castleCurrent_->SetBuild(BuildOf(layer_, build));
+		castleBelow_->SetBuild(BuildOf(layer_ + 1, build));
+		castleUpper_->SetBuild(BuildOf(layer_ - 1, build));
 		if (layer_ >= 0)
 		{
 			castleCurrent_->Place(*current_, noClip, nearAlpha_);
@@ -107,6 +124,37 @@ namespace App
 		{
 			castleUpper_->Place(*upper_, noClip, 1.0f);
 		}
+	}
+
+	//ボスを倒す層を決める。柵だけだった層なら、お城を床から積み上げ始める
+	void LayerFloors::SetFinalLayer(int32_t layer)
+	{
+		if (layer == finalLayer_)
+		{
+			return;
+		}
+		buildTimer_ = kBuildDone;
+		if (IsFenceOnly(layer))
+		{
+			buildTimer_ = 0.0f;
+		}
+		finalLayer_ = layer;
+	}
+
+	//1層目と、ボスを倒す層はお城にして、ほかの2層目からは柵だけにする
+	bool LayerFloors::IsFenceOnly(int32_t layer) const
+	{
+		return layer > 0 && layer != finalLayer_;
+	}
+
+	//ボスを倒す層だけ積み上げている割合を返し、ほかの層は積み上がりきり
+	float LayerFloors::BuildOf(int32_t layer, float build) const
+	{
+		if (layer == finalLayer_)
+		{
+			return build;
+		}
+		return 1.0f;
 	}
 
 	//下の層、今の層、上の層の順に描いて、お城を描く
