@@ -60,6 +60,8 @@ namespace App
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
 		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
+		bool IsBossShown() const { return show_.IsShown(); } //パーツのボスが見えているか
+		float GetBossYawDeg() const { return show_.GetYawDeg(); } //パーツのボスの今の向きの度
 		void SetSeatedBowed(bool isBowed) { show_.SetBowed(isBowed); } //座りこんだボスを前へうなだれさせるか
 		//座りこんだボスの、首の関節から見たlocalの所
 		RyoEngine::Vector3 GetSeatedHeadPoint(const RyoEngine::Vector3& local) const { return show_.GetHeadPoint(local); }

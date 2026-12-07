@@ -35,26 +35,10 @@ namespace App
 		}
 	}
 
-	//うすい湯気と、土ぼこりと、キラキラと、ハートと、画面のポストエフェクトを用意する
+	//土ぼこりと、キラキラと、ハートと、画面のポストエフェクトを用意する
 	void DefeatEffects::Initialize()
 	{
 		using namespace BossDefeatConfig;
-		//うすい湯気は、ゆっくり上へのぼりながら大きくなって消える
-		ParticleConfig steam = MakeBurst(kSteamCount, ParticleLook::SoftCircle, kSteamColorA, kSteamColorB);
-		steam.radius = 0.3f;
-		steam.speedMin = 0.2f;
-		steam.speedMax = 0.6f;
-		steam.gravity = -1.6f;
-		steam.drag = 1.2f;
-		steam.lifeMin = 1.0f;
-		steam.lifeMax = 1.6f;
-		steam.scaleMin = 0.5f;
-		steam.scaleMax = 0.8f;
-		steam.endScale = 2.6f;
-		steam.blend = ParticleBlend::Alpha;
-		steam.intensity = 1.0f;
-		CreateOnce(kSteamName, steam);
-
 		ParticleConfig smoke = MakeBurst(kSmokeCount, ParticleLook::SoftCircle, kSmokeColorA, kSmokeColorB);
 		smoke.speedMin = 0.5f;
 		smoke.speedMax = 1.5f;
@@ -92,11 +76,6 @@ namespace App
 		flash_ = 0.0f;
 	}
 
-	//ぜぇぜぇ吐いたときに頭からうすい湯気
-	void DefeatEffects::Steam(const Vector3& position)
-	{
-		ParticleManager::Play(BossDefeatConfig::kSteamName, position);
-	}
 
 	//倒れて床に当たった所から土ぼこり
 	void DefeatEffects::Dust(const Vector3& position)

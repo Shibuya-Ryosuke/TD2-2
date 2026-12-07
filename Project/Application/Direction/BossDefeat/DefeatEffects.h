@@ -5,12 +5,11 @@
 
 namespace App
 {
-	//ボスのやられ演出の湯気と土ぼこりとキラキラとたくさんのハートと、画面のピンクのふんわりと白い光
+	//ボスのやられ演出の土ぼこりとキラキラとたくさんのハートと、画面のピンクのふんわりと白い光
 	class DefeatEffects
 	{
 	public:
 		void Initialize(); //パーティクルとハートと画面のポストエフェクトを用意する
-		void Steam(const RyoEngine::Vector3& position); //ぜぇぜぇ吐いたときに頭からうすい湯気
 		void Dust(const RyoEngine::Vector3& position); //倒れて床に当たった所から土ぼこり
 		void Hearts(const RyoEngine::Vector3& position); //ハートをたくさんはじけさせる
 		void Sparkle(const RyoEngine::Vector3& position); //キラキラをはじけさせる

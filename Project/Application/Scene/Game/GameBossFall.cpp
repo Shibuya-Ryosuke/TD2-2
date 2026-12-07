@@ -245,7 +245,13 @@ namespace App
 		boss_->SetActive(false);
 		LandPlayer();
 		isCleared_ = true;
-		bossDefeat_.Start(feet, *player_, floors_);
+		//座りこんだパーツのボスがいれば、その向きのままやられを見せる
+		float yawDeg = boss_->GetShownYawDeg();
+		if (bossFall_.IsBossShown())
+		{
+			yawDeg = bossFall_.GetBossYawDeg();
+		}
+		bossDefeat_.Start(feet, yawDeg, *player_, floors_);
 		bossFall_.HideBoss();
 		//叩いたときの数字とかけらと粒を残さずに、やられ演出へ入る
 		bossFall_.ClearDamage();

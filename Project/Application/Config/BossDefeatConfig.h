@@ -1,18 +1,17 @@
 #pragma once
 #include <RyoEngine.h>
+#include <array>
 #include <cstdint>
 
 //第四形態のHPが0になったボスのやられ演出
-//寄る、よろよろ立つ、壊れたロボットみたいに痙攣、お城の旗を見上げる、旗がプレイヤーの顔に変わる、
+//タコ殴りのあと座ったまま頭の上を星が回ってくらくら、ふらふら立つ、お城の旗を見上げる、旗がプレイヤーの顔に変わる、
 //プレイヤーがわーいわーい、ボスがほっぺに手を当てて真っ青になる、棒みたいに後ろへバターン、の順に見せる
 namespace App::BossDefeatConfig
 {
 	//それぞれの場面の秒数
-	inline constexpr float kZoomTime = 1.3f; //ボスの正面へ寄る
-	inline constexpr float kGetUpTime = 0.9f; //尻もちからよろよろ立ち上がる
-	inline constexpr float kTiredBlendTime = 0.5f; //立ってから前かがみのぜぇぜぇになるまで
-	inline constexpr float kTiredTime = 2.4f; //ひざに手をついてぜぇぜぇ息をする
-	inline constexpr float kLookUpTime = 1.1f; //旗を見上げて、カメラが旗へ振り上がる
+	inline constexpr float kDizzyTime = 1.6f; //座ったまま頭の上を星が回ってくらくらする
+	inline constexpr float kGetUpTime = 1.3f; //くらくらしたままふらふら立ち上がる
+	inline constexpr float kLookUpTime = 1.1f; //体ごと旗の方へ向いて見上げる。カメラは正面のまま
 	inline constexpr float kFlagTime = 2.4f; //ハートがはじけて旗が変わる
 	inline constexpr float kCheerTime = 2.2f; //プレイヤーがわーいわーい
 	inline constexpr float kShockTime = 1.8f; //ボスがほっぺに手を当てて真っ青になる
@@ -22,7 +21,6 @@ namespace App::BossDefeatConfig
 	//カメラ
 	inline constexpr float kFovY = 1.0f; //縦の画角のラジアン
 	inline constexpr float kShotSpeed = 6.0f; //目当てへ寄っていく速さ
-	inline constexpr float kZoomStartDistance = 12.0f; //寄り始めるときのボスの正面からの距離
 	inline constexpr float kBossShotDistance = 8.0f; //ボスの正面からの距離
 	inline constexpr float kBossShotHeight = 2.2f; //ボスを映すカメラの高さ
 	inline constexpr float kBossShotTarget = 3.2f; //見る、ボスの足元からの高さ
@@ -40,17 +38,33 @@ namespace App::BossDefeatConfig
 	inline constexpr float kFallShotSide = 4.0f; //倒れるのを映すときに横へずらす距離
 	inline constexpr float kFallShotHeight = 3.5f; //倒れるのを映すカメラの高さ
 
-	//よろよろと痙攣
-	inline constexpr float kTiredBreathTime = 0.8f; //ぜぇぜぇの1回の息の秒数
-	inline constexpr float kTiredInhaleRate = 0.35f; //1回の息のうち、速く吸う割合
-	inline constexpr float kTiredLean = 42.0f; //前かがみで上半身を前へ倒す度。足は曲がらないので体は下げない
-	inline constexpr float kTiredBreathLean = 7.0f; //吸ったときに上半身が起きる度
-	inline constexpr float kTiredBreathNod = 10.0f; //吸ったときに頭が上がる度
-	inline constexpr float kTiredBreathArm = 5.0f; //吸ったときに肩が上がって腕が前へ出る度
-	inline constexpr float kTiredSway = 3.0f; //ふらふら左右に揺れる度
-	inline constexpr float kSteamHeadOffset = 1.5f; //湯気を出す所の、頭の付け根からの高さ
+	//くらくらとふらふら
+	inline constexpr float kDizzyBlendTime = 0.4f; //叩かれた座りこみからくらくらになるまでの秒数
+	inline constexpr float kDizzySpeed = 5.0f; //頭と体がぐるぐる回る速さで、1秒に進むラジアン
+	inline constexpr float kDizzyHeadRoll = 14.0f; //くらくらで頭が左右にかしぐ度
+	inline constexpr float kDizzyHeadNod = 10.0f; //くらくらで頭が前後に揺れる度
+	inline constexpr float kDizzyBodyRoll = 5.0f; //くらくらで上半身が左右に揺れる度
+	inline constexpr float kDizzyBodyLean = 4.0f; //くらくらで上半身が前後に揺れる度
+	inline constexpr float kWobbleRate = 0.7f; //立ったあとのふらふらを、座ったときのくらくらの何倍にするか
+
+	//くらくらの間に頭の上を回る星
+	inline constexpr int32_t kStarCount = 5; //回る星の数
+	inline constexpr float kStarRadius = 1.1f; //星が回る輪の半径
+	inline constexpr float kStarHeight = 3.0f; //首から星の輪までの高さ
+	inline constexpr float kStarSize = 0.55f; //星の大きさ
+	inline constexpr float kStarSpeed = 4.0f; //星が回る速さで、1秒に進むラジアン
+	inline constexpr float kStarBob = 0.15f; //星が上下にゆれる高さ
+	inline constexpr float kStarFadeTime = 0.3f; //星が出たり消えたりする秒数
+	inline constexpr const char* kStarShader = "PopShape"; //板に星を描くシェーダー
+	inline constexpr std::array<RyoEngine::Vector4, 5> kStarColors = { { //パステルの黄、ピンク、水色、ミント、ラベンダー
+		{ 1.0f, 0.92f, 0.5f, 1.0f },
+		{ 1.0f, 0.62f, 0.8f, 1.0f },
+		{ 0.6f, 0.88f, 1.0f, 1.0f },
+		{ 0.65f, 1.0f, 0.78f, 1.0f },
+		{ 0.82f, 0.7f, 1.0f, 1.0f } } };
 
 	//見上げる
+	inline constexpr float kLookTurnTime = 0.45f; //旗の方へ体ごとくるっと向くまでの秒数
 	inline constexpr float kLookUpNod = -45.0f; //頭を上へ向ける度
 	inline constexpr float kLookUpLean = -12.0f; //上半身をそらす度
 
@@ -85,24 +99,17 @@ namespace App::BossDefeatConfig
 	inline constexpr float kFallBounce = 6.0f; //倒れて跳ね返る度
 	inline constexpr float kFallShake = 0.6f; //倒れて床に当たったときに画面が揺れる強さ
 	inline constexpr float kFallJiggle = 2.0f; //倒れて床に当たったときに足場がぷるんとなる強さ
-	inline constexpr float kFallLength = 6.5f; //倒れた体の足元から頭までの長さで、柵までこれだけ空いている向きへ倒れる
-	inline constexpr float kFallPlayerGap = 2.0f; //倒れた体の線からプレイヤーまで空ける長さ
 	inline constexpr float kFallLift = 1.0f; //倒れきったときに持ち上げる高さで、体の厚みの半分。背中が床にうまらない
-	inline constexpr int32_t kFallDirections = 16; //倒れる向きを選ぶときに調べる向きの数
 
 	//シェーダー
 	inline constexpr const char* kBossShader = "BossDefeat"; //やられたボスのパーツのシェーダー
 	inline constexpr const char* kScreenShader = "DefeatScreen"; //画面のピンクのふんわりと白い光のポストエフェクト
 
-	//ぜぇぜぇの湯気と、倒れたときの土ぼこりと、キラキラ
-	inline constexpr const char* kSteamName = "BossDefeatSteam"; //頭から出るうすい湯気のパーティクルの名前
+	//倒れたときの土ぼこりと、キラキラ
 	inline constexpr const char* kSmokeName = "BossDefeatSmoke"; //倒れたときの土ぼこりのパーティクルの名前
 	inline constexpr const char* kSparkleName = "BossDefeatSparkle"; //旗とわーいのキラキラのパーティクルの名前
-	inline constexpr uint32_t kSteamCount = 3; //1回吐くたびに出る湯気の数
 	inline constexpr uint32_t kSmokeCount = 8; //倒れたときに出る土ぼこりの数
 	inline constexpr uint32_t kSparkleCount = 24; //1回のキラキラの数
-	inline constexpr RyoEngine::Vector4 kSteamColorA = { 1.0f, 1.0f, 1.0f, 0.35f }; //湯気のうすい白
-	inline constexpr RyoEngine::Vector4 kSteamColorB = { 0.95f, 0.92f, 1.0f, 0.2f }; //湯気のもっとうすい白
 	inline constexpr RyoEngine::Vector4 kSmokeColorA = { 0.85f, 0.8f, 0.78f, 0.7f }; //土ぼこりの明るい色
 	inline constexpr RyoEngine::Vector4 kSmokeColorB = { 0.95f, 0.9f, 0.92f, 0.5f }; //土ぼこりのうすい色
 	inline constexpr RyoEngine::Vector4 kSparkleColorA = { 1.0f, 0.85f, 0.95f, 1.0f }; //キラキラのピンク

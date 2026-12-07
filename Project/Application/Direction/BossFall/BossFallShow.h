@@ -37,6 +37,8 @@ namespace App
 		bool IsGetUpFinished() const;
 		//見えなくする
 		void Hide() { state_ = State::Hidden; }
+		bool IsShown() const { return state_ != State::Hidden; } //見えているか
+		float GetYawDeg() const { return yawDeg_; } //今向いている度数
 		//姿勢とつぶれと光を進めて行列を確定する
 		void Update(float deltaTime);
 		void StartDamageBlink() { damageTimer_ = 0.0f; } //落下ダメージを受けたので赤白にチカチカさせ始める
