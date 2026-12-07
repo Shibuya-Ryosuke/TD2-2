@@ -95,6 +95,11 @@ namespace App
 	}
 
 	//マスから配列の番号へ
+	bool FloorGrid::IsPerimeter(const Cell& cell) const
+	{
+		return Contains(cell) && (cell.x == 0 || cell.x == width_ - 1 || cell.z == 0 || cell.z == depth_ - 1);
+	}
+
 	size_t FloorGrid::ToIndex(const Cell& cell) const
 	{
 		return static_cast<size_t>(cell.z * width_ + cell.x);

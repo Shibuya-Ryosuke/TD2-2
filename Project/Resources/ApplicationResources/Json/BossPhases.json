@@ -14,21 +14,6 @@
                     "repeat": 1
                 }
             ]
-        },
-        {
-            "name": "スタンプから突起",
-            "steps": [
-                {
-                    "attack": "Stamp",
-                    "interval": 0.800000011920929,
-                    "repeat": 1
-                },
-                {
-                    "attack": "Spike",
-                    "interval": 0.0,
-                    "repeat": 1
-                }
-            ]
         }
     ],
     "common": {
@@ -44,33 +29,33 @@
             {
                 "announcementRate": 1.0,
                 "attackSpeedRate": 1.0,
-                "damageRate": 1.5,
+                "damageRate": 2.0,
                 "finalWarningRate": 1.0,
-                "minBroken": 5,
+                "minBroken": 8,
                 "moveSpeedRate": 1.100000023841858
             },
             {
                 "announcementRate": 0.800000011920929,
                 "attackSpeedRate": 1.100000023841858,
-                "damageRate": 2.0,
+                "damageRate": 4.0,
                 "finalWarningRate": 0.8500000238418579,
-                "minBroken": 8,
+                "minBroken": 12,
                 "moveSpeedRate": 1.2000000476837158
             },
             {
                 "announcementRate": 0.6800000071525574,
                 "attackSpeedRate": 1.149999976158142,
-                "damageRate": 3.0,
+                "damageRate": 6.0,
                 "finalWarningRate": 0.8199999928474426,
-                "minBroken": 12,
+                "minBroken": 16,
                 "moveSpeedRate": 1.25
             },
             {
                 "announcementRate": 0.6000000238418579,
                 "attackSpeedRate": 1.2000000476837158,
-                "damageRate": 4.0,
+                "damageRate": 10.0,
                 "finalWarningRate": 0.699999988079071,
-                "minBroken": 15,
+                "minBroken": 20,
                 "moveSpeedRate": 1.3200000524520874
             }
         ],
@@ -133,7 +118,9 @@
                     "windup": 2.0
                 },
                 "spike": {
+                    "cooldown": 0.0,
                     "crossDelay": 0.30000001192092896,
+                    "fillTwoSections": false,
                     "height": 3.799999952316284,
                     "holdDuration": 2.75,
                     "isAlongZ": true,
@@ -174,10 +161,13 @@
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
+            "hammerDamage": 100,
+            "hasPerimeterSpikes": false,
+            "isSeated": false,
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1000,
+            "maxHp": 2000,
             "moveSpeed": 1.0,
             "moveStyle": "Chase",
             "moves": [
@@ -186,7 +176,7 @@
                     "weight": 1.0
                 }
             ],
-            "name": "第1形態",
+            "name": "チュートリアルてきな",
             "randomness": 0.0,
             "rushFallsIntoHole": false,
             "thinkInterval": 0.30000001192092896
@@ -246,7 +236,9 @@
                     "windup": 3.0
                 },
                 "spike": {
+                    "cooldown": 0.0,
                     "crossDelay": 0.30000001192092896,
+                    "fillTwoSections": false,
                     "height": 3.799999952316284,
                     "holdDuration": 2.75,
                     "isAlongZ": true,
@@ -287,10 +279,13 @@
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
+            "hammerDamage": 100,
+            "hasPerimeterSpikes": false,
+            "isSeated": false,
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1000,
+            "maxHp": 2000,
             "moveSpeed": 1.5,
             "moveStyle": "KeepDistance",
             "moves": [
@@ -299,7 +294,7 @@
                     "weight": 1.0
                 }
             ],
-            "name": "第2形態",
+            "name": "考えて穴開けないとボスすぐ落ちちゃうてきな",
             "randomness": 0.0,
             "rushFallsIntoHole": true,
             "thinkInterval": 0.0
@@ -311,7 +306,7 @@
                 "onGapJump": false,
                 "onRushWindup": false,
                 "onSpears": false,
-                "onSpike": true,
+                "onSpike": false,
                 "onStampLock": true
             },
             "attacks": {
@@ -359,14 +354,16 @@
                     "windup": 2.0
                 },
                 "spike": {
+                    "cooldown": 0.0,
                     "crossDelay": 0.30000001192092896,
+                    "fillTwoSections": false,
                     "height": 3.799999952316284,
                     "holdDuration": 2.75,
                     "isAlongZ": true,
                     "isCross": false,
                     "offset": 0,
                     "recovery": 0.0,
-                    "riseDuration": 0.25,
+                    "riseDuration": 0.550000011920929,
                     "sinkDuration": 0.5,
                     "spacing": 3,
                     "warning": 2.0,
@@ -400,19 +397,22 @@
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
+            "hammerDamage": 100,
+            "hasPerimeterSpikes": true,
+            "isSeated": false,
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1200,
+            "maxHp": 2000,
             "moveSpeed": 1.5,
             "moveStyle": "CircleIsland",
             "moves": [
                 {
-                    "combo": "スタンプから突起",
+                    "attack": "Stamp",
                     "weight": 1.0
                 }
             ],
-            "name": "第3形態",
+            "name": "狭いなか床落としつつ見切ってねてきな",
             "randomness": 0.0,
             "rushFallsIntoHole": false,
             "thinkInterval": 0.0
@@ -472,7 +472,9 @@
                     "windup": 2.0
                 },
                 "spike": {
+                    "cooldown": 12.0,
                     "crossDelay": 0.4000000059604645,
+                    "fillTwoSections": true,
                     "height": 3.799999952316284,
                     "holdDuration": 2.75,
                     "isAlongZ": true,
@@ -482,7 +484,7 @@
                     "riseDuration": 0.25,
                     "sinkDuration": 0.5,
                     "spacing": 3,
-                    "warning": 1.649999976158142,
+                    "warning": 2.0,
                     "width": 0.6000000238418579
                 },
                 "stamp": {
@@ -508,34 +510,142 @@
                 }
             },
             "avoidCollapsingCells": true,
-            "canEvadeCollapse": true,
-            "canJump": true,
+            "canEvadeCollapse": false,
+            "canJump": false,
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
+            "hammerDamage": 100,
+            "hasPerimeterSpikes": false,
+            "isSeated": false,
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 1350,
+            "maxHp": 3000,
             "moveSpeed": 1.5,
             "moveStyle": "Chase",
             "moves": [
                 {
-                    "attack": "SpearVolley",
-                    "weight": 2.0
-                },
-                {
-                    "attack": "GroundPunch",
-                    "weight": 2.5
-                },
-                {
                     "attack": "Spike",
-                    "weight": 1.0
+                    "weight": 0.5
                 }
             ],
-            "name": "第4形態",
+            "name": "おとしすぎるとにげれないてきな",
             "randomness": 0.0,
             "rushFallsIntoHole": true,
+            "thinkInterval": 0.0
+        },
+        {
+            "approachRange": 2.0,
+            "atoIchiMasu": {
+                "isEnabled": false,
+                "onGapJump": false,
+                "onRushWindup": false,
+                "onSpears": false,
+                "onSpike": false,
+                "onStampLock": false
+            },
+            "attacks": {
+                "centerJump": {
+                    "avoidIsolatedLanding": true,
+                    "jumpDuration": 1.600000023841858,
+                    "jumpHeight": 6.0,
+                    "recovery": 0.0,
+                    "reflectDamage": 20,
+                    "reflectWindow": 0.800000011920929,
+                    "spearBlinkTime": 0.6499999761581421,
+                    "spearCount": 5,
+                    "spearDistance": 7.0,
+                    "spearInterval": 1.0,
+                    "spearOrbitSpeed": 45.0,
+                    "spearSpeed": 14.0
+                },
+                "groundPunch": {
+                    "announcement": 1.0,
+                    "bounceDamping": 7.0,
+                    "bounceHeight": 0.3499999940395355,
+                    "bounceSpeed": 32.0,
+                    "knockbackCells": 2,
+                    "knockbackDuration": 0.550000011920929,
+                    "knockbackLiftSpeed": 4.0,
+                    "recovery": 1.0,
+                    "useRange": 2.0,
+                    "waveMaxSteps": 5,
+                    "waveStepDelay": 0.11999999731779099
+                },
+                "missile": {
+                    "count": 3,
+                    "recovery": 0.5,
+                    "spacing": 3,
+                    "speed": 15.0,
+                    "trackDuration": 1.5
+                },
+                "rush": {
+                    "bodyRadius": 0.5,
+                    "hitRadius": 1.0,
+                    "isTracking": true,
+                    "maxDistance": 100.0,
+                    "recovery": 0.800000011920929,
+                    "speed": 12.0,
+                    "windup": 2.0
+                },
+                "spike": {
+                    "cooldown": 0.0,
+                    "crossDelay": 0.30000001192092896,
+                    "fillTwoSections": false,
+                    "height": 3.799999952316284,
+                    "holdDuration": 2.75,
+                    "isAlongZ": true,
+                    "isCross": false,
+                    "offset": 0,
+                    "recovery": 0.0,
+                    "riseDuration": 0.25,
+                    "sinkDuration": 0.5,
+                    "spacing": 3,
+                    "warning": 2.0,
+                    "width": 0.6000000238418579
+                },
+                "stamp": {
+                    "announcement": 0.0,
+                    "fallDuration": 0.4000000059604645,
+                    "hoverDuration": 3.0,
+                    "hoverHeight": 7.0,
+                    "lockDuration": 2.0,
+                    "recovery": 0.800000011920929,
+                    "riseDuration": 1.0
+                },
+                "volley": {
+                    "blinkTime": 0.6499999761581421,
+                    "cooldown": 8.0,
+                    "interval": 1.7999999523162842,
+                    "orbitSpeed": 45.0,
+                    "recovery": 0.0,
+                    "reflectDamage": 20,
+                    "reflectWindow": 0.800000011920929,
+                    "spearCount": 6,
+                    "spearDistance": 7.0,
+                    "speed": 14.0
+                }
+            },
+            "avoidCollapsingCells": true,
+            "canEvadeCollapse": true,
+            "canJump": false,
+            "evacuateJumpDuration": 0.699999988079071,
+            "evacuateSmallIsland": false,
+            "gapJumpDuration": 0.0,
+            "hammerDamage": 100,
+            "hasPerimeterSpikes": false,
+            "isSeated": true,
+            "jumpHeight": 1.25,
+            "keepDistance": 4.0,
+            "landingSafetyMargin": 0.0,
+            "maxHp": 600,
+            "moveSpeed": 0.0,
+            "moveStyle": "Chase",
+            "moves": [],
+            "name": "フルボッコだドン",
+            "randomness": 0.0,
+            "rushFallsIntoHole": false,
             "thinkInterval": 0.0
         }
     ]

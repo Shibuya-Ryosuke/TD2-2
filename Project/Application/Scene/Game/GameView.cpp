@@ -18,7 +18,11 @@ namespace App
 		camera_->SetShakeOffset(direction_.GetShakeOffset());
 
 		//戦闘中とチュートリアルで動かせる間だけ床に正面の1マスの予告を出す
-		action_.UpdatePreview(floors_.GetCurrent(), *player_, phase_ == GamePhase::Battle || tutorial_.IsPlayable());
+		Floor& floor = floors_.GetCurrent();
+		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
+		const bool isSeated = phase_ == GamePhase::SeatedBoss;
+		action_.UpdatePreview(floor, *player_, !isCleared_ && (phase_ == GamePhase::Battle || isSeated || tutorial_.IsPlayable()),
+			isSeated ? &bossCell : nullptr);
 		floors_.UpdateVisuals();
 		floors_.UpdateCastles(player_->GetPosition(), boss_->GetPosition(), GetDeltaTime());
 		player_->UpdateVisuals();
@@ -76,7 +80,7 @@ namespace App
 		const bool isDown = isGameOver_ || boss_->IsDefeated();
 		//ゲームの始まりの間は、チュートリアルで動かせる間の操作方法だけ出し、決まった数を壊すまで「おとす」を光らせる
 		gameUi_.SetShowControls(!isDown && (phase_ != GamePhase::Opening || tutorial_.IsPlayable()));
-		gameUi_.SetBreakHint(tutorial_.IsHinting());
+		gameUi_.SetBreakHint(tutorial_.IsHinting() || phase_ == GamePhase::SeatedBoss);
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
 		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
 		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく

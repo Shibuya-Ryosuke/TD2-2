@@ -75,6 +75,7 @@ namespace App {
 				{ "spacing", p.spike.spacing }, { "offset", p.spike.offset }, { "isAlongZ", p.spike.isAlongZ },
 				{ "isCross", p.spike.isCross }, { "crossDelay", p.spike.crossDelay },
 				{ "height", p.spike.height }, { "width", p.spike.width }, { "recovery", p.spike.recovery },
+				{ "fillTwoSections", p.spike.fillTwoSections }, { "cooldown", p.spike.cooldown },
 			};
 			j["volley"] = {
 				{ "spearCount", p.volley.spearCount }, { "spearDistance", p.volley.spearDistance },
@@ -156,10 +157,12 @@ namespace App {
 				p.spike.offset = s.value("offset", p.spike.offset);
 				p.spike.isAlongZ = s.value("isAlongZ", p.spike.isAlongZ);
 				p.spike.isCross = s.value("isCross", p.spike.isCross);
+				p.spike.fillTwoSections = s.value("fillTwoSections", p.spike.fillTwoSections);
 				p.spike.crossDelay = s.value("crossDelay", p.spike.crossDelay);
 				p.spike.height = s.value("height", p.spike.height);
 				p.spike.width = s.value("width", p.spike.width);
 				p.spike.recovery = s.value("recovery", p.spike.recovery);
+				p.spike.cooldown = s.value("cooldown", p.spike.cooldown);
 			}
 			if (j.contains("volley")) {
 				const json& v = j["volley"];
@@ -217,6 +220,8 @@ namespace App {
 			json j;
 			j["name"] = phase.name;
 			j["maxHp"] = phase.maxHp;
+			j["isSeated"] = phase.isSeated;
+			j["hammerDamage"] = phase.hammerDamage;
 			j["moveSpeed"] = phase.moveSpeed;
 			j["canJump"] = phase.canJump;
 			j["evacuateSmallIsland"] = phase.evacuateSmallIsland;
@@ -232,6 +237,7 @@ namespace App {
 			j["rushFallsIntoHole"] = phase.rushFallsIntoHole;
 			j["canEvadeCollapse"] = phase.canEvadeCollapse;
 			j["avoidCollapsingCells"] = phase.avoidCollapsingCells;
+			j["hasPerimeterSpikes"] = phase.hasPerimeterSpikes;
 			j["moves"] = json::array();
 			for (const BossMoveEntry& move : phase.moves) {
 				json m;
@@ -256,6 +262,8 @@ namespace App {
 			BossPhaseData phase{};
 			phase.name = j.value("name", phase.name);
 			phase.maxHp = j.value("maxHp", phase.maxHp);
+			phase.isSeated = j.value("isSeated", phase.isSeated);
+			phase.hammerDamage = std::max(1, j.value("hammerDamage", phase.hammerDamage));
 			phase.moveSpeed = j.value("moveSpeed", phase.moveSpeed);
 			phase.canJump = j.value("canJump", phase.canJump);
 			phase.evacuateSmallIsland = j.value("evacuateSmallIsland", phase.evacuateSmallIsland);
@@ -276,6 +284,7 @@ namespace App {
 			phase.rushFallsIntoHole = j.value("rushFallsIntoHole", phase.rushFallsIntoHole);
 			phase.canEvadeCollapse = j.value("canEvadeCollapse", phase.canEvadeCollapse);
 			phase.avoidCollapsingCells = j.value("avoidCollapsingCells", phase.avoidCollapsingCells);
+			phase.hasPerimeterSpikes = j.value("hasPerimeterSpikes", phase.hasPerimeterSpikes);
 			phase.randomness = j.value("randomness", phase.randomness);
 			if (j.contains("moves") && j["moves"].is_array()) {
 				for (const json& m : j["moves"]) {
@@ -360,9 +369,31 @@ namespace App {
 		return folderPath_ + kFileName;
 	}
 
-	//ファイルがないときの形態を作る。Unity版のプロトタイプと同じにする
+	//ファイルがないときの形態を作る
 	void BossPhaseTable::CreateDefault() {
 		CreateUnityPhases();
+
+		BossPhaseData fourth{};
+		fourth.name = "第4形態";
+		fourth.maxHp = 1350;
+		fourth.attacks.spike.isCross = true;
+		fourth.attacks.spike.fillTwoSections = true;
+		fourth.attacks.spike.warning = 2.475f;
+		fourth.attacks.spike.cooldown = 12.0f;
+		BossMoveEntry spike{};
+		spike.attack = BossAttackType::Spike;
+		spike.weight = 0.5f;
+		fourth.moves.push_back(spike);
+		phases_.push_back(fourth);
+
+		BossPhaseData fifth{};
+		fifth.name = "第5形態";
+		fifth.maxHp = 600;
+		fifth.isSeated = true;
+		fifth.moveSpeed = 0.0f;
+		fifth.canJump = false;
+		fifth.atoIchiMasu.isEnabled = false;
+		phases_.push_back(fifth);
 	}
 
 	//Unity版のプロトタイプと同じ3つの形態と組み合わせ技を作る
@@ -383,18 +414,6 @@ namespace App {
 		centerStep.attack = BossAttackType::CenterJump;
 		lockOn.steps.push_back(centerStep);
 		combos_.push_back(lockOn);
-
-		// 第3形態の組み合わせ技。スタンプしてから突起。スタンプの硬直0.8秒を間隔にする
-		BossCombo stampSpike{};
-		stampSpike.name = "スタンプから突起";
-		BossComboStep stampStep{};
-		stampStep.attack = BossAttackType::Stamp;
-		stampStep.interval = 0.8f;
-		stampSpike.steps.push_back(stampStep);
-		BossComboStep spikeStep{};
-		spikeStep.attack = BossAttackType::Spike;
-		stampSpike.steps.push_back(spikeStep);
-		combos_.push_back(stampSpike);
 
 		// 第1形態。歩いて近づき、地面パンチだけを6秒おきに出す
 		BossPhaseData first{};
@@ -423,17 +442,16 @@ namespace App {
 		second.atoIchiMasu.onSpears = true;
 		phases_.push_back(second);
 
-		// 第3形態。スタンプと突起をくり返す
+		// 第3形態。外周に突起を残し、スタンプをくり返す
 		BossPhaseData third{};
 		third.name = "第3形態";
 		third.maxHp = 1500;
-		BossMoveEntry stampSpikeMove{};
-		stampSpikeMove.isCombo = true;
-		stampSpikeMove.comboName = stampSpike.name;
-		third.moves.push_back(stampSpikeMove);
-		//第1形態と第2形態で覚えたことを、スタンプと突起で使わせる
+		third.hasPerimeterSpikes = true;
+		third.attacks.spike.riseDuration = 0.55f;
+		BossMoveEntry stampMove{};
+		stampMove.attack = BossAttackType::Stamp;
+		third.moves.push_back(stampMove);
 		third.atoIchiMasu.onStampLock = true;
-		third.atoIchiMasu.onSpike = true;
 		phases_.push_back(third);
 
 		selected_ = 0;
@@ -982,6 +1000,10 @@ namespace App {
 		bool changed = false;
 		changed |= InputString("名前", phase.name);
 		changed |= ImGui::DragInt("HP", &phase.maxHp, 1.0f, 1, 100000);
+		changed |= ImGui::Checkbox("尻もちをついてハンマーで攻撃される", &phase.isSeated);
+		if (phase.isSeated) {
+			changed |= ImGui::DragInt("ハンマー1発のダメージ", &phase.hammerDamage, 1.0f, 1, 100000);
+		}
 		changed |= ImGui::DragFloat("移動の速さ", &phase.moveSpeed, 0.01f, 0.0f, 20.0f);
 		changed |= ImGui::Checkbox("1マス飛び越え", &phase.canJump);
 		changed |= ImGui::DragFloat("1マス飛び越えの秒数 0なら速さで決まる", &phase.gapJumpDuration, 0.01f, 0.0f, 10.0f);
@@ -1001,6 +1023,7 @@ namespace App {
 		changed |= ImGui::Checkbox("突進で穴に落ちる", &phase.rushFallsIntoHole);
 		changed |= ImGui::Checkbox("足元が崩れるとき逃げる", &phase.canEvadeCollapse);
 		changed |= ImGui::Checkbox("崩れる予定のマスに跳ばない", &phase.avoidCollapsingCells);
+		changed |= ImGui::Checkbox("外周に突起を出す", &phase.hasPerimeterSpikes);
 		if (changed) {
 			isDirty_ = true;
 		}
@@ -1147,10 +1170,12 @@ namespace App {
 			changed |= ImGui::DragInt("最初の列の番号", &p.spike.offset, 0.1f, 0, 20);
 			changed |= ImGui::Checkbox("zの方向に伸びる列", &p.spike.isAlongZ);
 			changed |= ImGui::Checkbox("格子にする", &p.spike.isCross);
+			changed |= ImGui::Checkbox("田の形に並べて2区画を埋める", &p.spike.fillTwoSections);
 			changed |= ImGui::DragFloat("反対向きの列が遅れる秒数", &p.spike.crossDelay, 0.01f, 0.0f, 5.0f);
 			changed |= ImGui::DragFloat("高さ", &p.spike.height, 0.01f, 0.1f, 20.0f);
 			changed |= ImGui::DragFloat("1マスに対する太さ", &p.spike.width, 0.01f, 0.05f, 1.0f);
 			changed |= ImGui::DragFloat("硬直の秒数", &p.spike.recovery, 0.01f, 0.0f, 5.0f);
+			changed |= ImGui::DragFloat("次に選べるまでの秒数", &p.spike.cooldown, 0.1f, 0.0f, 60.0f);
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("一斉射撃")) {

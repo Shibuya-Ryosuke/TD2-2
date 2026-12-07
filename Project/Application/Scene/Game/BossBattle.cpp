@@ -41,7 +41,7 @@ namespace App
 		//床が減るほど速くなるボスをプレイヤーと同時に動かして、攻撃が当たったらダメージ
 		const float bossSpeed = tuning.moveSpeed * (1.0f + BossConfig::kMaxBossSpeedBonus * floor.GetCollapsedFraction());
 		const bool wasVulnerable = !health.IsInvincible();
-		health.Damage(boss.Tick(floor, player.GetPosition(), tuning, bossSpeed, deltaTime));
+		health.Damage(boss.Tick(floor, player.GetPosition(), tuning, bossSpeed, deltaTime, wasVulnerable));
 		if (health.IsDead())
 		{
 			return Event::PlayerDefeated;

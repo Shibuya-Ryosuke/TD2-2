@@ -141,8 +141,7 @@ namespace App
 		isGrounded_ = false;
 	}
 
-	//1フレーム動かす
-	//cellが跳んで入れないマスか
+	//cellが跳んで入れず、ハンマーで崩せないマスか
 	bool Player::IsBlocked(const Cell& cell) const
 	{
 		for (const Cell& blocked : blockedCells_)

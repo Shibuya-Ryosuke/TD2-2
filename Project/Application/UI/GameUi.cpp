@@ -7,9 +7,18 @@
 using namespace RyoEngine;
 
 namespace App {
+	namespace {
+		constexpr char kInGameUiFolder[] = "Resources/ApplicationResources/UI/InGame/";
+		constexpr std::array<const char*, 4> kBossGaugeFiles = {
+			"boss_hpgage.png", "bosshp_second.png", "bosshp_third.png", "bosshp_forth.png"
+		};
+		constexpr float kBossGaugeTop = 70.0f;
+		constexpr float kBossGaugeBottom = 148.0f;
+	}
+
 	//画像を読み込んで、調整する値をParamEditorに出す
 	void GameUi::Initialize() {
-		const std::string folder = "Resources/ApplicationResources/UI/InGame/";
+		const std::string folder = kInGameUiFolder;
 
 		// 最初の並び。左上にプレイヤー、下の真ん中にボス
 		playerIcon_.Load(folder + "playericon.png", { 110.0f, 100.0f });
@@ -26,7 +35,8 @@ namespace App {
 			angerIcons_[i].SetCrop({ 1060.0f, 27.0f }, { 1178.0f, 142.0f });
 			angerIcons_[i].SetScale({ 1.2f, 1.2f });
 		}
-		bossHpGauge_.Load(folder + "boss_hpgage.png", { 563.0f, 995.0f }, Anchor::Left);
+		bossHpGauge_.Load(folder + kBossGaugeFiles[0], { 563.0f, 1000.5f }, Anchor::Left);
+		bossHpGauge_.SetScale({ 901.0f / 729.0f, 97.0f / 78.0f });
 		bossHpFrame_.Load(folder + "boss_hpFrame.png", { 1010.0f, 990.0f });
 		// ボスの名前は画面と同じ大きさの画像なので、文字の所だけ切り出してHPの枠の上に置く
 		bossName_.Load(folder + "bossname.png", { 841.0f, 903.0f });
@@ -270,13 +280,21 @@ namespace App {
 
 	//HPのゲージを本当のHPに少しずつ合わせる
 	void GameUi::UpdateGauge(const Boss& boss, float deltaTime) {
+		const int32_t phaseIndex = boss.GetPhaseController().GetIndex();
+		const bool hasGauge = phaseIndex >= 0 && phaseIndex < static_cast<int32_t>(kBossGaugeFiles.size());
 		float targetRate = 0.0f;
-		if (boss.GetMaxHp() > 0) {
+		if (hasGauge && boss.GetMaxHp() > 0) {
 			targetRate = static_cast<float>(boss.GetHp()) / static_cast<float>(boss.GetMaxHp());
 		}
 		targetRate = std::clamp(targetRate, 0.0f, 1.0f);
 		const float step = gaugeFollowSpeed_ * deltaTime;
-		if (gaugeFollowSpeed_ <= 0.0f) {
+		if (phaseIndex != gaugePhase_) {
+			gaugePhase_ = phaseIndex;
+			if (hasGauge) {
+				bossHpGauge_.SetTexture(std::string(kInGameUiFolder) + kBossGaugeFiles[static_cast<size_t>(phaseIndex)]);
+			}
+			gaugeRate_ = targetRate;
+		} else if (gaugeFollowSpeed_ <= 0.0f) {
 			// 速さが0ならすぐに合わせる
 			gaugeRate_ = targetRate;
 		} else if (gaugeRate_ > targetRate) {
@@ -284,7 +302,7 @@ namespace App {
 		} else {
 			gaugeRate_ = std::min(targetRate, gaugeRate_ + step);
 		}
-		bossHpGauge_.SetFill(gaugeRate_, gaugeStartX_, gaugeEndX_);
+		bossHpGauge_.SetFill(gaugeRate_, { gaugeStartX_, kBossGaugeTop }, { gaugeEndX_, kBossGaugeBottom });
 	}
 
 	//後ろから順に描く

@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "../../Camera/StageCamera.h"
+#include "../../Config/BossFallConfig.h"
 #include "../../Config/PlayerConfig.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
@@ -125,8 +126,9 @@ namespace App
 	{
 		//ボスを止める
 		boss_->Stop();
-		//壊した数で決まった怒りの倍率で落下ダメージが変わる
-		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate());
+		//落ち始めたときの残り時間を使い、怒りの倍率をかけた落下ダメージに足す
+		const int32_t timeDamageBonus = TimeLimitTable::GetFallDamageBonus(timeLeft_, timeLimit_);
+		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate(), timeDamageBonus);
 		phase_ = bossFall_.GetPhase();
 	}
 
@@ -136,11 +138,13 @@ namespace App
 		health_.Heal(PlayerConfig::kDescentHeal);
 		health_.ClearInvincible();
 		const Floor& floor = floors_.GetCurrent();
-		const Vector3 bossPosition = SpawnPlanner::FindBossPosition(floor, boss_->GetPosition());
+		const BossPhaseData& bossPhase = boss_->GetPhaseController().GetPhase();
+		const Vector3 bossPosition = bossPhase.isSeated ? bossFall_.GetBossFeet() : SpawnPlanner::FindBossPosition(floor, boss_->GetPosition());
 		battle_.Reset();
 		boss_->SetActive(true);
 		boss_->Place(floor, bossPosition);
-		bossFall_.SetPlayerLanding(SpawnPlanner::FindPlayerPosition(floor, bossPosition));
+		const bool avoidPerimeter = bossPhase.hasPerimeterSpikes;
+		bossFall_.SetPlayerLanding(SpawnPlanner::FindPlayerPosition(floor, bossPosition, avoidPerimeter), avoidPerimeter);
 	}
 
 	//ボスが起き上がりきったら次の戦闘へ。倒しきったらボスのやられ演出からクリアへ
@@ -148,13 +152,85 @@ namespace App
 	{
 		if (boss_->IsDefeated())
 		{
-			boss_->SetActive(false);
-			isCleared_ = true;
-			bossDefeat_.Start(bossFall_.GetBossFeet(), *player_, floors_);
-			bossFall_.HideBoss();
+			BeginBossDefeat(bossFall_.GetBossFeet());
+		}
+		else if (boss_->GetPhaseController().GetPhase().isSeated)
+		{
+			BeginSeatedBoss(true);
+		}
+		else
+		{
+			StartBattle();
+		}
+	}
+
+	//中央の尻もち姿勢を残し、プレイヤーだけが動けるようにする
+	void Game::BeginSeatedBoss(bool keepFallPose)
+	{
+		Floor& floor = floors_.GetCurrent();
+		if (!keepFallPose)
+		{
+			//途中の層から試すときも、中央まで行ける足場を用意する
+			floor.Reset();
+			const Vector3 center = floor.GetCellCenter({ floor.GetWidth() / 2, floor.GetDepth() / 2 });
+			boss_->Place(floor, center);
+			bossFall_.BeginSeated(center, *camera_);
+			Vector3 stand = SpawnPlanner::FindNearestStand(floor, player_->GetPosition());
+			if (floor.GetCellAt(stand) == floor.GetCellAt(center))
+			{
+				stand = SpawnPlanner::FindPlayerPosition(floor, center);
+			}
+			player_->Land(stand);
+			player_->SetFacingDirection(center - stand);
+		}
+		boss_->Stop();
+		boss_->SetActive(false);
+		player_->SetBlockedCells({ floor.GetCellAt(boss_->GetPosition()) });
+		anger_.Reset();
+		phase_ = GamePhase::SeatedBoss;
+	}
+
+	void Game::UpdateSeatedBoss(float deltaTime)
+	{
+		if (boss_->IsDefeated())
+		{
+			BeginBossDefeat(boss_->GetPosition());
 			return;
 		}
-		StartBattle();
+
+		Floor& floor = floors_.GetCurrent();
+		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
+		uiCommand_ = GameInput::ReadCommand();
+		action_.ApplyLook(uiCommand_, *player_);
+		if (action_.Apply(uiCommand_, *player_, floor, GetScaleTime(), &bossCell))
+		{
+			FailFall();
+			return;
+		}
+		if (action_.WasBossHit())
+		{
+			const int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
+			DamageBoss(damage);
+			bossFall_.HitSeated(damage);
+			direction_.Shake(BossFallConfig::kHitShake);
+			if (boss_->IsDefeated())
+			{
+				BeginBossDefeat(boss_->GetPosition());
+				return;
+			}
+		}
+		bossFall_.UpdateSeated(deltaTime, *camera_);
+	}
+
+	//座りこんだパーツのボスから、撃破演出のボスに切り替える
+	void Game::BeginBossDefeat(const Vector3& feet)
+	{
+		boss_->Stop();
+		boss_->SetActive(false);
+		LandPlayer();
+		isCleared_ = true;
+		bossDefeat_.Start(feet, *player_, floors_);
+		bossFall_.HideBoss();
 	}
 
 	//演出の始まりで、跳んでいる途中ならその行き先に、そうでなければ今のマスの床の上に向きはそのままで立たせる
@@ -179,20 +255,15 @@ namespace App
 			ImGui::End();
 			return;
 		}
-		const bool canDefeat = phase_ == GamePhase::Battle && !isCleared_ && !isGameOver_ && !transition_.IsBusy();
+		const bool canDefeat = (phase_ == GamePhase::Battle || phase_ == GamePhase::SeatedBoss) &&
+			!isCleared_ && !isGameOver_ && !transition_.IsBusy();
 		if (!canDefeat)
 		{
 			ImGui::Text("戦闘中だけ押せるよ");
 		}
 		else if (ImGui::Button("今すぐボスを撃破"))
 		{
-			//ボスを止めて隠し、プレイヤーを今いる床に立たせて、やられ演出を始める
-			boss_->Stop();
-			boss_->SetActive(false);
-			bossFall_.HideBoss();
-			LandPlayer();
-			isCleared_ = true;
-			bossDefeat_.Start(boss_->GetPosition(), *player_, floors_);
+			BeginBossDefeat(boss_->GetPosition());
 		}
 		ImGui::End();
 #endif

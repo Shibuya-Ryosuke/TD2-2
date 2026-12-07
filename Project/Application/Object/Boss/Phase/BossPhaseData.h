@@ -106,6 +106,8 @@ namespace App {
 	struct BossPhaseData {
 		std::string name = "形態";
 		int32_t maxHp = 1000; //この形態のHP。尽きたら次の形態へ
+		bool isSeated = false; //中央で尻もちをついたまま、ハンマーで攻撃される形態
+		int32_t hammerDamage = 100; //ハンマーが当たったときに減るHP
 
 		//移動・判断
 		float moveSpeed = 1.5f; //移動の速さ。床の大きさの倍率をかける前の値
@@ -128,6 +130,7 @@ namespace App {
 
 		//選ばれる技
 		std::vector<BossMoveEntry> moves;
+		bool hasPerimeterSpikes = false; //形態の間、外周に突起を出す
 
 		//アトイチマスを出す状況
 		AtoIchiMasuSettings atoIchiMasu;

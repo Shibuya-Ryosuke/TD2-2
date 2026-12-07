@@ -1,5 +1,7 @@
 #include "Spike.h"
 #include "../../../Config/PlayerConfig.h"
+#include "../../../Config/SoundConfig.h"
+#include "../../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -9,11 +11,31 @@ using namespace RyoEngine;
 namespace App {
 	//決まった列に突起を置いて、予告から始める
 	void Spike::Start(const Floor& floor, const Vector3& bossPos, const Vector3& target, const BossTuning& tuning) {
-		(void)bossPos; // ボスはその場から動かない
-		(void)target;  // 列はプレイヤーの位置に関係なく決まっている
+		(void)target; // 配置はプレイヤーの位置に関係なく決まる
+		const Cell bossCell = floor.GetCellAt(bossPos);
+		if (tuning.spikeFillTwoSections && GetSection(floor, bossCell) < 0) {
+			return;
+		}
+		StartTowers(floor, tuning, false, bossCell);
+	}
 
+	void Spike::StartPerimeter(const Floor& floor, const BossTuning& tuning) {
+		StartTowers(floor, tuning, true, {});
+	}
+
+	int32_t Spike::GetSection(const Floor& floor, const Cell& cell) {
+		const int32_t middleX = floor.GetWidth() / 2;
+		const int32_t middleZ = floor.GetDepth() / 2;
+		if (!floor.Contains(cell) || floor.IsPerimeter(cell) || cell.x == middleX || cell.z == middleZ) {
+			return -1;
+		}
+		return (cell.x > middleX ? 1 : 0) + (cell.z > middleZ ? 2 : 0);
+	}
+
+	void Spike::StartTowers(const Floor& floor, const BossTuning& tuning, bool isPerimeter, const Cell& bossCell) {
+		isPerimeter_ = isPerimeter;
 		tileSize_ = { floor.GetTileSizeX(), floor.GetTileSizeZ() };
-		warning_ = std::max(0.0f, tuning.spikeWarning);
+		warning_ = isPerimeter_ ? 0.0f : std::max(0.0f, tuning.spikeWarning);
 		riseDuration_ = std::max(0.01f, tuning.spikeRiseDuration);
 		holdDuration_ = std::max(0.0f, tuning.spikeHoldDuration);
 		sinkDuration_ = std::max(0.05f, tuning.spikeSinkDuration);
@@ -21,7 +43,7 @@ namespace App {
 		width_ = std::min(tileSize_.x, tileSize_.y) * tuning.spikeWidth;
 		elapsed_ = 0.0f;
 		blockingCells_.clear();
-		BuildTowers(floor, tuning);
+		BuildTowers(floor, tuning, bossCell);
 
 		// 全部の突起がせり上がり終わってから、出続ける秒数を数え始める
 		float maxDelay = 0.0f;
@@ -39,35 +61,52 @@ namespace App {
 
 	int32_t Spike::Update(const Floor& floor, const Vector3& bossPos, const Vector3& target, const BossTuning& tuning, float deltaTime) {
 		(void)bossPos;
+		return UpdateForPlayer(floor, target, tuning, deltaTime, true);
+	}
+
+	int32_t Spike::UpdateForPlayer(const Floor& floor, const Vector3& target, const BossTuning& tuning, float deltaTime, bool canDamagePlayer) {
 		int32_t damage = 0;
 
 		switch (phase_) {
-		case AttackPhase::Attack:
+		case AttackPhase::Attack: {
 			elapsed_ += deltaTime;
 			RemoveBrokenTowers(floor);
 
-			// 突起ごとに出ている割合と予告を決めて、少しでも出ていたら壁にする
-			blockingCells_.clear();
+			// 突起ごとに出ている割合と予告を決める
 			for (Tower& tower : towers_) {
 				tower.rise = CalculateRise(tower.delay);
 				tower.isWarningVisible = CalculateWarningVisible(tower.delay);
-				if (tower.rise > 0.0f) {
+			}
+
+			// 一度ダメージを与えた突起は、再び触れたときに壊す。触れ続けた場合は無敵が切れたときに壊す
+			const size_t brokenCount = std::erase_if(towers_, [&](const Tower& tower) {
+				return tower.hasDamagedPlayer && (!tower.wasTouchingPlayer || canDamagePlayer) && IsTouching(tower, target);
+			});
+			if (brokenCount > 0) {
+				Audio::PlaySE(SoundConfig::kTileBreak, SoundConfig::kSeVolume);
+			}
+
+			// 残った突起を壁にして、無敵中でなければ当たった突起1本のダメージを返す
+			blockingCells_.clear();
+			for (Tower& tower : towers_) {
+				if (isPerimeter_ || tower.rise > 0.0f) {
 					blockingCells_.push_back(tower.cell);
+				}
+				tower.wasTouchingPlayer = IsTouching(tower, target);
+				if (tower.wasTouchingPlayer && canDamagePlayer && damage == 0 && tuning.damage > 0) {
+					damage = tuning.damage;
+					tower.hasDamagedPlayer = true;
 				}
 			}
 
-			// 出ている突起に重なっていたら当たり。無敵の間はPlayerHealthが受け流す
-			if (IsTouching(floor, target)) {
-				damage = tuning.damage;
-			}
-
 			// 全部沈んだら硬直へ
-			if (elapsed_ >= endTime_) {
+			if (!isPerimeter_ && elapsed_ >= endTime_) {
 				towers_.clear();
 				blockingCells_.clear();
 				phase_ = AttackPhase::Recovery;
 			}
 			break;
+		}
 
 		case AttackPhase::Recovery:
 			TimeDecrease(recoveryTime_, AttackPhase::None);
@@ -80,8 +119,27 @@ namespace App {
 	}
 
 	//決まった列の、崩れていないマスに突起を置く
-	void Spike::BuildTowers(const Floor& floor, const BossTuning& tuning) {
+	void Spike::BuildTowers(const Floor& floor, const BossTuning& tuning, const Cell& bossCell) {
 		towers_.clear();
+		if (isPerimeter_) {
+			// 盤面のいちばん外側にある、崩れる予定のない床に置く
+			for (int32_t z = 0; z < floor.GetDepth(); ++z) {
+				for (int32_t x = 0; x < floor.GetWidth(); ++x) {
+					const Cell cell = { x, z };
+					if (floor.IsPerimeter(cell) && floor.IsSolid(cell) && !floor.IsIsolated(cell) && !floor.IsCollapseScheduled(cell)) {
+						AddTower(floor, cell, 0.0f);
+						blockingCells_.push_back(cell);
+					}
+				}
+			}
+			return;
+		}
+
+		if (tuning.spikeFillTwoSections) {
+			BuildSectionTowers(floor, tuning, GetSection(floor, bossCell));
+			return;
+		}
+
 		const int32_t spacing = std::max(1, tuning.spikeSpacing);
 		const int32_t offset = std::max(0, tuning.spikeOffset);
 
@@ -91,6 +149,35 @@ namespace App {
 		if (tuning.spikeIsCross) {
 			AddLines(floor, !tuning.spikeIsAlongZ, offset, spacing, std::max(0.0f, tuning.spikeCrossDelay));
 		}
+	}
+
+	//先に出る列は今までどおりで、反対向きの列と埋める区画を遅らせる
+	void Spike::BuildSectionTowers(const Floor& floor, const BossTuning& tuning, int32_t bossSection) {
+		std::uniform_int_distribution<int32_t> pick(1, 3);
+		const int32_t otherOpenSection = (bossSection + pick(random_)) % 4;
+		const int32_t lineCount = tuning.spikeIsAlongZ ? floor.GetWidth() : floor.GetDepth();
+		const float delay = std::max(0.0f, tuning.spikeCrossDelay);
+		for (int32_t z = 0; z < floor.GetDepth(); ++z) {
+			for (int32_t x = 0; x < floor.GetWidth(); ++x) {
+				const Cell cell = { x, z };
+				const int32_t section = GetSection(floor, cell);
+				if (section == bossSection || section == otherOpenSection ||
+					!floor.IsSolid(cell) || floor.IsIsolated(cell) || floor.IsCollapseScheduled(cell)) {
+					continue;
+				}
+				const int32_t line = tuning.spikeIsAlongZ ? x : z;
+				const bool isFirstLine = line == 0 || line == lineCount / 2 || line == lineCount - 1;
+				AddTower(floor, cell, isFirstLine ? 0.0f : delay);
+			}
+		}
+	}
+
+	void Spike::AddTower(const Floor& floor, const Cell& cell, float delay) {
+		Tower tower{};
+		tower.cell = cell;
+		tower.center = floor.GetCellCenter(cell);
+		tower.delay = delay;
+		towers_.push_back(tower);
 	}
 
 	//1つの向きの列に突起を置く
@@ -108,11 +195,7 @@ namespace App {
 				if (!floor.IsSolid(cell) || floor.IsIsolated(cell) || HasTower(cell)) {
 					continue;
 				}
-				Tower tower{};
-				tower.cell = cell;
-				tower.center = floor.GetCellCenter(cell);
-				tower.delay = delay;
-				towers_.push_back(tower);
+				AddTower(floor, cell, delay);
 			}
 		}
 	}
@@ -127,11 +210,11 @@ namespace App {
 		return false;
 	}
 
-	//崩れたマスと切り離されたマスの突起を消す
+	//崩れたマスや崩れる予定のマスには突起を出さない
 	void Spike::RemoveBrokenTowers(const Floor& floor) {
 		for (size_t i = towers_.size(); i > 0; --i) {
 			const Cell& cell = towers_[i - 1].cell;
-			if (!floor.IsSolid(cell) || floor.IsIsolated(cell)) {
+			if (!floor.IsSolid(cell) || floor.IsIsolated(cell) || floor.IsCollapseScheduled(cell)) {
 				towers_.erase(towers_.begin() + static_cast<std::ptrdiff_t>(i - 1));
 			}
 		}
@@ -140,7 +223,7 @@ namespace App {
 	//今の時刻で、delay秒遅れて出る突起が出ている割合
 	float Spike::CalculateRise(float delay) const {
 		// 沈み始めたら、全部の突起がいっしょになめらかに沈む
-		if (elapsed_ >= sinkStart_) {
+		if (!isPerimeter_ && elapsed_ >= sinkStart_) {
 			const float s = std::clamp((elapsed_ - sinkStart_) / sinkDuration_, 0.0f, 1.0f);
 			return 1.0f - s * s * (3.0f - 2.0f * s);
 		}
@@ -172,27 +255,24 @@ namespace App {
 	}
 
 	//プレイヤーが出ている突起に重なっているか
-	bool Spike::IsTouching(const Floor& floor, const Vector3& target) const {
-		const float radius = PlayerConfig::kPlayerContactRadius;
-		const float bottom = floor.GetHeight();
-		const float half = width_ * touchRate_;
-		for (const Tower& tower : towers_) {
-			if (tower.rise <= 0.0f) {
-				continue;
-			}
-			// 上下で重なっていなければ当たらない
-			const float top = bottom + height_ * tower.rise;
-			if (target.y > top || target.y + PlayerConfig::kPlayerContactHeight < bottom) {
-				continue;
-			}
-			// 突起の四角とプレイヤーの円が重なっているか
-			const float gapX = std::max(0.0f, std::abs(target.x - tower.center.x) - half);
-			const float gapZ = std::max(0.0f, std::abs(target.z - tower.center.z) - half);
-			if (gapX * gapX + gapZ * gapZ <= radius * radius) {
-				return true;
-			}
+	bool Spike::IsTouching(const Tower& tower, const Vector3& target) const {
+		if (tower.rise <= 0.0f) {
+			return false;
 		}
-		return false;
+
+		const float radius = PlayerConfig::kPlayerContactRadius;
+		const float bottom = tower.center.y;
+		const float top = bottom + height_ * tower.rise;
+		// 上下で重なっていなければ当たらない
+		if (target.y > top || target.y + PlayerConfig::kPlayerContactHeight < bottom) {
+			return false;
+		}
+
+		// 突起の四角とプレイヤーの円が重なっているか
+		const float half = width_ * touchRate_;
+		const float gapX = std::max(0.0f, std::abs(target.x - tower.center.x) - half);
+		const float gapZ = std::max(0.0f, std::abs(target.z - tower.center.z) - half);
+		return gapX * gapX + gapZ * gapZ <= radius * radius;
 	}
 
 	//突起を全部消してやめる
