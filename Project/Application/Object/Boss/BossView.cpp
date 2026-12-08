@@ -54,6 +54,14 @@ namespace App
 			});
 		}
 
+		//予告の残りが短いほど1に近づく、打つ直前の近さ。予告が終わったら1
+		float Urgency(const AttackBase& attack) {
+			if (!attack.IsAnnouncing()) {
+				return 1.0f;
+			}
+			return 1.0f - std::clamp(attack.GetAnnouncementRemaining() / WarningConfig::kRippleRampTime, 0.0f, 1.0f);
+		}
+
 		//pointを中心にhalfSizeの広さのものが、ボスの体をかこむ箱に入っているか
 		bool TouchesBoss(const Vector3& point, float halfSize, const Vector3& bossFeet) {
 			const auto& bossBody = TalkConfig::kBossBody;
@@ -79,6 +87,7 @@ namespace App
 	{
 		rig_.Initialize();
 		motion_.Reset();
+		shotTrail_.Initialize();
 		spikeBodyTextures_.clear();
 		for (const char* path : kSpikeBodyTexturePaths) {
 			spikeBodyTextures_.push_back(TextureManager::Load(path));
@@ -167,6 +176,10 @@ namespace App
 				color = spearBlinkColor_;
 			}
 			spearBaseColors_[i] = color;
+			//撃って飛んでいる槍だけ、後ろに光の尾を引く
+			if (spear.isFired) {
+				shotTrail_.Emit(spear.position, color);
+			}
 			SeeThroughOnBoss(model, color, TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition()));
 			const Vector3& direction = spear.direction;
 			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
@@ -230,7 +243,11 @@ namespace App
 					tellCenters.push_back(tower.center);
 				}
 			}
-			warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {});
+			float spikeUrgency = Urgency(spike);
+			if (spike.IsFinalWarning()) {
+				spikeUrgency = 1.0f;
+			}
+			warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {}, false, spikeUrgency);
 			//出る直前はビックリマークを点滅させる
 			warningMarks_.Add(tellCenters, tileSize, spike.IsFinalWarning());
 		}
@@ -358,14 +375,14 @@ namespace App
 		const Missile& missile = boss.GetMissile();
 		warnings_.Begin();
 		warnings_.Add(rush.GetRouteCenters(), rush.GetTileSize(), rushTellY_, WarningConfig::kColor, rush.GetForward());
-		warnings_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), rushTellY_, WarningConfig::kColor, {});
+		warnings_.Add(groundPunch.GetWarningCenters(), groundPunch.GetTileSize(), rushTellY_, WarningConfig::kColor, {}, false, Urgency(groundPunch));
 		//スタンプは落ちる場所が決まったら濃い色にして、速く脈打たせる
 		Vector4 stampColor = WarningConfig::kColor;
 		if (stamp.IsLocked()) {
 			stampColor = WarningConfig::kLockedColor;
 		}
 		warnings_.Add(stamp.GetWarningCenters(), stamp.GetTileSize(), rushTellY_, stampColor, {}, stamp.IsLocked());
-		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, WarningConfig::kColor, {});
+		warnings_.Add(missile.GetWarningCenters(), missile.GetTileSize(), rushTellY_, WarningConfig::kColor, {}, false, Urgency(missile));
 
 		//警告のマスごとにビックリマークを床に重ねる。直前の警告のときは点滅させる
 		warningMarks_.Begin(GetDeltaTime());
@@ -389,6 +406,9 @@ namespace App
 			tileSize = missile.GetTileSize();
 		}
 
+		//飛んでいるミサイルと槍の光の尾を進めて、このあとミサイルと槍の所に新しい粒を置く
+		shotTrail_.Advance(GetScaleTime());
+
 		//飛んでいるミサイル
 		const std::vector<Vector3>& missilePositions = missile.GetMissilePositions();
 		missileCount_ = static_cast<int32_t>(missilePositions.size());
@@ -397,6 +417,7 @@ namespace App
 		for (size_t i = 0; i < missilePositions.size(); ++i) {
 			Model& model = *missiles_[i];
 			SeeThroughOnBoss(model, missileColor_, TouchesBoss(missilePositions[i], missileSize * 0.75f, boss.GetPosition()));
+			shotTrail_.Emit(missilePositions[i], DirectionConfig::kMissileTrailColor);
 			Tsumiki::Place(model, missilePositions[i], { missileSize * 1.5f, missileSize, missileSize }, { 0.0f, 0.0f, 0.0f });
 			model.TransferMatrix();
 		}
@@ -443,6 +464,10 @@ namespace App
 		//中央で光らせるマスと槍
 		for (int32_t i = 0; i < spearCount_; ++i) {
 			spears_[static_cast<size_t>(i)]->Draw();
+		}
+		//ミサイルと槍の光の尾。プレイヤーがやられたら出さない
+		if (!isSpikeSinking_) {
+			shotTrail_.Draw();
 		}
 		//突起
 		for (int32_t i = 0; i < spikeCount_; ++i) {

@@ -2,6 +2,7 @@
 #include <RyoEngine.h>
 #include <array>
 #include <memory>
+#include "../../Config/StageCastleConfig.h"
 
 namespace App
 {
@@ -19,7 +20,9 @@ namespace App
 		CastleFlags(CastleFlags&&) = delete;
 		CastleFlags& operator=(CastleFlags&&) = delete;
 
-		void Initialize(RyoEngine::Model& castle); //castleの中の旗を隠し、ボスとプレイヤーの旗を2本ずつ作る
+		//castleの中の旗を隠し、ボスとプレイヤーの旗を2本ずつ、お城のモデルの中のpolesの棒の根もとに作る
+		//お城が親につながっているときは、その親parentを渡す
+		void Initialize(RyoEngine::Model& castle, RyoEngine::WorldTransform* parent = nullptr, const std::array<RyoEngine::Vector3, 2>& poles = StageCastleConfig::kFlagPoles);
 		//プレイヤーの旗にするか。spinDeg度だけ棒のまわりに回して、scaleの大きさにする
 		void Set(bool isPlayer, float spinDeg, float scale);
 		void Place(const RyoEngine::Model& castle); //お城の置き方に合わせて旗の行列を確定する
@@ -33,6 +36,7 @@ namespace App
 		static constexpr size_t kFlagCount = 2; //旗の数
 
 		RyoEngine::WorldTransform castle_; //お城と同じ置き方
+		std::array<RyoEngine::Vector3, kFlagCount> polePositions_ = StageCastleConfig::kFlagPoles; //お城のモデルの中の、旗の棒の根もと
 		std::array<RyoEngine::WorldTransform, kFlagCount> poles_; //旗の棒のまわりに回す所
 		std::array<std::unique_ptr<RyoEngine::Model>, kFlagCount> bossFlags_; //ボスの旗
 		std::array<std::unique_ptr<RyoEngine::Model>, kFlagCount> playerFlags_; //プレイヤーの旗

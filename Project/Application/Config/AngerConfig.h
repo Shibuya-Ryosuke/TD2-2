@@ -19,6 +19,9 @@ namespace App::AngerConfig
 	inline constexpr float kSteamRateMin = 2.5f; //いちばん弱い怒りで1秒に湧く湯気の数
 	inline constexpr float kSteamRateMax = 8.0f; //いちばん強い怒りで1秒に湧く湯気の数
 	inline constexpr int32_t kPuffBurst = 7; //段階が上がった瞬間にいっせいに湧く湯気の数
+	inline constexpr int32_t kCooldownBurst = 12; //登場の会話のあと、戦闘が始まって怒りが収まるときにプシューと吐く湯気の数
+	inline constexpr float kCooldownSpeed = 2.6f; //プシューと吐いた湯気がのぼる速さにかける倍率
+	inline constexpr float kCooldownSize = 1.2f; //プシューと吐いた湯気の大きさの倍率
 	inline constexpr float kSteamLife = 1.5f; //湯気が湧いてから消えるまでの秒数
 	inline constexpr float kSteamLifeRandom = 0.4f; //消えるまでの秒数のばらつき
 	inline constexpr float kSteamRiseSpeed = 1.3f; //湯気が上へのぼる速さ

@@ -295,4 +295,33 @@ namespace App::DirectionConfig
 
 	//プレイヤーがやられたら、倒れた姿が見えるように突起を床へひっこめる
 	inline constexpr float kSpikeSinkTime = 0.35f; //突起が床へひっこみきるまでの秒数
+
+	//飛んでいるミサイルと槍の後ろに、キラキラと星を少しずつ置いて光の尾にする
+	inline constexpr const char* kTrailShader = "PopShape"; //板に星とキラキラを描くシェーダー
+	inline constexpr int32_t kTrailCount = 160; //同時に出せる光の粒の数
+	inline constexpr float kTrailInterval = 0.04f; //1つの弾が光の粒を置く間の秒数
+	inline constexpr float kTrailLife = 0.4f; //光の粒が消えるまでの秒数
+	inline constexpr float kTrailSize = 0.6f; //光の粒の大きさ
+	inline constexpr float kTrailSizeRandom = 0.25f; //光の粒の大きさのばらつき
+	inline constexpr float kTrailJitter = 0.18f; //光の粒を置く所のばらつき
+	inline constexpr float kTrailRise = 0.5f; //光の粒が1秒に浮く高さ
+	inline constexpr float kTrailSpin = 220.0f; //光の粒が1秒に回る度
+	inline constexpr float kTrailStarRate = 0.25f; //光の粒のうち星にする割合で、ほかはキラキラ
+	inline constexpr float kTrailWhiten = 0.45f; //弾の色を白へ寄せる割合で、光の粒をパステルにする
+	inline constexpr RyoEngine::Vector4 kMissileTrailColor = { 1.0f, 0.55f, 0.78f, 1.0f }; //ミサイルの光の尾の色で、ピンク
+
+	//プレイヤーが歩くと、決まった距離ごとに左右の足もとから小さなほこりを立てる
+	inline constexpr const char* kFootDustShader = "FootDust"; //板に小さなほこりを描くシェーダー
+	inline constexpr int32_t kFootDustCount = 24; //同時に出せるほこりの数
+	inline constexpr float kFootDustStep = 1.1f; //ほこりを立てる、歩いた距離の間
+	inline constexpr float kFootDustTeleport = 1.5f; //1フレームでこれより動いたら、ワープとみなしてほこりを立てない
+	inline constexpr float kFootDustSide = 0.35f; //左右の足の、まん中からの横のずれ
+	inline constexpr float kFootDustBehind = 0.3f; //進む向きと反対へずらす量
+	inline constexpr float kFootDustLift = 0.25f; //床から浮かせる高さ
+	inline constexpr float kFootDustLife = 0.55f; //ほこりが消えるまでの秒数
+	inline constexpr float kFootDustStartSize = 0.5f; //立ったときの大きさ
+	inline constexpr float kFootDustEndSize = 1.1f; //消えるときの大きさ
+	inline constexpr float kFootDustRise = 0.45f; //1秒に浮く高さ
+	inline constexpr float kFootDustDrift = 0.5f; //1秒に進む向きと反対へ流れる量
+	inline constexpr float kFootDustOpacity = 0.75f; //ほこりの濃さ
 }

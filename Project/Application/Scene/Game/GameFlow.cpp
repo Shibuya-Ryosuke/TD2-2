@@ -49,6 +49,8 @@ namespace App
 		boss_->SetActive(true);
 		boss_->Face(player_->GetPosition() - boss_->GetPosition());
 		StartBattle();
+		//登場の会話で怒ったまま戦闘を始め、湯気をプシューと吐いてだんだん収める
+		steam_.StartCooldown();
 	}
 
 	//プレイヤーがボスの降りるマスかそのとなりにいたら、ボスから離れた所へどかしてからボスを登場させる

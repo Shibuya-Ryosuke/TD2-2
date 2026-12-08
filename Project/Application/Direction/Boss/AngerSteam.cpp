@@ -33,6 +33,7 @@ namespace App
 	{
 		level_ = 0.0f;
 		puffTimer_ = 0.0f;
+		isCooldownPending_ = false;
 		spawnTimer_ = 0.0f;
 		shoulderTimer_ = 0.0f;
 		backTimer_ = 0.0f;
@@ -41,6 +42,13 @@ namespace App
 		{
 			puff.isAlive = false;
 		}
+	}
+
+	//登場の会話で怒ったままの見た目にして、次に見えるときにプシューと吐かせる
+	void AngerSteam::StartCooldown()
+	{
+		level_ = 1.0f;
+		isCooldownPending_ = true;
 	}
 
 	//プンプンの残りを1から0の強さにする
@@ -124,6 +132,17 @@ namespace App
 		const Vector3 head = feet + Vector3{ 0.0f, kSteamHeadHeight, 0.0f };
 		const Vector3 shoulder = feet + Vector3{ 0.0f, kShoulderHeight, 0.0f };
 		const Vector3 back = feet - forward * kBackDepth + Vector3{ 0.0f, kBackHeight, 0.0f };
+
+		//怒りが収まるときは、頭から湯気をいっせいにプシューと吐く。赤みはlevel_がtargetへ近づいてだんだん戻る
+		if (isVisible && isCooldownPending_)
+		{
+			isCooldownPending_ = false;
+			puffTimer_ = kPuffTime;
+			for (int32_t i = 0; i < kCooldownBurst; ++i)
+			{
+				Spawn(head, kSteamHeadRadius, kCooldownSpeed, kCooldownSize);
+			}
+		}
 		const bool hasShoulder = target >= kShoulderLevel;
 		const bool hasBack = target >= kBackLevel;
 		const bool isTop = target >= kTopLevel;

@@ -39,6 +39,7 @@ namespace App::StageCastleConfig
 	inline constexpr const char* kBossFlagModel = "Model/stageCastle/flag/flagSet.obj"; //棒と玉と布とボスの顔の旗
 	inline constexpr const char* kPlayerFlagModel = "Model/stageCastle/flag/flagPlayerSet.obj"; //棒と玉と布とプレイヤーの顔の旗
 	inline constexpr const char* kFlagMaterialMark = "Flag"; //お城の中で、名前にこれが入る材質を旗として隠す
+	inline constexpr const char* kHiddenShader = "HiddenMesh"; //隠す旗のメッシュに付けて、何も描かないようにするシェーダー
 	//お城のモデルの中の、もとの旗の棒の根もとで、ここにボスとプレイヤーの旗の棒の根もとをそろえる。読むとXが反対になる
 	inline constexpr std::array<RyoEngine::Vector3, 2> kFlagPoles = { { { 1.005f, 13.01f, -53.0f }, { 1.005f, 13.01f, -26.96f } } };
 	inline constexpr RyoEngine::Vector3 kBossFlagPole = { -1.76f, 13.82f, -56.41f }; //ボスの旗のモデルの中の、棒の根もと

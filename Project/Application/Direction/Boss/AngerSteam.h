@@ -22,6 +22,8 @@ namespace App
 		void Initialize(); //湯気の板を作る
 		//すぐに怒っていない見た目へ戻して、湯気も消す
 		void Reset();
+		//登場の会話で怒ったままの見た目にして、次に見えるときに頭から湯気をプシューと吐かせ、そこから今の段階の見た目へだんだん収める
+		void StartCooldown();
 		//なりたい怒りの強さtargetへ近づけ、isRisenならプンプンを始め、feetでyawDeg度を向くボスの頭や肩や背中に湯気を湧かせて、isVisibleでないときは新しく湧かせない
 		void Update(float target, bool isRisen, const RyoEngine::Vector3& feet, float yawDeg, bool isVisible, float deltaTime);
 		void Draw();
@@ -67,6 +69,7 @@ namespace App
 		float backTimer_ = 0.0f; //背中の次の湯気が湧くまでの数
 		float jetTimer_ = 0.0f; //頭から次にシュッと噴き出すまでの秒数
 		bool isRightShoulder_ = false; //次の肩の湯気を右肩から湧かせるか
+		bool isCooldownPending_ = false; //次に見えるときに、怒りが収まるプシューを吐くか
 		size_t nextPuff_ = 0; //次に使う湯気
 	};
 }

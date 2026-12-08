@@ -146,6 +146,43 @@ namespace App
 		return pose;
 	}
 
+	//両腕を下げてこぶしをふるわせ、頭を下げてにらみ、決まった間ごとに左右交互に足をドンと踏む
+	BossPose EntranceTalk::MakeFumePose(float time)
+	{
+		using namespace EntranceConfig;
+		const float tremble = std::sin(time * kFumeTremble);
+		BossPose pose;
+		pose.bodyLean = kFumeLean;
+		pose.headNod = kFumeHeadNod;
+		pose.headRoll = kFumeTrembleAngle * tremble;
+		pose.armForwardL = kFumeArmForward + kFumeTrembleAngle * tremble;
+		pose.armForwardR = kFumeArmForward - kFumeTrembleAngle * tremble;
+		pose.armOutL = kFumeArmOut;
+		pose.armOutR = kFumeArmOut;
+		pose.legOutL = 14.0f;
+		pose.legOutR = 14.0f;
+
+		//決まった間ごとに、左右の足を交互に上げてドンと踏む
+		const float cycle = std::fmod(time, kFumeStompInterval);
+		if (cycle < kFumeStompTime)
+		{
+			const float lift = std::sin(std::numbers::pi_v<float> * cycle / kFumeStompTime);
+			const int32_t step = static_cast<int32_t>(time / kFumeStompInterval);
+			float side = 1.0f;
+			if (step % 2 == 0)
+			{
+				pose.legForwardL = kFumeLegLift * lift;
+			}
+			else
+			{
+				side = -1.0f;
+				pose.legForwardR = kFumeLegLift * lift;
+			}
+			pose.bodyRoll = 5.0f * lift * side;
+		}
+		return pose;
+	}
+
 	//両腕を交互に振り上げて上を向いて怒り、左右交互に足を上げてドスドス地団駄を踏む
 	BossPose EntranceTalk::MakeRagePose(float time) const
 	{

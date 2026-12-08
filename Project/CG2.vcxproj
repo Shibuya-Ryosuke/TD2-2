@@ -611,6 +611,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Game\BossAnger.cpp" />
     <ClCompile Include="Application\Stage\Floor\FloorIsolate.cpp" />
     <ClCompile Include="Application\Direction\Boss\AngerSteam.cpp" />
+    <ClCompile Include="Application\Direction\Boss\ShotTrail.cpp" />
+    <ClCompile Include="Application\Direction\Boss\CastlePieces.cpp" />
+    <ClCompile Include="Application\Direction\BossFall\DamageFormula.cpp" />
+    <ClCompile Include="Application\Direction\Player\FootDust.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossFormShow.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossCoat.cpp" />
     <ClCompile Include="Application\Direction\Boss\CoatChips.cpp" />
@@ -779,6 +783,10 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Game\StuckCheck.h" />
     <ClInclude Include="Application\Scene\Game\BossAnger.h" />
     <ClInclude Include="Application\Direction\Boss\AngerSteam.h" />
+    <ClInclude Include="Application\Direction\Boss\ShotTrail.h" />
+    <ClInclude Include="Application\Direction\Boss\CastlePieces.h" />
+    <ClInclude Include="Application\Direction\BossFall\DamageFormula.h" />
+    <ClInclude Include="Application\Direction\Player\FootDust.h" />
     <ClInclude Include="Application\Direction\Boss\BossFormShow.h" />
     <ClInclude Include="Application\Direction\Boss\BossCoat.h" />
     <ClInclude Include="Application\Direction\Boss\CoatChips.h" />
