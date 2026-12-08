@@ -1,7 +1,9 @@
 #include "EntranceThreat.h"
 #include "../../Config/EntranceConfig.h"
+#include "../../Config/SoundConfig.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/Floor.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -66,6 +68,7 @@ namespace App
 			if (stompCount_ < kStompCount && timer_ >= landAt)
 			{
 				++stompCount_;
+				Audio::PlaySE(SoundConfig::kBossEntranceStep, SoundConfig::kSeVolume);
 				direction.Shake(kStompShake);
 				floor.Jiggle(floor.GetCellAt(feet), kStompJiggle);
 			}

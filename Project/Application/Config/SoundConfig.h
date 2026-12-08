@@ -15,6 +15,9 @@ namespace App::SoundConfig
 
 	//ボスの動作と足場の命中音。Hit1はひび割れ足場（1ダメージ）、Hit2は普通の足場（4ダメージ）。
 	inline constexpr char kBossCharge[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossCharge.mp3";
+	inline constexpr char kBossEntranceAttach[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/gattai.mp3";
+	inline constexpr char kBossEntranceLand[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/otiru.mp3";
+	inline constexpr char kBossEntranceStep[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/asioto.mp3";
 	inline constexpr char kBossFall[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossFall.mp3";
 	inline constexpr char kBossGroundPunch[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossGroundPunch.mp3";
 	inline constexpr char kBossHit1[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossHit1.mp3";
@@ -28,6 +31,12 @@ namespace App::SoundConfig
 	inline constexpr char kPlayerHummer[] = "Resources/ApplicationResources/Sound/Sound/SE/Player/PlayerHummer.mp3";
 	inline constexpr char kPlayerLanding[] = "Resources/ApplicationResources/Sound/Sound/SE/Player/PlayerLanding.mp3";
 	inline constexpr char kPlayerMove[] = "Resources/ApplicationResources/Sound/Sound/SE/Player/PlayerMove.mp3";
+
+	//プレイヤーとボスのセリフ。
+	inline constexpr char kPlayerItete[] = "Resources/ApplicationResources/Sound/Sound/SE/Talk/itete.mp3";
+	inline constexpr char kPlayerVoice[] = "Resources/ApplicationResources/Sound/Sound/SE/Talk/playervoice.mp3";
+	inline constexpr char kBossTalkShout[] = "Resources/ApplicationResources/Sound/Sound/SE/Talk/tumikingu_aaa.mp3";
+	inline constexpr char kBossVoice[] = "Resources/ApplicationResources/Sound/Sound/SE/Talk/tumikinnguvoice.mp3";
 
 	//床が崩れる、落ちる、島として切り離される音。
 	inline constexpr char kTileBreak[] = "Resources/ApplicationResources/Sound/Sound/SE/Tile/TileBreak.mp3";

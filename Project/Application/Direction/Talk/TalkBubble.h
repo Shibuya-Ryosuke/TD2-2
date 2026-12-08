@@ -40,6 +40,7 @@ namespace App
 
 		void LoadImage(UiSprite& sprite, const TalkConfig::TalkImage& image) const; //絵を読んで描いてある所だけ切り出す
 		void RegisterParams(); //ずらす値をParamEditorに出す
+		void PlayLineVoice() const; //今のセリフの声を一度流す
 		float GetOpenScale() const; //出ている途中の大きさ
 		RyoEngine::Vector2 GetShake() const; //ボスのセリフが変わったときのガタガタ
 		//絵をふきだしのまん中を中心にscaleの大きさにして、moveだけずらし、濃さalphaで置く

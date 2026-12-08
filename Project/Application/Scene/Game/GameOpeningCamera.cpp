@@ -1,6 +1,7 @@
 #include "GameOpening.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/OpeningConfig.h"
+#include "../../Config/TalkConfig.h"
 #include "../../Object/Player/Player.h"
 #include <algorithm>
 #include <cmath>
@@ -25,6 +26,21 @@ namespace App
 		zoom_ += (camera.GetBaseOrthoSize() * kStageZoom - zoom_) * rate;
 		camera.SetFocusOffset(focus_);
 		camera.SetOrthoSize(zoom_);
+	}
+
+	//ボスの体のまん中へ寄って、会話中の位置と大きさへ戻す
+	bool GameOpening::ApplyBossLook(StageCamera& camera)
+	{
+		using namespace OpeningConfig;
+		const float returnStart = kBossLookMoveTime + kBossLookHoldTime;
+		const float end = returnStart + kBossLookMoveTime;
+		const float t = std::clamp(std::min(timer_, end - timer_) / kBossLookMoveTime, 0.0f, 1.0f);
+		const float eased = t * t * (3.0f - 2.0f * t);
+		const Vector3 bossCenter = bossFeet_ + Vector3{ 0.0f, TalkConfig::kBossTalkBody.height * 0.5f, 0.0f };
+		const Vector3 centered = camera.GetCenteringOffset(bossCenter);
+		camera.SetFocusOffset(focus_ + (centered - focus_) * eased);
+		camera.SetOrthoSize(zoom_ + (zoom_ * kBossLookZoom - zoom_) * eased);
+		return timer_ >= end;
 	}
 
 	//会話の間は、2人の間から話す人の方へ少し寄せて少し大きく映し、2人を画面の上寄りにして下にふきだしの場所を空ける

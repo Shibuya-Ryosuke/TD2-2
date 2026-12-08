@@ -266,7 +266,7 @@ namespace RyoEngine {
         // グループを順に描く。シェーダーかブレンドモードが変わったところだけPSO・定数・追加テクスチャを切り替える
         void DrawGroups(const std::vector<Group>& groups, bool isBackground, bool isShadow);
         // ブレンドモード・消える距離・時間をシェーダーへ渡す (root param 8)
-        void SetDrawParams(BlendMode blendMode);
+        void SetDrawParams(BlendMode blendMode, bool isBackground);
         // シェーダーごとの追加テクスチャを結ぶ (root param 9 / 10)
         void BindShaderTextures(uint32_t shader);
 
@@ -311,6 +311,8 @@ namespace RyoEngine {
         uint64_t frameIndex_ = 0;
         // 骨格を線で表示するか (デバッグ用)
         bool showSkeleton_ = false;
+        bool pastelModelsEnabled_ = false; // ライティングする3Dモデルを淡い色と影で描く
+        int32_t pastelStrengthPercent_ = 100; // 100%で標準の淡さ
 
         // --- GPUバッファ ---
         // インスタンス配列 (StructuredBuffer)。足りなくなったら作り直す

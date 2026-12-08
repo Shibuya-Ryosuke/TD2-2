@@ -165,8 +165,19 @@ namespace App
 		timer_ += deltaTime;
 		cover_.Update(deltaTime);
 		nameCard_.Update(deltaTime);
+		if (stage_ == Stage::BossLook)
+		{
+			floor.Tick(deltaTime);
+			entrance_.Update(deltaTime, floor, direction);
+			if (ApplyBossLook(camera))
+			{
+				playerTalk_.Begin(TalkConfig::kBattleLast, 1);
+				SetStage(Stage::LastTalk);
+			}
+			return false;
+		}
 		//ボスとプレイヤーのセリフを読み終えたら終わる
-		if (stage_ == Stage::BossTalk || stage_ == Stage::Talk)
+		if (stage_ == Stage::BossTalk || stage_ == Stage::Talk || stage_ == Stage::LastTalk)
 		{
 			//話す人へ少しカメラを寄せ、ふきだしは2人の下に、2人にかからないように出す
 			const TalkTarget playerTarget = { player.GetPosition(), TalkConfig::kPlayerBody };
@@ -178,6 +189,11 @@ namespace App
 				ApplyTalkShot(deltaTime, player, camera);
 				if (!UpdateTalk(deltaTime, floor, direction))
 				{
+					return false;
+				}
+				if (stage_ == Stage::Talk)
+				{
+					SetStage(Stage::BossLook);
 					return false;
 				}
 				talkBackTimer_ = 0.0f;
@@ -328,8 +344,7 @@ namespace App
 	//登場するボスを描く。登場が終わったらゲームのボスに任せる
 	void GameOpening::Draw()
 	{
-		const bool isShown = stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash || stage_ == Stage::BossTalk || stage_ == Stage::Talk;
-		if (isShown)
+		if (stage_ != Stage::None && stage_ != Stage::Clear)
 		{
 			entrance_.Draw();
 		}
@@ -340,7 +355,7 @@ namespace App
 	{
 		playerTalk_.Draw();
 		bossTalk_.Draw();
-		if (stage_ == Stage::None || stage_ == Stage::BossTalk || stage_ == Stage::Talk)
+		if (!IsEntranceMovie())
 		{
 			return;
 		}
