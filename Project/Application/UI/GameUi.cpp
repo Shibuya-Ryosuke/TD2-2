@@ -186,14 +186,24 @@ namespace App {
 		// 矢印の先端は固定して、水面より下の範囲だけ元の絵から切り出す
 		const float waterY = std::round(std::lerp(kDefenseFillBottomRight.y, kDefenseFillTopLeft.y, fill));
 		defenseFill_.SetCrop({ kDefenseFillTopLeft.x, waterY }, kDefenseFillBottomRight);
+		// 盾がダメージの計算へ飛び出したときは、ゲージ全体をピカッと光らせてすぐ戻す
+		defenseFlash_ = std::max(defenseFlash_ - deltaTime, 0.0f);
+		float flash = 1.0f;
+		if (BossDamageConfig::kGaugeFlashTime > 0.0f) {
+			const float rest = defenseFlash_ / BossDamageConfig::kGaugeFlashTime;
+			flash = 1.0f + (BossDamageConfig::kGaugeFlashBrightness - 1.0f) * rest * rest;
+		}
 		for (UiSprite* sprite : { &defenseBase_, &defenseShield_, &defenseLabel_ }) {
 			ApplyDefenseTransform(*sprite);
 			sprite->SetAlpha(defenseAlpha_);
+			sprite->SetBrightness(flash);
 			sprite->Update();
 		}
 		ApplyDefenseTransform(defenseFill_);
+		defenseFill_.SetBrightness(flash);
 		defenseFill_.SetAlpha(waterY < kDefenseFillBottomRight.y ? defenseAlpha_ : 0.0f);
 		defenseFill_.Update();
+		defenseMaxLabel_.SetBrightness(flash);
 		UpdateDefenseMaxLabel(fill >= 1.0f, deltaTime);
 		UpdateDefenseNumber();
 	}

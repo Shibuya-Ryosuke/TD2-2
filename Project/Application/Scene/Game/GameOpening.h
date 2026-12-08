@@ -53,7 +53,8 @@ namespace App
 		bool IsEntranceMovie() const { return stage_ == Stage::Clear || stage_ == Stage::Entrance || stage_ == Stage::Player || stage_ == Stage::Flash; }
 		//パーツが降って合体するまではプレイヤーも描き、合体しきってカメラがボスへ行って威嚇する間だけ、ボスにかぶらないようにプレイヤーを描かない。構えるカットから描く
 		bool IsPlayerHidden() const { return stage_ == Stage::Entrance && isPerspective_; }
-		void DrawScreen(); //セリフと白い光とスキップの案内とボスの名前を描く
+		//セリフと白い光とスキップの案内とボスの名前を描く。isUiShownがfalseの場面切り替えの間は、白い光だけ描く
+		void DrawScreen(bool isUiShown);
 		TalkBubble& GetTalk() { return playerTalk_; } //プレイヤーのセリフのふきだし
 
 	private:

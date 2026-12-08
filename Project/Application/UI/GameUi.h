@@ -7,6 +7,7 @@
 #include "BossGaugeMotion.h"
 #include "RemainBadge.h"
 #include "../Config/PlayerConfig.h"
+#include "../Config/BossDamageConfig.h"
 #include "../Input/GameInput.h"
 
 namespace App {
@@ -35,6 +36,10 @@ namespace App {
 		}
 		//時計が画面のどこに出ているか。見えていなければfalse
 		bool GetTimerRect(UiRect& rect) const { return timerBase_.GetScreenRect(rect); }
+		//右下の防御低下ゲージの盾の画面の四角。出ていなければfalse
+		bool GetDefenseShieldRect(UiRect& rect) const { return defenseShield_.GetScreenRect(rect); }
+		//ダメージの計算へ盾が飛び出したので、防御低下ゲージをピカッと光らせる
+		void FlashDefense() { defenseFlash_ = BossDamageConfig::kGaugeFlashTime; }
 		//操作方法を出すか。変えるとフェードする
 		void SetShowControls(bool isShow) { isControlsShown_ = isShow; }
 		//このフレームのプレイヤーの入力。入力があったラベルを押したように見せる
@@ -121,6 +126,7 @@ namespace App {
 		float defenseFollowTime_ = 0.3f;
 		float defenseMaxLabelTime_ = 0.0f;
 		float defenseScale_ = 1.0f;
+		float defenseFlash_ = 0.0f;          // 防御低下ゲージがピカッと光っている残りの秒数
 		RyoEngine::Vector2 defenseOffset_{};
 		RyoEngine::Vector2 defenseNumberCenter_ = { 1628.0f, 899.0f };
 
