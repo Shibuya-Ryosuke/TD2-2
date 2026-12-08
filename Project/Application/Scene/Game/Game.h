@@ -29,6 +29,7 @@
 #include "../../Direction/Boss/PopBurst.h"
 #include "BossBeatShow.h"
 #include "../../Direction/Talk/StuckTalk.h"
+#include "../../Direction/Talk/BossTalkBubble.h"
 #include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
 #include "../../UI/GameUi.h"
@@ -151,6 +152,7 @@ namespace App
 		BossBeatShow beatShow_; //コーティングが剥がれる演出と最後の1発のフィニッシュの、時間とカメラとフラッシュ
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
 		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
+		BossTalkBubble bossTalk_; //戦っている間にボスの頭の上へ時々出すふきだし
 		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう
 		std::vector<UiRect> uiRects_; //今見えているUIの四角で、ひとりごとをかぶせないために使う
 		bool isTimeUpFall_ = false; //揺れているのが時間切れのせいか。それならダメージなしで落ちる

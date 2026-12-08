@@ -4,10 +4,12 @@
 #include <span>
 #include <vector>
 #include "../../Config/CastleConfig.h"
+#include "../Floor/CastleFlags.h"
 
 namespace App
 {
 	//奥の空に雲をまとってふわふわ浮かぶ積み木のお城で、クリアでは爆発の光の中で消える
+	//お城の中の旗はボスの顔の旗にして、クリアのときだけプレイヤーの顔の旗に変える
 	class FloatingCastle
 	{
 	public:
@@ -33,6 +35,8 @@ namespace App
 		bool IsVanished() const { return vanishTime_ >= 0.0f; }
 		//お城のまん中のワールドの位置
 		RyoEngine::Vector3 GetCenter() const;
+		//プレイヤーの顔の旗にするか。クリアのときだけtrueにする
+		void SetPlayerFlag(bool isPlayer) { flags_.Set(isPlayer, 0.0f, 1.0f); }
 		//お城の高さのワールドの長さ
 		float GetHeight() const { return CastleConfig::kHeight * placement_.scale; }
 
@@ -42,6 +46,7 @@ namespace App
 		RyoEngine::WorldTransform scaled_; //お城と雲の大きさ
 		RyoEngine::WorldTransform turn_; //お城の向き
 		std::unique_ptr<RyoEngine::Model> castle_{}; //積み木のお城
+		CastleFlags flags_; //お城の奥の左右の角の旗で、ふだんはボスの顔、クリアのときはプレイヤーの顔
 		std::vector<CastleConfig::CastleCloud> spots_; //お城の下の雲の置き方
 		std::vector<std::unique_ptr<RyoEngine::Model>> clouds_; //お城の下の雲
 		float time_ = 0.0f; //ふわふわの時間

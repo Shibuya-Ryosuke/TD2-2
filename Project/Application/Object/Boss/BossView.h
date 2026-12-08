@@ -12,6 +12,7 @@
 #include "../../Direction/Boss/BossRig.h"
 #include "../../Direction/Boss/WarningArea.h"
 #include "../../Direction/Boss/WarningMark.h"
+#include "../../Direction/Boss/ShotTrail.h"
 
 namespace App
 {
@@ -58,6 +59,7 @@ namespace App
 		BossClipMotion clipMotion_{}; //glbのボスで見せるアニメーションと秒
 		WarningArea warnings_{}; //床に描く攻撃の警告の範囲
 		WarningMark warningMarks_{}; //警告の範囲の上に浮かべるビックリマーク
+		ShotTrail shotTrail_; //飛んでいるミサイルと槍の後ろの光の尾
 		float rushFinalWarningTime_ = 0.6f; //突進のためが残りこの秒数になったらビックリマークを点滅させる
 		float fade_ = 1.0f; //体と拳の濃さで、1で透けていない
 		BossFormLook formLook_{}; //形態が変わる演出で体に足す見た目

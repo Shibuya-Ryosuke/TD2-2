@@ -74,4 +74,17 @@ namespace App::EntranceConfig
 	inline constexpr float kRageLegLift = 40.0f; //地団駄で足を上げる度
 	inline constexpr float kRageStompShake = 0.2f; //地団駄で画面が揺れる強さ
 	inline constexpr float kRageStompJiggle = 0.8f; //地団駄で足場がぷるんとなる強さ
+
+	//しゃべり終えてプレイヤーがしゃべっている間も、赤いまま湯気を吹き、こぶしをふるわせてぷんぷんし、ときどき足をドンと踏む
+	inline constexpr float kFumeTremble = 38.0f; //体とこぶしが小刻みにふるえる速さ
+	inline constexpr float kFumeTrembleAngle = 3.0f; //ふるえる度
+	inline constexpr float kFumeArmForward = 20.0f; //下げた両腕を前へ出す度
+	inline constexpr float kFumeArmOut = 25.0f; //下げた両腕を外へ開く度
+	inline constexpr float kFumeLean = 8.0f; //上半身を前へ倒す度
+	inline constexpr float kFumeHeadNod = 10.0f; //頭を下げてプレイヤーをにらむ度
+	inline constexpr float kFumeStompInterval = 1.4f; //足を踏む間の秒数
+	inline constexpr float kFumeStompTime = 0.35f; //足を上げて踏むまでの秒数
+	inline constexpr float kFumeLegLift = 35.0f; //踏む足を上げる度
+	inline constexpr float kFumeStompShake = 0.08f; //踏んだときに画面が揺れる強さ
+	inline constexpr float kFumeStompJiggle = 0.4f; //踏んだときに足場がぷるんとなる強さ
 }

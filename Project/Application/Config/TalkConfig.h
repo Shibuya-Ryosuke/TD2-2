@@ -39,6 +39,12 @@ namespace App::TalkConfig
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_sokonopink.png", { 676.0f, 472.0f }, { 1244.0f, 540.0f } }, //そこのピンクボール！ぼくさまのおしろをこわしたな！？
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_yurusumazi.png", { 676.0f, 471.0f }, { 1192.0f, 540.0f } } } }; //ぼくさまのだいじなおしろを…！ゆるさないぞ！！
 
+	//戦っている間にボスの頭の上のふきだしへ、ランダムに1つ出すセリフ
+	inline constexpr std::array<TalkImage, 3> kBossBattleLines = { {
+		{ "Resources/ApplicationResources/UI/Talk/bosstext_yamero.png", { 610.0f, 482.0f }, { 1011.0f, 541.0f } },
+		{ "Resources/ApplicationResources/UI/Talk/bosstext_kowasuna.png", { 615.0f, 481.0f }, { 1011.0f, 541.0f } },
+		{ "Resources/ApplicationResources/UI/Talk/bosstext_yurusan.png", { 610.0f, 477.0f }, { 1155.0f, 541.0f } } } };
+
 	//ふきだしの種類。ボスは怒っているので、ドン！と出て、セリフが変わるたびにガタガタ揺れる
 	struct TalkStyle
 	{

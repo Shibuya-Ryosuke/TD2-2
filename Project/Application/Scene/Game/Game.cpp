@@ -47,6 +47,7 @@ namespace App
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
 		stuckTalk_.Initialize(); //詰んだときのひとりごとのふきだしを用意する
+		bossTalk_.Initialize(); //戦っている間にボスの頭の上へ出すふきだしを用意する
 		tutorialGoal_.Initialize(); //チュートリアルのめあての絵を用意する
 		bossDefeat_.Initialize(); //ボスのやられ演出を用意する
 		direction_.Initialize(camera_); //UpdateVisualsより先に画面の演出とお城のがれきを用意する
@@ -403,6 +404,7 @@ namespace App
 		isGameOver_ = true;
 		//やられ演出の間はひとりごとの更新が止まるので、ここですぐ消す
 		stuckTalk_.HideNow();
+		bossTalk_.HideNow();
 	}
 
 	//ボスや床を止めたまま倒れる姿を映し、最後に積み木で画面を覆う

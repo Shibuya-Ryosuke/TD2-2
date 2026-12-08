@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <array>
 #include <cstdint>
 
 //ボスが下の層へ落ちてドスンとダメージを受けた瞬間の、赤白の点滅とダメージの数字と星と積み木のかけら
@@ -29,36 +30,59 @@ namespace App::BossDamageConfig
 	inline constexpr float kShowTime = 1.2f; //消え始めるまでの秒数
 	inline constexpr float kFadeTime = 0.35f; //消えるまでの秒数
 
-	//残り時間のボーナスの+の数字がポンと出て、上のタイマーから小さい時計が飛んできて横に着く
-	//しっかり見せてからダメージの数字へ吸いこまれ、数字が増える。増えきるまでカメラはボスに寄ったまま
-	inline constexpr const char* kClockTexture = "Resources/ApplicationResources/UI/InGame/timerbase.png"; //時計の絵
+	//ドスンのあと、頭の上に「100 ×4 +30」と式を1つずつポンと並べ、×4の上には怒ったボスの顔、+30の上には上のタイマーから飛んできた時計を浮かべる
+	//並びきったら式をまん中へ吸いこみ、合計を大きな所から上から叩きつけて、着いた瞬間に時間を一瞬止めてドン！と揺らす。合計が出たあと少しまでカメラはボスに寄ったまま
+	inline constexpr const char* kKakeTexture = "Resources/ApplicationResources/UI/InGame/kake.png"; //×の絵
 	inline constexpr const char* kPlusTexture = "Resources/ApplicationResources/UI/InGame/plus.png"; //+の絵
-	inline constexpr int32_t kMaxBonusDigits = 4; //ボーナスの数字の桁の数
-	inline constexpr float kBonusDelay = 0.15f; //ダメージの数字が出てから+の数字が出るまでの秒数
-	inline constexpr float kBonusPopScale = 1.5f; //+の数字が飛び出したときの大きさ
+	inline constexpr const char* kClockTexture = "Resources/ApplicationResources/UI/InGame/timerbase.png"; //時計の絵
+	inline constexpr const char* kBossFaceTexture = "Resources/ApplicationResources/UI/InGame/bossicon.png"; //ボスの顔の絵
+	inline constexpr std::array<const char*, 4> kAngerFaceTextures = { //怒りの段階の1から4の顔の絵で、画面と同じ大きさの絵の顔の所だけ切り出して重ねる
+		"Resources/ApplicationResources/UI/InGame/bossicon_tyoiangly.png",
+		"Resources/ApplicationResources/UI/InGame/bossicon_maaangly.png",
+		"Resources/ApplicationResources/UI/InGame/bossicon_kekkouangly.png",
+		"Resources/ApplicationResources/UI/InGame/bossicon_tyouangly.png" };
+	inline constexpr RyoEngine::Vector2 kAngerFaceCropMin = { 1060.0f, 27.0f }; //怒った顔の絵から切り出す左上
+	inline constexpr RyoEngine::Vector2 kAngerFaceCropMax = { 1178.0f, 142.0f }; //怒った顔の絵から切り出す右下
+	inline constexpr RyoEngine::Vector2 kAngerFaceOffset = { 5.5f, -9.5f }; //ボスの顔に重ねる怒った顔のずれで、顔の大きさの倍率をかける前のピクセル
+	inline constexpr float kAngerFaceScale = 1.2f; //ボスの顔に重ねる怒った顔の大きさの倍率
+	inline constexpr int32_t kFormulaMaxDigits = 4; //式のそれぞれの数字の桁の数
+	inline constexpr float kFormulaLift = 40.0f; //式を出す、ボスの頭の上の点からさらに上へのピクセル
+	inline constexpr float kTermScale = 0.6f; //式の数字と記号の絵の大きさの倍率
+	inline constexpr float kGlyphAdvance = 125.0f; //式の数字と記号を、どれも同じ間で並べるときの1文字の間で、絵の大きさの倍率をかける前のピクセル
+	inline constexpr float kKakeRate = 0.72f; //×の絵の大きさの倍率で、見た目の幅を数字にそろえる
+	inline constexpr float kPlusRate = 0.6f; //+の絵の大きさの倍率で、見た目の幅を数字にそろえる
+	inline constexpr float kGlyphHeight = 160.0f; //数字と記号の見た目の高さで、絵の大きさの倍率をかける前のピクセル
+	inline constexpr float kIconLift = 110.0f; //顔と時計を浮かべる、式の上へのピクセル
+	inline constexpr float kFaceScale = 0.6f; //ボスの顔の大きさの倍率
+	inline constexpr float kClockScale = 0.58f; //着いた時計の大きさの倍率
+	inline constexpr float kIconHeight = 190.0f; //顔と時計の絵の高さで、大きさの倍率をかける前のピクセル
+	inline constexpr float kSafeTop = 250.0f; //式と合計のいちばん上をこれより下にして、上のHPゲージやタイマーにかぶらないようにする画面の高さ
+	inline constexpr float kTermStep = 0.4f; //式のかたまりを1つずつ出す間の秒数
+	inline constexpr float kTermPopScale = 1.6f; //式のかたまりがポンと出たときの大きさ
 	inline constexpr float kClockLaunchDelay = 0.1f; //+の数字が出てから、タイマーから時計が飛び出すまでの秒数
-	inline constexpr float kClockFlyTime = 0.3f; //時計がタイマーから+の横まで飛ぶ秒数
+	inline constexpr float kClockFlyTime = 0.3f; //時計がタイマーから+の上まで飛ぶ秒数
 	inline constexpr float kClockSpawnRate = 0.85f; //飛び出す時計の、タイマーに対する大きさで、一回り小さい
 	inline constexpr float kClockLaunchPop = 0.3f; //飛び出した瞬間にぷくっとふくらむ量
 	inline constexpr float kClockLaunchPopTime = 0.12f; //ぷくっとふくらんで戻る秒数
 	inline constexpr float kClockArc = 160.0f; //飛ぶ道を横へふくらませるピクセル
 	inline constexpr float kClockSpinTurns = 1.0f; //飛ぶ間に回る回数
 	inline constexpr float kClockLandScale = 1.4f; //着いたときに時計と+の数字がもう一度ふくらむ大きさ
-	inline constexpr float kBonusHoldTime = 0.25f; //時計が着いてから、ダメージの数字へ飛ばすまでの秒数
-	inline constexpr float kBonusFlyTime = 0.15f; //時計と+の数字がダメージの数字へ飛ぶ秒数
-	inline constexpr float kBonusFlyShrink = 0.6f; //飛びながら小さくなる割合
-	inline constexpr float kCountTime = 0.25f; //吸いこまれてから数字が増えきるまでの秒数
-	inline constexpr float kRepopScale = 1.35f; //吸いこんだときにダメージの数字がもう一度ふくらむ大きさ
-	inline constexpr float kAfterCountTime = 0.4f; //増えきってから消え始めるまでの秒数
-	inline constexpr float kCameraAfterCount = 0.08f; //増えきってからカメラが引き始めるまでの秒数
-	inline constexpr RyoEngine::Vector2 kBonusOffset = { -130.0f, -120.0f }; //ボーナスの+の、ダメージの数字のまん中からのずれ
-	inline constexpr RyoEngine::Vector2 kClockOffset = { -100.0f, 0.0f }; //時計の、+からのずれで、ボーナスの大きさといっしょに縮む
-	inline constexpr float kClockScale = 0.5f; //着いた時計の絵の大きさの倍率
-	inline constexpr float kBonusDigitScale = 0.4f; //+とボーナスの数字の絵の大きさの倍率
-	inline constexpr float kBonusDigitSpacing = 110.0f; //+と数字、数字と数字の間で、絵の大きさの倍率をかける前のピクセル
+	inline constexpr float kMergeHold = 0.3f; //式が並びきってから、まん中へ吸いこみ始めるまでの秒数
+	inline constexpr float kMergeTime = 0.18f; //式がまん中へ吸いこまれる秒数
+	inline constexpr float kMergeShrink = 0.7f; //吸いこまれながら小さくなる割合
+	inline constexpr float kTotalScale = 1.56f; //合計の数字の大きさで、ふつうのダメージの数字に対する倍率
+	inline constexpr float kTotalSlamScale = 3.5f; //合計が出た瞬間の大きさで、ここから上から叩きつけるように縮む
+	inline constexpr float kTotalSlamTime = 0.12f; //合計が叩きつけられて着くまでの秒数
+	inline constexpr float kTotalSlamAlpha = 0.4f; //合計が出た瞬間の濃さで、着くまでに濃くなる
+	inline constexpr float kTotalLandSquash = 1.25f; //着いたあとにぼよんとはねる大きさ
+	inline constexpr float kTotalHitStop = 0.08f; //合計が着いた瞬間に時間を止める秒数
+	inline constexpr float kTotalShake = 0.6f; //合計が着いたときの画面の揺れ
+	inline constexpr float kCameraAfterTotal = 0.8f; //合計が出てからカメラが引き始めるまでの秒数
+	inline constexpr RyoEngine::Vector4 kRateColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //×と倍率の数字の色で、白
+	inline constexpr RyoEngine::Vector4 kRateShadowColor = { 0.85f, 0.15f, 0.3f, 1.0f }; //×と倍率の数字の影の色で、赤むらさき
 	inline constexpr RyoEngine::Vector4 kBonusColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //+とボーナスの数字の色で、白
-	inline constexpr RyoEngine::Vector4 kBonusShadowColor = { 0.95f, 0.35f, 0.6f, 1.0f }; //+とボーナスの数字のうしろの影の色で、ピンク
-	inline constexpr RyoEngine::Vector2 kBonusShadowOffset = { 4.0f, 4.0f }; //ボーナスの影をずらすピクセル
+	inline constexpr RyoEngine::Vector4 kBonusShadowColor = { 0.95f, 0.35f, 0.6f, 1.0f }; //+とボーナスの数字の影の色で、ピンク
+	inline constexpr RyoEngine::Vector2 kTermShadowOffset = { 4.0f, 4.0f }; //式の影をずらすピクセル
 
 	//ぶつかった所から積み木のかけらがはじけ飛ぶ
 	inline constexpr int32_t kChipCount = 12; //かけらの数

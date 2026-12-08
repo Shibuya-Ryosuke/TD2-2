@@ -5,6 +5,7 @@
 #include "Screen/FallLines.h"
 #include "Screen/ScreenShake.h"
 #include "Boss/CastleRubble.h"
+#include "Player/FootDust.h"
 
 namespace App
 {
@@ -37,6 +38,7 @@ namespace App
 		//怒りの強さlevelのお城のいわなだれを今すぐ起こして揺らす
 		void StartRockslide(float level) { rubbleTimer_ = 0.0f; rubbleLevel_ = level; }
 		void DrawBackground(); //床より奥に降るがれきを描く
+		void DrawFront(); //キャラより後に、歩いた足もとのほこりを描く
 		//このフレームにカメラをずらす分
 		const RyoEngine::Vector3& GetShakeOffset() const { return shakeOffset_; }
 
@@ -46,6 +48,7 @@ namespace App
 		FallLines fallLines_;
 		ScreenShake shake_;
 		CastleRubble rubble_; //床のふちの外をなだれ落ちるお城のがれき
+		FootDust footDust_; //歩いた足もとのほこり
 		const StageCamera* camera_ = nullptr; //がれきを降らせる画面のカメラ
 		float rubbleTimer_ = -1.0f; //がれきを降らせるまでの秒数で、待っていないときはマイナス
 		float rubbleLevel_ = 0.0f; //がれきを降らせるときの怒りの強さ

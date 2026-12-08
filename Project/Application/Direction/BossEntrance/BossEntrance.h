@@ -28,7 +28,7 @@ namespace App
 			Roar, //ほえる、足踏み、指さすの威嚇をする
 			Done, //登場し終わって立っている
 			Talk, //セリフに合わせて動く
-			Calm, //しゃべり終えて立ち姿へ戻る
+			Fume, //しゃべり終えても、プレイヤーがしゃべっている間は赤いまま湯気を吹いてぷんぷんする
 		};
 
 		BossEntrance() = default;
@@ -81,6 +81,7 @@ namespace App
 		size_t talkLine_ = 0; //今読んでいるセリフの番号
 		float talkTime_ = 0.0f; //今のセリフが出てからの秒数
 		BossPose calmFrom_{}; //しゃべり終えたときの姿勢
+		int32_t fumeStomps_ = 0; //ぷんぷんで足を踏んだ回数
 		std::array<Piece, kPieceCount> pieces_{}; //降ってくるパーツで、合体する順
 		Stage stage_ = Stage::Hidden;
 		RyoEngine::Vector3 feet_{}; //合体したボスの足元

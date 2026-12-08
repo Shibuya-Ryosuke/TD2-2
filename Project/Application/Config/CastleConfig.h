@@ -10,6 +10,7 @@ namespace App::CastleConfig
 	inline constexpr const char* kModel = "Model/castle/castle.obj"; //積み木のお城のモデル
 	inline constexpr RyoEngine::Vector3 kPivot = { -0.51f, 0.0f, -40.0f }; //読みこむときにXが反転したあとの、モデルの中の土台の底のまん中
 	inline constexpr float kHeight = 22.5f; //モデルの中の土台の底からいちばん上までの高さ
+	inline constexpr std::array<RyoEngine::Vector3, 2> kFlagPoles = { { { 13.775f, 13.68f, -53.78f }, { 13.775f, 13.68f, -27.75f } } }; //読みこむときにXが反転したあとの、モデルの中の2本の旗の棒の根もと
 
 	//シーンごとのお城の置き方
 	struct Placement
