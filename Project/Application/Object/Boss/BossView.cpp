@@ -160,6 +160,15 @@ namespace App
 			spikeAlphas_.clear();
 		}
 		const float fadeStep = std::min(StageCastleConfig::kNearFadeSpeed * GetDeltaTime(), 1.0f);
+		//外周の突起の輪のまん中。手前と右の辺かどうかを、まん中からどちらの辺にあるかで見分ける
+		Vector3 ringCenter{};
+		if (canFade) {
+			for (const Spike::Tower& tower : towers) {
+				ringCenter = ringCenter + tower.center;
+			}
+			ringCenter = ringCenter * (1.0f / static_cast<float>(towers.size()));
+		}
+		const Vector3 towardCameraFlat = Normalize(Vector3{ -viewForward.x, 0.0f, -viewForward.z });
 
 		//予告。出す突起のマスだけを警告の範囲にする
 		std::vector<Vector3> tellCenters;
@@ -188,7 +197,23 @@ namespace App
 			float alpha = 1.0f;
 			if (canFade) {
 				auto fade = spikeAlphas_.try_emplace({ tower.cell.x, tower.cell.z }, 1.0f).first;
-				const float goal = CoversPlayer(center, width, bodyHeight, roofHeight, playerRays) ? StageCastleConfig::kNearAlpha : 1.0f;
+				//手前と右の辺の突起は、床と手前の列が見えるように手前の壁と同じくいつも薄くする
+				const Vector3 offset = center - ringCenter;
+				Vector3 edgeNormal = { 0.0f, 0.0f, 1.0f };
+				if (offset.z < 0.0f) {
+					edgeNormal.z = -1.0f;
+				}
+				if (std::abs(offset.x) > std::abs(offset.z)) {
+					edgeNormal = { 1.0f, 0.0f, 0.0f };
+					if (offset.x < 0.0f) {
+						edgeNormal.x = -1.0f;
+					}
+				}
+				const bool isNearEdge = Dot(edgeNormal, towardCameraFlat) > 0.1f;
+				float goal = 1.0f;
+				if (isNearEdge || CoversPlayer(center, width, bodyHeight, roofHeight, playerRays)) {
+					goal = StageCastleConfig::kNearAlpha;
+				}
 				fade->second += (goal - fade->second) * fadeStep;
 				alpha = fade->second;
 			}

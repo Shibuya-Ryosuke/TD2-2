@@ -442,6 +442,9 @@
     <ClCompile Include="Application\UI\BossGaugeMotion.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\RemainBadge.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -721,6 +724,9 @@
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\UI\BossGaugeMotion.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\RemainBadge.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
