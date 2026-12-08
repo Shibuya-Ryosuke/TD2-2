@@ -30,6 +30,8 @@ namespace App
 		floors_.UpdateCastles(GetDeltaTime());
 		player_->UpdateVisuals();
 		boss_->SetLookTarget(player_->GetPosition());
+		//HPが0になったら、倒れた姿が見えるように突起を床へひっこめる
+		boss_->SetSpikeSink(isGameOver_ || health_.IsDead());
 		boss_->UpdateVisuals(player_->GetPosition(), camera_->GetViewForward());
 		//怒りの赤さを近づけ、戦っている間だけ頭の上に湯気を出して、普段のボスにも落ちていくパーツのボスにも渡す
 		const bool isSteamVisible = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::BossTransform;

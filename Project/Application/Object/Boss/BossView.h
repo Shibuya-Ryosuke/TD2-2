@@ -46,6 +46,9 @@ namespace App
 		float GetShownYawDeg() const { return facing_.GetYawDeg(); } //今描いている体の向き
 		//つやつやのコーティングの値をパーツとglbのボスに渡す
 		void SetCoat(float packed);
+		void SetSpikeSink(bool isSinking) { isSpikeSinking_ = isSinking; } //trueのあいだ突起を床へひっこめる
+		//やられ演出でほかの見た目を止めている間も、突起をひっこめ、ミサイルと槍をうすくして消していく
+		void UpdateSpikeSink(const Boss& boss, const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 
 	private:
 		void UpdateBody(const Boss& boss); //動きに合わせてパーツのボスの行列を確定する
@@ -85,8 +88,11 @@ namespace App
 		//突起
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeBodies_{}; //突起の体
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeRoofs_{};  //突起のてっぺん
-		std::map<std::pair<int32_t, int32_t>, float> spikeAlphas_; //外周の突起の濃さをマスごとに持つ
+		std::map<std::pair<int32_t, int32_t>, float> spikeAlphas_; //突起の濃さをマスごとに持つ
 		int32_t spikeCount_ = 0;
+		std::vector<RyoEngine::Vector4> spearBaseColors_; //槍ごとの、すけすけにする前の色
+		bool isSpikeSinking_ = false; //プレイヤーがやられて突起をひっこめているか
+		float spikeSink_ = 0.0f; //突起がひっこんだ割合で、1で床の中
 		float spikeRoofRate_ = 0.26f; //高さに対するてっぺんの割合
 		RyoEngine::Vector4 spikeTellColor_ = { 1.0f, 0.55f, 0.6f, 1.0f };  //予告の色
 		RyoEngine::Vector4 spikeBodyColor_ = { 1.0f, 1.0f, 1.0f, 1.0f }; //体の画像にかける色

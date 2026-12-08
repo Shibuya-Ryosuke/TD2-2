@@ -18,11 +18,11 @@ namespace App
 	}
 
 	//重なったら透かし始めて、決めた濃さまでなめらかに薄くする
-	void DefeatBossFade::Update(float deltaTime, bool canStart, const StageCamera& camera, const Vector3& player, Boss& boss)
+	void DefeatBossFade::Update(float deltaTime, const StageCamera& camera, const Vector3& player, Boss& boss)
 	{
 		if (!isFading_)
 		{
-			if (!canStart || !IsCovering(camera, player, boss.GetPosition()))
+			if (!IsCovering(camera, player, boss.GetPosition()))
 			{
 				return;
 			}

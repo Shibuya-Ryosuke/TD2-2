@@ -64,12 +64,21 @@ namespace App
 		}
 
 		//攻撃された方から離れるマスを優先し、穴や外周では別の足場を選ぶ
+		//あおむけに倒れた頭は吹っ飛ぶ向きの先へ出るので、その先のマスにも床がある向きを先に選び、頭が柵にめりこまないようにする
 		Vector3 ChooseLanding(const Floor& floor, const Vector3& start, const Cell& away)
 		{
 			const Cell cell = floor.GetCellAt(start);
 			const std::array<Cell, 4> directions = {{
 				away, { -away.z, away.x }, { away.z, -away.x }, { -away.x, -away.z }
 			}};
+			for (const Cell& step : directions)
+			{
+				const Cell candidate = cell + step;
+				if (floor.IsSolid(candidate) && floor.IsSolid(candidate + step))
+				{
+					return floor.GetCellCenter(candidate);
+				}
+			}
 			for (const Cell& step : directions)
 			{
 				const Cell candidate = cell + step;
@@ -198,8 +207,8 @@ namespace App
 		camera.SetOrthoSize(std::lerp(startSize_, DirectionConfig::kDefeatOrthoSize, zoom));
 		camera.SetOrbit(orbitYaw_ * zoom, target);
 
-		//寄っている間にボスが画面の上で重なったらすーっと透かす
-		bossFade_.Update(step, elapsed_ <= kZoomEnd, camera, position, boss);
+		//ボスが画面の上で重なったらすーっと透かす。寄っている間も吹っ飛んで倒れたあとも見る
+		bossFade_.Update(step, camera, position, boss);
 		return elapsed_ >= kEnd;
 	}
 

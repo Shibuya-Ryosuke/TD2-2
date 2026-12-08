@@ -5,6 +5,7 @@
 #include "BossDetail.h"
 #include "../../Config/BossClipConfig.h"
 #include "../../Config/StageCastleConfig.h"
+#include "../../Config/DirectionConfig.h"
 #include "../../Config/TalkConfig.h"
 #include "../Tsumiki/Tsumiki.h"
 #include <algorithm>
@@ -44,6 +45,25 @@ namespace App
 				const Ray roofRay = { TransformVector3(ray.origin - roofBottom, toRoof), TransformVector3(ray.diff, toRoof) };
 				return IsCollision(body, ray) || IsCollision(roof, roofRay);
 			});
+		}
+
+		//pointを中心にhalfSizeの広さのものが、ボスの体をかこむ箱に入っているか
+		bool TouchesBoss(const Vector3& point, float halfSize, const Vector3& bossFeet) {
+			const auto& bossBody = TalkConfig::kBossBody;
+			const float reach = bossBody.halfWidth + halfSize;
+			return std::abs(point.x - bossFeet.x) < reach && std::abs(point.z - bossFeet.z) < reach &&
+				point.y > bossFeet.y - halfSize && point.y < bossFeet.y + bossBody.height + halfSize;
+		}
+
+		//ボスに当たっている間だけ、ミサイルや槍を手前の壁と同じ濃さにする
+		void SeeThroughOnBoss(Model& model, Vector4 color, bool isTouching) {
+			BlendMode blendMode = BlendMode::None;
+			if (isTouching) {
+				color.w *= StageCastleConfig::kNearAlpha;
+				blendMode = BlendMode::Normal;
+			}
+			model.SetColor(color);
+			model.SetBlendMode(blendMode);
 		}
 	}
 
@@ -123,6 +143,7 @@ namespace App
 		//向きに合わせて縦と横に回す
 		spearCount_ = static_cast<int32_t>(spears.size());
 		EnsureTells(spears_, spears.size(), spearColor_);
+		spearBaseColors_.resize(spears.size());
 		const float radToDeg = 180.0f / std::numbers::pi_v<float>;
 		for (size_t i = 0; i < spears.size(); ++i) {
 			const LockOnSpears::Spear& spear = spears[i];
@@ -134,7 +155,8 @@ namespace App
 			} else if (spear.isBlinking) {
 				color = spearBlinkColor_;
 			}
-			model.SetColor(color);
+			spearBaseColors_[i] = color;
+			SeeThroughOnBoss(model, color, TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition()));
 			const Vector3& direction = spear.direction;
 			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
 			const float pitchDeg = -std::asin(std::clamp(direction.y, -1.0f, 1.0f)) * radToDeg;
@@ -166,9 +188,18 @@ namespace App
 					playerRays[rayIndex++] = { atHeight + right * (playerBody.halfWidth * sideRate), towardCamera };
 				}
 			}
-		} else {
+		}
+		if (towers.empty()) {
 			spikeAlphas_.clear();
 		}
+		//プレイヤーがやられたら、突起をすっと床へひっこめる
+		if (isSpikeSinking_) {
+			spikeSink_ = std::min(spikeSink_ + GetDeltaTime() / DirectionConfig::kSpikeSinkTime, 1.0f);
+		} else {
+			spikeSink_ = 0.0f;
+		}
+		const float standRate = (1.0f - spikeSink_) * (1.0f - spikeSink_);
+		const Vector3 bossPosition = boss.GetPosition();
 		const float fadeStep = std::min(StageCastleConfig::kNearFadeSpeed * GetDeltaTime(), 1.0f);
 		//外周の突起の輪のまん中。手前と右の辺かどうかを、まん中からどちらの辺にあるかで見分ける
 		Vector3 ringCenter{};
@@ -180,16 +211,18 @@ namespace App
 		}
 		const Vector3 towardCameraFlat = Normalize(Vector3{ -viewForward.x, 0.0f, -viewForward.z });
 
-		//予告。出す突起のマスだけを警告の範囲にする
-		std::vector<Vector3> tellCenters;
-		for (const Spike::Tower& tower : towers) {
-			if (tower.isWarningVisible) {
-				tellCenters.push_back(tower.center);
+		//予告。出す突起のマスだけを警告の範囲にする。ひっこめている間は出さない
+		if (!isSpikeSinking_) {
+			std::vector<Vector3> tellCenters;
+			for (const Spike::Tower& tower : towers) {
+				if (tower.isWarningVisible) {
+					tellCenters.push_back(tower.center);
+				}
 			}
+			warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {});
+			//出る直前はビックリマークを点滅させる
+			warningMarks_.Add(tellCenters, tileSize, spike.IsFinalWarning());
 		}
-		warnings_.Add(tellCenters, tileSize, rushTellY_, spikeTellColor_, {});
-		//出る直前はビックリマークを点滅させる
-		warningMarks_.Add(tellCenters, tileSize, spike.IsFinalWarning());
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
@@ -201,7 +234,7 @@ namespace App
 		const float roofThickness = roofWidth * kSpikeRoofModelSize.x / kSpikeRoofModelSize.z;
 		const float cameraYaw = std::atan2(viewForward.x, viewForward.z);
 		for (const Spike::Tower& tower : towers) {
-			const float height = spike.GetHeight() * tower.rise;
+			const float height = spike.GetHeight() * tower.rise * standRate;
 			if (height <= 0.001f) {
 				continue;
 			}
@@ -213,10 +246,14 @@ namespace App
 			// 三角形の面をカメラ側へ向け、一部はマスごとに90度ずらす
 			const bool isSideways = (tower.cell.x * 3 + tower.cell.z * 7) % 11 == 0;
 			const float roofYaw = cameraYaw + (isSideways ? std::numbers::pi_v<float> : std::numbers::pi_v<float> * 0.5f);
-			float alpha = 1.0f;
+			//ボスの真下に出た突起は、ボスが埋まって見えないように薄くする
+			float goal = 1.0f;
+			if (std::abs(center.x - bossPosition.x) < tileSize.x * 0.5f && std::abs(center.z - bossPosition.z) < tileSize.y * 0.5f) {
+				goal = StageCastleConfig::kNearAlpha;
+			}
+			//出たばかりの突起は、最初から目指す濃さにして、ボスの真下でも一瞬濃く見えないようにする
+			auto fade = spikeAlphas_.try_emplace({ tower.cell.x, tower.cell.z }, goal).first;
 			if (canFade) {
-				auto fade = spikeAlphas_.try_emplace({ tower.cell.x, tower.cell.z }, 1.0f).first;
-
 				//手前と右の辺の突起は、床と手前の列が見えるように手前の壁と同じくいつも薄くする
 				const Vector3 offset = center - ringCenter;
 				Vector3 edgeNormal = { 0.0f, 0.0f, 1.0f };
@@ -230,13 +267,12 @@ namespace App
 					}
 				}
 				const bool isNearEdge = Dot(edgeNormal, towardCameraFlat) > 0.1f;
-				float goal = 1.0f;
 				if (isNearEdge || CoversPlayer(center, bodySize, roofSize, roofYaw, playerRays)) {
 					goal = StageCastleConfig::kNearAlpha;
 				}
-				fade->second += (goal - fade->second) * fadeStep;
-				alpha = fade->second;
 			}
+			fade->second += (goal - fade->second) * fadeStep;
+			const float alpha = fade->second;
 			const BlendMode blendMode = alpha < 0.999f ? BlendMode::Normal : BlendMode::None;
 			const size_t i = static_cast<size_t>(spikeCount_);
 			++spikeCount_;
@@ -261,6 +297,26 @@ namespace App
 			roof.SetRotateY(roofYaw * 180.0f / std::numbers::pi_v<float>);
 			roof.SetTranslate(center + Vector3{ 0.0f, bodyHeight - kSpikeRoofModelBottom * roofScale.y, 0.0f });
 			roof.TransferMatrix();
+		}
+	}
+
+	//やられ演出の間は、突起をひっこめ、ひっこむのと同じ速さでミサイルと槍をうすくして消す
+	void BossView::UpdateSpikeSink(const Boss& boss, const Vector3& playerFeet, const Vector3& viewForward) {
+		UpdateSpike(boss, playerFeet, viewForward);
+		const float alpha = 1.0f - spikeSink_;
+		for (int32_t i = 0; i < missileCount_; ++i) {
+			Model& model = *missiles_[static_cast<size_t>(i)];
+			Vector4 color = missileColor_;
+			color.w *= alpha;
+			model.SetColor(color);
+			model.SetBlendMode(BlendMode::Normal);
+		}
+		for (int32_t i = 0; i < spearCount_; ++i) {
+			Model& model = *spears_[static_cast<size_t>(i)];
+			Vector4 color = spearBaseColors_[static_cast<size_t>(i)];
+			color.w *= alpha;
+			model.SetColor(color);
+			model.SetBlendMode(BlendMode::Normal);
 		}
 	}
 
@@ -328,7 +384,7 @@ namespace App
 		const float missileSize = std::min(tileSize.x, tileSize.y) * missileSize_;
 		for (size_t i = 0; i < missilePositions.size(); ++i) {
 			Model& model = *missiles_[i];
-			model.SetColor(missileColor_);
+			SeeThroughOnBoss(model, missileColor_, TouchesBoss(missilePositions[i], missileSize * 0.75f, boss.GetPosition()));
 			Tsumiki::Place(model, missilePositions[i], { missileSize * 1.5f, missileSize, missileSize }, { 0.0f, 0.0f, 0.0f });
 			model.TransferMatrix();
 		}
@@ -363,9 +419,11 @@ namespace App
 		{
 			return;
 		}
-		//攻撃の警告の範囲と、その上のビックリマーク
-		warnings_.Draw();
-		warningMarks_.Draw();
+		//攻撃の警告の範囲と、その上のビックリマーク。プレイヤーがやられたら出さない
+		if (!isSpikeSinking_) {
+			warnings_.Draw();
+			warningMarks_.Draw();
+		}
 		//ミサイル
 		for (int32_t i = 0; i < missileCount_; ++i) {
 			missiles_[static_cast<size_t>(i)]->Draw();

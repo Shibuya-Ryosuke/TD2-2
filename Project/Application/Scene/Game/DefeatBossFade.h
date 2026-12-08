@@ -12,8 +12,8 @@ namespace App
 	public:
 		//透かす前に戻す
 		void Reset(Boss& boss);
-		//canStartの間に重なったら透かし始め、一度透かし始めたら最後まで進める
-		void Update(float deltaTime, bool canStart, const StageCamera& camera, const RyoEngine::Vector3& player, Boss& boss);
+		//重なったら透かし始め、一度透かし始めたら最後まで進める。吹っ飛んだあとに重なっても透かす
+		void Update(float deltaTime, const StageCamera& camera, const RyoEngine::Vector3& player, Boss& boss);
 
 	private:
 		//カメラから見てボスとプレイヤーが画面の上で重なっているか
