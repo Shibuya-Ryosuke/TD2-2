@@ -1662,6 +1662,9 @@
     <ClCompile Include="Application\Direction\Talk\StuckTalk.cpp">
       <Filter>Application\Direction\Talk</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Talk\BossTalkBubble.cpp">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Talk\TalkTail.cpp">
       <Filter>Application\Direction\Talk</Filter>
     </ClCompile>
@@ -1792,6 +1795,9 @@
       <Filter>Application\Direction\Talk</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Talk\StuckTalk.h">
+      <Filter>Application\Direction\Talk</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Talk\BossTalkBubble.h">
       <Filter>Application\Direction\Talk</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Talk\TalkTail.h">

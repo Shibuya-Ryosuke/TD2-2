@@ -675,6 +675,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Talk\TalkBubble.cpp" />
     <ClCompile Include="Application\Direction\Talk\TalkPlacement.cpp" />
     <ClCompile Include="Application\Direction\Talk\StuckTalk.cpp" />
+    <ClCompile Include="Application\Direction\Talk\BossTalkBubble.cpp" />
     <ClCompile Include="Application\Direction\Talk\TalkTail.cpp" />
     <ClCompile Include="Application\Direction\BossEntrance\EntranceTalk.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossDamageShow.cpp" />
@@ -858,6 +859,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Talk\TalkBubble.h" />
     <ClInclude Include="Application\Direction\Talk\TalkPlacement.h" />
     <ClInclude Include="Application\Direction\Talk\StuckTalk.h" />
+    <ClInclude Include="Application\Direction\Talk\BossTalkBubble.h" />
     <ClInclude Include="Application\Direction\Talk\TalkTail.h" />
     <ClInclude Include="Application\Direction\BossEntrance\EntranceTalk.h" />
     <ClInclude Include="Application\Direction\BossFall\BossDamageShow.h" />

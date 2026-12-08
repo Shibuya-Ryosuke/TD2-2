@@ -49,6 +49,9 @@ namespace App
 		const TalkTarget bossTarget = { boss_->GetPosition(), TalkConfig::kBossBody };
 		gameUi_.CollectScreenRects(uiRects_);
 		stuckTalk_.Update(GetDeltaTime(), *camera_, playerTarget, bossTarget, uiRects_);
+		//戦っている間だけ、ボスの頭の上へ時々ふきだしを出す
+		const bool isBossTalkActive = phase_ == GamePhase::Battle && !isGameOver_ && !boss_->IsDefeated() && !transition_.IsBusy();
+		bossTalk_.Update(GetDeltaTime(), isBossTalkActive, *camera_, boss_->GetPosition());
 		UpdateSky();
 	}
 
@@ -82,6 +85,7 @@ namespace App
 		if (!isCleared_)
 		{
 			stuckTalk_.Draw();
+			bossTalk_.Draw();
 			//ハートとボスのHPゲージと操作方法。スプライトは3Dのあとに描かれるので積み木よりも手前に出る
 			gameUi_.Draw();
 			tutorialGoal_.Draw();
