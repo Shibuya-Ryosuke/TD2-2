@@ -35,9 +35,8 @@ namespace App
 	//置き方と大きさと色をParamEditorに出す
 	void RemainBadge::RegisterParams()
 	{
-		//置く所をゲージの右はしに変えたので、前に保存した値を使わないように名前を変えている
-		ParamEditor::RegisterValue("ゲージの右はしの×のずれ", &crossOffset_, 0.5f, -2000.0f, 2000.0f);
-		ParamEditor::RegisterValue("ゲージの右はしの数字のずれ", &digitOffset_, 0.5f, -2000.0f, 2000.0f);
+		ParamEditor::RegisterValue("HPの枠から×までのずれ", &crossOffset_, 0.5f, -2000.0f, 2000.0f);
+		ParamEditor::RegisterValue("HPの枠から残り形態数までのずれ", &digitOffset_, 0.5f, -2000.0f, 2000.0f);
 		ParamEditor::RegisterValue("残りの形態の×の大きさ", &crossScale_, 0.005f, 0.0f, 3.0f);
 		ParamEditor::RegisterValue("残りの形態の数字の大きさ", &digitScale_, 0.005f, 0.0f, 3.0f);
 		ParamEditor::RegisterValue("残りの形態の白いふちどりの太さ", &outlineWidth_, 0.1f, 0.0f, 100.0f);
@@ -46,7 +45,7 @@ namespace App
 	}
 
 	//数が変わったら絵をかえて、減ったときだけぽよんと弾ませる
-	void RemainBadge::Update(const Vector2& iconCenter, int32_t remain, float alpha, float deltaTime)
+	void RemainBadge::Update(const Vector2& framePosition, int32_t remain, float alpha, float deltaTime)
 	{
 		const int32_t clamped = std::clamp(remain, 0, 9);
 		popTimer_ += deltaTime;
@@ -68,10 +67,10 @@ namespace App
 		const float pop = 1.0f - popSquash_ * std::sin(popTimer_ * popWave_) * std::exp(-popTimer_ * popFade_);
 		//×と数字のまん中を中心に、ひとまとまりで右上がりに傾ける。画面は下がプラスなので、右上がりは絵の回転ではマイナス
 		const float rotate = -tiltDeg_ * std::numbers::pi_v<float> / 180.0f;
-		const Vector2 center = iconCenter + (crossOffset_ + digitOffset_) * 0.5f;
+		const Vector2 center = framePosition + (crossOffset_ + digitOffset_) * 0.5f;
 		const auto turn = [&](const Vector2& offset)
 		{
-			const Vector2 from = iconCenter + offset - center;
+			const Vector2 from = framePosition + offset - center;
 			return center + Vector2{ from.x * std::cos(rotate) - from.y * std::sin(rotate), from.x * std::sin(rotate) + from.y * std::cos(rotate) };
 		};
 		PlaceGlyph(cross_, turn(crossOffset_), crossScale_, rotate, alpha);

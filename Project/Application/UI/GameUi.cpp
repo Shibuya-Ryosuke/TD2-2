@@ -4,6 +4,7 @@
 #include "../Object/Boss/Phase/BossPhaseTable.h"
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 using namespace RyoEngine;
 
@@ -15,8 +16,13 @@ namespace App {
 		};
 		constexpr float kBossGaugeTop = 70.0f;
 		constexpr float kBossGaugeBottom = 148.0f;
+		//通常の顔と絵の幅・高さ・余白がそろう範囲。怒りマークの分も含む
+		constexpr Vector2 kAngerCropTopLeft = { 1040.0f, 23.0f };
+		constexpr Vector2 kAngerCropBottomRight = { 1188.0f, 161.0f };
+		constexpr Vector2 kBossIconSize = { 179.0f, 167.0f };
 		constexpr Vector2 kDefenseFillTopLeft = { 1670.0f, 785.0f };
 		constexpr Vector2 kDefenseFillBottomRight = { 1853.0f, 1033.0f };
+		constexpr Vector2 kDefensePivot = { 1878.0f, 1058.0f };
 		constexpr Vector4 kDefenseNumberColor = { 0.18f, 0.49f, 0.63f, 1.0f };
 	}
 
@@ -35,9 +41,8 @@ namespace App {
 		// 怒りアイコンは画面と同じ大きさの画像なので、アイコンの所だけ切り出して顔に重なる所に置く
 		const std::array<const char*, 4> angerFiles = { "bossicon_tyoiangly.png", "bossicon_maaangly.png", "bossicon_kekkouangly.png", "bossicon_tyouangly.png" };
 		for (size_t i = 0; i < angerIcons_.size(); ++i) {
-			angerIcons_[i].Load(folder + angerFiles[i], { 475.5f, 970.5f });
-			angerIcons_[i].SetCrop({ 1060.0f, 27.0f }, { 1178.0f, 142.0f });
-			angerIcons_[i].SetScale({ 1.2f, 1.2f });
+			angerIcons_[i].Load(folder + angerFiles[i], bossIcon_.GetPosition());
+			angerIcons_[i].SetCrop(kAngerCropTopLeft, kAngerCropBottomRight);
 		}
 		bossHpGauge_.Load(folder + kBossGaugeFiles[0], { 563.0f, 1000.5f }, Anchor::Left);
 		bossHpGauge_.SetScale({ 901.0f / 729.0f, 97.0f / 78.0f });
@@ -91,7 +96,9 @@ namespace App {
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("ボス");
 		bossIcon_.RegisterParams("顔");
-		angerIcons_[0].RegisterParams("怒りアイコン 全段階共通");
+		ParamEditor::BeginGroup("怒りアイコン 全段階共通");
+		ParamEditor::RegisterFlag("表示する", &showAngerIcon_);
+		ParamEditor::EndGroup();
 		bossHpGauge_.RegisterParams("HPゲージ");
 		ParamEditor::RegisterValue("ゲージの色が始まる左端のピクセル", &gaugeStartX_, 1.0f, 0.0f, 2000.0f);
 		ParamEditor::RegisterValue("ゲージの色が終わる右端のピクセル", &gaugeEndX_, 1.0f, 0.0f, 2000.0f);
@@ -103,6 +110,7 @@ namespace App {
 		ParamEditor::RegisterFlag("倍率の数字を表示する", &isDefenseNumberShown_);
 		ParamEditor::RegisterValue("倍率の数字の位置", &defenseNumberCenter_, 1.0f, 0.0f, 1920.0f);
 		ParamEditor::RegisterValue("全体の位置のずれ", &defenseOffset_, 1.0f, -1920.0f, 1920.0f);
+		ParamEditor::RegisterValue("全体のスケール", &defenseScale_, 0.01f, 0.1f, 3.0f);
 		ParamEditor::RegisterValue("表示が追いつく秒数", &defenseFollowTime_, 0.01f, 0.0f, 3.0f);
 		ParamEditor::EndGroup();
 		ParamEditor::EndGroup();
@@ -143,9 +151,11 @@ namespace App {
 			sprite.Load(std::string(kInGameUiFolder) + file, topLeft, Anchor::LeftTop);
 			sprite.SetCrop(topLeft, bottomRight);
 		};
-		load(defenseBase_, "defense_arrow_base.png", { 1650.0f, 775.0f }, { 1878.0f, 1058.0f });
+		load(defenseBase_, "defense_arrow_base.png", { 1650.0f, 775.0f }, kDefensePivot);
 		load(defenseShield_, "defense_shield.png", { 1715.0f, 840.0f }, { 1810.0f, 964.0f });
 		load(defenseLabel_, "defense_bougyoteika.png", { 1605.0f, 711.0f }, { 1795.0f, 851.0f });
+		defenseMaxLabel_.Load(std::string(kInGameUiFolder) + "max.png", { 1762.5f, 887.0f });
+		defenseMaxLabel_.SetCrop({ 1678.0f, 866.0f }, { 1847.0f, 908.0f });
 		defenseFill_.Load(std::string(kInGameUiFolder) + "defense_arrow_fill.png",
 			{ kDefenseFillTopLeft.x, kDefenseFillBottomRight.y }, Anchor::LeftBottom);
 		defenseCross_.Load("Resources/ApplicationResources/UI/Number/kake.png", {});
@@ -184,16 +194,44 @@ namespace App {
 			flash = 1.0f + (BossDamageConfig::kGaugeFlashBrightness - 1.0f) * rest * rest;
 		}
 		for (UiSprite* sprite : { &defenseBase_, &defenseShield_, &defenseLabel_ }) {
-			sprite->SetOffset(defenseOffset_);
+			ApplyDefenseTransform(*sprite);
 			sprite->SetAlpha(defenseAlpha_);
 			sprite->SetBrightness(flash);
 			sprite->Update();
 		}
+		ApplyDefenseTransform(defenseFill_);
 		defenseFill_.SetBrightness(flash);
-		defenseFill_.SetOffset(defenseOffset_);
 		defenseFill_.SetAlpha(waterY < kDefenseFillBottomRight.y ? defenseAlpha_ : 0.0f);
 		defenseFill_.Update();
+		defenseMaxLabel_.SetBrightness(flash);
+		UpdateDefenseMaxLabel(fill >= 1.0f, deltaTime);
 		UpdateDefenseNumber();
+	}
+
+	//満タンになったら中央から弾ませ、そのあとはゆっくり伸び縮みさせる
+	void GameUi::UpdateDefenseMaxLabel(bool isFull, float deltaTime) {
+		if (!isFull || defenseAlpha_ <= 0.0f) {
+			defenseMaxLabelTime_ = 0.0f;
+			defenseMaxLabel_.SetAlpha(0.0f);
+			return;
+		}
+		constexpr float popTime = 0.24f;
+		constexpr float pulsePeriod = 1.2f;
+		defenseMaxLabelTime_ += deltaTime;
+		const float t = std::min(defenseMaxLabelTime_ / popTime, 1.0f);
+		const float pop = EaseOutBack(t, 0.45f, 1.0f, 3.2f);
+		const float pulseTime = std::max(0.0f, defenseMaxLabelTime_ - popTime);
+		const float pulse = 1.0f + 0.06f * std::sin(pulseTime * (2.0f * std::numbers::pi_v<float> / pulsePeriod));
+		ApplyDefenseTransform(defenseMaxLabel_);
+		defenseMaxLabel_.SetScaleRate(defenseScale_ * pop * pulse);
+		defenseMaxLabel_.SetAlpha(defenseAlpha_ * std::min(defenseMaxLabelTime_ / 0.06f, 1.0f));
+		defenseMaxLabel_.Update();
+	}
+
+	//右下を支点に、位置と画像を同じ倍率で伸縮する
+	void GameUi::ApplyDefenseTransform(UiSprite& sprite) const {
+		sprite.SetScaleRate(defenseScale_);
+		sprite.SetOffset(defenseOffset_ + (sprite.GetPosition() - kDefensePivot) * (defenseScale_ - 1.0f));
 	}
 
 	void GameUi::UpdateDefenseNumber() {
@@ -205,14 +243,16 @@ namespace App {
 		defenseDigitCount_ = digits.size();
 		constexpr float digitSpacing = 23.0f;
 		constexpr float dotSpacing = 10.0f;
-		const Vector2 center = defenseNumberCenter_ + defenseOffset_;
+		const Vector2& center = defenseNumberCenter_;
 		float x = center.x - (static_cast<float>(defenseDigitCount_) * digitSpacing + dotSpacing) * 0.5f;
 		defenseCross_.Position() = { x, center.y };
+		ApplyDefenseTransform(defenseCross_);
 		defenseCross_.SetAlpha(defenseAlpha_);
 		defenseCross_.Update();
 		for (size_t i = 0; i < defenseDigitCount_; ++i) {
 			if (i == defenseDigitCount_ - 2) {
 				defenseDot_.Position() = { x + (digitSpacing + dotSpacing) * 0.5f, center.y + 11.0f };
+				ApplyDefenseTransform(defenseDot_);
 				defenseDot_.SetAlpha(defenseAlpha_);
 				defenseDot_.Update();
 				x += dotSpacing;
@@ -221,6 +261,7 @@ namespace App {
 			UiSprite& digit = defenseDigits_[i];
 			SetDigitTexture(digit, defenseShownDigits_[i], digits[i] - '0');
 			digit.Position() = { x, center.y };
+			ApplyDefenseTransform(digit);
 			digit.SetAlpha(defenseAlpha_);
 			digit.Update();
 		}
@@ -247,7 +288,7 @@ namespace App {
 		UpdateGauge(boss, deltaTime);
 		// 残りの形態の数は、ゲージが次の形態へ伸び始めるボヨン！で減らす
 		const int32_t phaseCount = static_cast<int32_t>(BossPhaseTable::GetPhases().size());
-		remainBadge_.Update(bossIcon_.GetPosition(), phaseCount - 1 - gaugeMotion_.GetShownPhase(), statusAlpha_, deltaTime);
+		remainBadge_.Update(bossHpFrame_.GetPosition(), phaseCount - 1 - gaugeMotion_.GetShownPhase(), statusAlpha_, deltaTime);
 
 		// HP類
 		playerIcon_.SetAlpha(statusAlpha_);
@@ -257,13 +298,15 @@ namespace App {
 			heart.SetAlpha(statusAlpha_);
 		}
 		bossIcon_.SetAlpha(statusAlpha_);
-		// 怒りアイコンは1枚目の位置と見た目をほかの段階もまねる
-		for (size_t i = 0; i < angerIcons_.size(); ++i) {
-			if (i > 0) {
-				angerIcons_[i].CopyLook(angerIcons_[0]);
-				angerIcons_[i].Position() = angerIcons_[0].GetPosition();
-			}
-			angerIcons_[i].SetAlpha(statusAlpha_);
+		if (IsAngerIconShown()) {
+			UiSprite& angerIcon = angerIcons_[static_cast<size_t>(angerStage_ - 1)];
+			const Vector2 cropSize = kAngerCropBottomRight - kAngerCropTopLeft;
+			const Vector2 scale = bossIcon_.GetScale();
+			angerIcon.CopyLook(bossIcon_, false);
+			angerIcon.Position() = bossIcon_.GetPosition();
+			angerIcon.SetScale({ scale.x * kBossIconSize.x / cropSize.x, scale.y * kBossIconSize.y / cropSize.y });
+			angerIcon.SetAlpha(statusAlpha_);
+			angerIcon.Update();
 		}
 		bossHpGauge_.SetAlpha(statusAlpha_);
 		bossHpFrame_.SetAlpha(statusAlpha_);
@@ -276,9 +319,6 @@ namespace App {
 			heart.Update();
 		}
 		bossIcon_.Update();
-		for (UiSprite& icon : angerIcons_) {
-			icon.Update();
-		}
 		bossHpGauge_.Update();
 		bossHpFrame_.Update();
 		bossName_.Update();
@@ -426,7 +466,8 @@ namespace App {
 		bossHpFrame_.Draw();
 		bossName_.Draw();
 		bossHpGauge_.Draw();
-		bossIcon_.Draw();
+		UiSprite& bossFace = IsAngerIconShown() ? angerIcons_[static_cast<size_t>(angerStage_ - 1)] : bossIcon_;
+		bossFace.Draw();
 
 		// 制限時間がある間は、時計と残り秒数。10秒以上は2桁、9秒からは真ん中に1桁
 		if (isTimerShown_) {
@@ -438,10 +479,6 @@ namespace App {
 				countDigit_.Draw();
 			}
 		}
-		// 段階1からは、その段階の怒りアイコンを顔に重ねる
-		if (angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size())) {
-			angerIcons_[static_cast<size_t>(angerStage_ - 1)].Draw();
-		}
 		// HPゲージの右はしに、あと何回形態が変わるか
 		remainBadge_.Draw();
 		if (defenseAlpha_ > 0.0f) {
@@ -449,6 +486,7 @@ namespace App {
 			defenseFill_.Draw();
 			defenseShield_.Draw();
 			defenseLabel_.Draw();
+			defenseMaxLabel_.Draw();
 			if (defenseDigitCount_ > 0) {
 				defenseCross_.Draw();
 				defenseDot_.Draw();
@@ -457,6 +495,10 @@ namespace App {
 				}
 			}
 		}
+	}
+
+	bool GameUi::IsAngerIconShown() const {
+		return showAngerIcon_ && angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size());
 	}
 
 	//今見えているUIの画面の四角を集める
@@ -472,7 +514,8 @@ namespace App {
 				rects.push_back(rect);
 			}
 		}
-		const std::array<const UiSprite*, 7> sprites = { &playerHpBase_, &heartEmpty_, &playerIcon_, &bossHpFrame_, &bossName_, &bossHpGauge_, &bossIcon_ };
+		const UiSprite& bossFace = IsAngerIconShown() ? angerIcons_[static_cast<size_t>(angerStage_ - 1)] : bossIcon_;
+		const std::array<const UiSprite*, 7> sprites = { &playerHpBase_, &heartEmpty_, &playerIcon_, &bossHpFrame_, &bossName_, &bossHpGauge_, &bossFace };
 		for (const UiSprite* sprite : sprites) {
 			if (sprite->GetScreenRect(rect)) {
 				rects.push_back(rect);
@@ -481,7 +524,7 @@ namespace App {
 		if (isTimerShown_ && timerBase_.GetScreenRect(rect)) {
 			rects.push_back(rect);
 		}
-		for (const UiSprite* sprite : { &defenseBase_, &defenseLabel_ }) {
+		for (const UiSprite* sprite : { &defenseBase_, &defenseLabel_, &defenseMaxLabel_ }) {
 			if (sprite->GetScreenRect(rect)) {
 				rects.push_back(rect);
 			}
@@ -491,11 +534,6 @@ namespace App {
 		}
 		for (size_t i = 0; i < defenseDigitCount_; ++i) {
 			if (defenseDigits_[i].GetScreenRect(rect)) {
-				rects.push_back(rect);
-			}
-		}
-		if (angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size())) {
-			if (angerIcons_[static_cast<size_t>(angerStage_ - 1)].GetScreenRect(rect)) {
 				rects.push_back(rect);
 			}
 		}
