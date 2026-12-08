@@ -40,7 +40,7 @@
                 "damageRate": 4.0,
                 "finalWarningRate": 0.8500000238418579,
                 "minBroken": 10,
-                "moveSpeedRate": 1.2000000476837158
+                "moveSpeedRate": 1.149999976158142
             },
             {
                 "announcementRate": 0.6800000071525574,
@@ -48,7 +48,7 @@
                 "damageRate": 6.0,
                 "finalWarningRate": 0.8199999928474426,
                 "minBroken": 14,
-                "moveSpeedRate": 1.25
+                "moveSpeedRate": 1.2000000476837158
             },
             {
                 "announcementRate": 0.6000000238418579,
@@ -56,7 +56,7 @@
                 "damageRate": 10.0,
                 "finalWarningRate": 0.699999988079071,
                 "minBroken": 18,
-                "moveSpeedRate": 1.3200000524520874
+                "moveSpeedRate": 1.2000000476837158
             }
         ],
         "damage": 1,
@@ -167,7 +167,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 2000,
+            "maxHp": 1100,
             "moveSpeed": 1.0,
             "moveStyle": "Chase",
             "moves": [
@@ -285,7 +285,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 2000,
+            "maxHp": 1000,
             "moveSpeed": 1.5,
             "moveStyle": "KeepDistance",
             "moves": [
@@ -403,7 +403,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 2000,
+            "maxHp": 1150,
             "moveSpeed": 1.5,
             "moveStyle": "CircleIsland",
             "moves": [
@@ -473,7 +473,7 @@
                 },
                 "spike": {
                     "cooldown": 12.0,
-                    "crossDelay": 0.4000000059604645,
+                    "crossDelay": 1.0,
                     "fillTwoSections": true,
                     "height": 3.799999952316284,
                     "holdDuration": 2.75,
@@ -484,7 +484,7 @@
                     "riseDuration": 0.25,
                     "sinkDuration": 0.5,
                     "spacing": 3,
-                    "warning": 2.0,
+                    "warning": 3.0,
                     "width": 0.6000000238418579
                 },
                 "stamp": {
@@ -521,7 +521,7 @@
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 3000,
+            "maxHp": 1300,
             "moveSpeed": 1.5,
             "moveStyle": "RunAway",
             "moves": [
