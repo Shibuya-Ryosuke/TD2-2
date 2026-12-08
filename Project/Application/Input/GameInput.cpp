@@ -41,23 +41,23 @@ namespace App
 		return ClampLength(move);
 	}
 
-	//向きは矢印キーか右スティックか十字キー
+	//向きは矢印キーか右スティック。十字キーでは向きを変えない
 	Vector2 GameInput::GetLook()
 	{
 		Vector2 look = { Input::GetRightStickX(), Input::GetRightStickY() };
-		if (Input::PushKey(DIK_LEFT) || Input::GetJoystickButton(XINPUT_GAMEPAD_DPAD_LEFT))
+		if (Input::PushKey(DIK_LEFT))
 		{
 			look.x -= 1.0f;
 		}
-		if (Input::PushKey(DIK_RIGHT) || Input::GetJoystickButton(XINPUT_GAMEPAD_DPAD_RIGHT))
+		if (Input::PushKey(DIK_RIGHT))
 		{
 			look.x += 1.0f;
 		}
-		if (Input::PushKey(DIK_UP) || Input::GetJoystickButton(XINPUT_GAMEPAD_DPAD_UP))
+		if (Input::PushKey(DIK_UP))
 		{
 			look.y += 1.0f;
 		}
-		if (Input::PushKey(DIK_DOWN) || Input::GetJoystickButton(XINPUT_GAMEPAD_DPAD_DOWN))
+		if (Input::PushKey(DIK_DOWN))
 		{
 			look.y -= 1.0f;
 		}

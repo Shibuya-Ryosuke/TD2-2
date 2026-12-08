@@ -88,8 +88,8 @@ namespace App
 		formula_.Initialize();
 
 		//数字の間隔と大きさはParamEditorで変えられる
-		ParamEditor::BeginGroup("ボスのダメージの数字");
-		ParamEditor::RegisterValue("数字と数字の間のピクセル", &digitSpacing_, 1.0f, 0.0f, 400.0f);
+		ParamEditor::BeginGroup("ボスのダメージの数字 2");
+		ParamEditor::RegisterValue("数字どうしのすきまのピクセル", &digitGap_, 1.0f, -100.0f, 200.0f);
 		ParamEditor::RegisterValue("数字の大きさ", &digitScale_, 0.01f, 0.05f, 3.0f);
 		ParamEditor::EndGroup();
 	}
@@ -112,10 +112,10 @@ namespace App
 	}
 
 	//落下ダメージは、式を1つずつ並べてから吸いこみ、合計を大きくドン！と出す。式がいらなければすぐ数字を出す
-	void BossDamageShow::PlayFormula(const Vector3& feet, int32_t base, int32_t rate, int32_t angerStage, int32_t bonus, int32_t total)
+	void BossDamageShow::PlayFormula(const Vector3& feet, int32_t base, int32_t rateHundredths, int32_t bonus, int32_t total)
 	{
 		using namespace BossDamageConfig;
-		formula_.Start(base, rate, angerStage, bonus);
+		formula_.Start(base, rateHundredths, bonus);
 		totalTime_ = formula_.GetTotalTime();
 		showTime_ = totalTime_ + kShowTime;
 		SetNumber(total);
@@ -241,11 +241,29 @@ namespace App
 			const float lowest = formula_.GetSafeTop() + kGlyphHeight * digitScale_ * sizeRate * 0.5f;
 			center = { row.x, std::max(row.y - rise, lowest) };
 		}
-		const float spacing = digitSpacing_ * digitScale_ * scale;
-		const float firstX = -spacing * static_cast<float>(digitCount_ - 1) * 0.5f;
+		//絵ごとに字の太さも置き場所もちがうので、色がついた所の幅で並べ、どの数字のあいだも同じすきまにする
+		const float size = digitScale_ * scale;
+		float width = 0.0f;
 		for (int32_t i = 0; i < digitCount_; ++i)
 		{
-			const Vector2 position = { center.x + firstX + spacing * static_cast<float>(i), center.y };
+			const size_t index = static_cast<size_t>(std::clamp(values_[static_cast<size_t>(i)], 0, 9));
+			width += kDigitInkRight[index] - kDigitInkLeft[index];
+		}
+		if (digitCount_ > 1)
+		{
+			width += digitGap_ * static_cast<float>(digitCount_ - 1);
+		}
+		float cursor = -width * 0.5f;
+		for (int32_t i = 0; i < digitCount_; ++i)
+		{
+			const size_t index = static_cast<size_t>(std::clamp(values_[static_cast<size_t>(i)], 0, 9));
+			const float inkLeft = kDigitInkLeft[index];
+			const float inkRight = kDigitInkRight[index];
+			const float inkCenter = cursor + (inkRight - inkLeft) * 0.5f;
+			cursor += inkRight - inkLeft + digitGap_;
+			//字のまん中に合わせるため、絵のまん中から字のまん中がずれている分だけ絵を戻す
+			const float ink = (inkLeft + inkRight - kDigitImageWidth) * 0.5f;
+			const Vector2 position = { center.x + (inkCenter - ink) * size, center.y };
 			UiSprite& shadow = shadows_[static_cast<size_t>(i)];
 			shadow.SetOffset(position + kShadowOffset * scale);
 			shadow.SetScaleRate(digitScale_ * scale);
@@ -266,7 +284,9 @@ namespace App
 		digitCount_ = std::min(static_cast<int32_t>(text.size()), BossDamageConfig::kMaxDigits);
 		for (int32_t i = 0; i < digitCount_; ++i)
 		{
-			const std::string path = DigitPath(text[static_cast<size_t>(i)] - '0');
+			const int32_t digit = text[static_cast<size_t>(i)] - '0';
+			values_[static_cast<size_t>(i)] = digit;
+			const std::string path = DigitPath(digit);
 			digits_[static_cast<size_t>(i)].SetTexture(path);
 			shadows_[static_cast<size_t>(i)].SetTexture(path);
 		}

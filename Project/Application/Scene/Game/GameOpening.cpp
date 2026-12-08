@@ -350,17 +350,26 @@ namespace App
 		}
 	}
 
-	//登場の間だけ、ボスの名前と白い光とスキップの案内を描く
-	void GameOpening::DrawScreen()
+	//登場の間だけ、ボスの名前と白い光とスキップの案内を描く。場面切り替えの積み木の間は、ふきだしと文字を積み木の上に出さない
+	void GameOpening::DrawScreen(bool isUiShown)
 	{
-		playerTalk_.Draw();
-		bossTalk_.Draw();
+		if (isUiShown)
+		{
+			playerTalk_.Draw();
+			bossTalk_.Draw();
+		}
 		if (!IsEntranceMovie())
 		{
 			return;
 		}
-		nameCard_.Draw();
+		if (isUiShown)
+		{
+			nameCard_.Draw();
+		}
 		cover_.Draw();
-		skipGuide_.Draw();
+		if (isUiShown)
+		{
+			skipGuide_.Draw();
+		}
 	}
 }
