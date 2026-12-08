@@ -9,5 +9,6 @@ namespace App::BossFallPoses
 	BossPose SlamPose(); //叩きつけられた瞬間で、お尻から落ちて手足が投げ出される
 	BossPose HurtSitPose(float time); //座りこんで片手で頭を押さえ、もう片手を後ろにつく
 	BossPose BowSitPose(float time); //足をそろえて座ったまま前へうなだれて、頭のてっぺんを前に出す
+	BossPose TrudgePose(float time); //深い前かがみで頭も腕もだらんと下げ、肩でぜぇぜぇ息をしながら足を引きずって歩く
 	BossPose StandPose(); //いつもの立ち姿
 }

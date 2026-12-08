@@ -1,6 +1,7 @@
 #include "GameUi.h"
 #include "../Object/Player/PlayerHealth.h"
 #include "../Object/Boss/Boss.h"
+#include "../Object/Boss/Phase/BossPhaseTable.h"
 #include <algorithm>
 #include <cmath>
 
@@ -40,6 +41,7 @@ namespace App {
 		bossHpFrame_.Load(folder + "boss_hpFrame.png", { 1010.0f, 990.0f });
 		// ボスの名前は画面と同じ大きさの画像なので、文字の所だけ切り出してHPの枠の上に置く
 		bossName_.Load(folder + "bossname.png", { 841.0f, 903.0f });
+		remainBadge_.Initialize();
 		bossName_.SetCrop({ 1006.0f, 18.0f }, { 1581.0f, 66.0f });
 		bossName_.SetScale({ 1.0f, 1.0f });
 
@@ -92,6 +94,7 @@ namespace App {
 		ParamEditor::RegisterValue("ゲージが追いつく速さ", &gaugeFollowSpeed_, 0.01f, 0.0f, 20.0f);
 		bossHpFrame_.RegisterParams("HPの枠");
 		bossName_.RegisterParams("HPの所に出す名前の文字");
+		remainBadge_.RegisterParams();
 		ParamEditor::EndGroup();
 		ParamEditor::BeginGroup("制限時間");
 		timerBase_.RegisterParams("時計");
@@ -144,6 +147,9 @@ namespace App {
 			hearts_[i].Position() = hearts_[0].GetPosition() + heartSpacing_ * static_cast<float>(i);
 		}
 		UpdateGauge(boss, deltaTime);
+		// 残りの形態の数は、ゲージが次の形態へ伸び始めるボヨン！で減らす
+		const int32_t phaseCount = static_cast<int32_t>(BossPhaseTable::GetPhases().size());
+		remainBadge_.Update(bossIcon_.GetPosition(), phaseCount - 1 - gaugeMotion_.GetShownPhase(), statusAlpha_, deltaTime);
 
 		// HP類
 		playerIcon_.SetAlpha(statusAlpha_);
@@ -337,6 +343,8 @@ namespace App {
 		if (angerStage_ >= 1 && angerStage_ <= static_cast<int32_t>(angerIcons_.size())) {
 			angerIcons_[static_cast<size_t>(angerStage_ - 1)].Draw();
 		}
+		// HPゲージの右はしに、あと何回形態が変わるか
+		remainBadge_.Draw();
 	}
 
 	//今見えているUIの画面の四角を集める

@@ -101,6 +101,27 @@ namespace App::BossFallPoses
 		return pose;
 	}
 
+	//深い前かがみで頭も腕もだらんと下げ、肩でぜぇぜぇ息をしながら足を引きずって歩く
+	//すり足は小さくしか出さず、吸うたびに肩と頭が少し上がる
+	BossPose TrudgePose(float time)
+	{
+		using namespace BossFallConfig;
+		const float swing = std::sin(time * kTrudgeStepSpeed);
+		const float breath = std::sin(time * kTrudgeBreathSpeed);
+		BossPose pose;
+		pose.bodyLean = 45.0f - 6.0f * breath;
+		pose.bodyRoll = 7.0f * swing;
+		pose.headNod = 26.0f - 10.0f * breath;
+		pose.headRoll = -6.0f * swing;
+		pose.armForwardL = -4.0f + 5.0f * swing;
+		pose.armForwardR = -4.0f - 5.0f * swing;
+		pose.armOutL = 3.0f + 3.0f * breath;
+		pose.armOutR = 3.0f + 3.0f * breath;
+		pose.legForwardL = 9.0f * swing;
+		pose.legForwardR = -9.0f * swing;
+		return pose;
+	}
+
 	//いつもの立ち姿
 	BossPose StandPose()
 	{

@@ -3,6 +3,7 @@
 #include "Direction/Player/PlayerParticles.h"
 #include "Object/Boss/Phase/BossPhaseTable.h"
 #include "Scene/Game/TimeLimitTable.h"
+#include "Scene/Clear/RankingTable.h"
 
 using namespace RyoEngine;
 
@@ -21,12 +22,14 @@ namespace App
 		
 		
 		TimeLimitTable::SetFolderPath(jsonFolder);
+		RankingTable::SetFolderPath(jsonFolder);
 		ParamEditor::Load();
 		LightManager::Load();
 		ParticleManager::Load();
 		PlayerParticles::Initialize();
 		BossPhaseTable::Load();
 		TimeLimitTable::Load();
+		RankingTable::Load();
 
 		//シーンを登録して起動時のシーンを決める
 		SetupScenes();

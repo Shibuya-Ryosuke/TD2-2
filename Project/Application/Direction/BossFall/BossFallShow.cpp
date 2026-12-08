@@ -6,6 +6,7 @@
 #include "../../Config/BossFallConfig.h"
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 using namespace RyoEngine;
 
@@ -101,6 +102,59 @@ namespace App
 		timer_ = 0.0f;
 	}
 
+	//座りこみからやっと立って、ぜぇぜぇとgoalまで歩き始める
+	void BossFallShow::BeginTrudge(const Vector3& goal, float walkTime)
+	{
+		trudgeWalkTime_ = std::max(walkTime, 0.01f);
+		lastBreath_ = 0.0f;
+		trudgeFrom_ = feet_;
+		trudgeTo_ = { goal.x, feet_.y, goal.z };
+		trudgeYawDeg_ = std::atan2(trudgeTo_.x - trudgeFrom_.x, trudgeTo_.z - trudgeFrom_.z) * (180.0f / std::numbers::pi_v<float>);
+		isBowed_ = false;
+		state_ = State::Trudge;
+		timer_ = 0.0f;
+	}
+
+	//立つ間は歩く向きへ回り、歩く間は左右にふらつきながら足元を寄せて、終わりの方で座る向きへ回る
+	//吐き始めるたびに口から白いもくもくを出し、着いたらどすんと座りこんでうなだれる
+	void BossFallShow::UpdateTrudge()
+	{
+		using namespace BossFallConfig;
+		const float breath = std::sin(timer_ * kTrudgeBreathSpeed);
+		if (lastBreath_ > 0.0f && breath <= 0.0f)
+		{
+			BossFallParticles::BreathPuff(rig_.GetHeadPoint(kBreathMouth));
+		}
+		lastBreath_ = breath;
+		if (timer_ < kTrudgeRiseTime)
+		{
+			yawDeg_ = LerpAngle(faceYawDeg_, trudgeYawDeg_, Smooth(timer_ / kTrudgeRiseTime));
+			return;
+		}
+		const float walk = std::clamp((timer_ - kTrudgeRiseTime) / trudgeWalkTime_, 0.0f, 1.0f);
+		//進む向きに対して横へ、歩き始めと終わりは小さく、まん中ほど大きくふらつく
+		const Vector3 along = trudgeTo_ - trudgeFrom_;
+		const float length = std::sqrt(along.x * along.x + along.z * along.z);
+		Vector3 side{};
+		if (length > 0.0001f)
+		{
+			side = { along.z / length, 0.0f, -along.x / length };
+		}
+		const float weaveAngle = (timer_ - kTrudgeRiseTime) * kTrudgeWeaveSpeed;
+		const float envelope = std::sin(walk * std::numbers::pi_v<float>);
+		feet_ = trudgeFrom_ + along * Smooth(walk) + side * (kTrudgeWeave * std::sin(weaveAngle) * envelope);
+		const float turn = std::clamp((walk - (1.0f - kTrudgeTurnRate)) / kTrudgeTurnRate, 0.0f, 1.0f);
+		const float weaveYaw = kTrudgeWeaveYawDeg * std::cos(weaveAngle) * envelope;
+		yawDeg_ = LerpAngle(trudgeYawDeg_ + weaveYaw, faceYawDeg_, Smooth(turn));
+		if (walk >= 1.0f)
+		{
+			feet_ = trudgeTo_;
+			yawDeg_ = faceYawDeg_;
+			Slam();
+			isBowed_ = true;
+		}
+	}
+
 	//起き上がり終わったか
 	bool BossFallShow::IsGetUpFinished() const
 	{
@@ -139,6 +193,11 @@ namespace App
 			bowed.bodyLean += Spring(hitTimer_, BossBeatConfig::kBonkLean) * bow_;
 			return bowed;
 		}
+		if (state_ == State::Trudge)
+		{
+			//座りこみからよろよろ立って、そのままぜぇぜぇ歩く
+			return LerpBossPose(BossFallPoses::HurtSitPose(timer_), BossFallPoses::TrudgePose(timer_), Smooth(timer_ / BossFallConfig::kTrudgeRiseTime));
+		}
 		//起き上がりは座りこみからいつもの立ち姿へ
 		return LerpBossPose(BossFallPoses::HurtSitPose(timer_), BossFallPoses::StandPose(), Smooth(timer_ / BossFallConfig::kGetUpTime));
 	}
@@ -174,13 +233,21 @@ namespace App
 		{
 			yawDeg_ = LerpAngle(faceYawDeg_, getUpYawDeg_, Smooth(timer_ / BossFallConfig::kGetUpTime));
 		}
+		if (state_ == State::Trudge)
+		{
+			UpdateTrudge();
+		}
 
-		//ドスンのつぶれと、足場が当たったつぶれを足す
-		const float squash = Spring(slamTimer_, BossFallConfig::kSlamSquash) + Spring(hitTimer_, hitSquash_);
+		//ドスンのつぶれと、足場が当たったつぶれを足す。歩いている間は、足をつくたびにがくっとつぶれる
+		float squash = Spring(slamTimer_, BossFallConfig::kSlamSquash) + Spring(hitTimer_, hitSquash_);
+		if (state_ == State::Trudge && timer_ >= BossFallConfig::kTrudgeRiseTime)
+		{
+			squash += BossFallConfig::kTrudgeStepDip * (1.0f - std::abs(std::sin(timer_ * BossFallConfig::kTrudgeStepSpeed)));
+		}
 		const BossPose pose = MakePose();
 		rig_.Apply(pose, feet_, yawDeg_, squash);
 		//座りこみや起き上がりで足が床にうまったら、その分だけ体ごと持ち上げる
-		if (state_ == State::Hurt || state_ == State::GetUp)
+		if (state_ == State::Hurt || state_ == State::GetUp || state_ == State::Trudge)
 		{
 			const float sunk = feet_.y - rig_.GetLowestFootY();
 			if (sunk > 0.0f)

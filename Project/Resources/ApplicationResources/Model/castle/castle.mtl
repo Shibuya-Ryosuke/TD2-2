@@ -1,112 +1,108 @@
-# Blender 5.0.1 MTL File: 'castle.blend'
-# www.blender.org
+newmtl FlagOriginal_flag_boss_original
+Ns 62.500000
+Ka 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 1
+map_Kd textures/flag_boss_original.png
 
-newmtl 木材_ボスの頭
+newmtl FlagOriginal_flag_ivory_original
 Ka 1.000000 1.000000 1.000000
 Ks 0.220000 0.220000 0.220000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd textures/boss_head_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/flag_ivory_original.png
 
-newmtl 木材_明るい白木
+newmtl FlagOriginal_flag_gold_original
 Ka 1.000000 1.000000 1.000000
 Ks 0.220000 0.220000 0.220000
 Ke 0.000000 0.000000 0.000000
 Ni 1.500000
 d 1.000000
 illum 2
-map_Kd textures/wood_ivory_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/flag_gold_original.png
 
-newmtl 木材_橙
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_purple
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_rose_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/purple.png
 
-newmtl 木材_水色
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_yellow
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_aqua_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/yellow.png
 
-newmtl 木材_濃紺
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_navy
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_dark_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/navy.png
 
-newmtl 木材_白木
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_ivory
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_cream_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/ivory.png
 
-newmtl 木材_紫
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_pink
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_lavender_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/pink.png
 
-newmtl 木材_緑
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_peach
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_mint_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/peach.png
 
-newmtl 木材_赤
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_mint
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_pink_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/mint.png
 
-newmtl 木材_青
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_green
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_blue_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/green.png
 
-newmtl 木材_黄
-Ka 1.000000 1.000000 1.000000
-Ks 0.220000 0.220000 0.220000
-Ke 0.000000 0.000000 0.000000
-Ni 1.500000
-d 1.000000
+newmtl Tsumiki_blue
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.12 0.12 0.12
+Ns 24
+d 1
 illum 2
-map_Kd textures/wood_gold_basecolor.png
-map_Ns C:/wood_roughness.png
+map_Kd textures/blue.png

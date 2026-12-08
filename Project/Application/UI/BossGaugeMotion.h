@@ -10,6 +10,7 @@ namespace App
 		//今の形態の番号phaseIndexと、本当のHPの割合targetRateに合わせて1フレーム進める。followSpeedはふだん追いつく速さ
 		void Update(int32_t phaseIndex, float targetRate, float followSpeed, float deltaTime);
 		float GetRate() const { return rate_; } //今見せているゲージの割合
+		int32_t GetShownPhase() const; //今ゲージで見せている形態の番号で、0まで減らして待っている間は前の形態
 		float GetPopStretch() const; //満タンになったときのぽよんで、縦にかける倍率
 		//trueの間は0まで減らしきったあと満タンへ伸ばさずに待ち、形態が変わる演出のボヨン！でfalseにすると伸び始める
 		void SetHold(bool isHold) { isHold_ = isHold; }

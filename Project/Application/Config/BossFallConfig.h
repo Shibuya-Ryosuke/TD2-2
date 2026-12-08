@@ -29,6 +29,25 @@ namespace App::BossFallConfig
 	inline constexpr float kBarrageFlight = 0.45f; //足場が1枚ボスまで飛ぶ秒数
 	inline constexpr float kBarrageGroupPause = 0.0f; //穴のとなりの足場が飛び立ち終わってからふつうの足場が飛び立つまでの秒数
 	inline constexpr float kGetUpTime = 0.6f; //ボスが座りこみから立ち上がる秒数
+	//コーティングが剥がれたあと、落ちた所から床のまん中へぜぇぜぇとぼとぼ歩いて座りこむ
+	inline constexpr float kTrudgeRiseTime = 0.7f; //座りこみからやっとのことで立つ秒数
+	inline constexpr float kTrudgeSecondsPerTile = 1.0f; //1マス歩くのにかかる秒数
+	inline constexpr float kTrudgeMinWalkTime = 1.2f; //近くても歩くのにかける秒数
+	inline constexpr float kTrudgeMaxWalkTime = 4.0f; //遠くても歩くのにかける秒数
+	inline constexpr float kTrudgeTurnRate = 0.3f; //歩く秒数の終わりのこの割合で、座る向きへ回る
+	inline constexpr float kTrudgeMinDistance = 0.1f; //まん中からこれより近ければ歩かない
+	inline constexpr float kTrudgeStepSpeed = 6.0f; //すり足をふる速さで、1秒に進むラジアン
+	inline constexpr float kTrudgeStepDip = 0.08f; //足をつくたびに体ががくっとつぶれる量
+	inline constexpr float kTrudgeBreathSpeed = 5.0f; //ぜぇぜぇの速さで、1秒に進むラジアン
+	inline constexpr float kTrudgeWeave = 0.35f; //左右にふらつく幅
+	inline constexpr float kTrudgeWeaveSpeed = 2.6f; //左右にふらつく速さで、1秒に進むラジアン
+	inline constexpr float kTrudgeWeaveYawDeg = 14.0f; //ふらつく向きへ体が向く度
+	//吐くたびに口から出る白いもくもく
+	inline constexpr const char* kBreathPuffName = "BossBreathPuff"; //息のもくもくのパーティクルの名前
+	inline constexpr uint32_t kBreathPuffCount = 3; //1回吐くと出るもくもくの数
+	inline constexpr RyoEngine::Vector3 kBreathMouth = { 0.0f, 0.45f, 0.75f }; //首の関節から見た口の所で、倍率をかける前の長さ
+	inline constexpr RyoEngine::Vector4 kBreathPuffColorA = { 1.0f, 1.0f, 1.0f, 0.6f }; //もくもくの白
+	inline constexpr RyoEngine::Vector4 kBreathPuffColorB = { 0.96f, 0.94f, 1.0f, 0.45f }; //もくもくのうすい白
 	inline constexpr float kReturnTime = 0.6f; //カメラが下の層のいつもの映し方へ戻る秒数で、起き上がりと同時に始める
 
 	//カメラ

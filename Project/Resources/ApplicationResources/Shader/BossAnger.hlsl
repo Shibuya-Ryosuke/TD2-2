@@ -20,9 +20,10 @@ static const float kRimPulseSpeed = 2.5f; //ふちの光がゆっくり明るく
 static const float3 kCoatLight = float3(-0.349f, 0.848f, -0.399f); //つやの光りを出す光の向き
 static const float3 kCoatWhite = float3(1.0f, 0.99f, 0.97f); //つやの光りの色
 static const float kCoatShininess = 90.0f; //白く鋭い光りの鋭さ
-static const float kCoatSpecGlow = 1.1f; //白く鋭い光りの明るさ
+static const float kCoatSpecGlow = 0.25f; //白く鋭い光りの明るさ。ボスの面は平らで面ごと光るので弱め
 static const float kCoatSheenPower = 10.0f; //ふんわり広い光りの鋭さ
-static const float kCoatSheenGlow = 0.12f; //ふんわり広い光りの明るさ
+static const float kCoatSheenGlow = 0.06f; //ふんわり広い光りの明るさ
+static const float kCoatGlossMax = 0.45f; //ピカッの間でなければ、つやの光りをこれより明るくしない
 static const float kCoatFresnelPower = 3.0f; //大きいほどふちの細い所だけ光る
 static const float kCoatFresnelGlow = 0.3f; //ふちのうっすら白い光りの明るさ
 static const float3 kSweepDirection = float3(0.45f, 0.8f, 0.4f); //光の帯が走る向き
@@ -131,7 +132,8 @@ void Surface(SurfaceInput input, inout SurfaceOutput output)
         float band = 1.0f - smoothstep(0.0f, kSweepWidth, abs(frac(sweepPhase) - 0.5f));
         float bandGlow = band * (kSweepGlow + shine * kShineSweepGlow);
 
-        float gloss = sharp * kCoatSpecGlow + sheen * kCoatSheenGlow + fresnel * kCoatFresnelGlow + bandGlow;
+        //平らな面は面ごと同じ明るさになるので、面全体がまっ白にならないように上を抑える
+        float gloss = min(sharp * kCoatSpecGlow + sheen * kCoatSheenGlow + fresnel * kCoatFresnelGlow + bandGlow, kCoatGlossMax);
         gloss += shine * (kShineGlow + fresnel * kShineRimGlow);
         output.emissive += kCoatWhite * gloss * coat;
 

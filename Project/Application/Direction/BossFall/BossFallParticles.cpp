@@ -62,6 +62,30 @@ namespace App::BossFallParticles
 		{
 			ParticleManager::Create(kHammerRingName, ring);
 		}
+
+		//口のまわりからふわっと出て、少しのぼりながら大きくなって消える白いもくもく
+		ParticleConfig breath;
+		breath.maxParticles = kBreathPuffCount * 8;
+		breath.burstCount = kBreathPuffCount;
+		breath.radius = 0.15f;
+		breath.speedMin = 0.3f;
+		breath.speedMax = 0.8f;
+		breath.gravity = -1.2f;
+		breath.drag = 2.0f;
+		breath.lifeMin = 0.45f;
+		breath.lifeMax = 0.7f;
+		breath.scaleMin = 0.25f;
+		breath.scaleMax = 0.4f;
+		breath.endScale = 2.2f;
+		breath.look = ParticleLook::SoftCircle;
+		breath.blend = ParticleBlend::Alpha;
+		breath.colorA = kBreathPuffColorA;
+		breath.colorB = kBreathPuffColorB;
+		breath.intensity = 1.0f;
+		if (!ParticleManager::Contains(kBreathPuffName))
+		{
+			ParticleManager::Create(kBreathPuffName, breath);
+		}
 	}
 
 	//ボスの足元からピンクの煙を外へ広げる
@@ -74,5 +98,11 @@ namespace App::BossFallParticles
 	void HammerRing(const Vector3& contact)
 	{
 		ParticleManager::Play(BossFallConfig::kHammerRingName, contact + Vector3{ 0.0f, BossFallConfig::kParticleLift, 0.0f });
+	}
+
+	//ぜぇぜぇ吐いた口から白いもくもくを出す
+	void BreathPuff(const Vector3& mouth)
+	{
+		ParticleManager::Play(BossFallConfig::kBreathPuffName, mouth);
 	}
 }

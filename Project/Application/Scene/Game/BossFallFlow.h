@@ -60,6 +60,8 @@ namespace App
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
 		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
+		bool IsBossShown() const { return show_.IsShown(); } //パーツのボスが見えているか
+		float GetBossYawDeg() const { return show_.GetYawDeg(); } //パーツのボスの今の向きの度
 		void SetSeatedBowed(bool isBowed) { show_.SetBowed(isBowed); } //座りこんだボスを前へうなだれさせるか
 		//座りこんだボスの、首の関節から見たlocalの所
 		RyoEngine::Vector3 GetSeatedHeadPoint(const RyoEngine::Vector3& local) const { return show_.GetHeadPoint(local); }
@@ -76,6 +78,9 @@ namespace App
 		void SetCoat(float packed) { show_.SetCoat(packed); }
 		//座りこんだボスを、squashだけむぎゅっとつぶして白く光らせる。剥がれる演出のピキッやぷるぷるに使う
 		void PokeSeated(float squash);
+		//座りこんだボスを、ぜぇぜぇとwalkTime秒でgoalまで歩かせて、どすんと座りこませる
+		void WalkSeated(const RyoEngine::Vector3& goal, float walkTime) { show_.BeginTrudge(goal, walkTime); }
+		bool IsSeatedWalking() const { return show_.IsTrudging(); } //座りこむ所へ歩いているか
 		//一瞬止めていた時の速さを元に戻す
 		void RestoreTime();
 

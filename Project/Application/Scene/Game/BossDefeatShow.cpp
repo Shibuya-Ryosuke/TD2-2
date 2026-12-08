@@ -47,6 +47,17 @@ namespace App
 			}
 			return pop + (1.0f - pop) * Smooth((t - 0.3f) / 0.7f);
 		}
+
+		//fromからtoへ近い回り方でtだけ回した度数
+		float LerpAngle(float from, float to, float t)
+		{
+			float delta = std::fmod(to - from + 540.0f, 360.0f) - 180.0f;
+			if (delta < -180.0f)
+			{
+				delta += 360.0f;
+			}
+			return from + delta * t;
+		}
 	}
 
 	//パーツのボスと遠近法のカメラと演出を用意する
@@ -55,6 +66,7 @@ namespace App
 		rig_.Initialize();
 		rig_.SetShader(BossDefeatConfig::kBossShader);
 		effects_.Initialize();
+		stars_.Initialize();
 		skipGuide_.Initialize();
 		perspectiveIndex_ = CameraManager::CreateCamera<TransitionCamera>("BossDefeat");
 		perspective_ = CameraManager::GetCamera<TransitionCamera>(perspectiveIndex_);
@@ -63,25 +75,31 @@ namespace App
 		isStarted_ = false;
 	}
 
-	//尻もちのボスをプレイヤーの方へ向け、見上げる旗を決めて、遠近法のカメラに切り替える
-	void BossDefeatShow::Start(const Vector3& feet, Player& player, LayerFloors& floors)
+	//座りこんだ向きのままのボスで始め、ずっとその向きのまま見上げて後ろへ倒れる。プレイヤーは正面のマスへ置き直し、見上げる旗を決めて、正面の遠近法のカメラに切り替える
+	void BossDefeatShow::Start(const Vector3& feet, float yawDeg, Player& player, LayerFloors& floors)
 	{
 		const Floor& floor = floors.GetCurrent();
 		feet_ = { feet.x, floor.GetHeight(), feet.z };
+		yawDeg_ = yawDeg;
+		faceYawDeg_ = yawDeg;
+		const float yawRad = yawDeg * (std::numbers::pi_v<float> / 180.0f);
+		forward_ = { std::sin(yawRad), 0.0f, std::cos(yawRad) };
+		//倒れた体とかぶらないように、プレイヤーはボスの正面のマスに立たせる。正面が穴なら今の所のまま
 		playerFeet_ = player.GetPosition();
+		const Cell front = floor.GetCellAt(feet_ + forward_ * floor.GetTileSizeX());
+		if (floor.IsSolid(front) && front != floor.GetCellAt(feet_))
+		{
+			playerFeet_ = floor.GetCellCenter(front);
+		}
 		playerFeet_.y = floor.GetHeight();
 		player.Land(playerFeet_);
-		//後ろへ倒れても柵やプレイヤーに当たらない向きを向く
-		forward_ = ChooseForward(floor);
 		SetCameraBounds(floor);
-		yawDeg_ = std::atan2(forward_.x, forward_.z) * (180.0f / std::numbers::pi_v<float>);
 		player.SetPose(PlayerPose::Kind::Normal);
 		player.SetFacingDirection(feet_ - playerFeet_);
 		isStarted_ = true;
 		time_ = 0.0f;
 		pale_ = 0.0f;
 		heartCount_ = 0;
-		isExhaling_ = false;
 		isSwapped_ = false;
 		jumpCount_ = 0;
 		isLanded_ = false;
@@ -94,10 +112,12 @@ namespace App
 		}
 
 		ChooseFlag(floors);
+		flagYawDeg_ = std::atan2(flag_.x - feet_.x, flag_.z - feet_.z) * (180.0f / std::numbers::pi_v<float>);
 		stageIndex_ = CameraManager::GetActiveIndex();
 		CameraManager::SetActive(perspectiveIndex_);
 		skipGuide_.Show();
-		SetStage(Stage::Zoom);
+		stars_.Reset();
+		SetStage(Stage::Dizzy);
 	}
 
 	//場面を変えて、カメラを切り替える場面ならすぐ合わせる
@@ -128,15 +148,11 @@ namespace App
 
 		//場面の秒数が過ぎたら次へ。プレイヤーとボスを映す所はパッと切り替える
 		const Stage before = stage_;
-		if (stage_ == Stage::Zoom && timer_ >= kZoomTime)
+		if (stage_ == Stage::Dizzy && timer_ >= kDizzyTime)
 		{
 			SetStage(Stage::GetUp);
 		}
 		else if (stage_ == Stage::GetUp && timer_ >= kGetUpTime)
-		{
-			SetStage(Stage::Tired);
-		}
-		else if (stage_ == Stage::Tired && timer_ >= kTiredTime)
 		{
 			SetStage(Stage::LookUp);
 		}
@@ -168,12 +184,14 @@ namespace App
 			Finish(floors, player, camera);
 			return true;
 		}
-		const bool isCut = stage_ != before && (stage_ == Stage::Cheer || stage_ == Stage::Shock || stage_ == Stage::Fall);
+		const bool isCut = stage_ != before && (stage_ == Stage::Flag || stage_ == Stage::Cheer || stage_ == Stage::Shock || stage_ == Stage::Fall);
 
 		effects_.SetPink(stage_ == Stage::Cheer);
 		//プレイヤーはわーいの間だけ映し、ほかはボスと旗だけにする
 		player.SetVisible(stage_ == Stage::Cheer);
 		UpdateBoss(deltaTime, floors, direction);
+		//くらくらとふらふらの間だけ、頭の上で星を回す
+		stars_.Update(deltaTime, rig_.GetJointPosition(BossPart::Head), stage_ == Stage::Dizzy || stage_ == Stage::GetUp);
 		UpdateFlag(floors, direction);
 		UpdatePlayer(player);
 		if (isCut)
@@ -191,35 +209,31 @@ namespace App
 	{
 		using namespace BossDefeatConfig;
 		float tilt = 0.0f;
-		if (stage_ == Stage::Zoom)
+		if (stage_ == Stage::Dizzy)
 		{
-			//足場が落ちたときと同じ、頭を押さえた尻もち
-			pose_ = BossFallPoses::HurtSitPose(time_);
+			//叩かれた座りこみのまま、頭と体がぐるぐる回ってくらくら
+			pose_ = LerpBossPose(from_, DefeatBossPoses::Dizzy(time_), Smooth(timer_ / kDizzyBlendTime));
 		}
 		else if (stage_ == Stage::GetUp)
 		{
-			//尻もちからよろよろ立ち上がる
-			pose_ = LerpBossPose(from_, BossFallPoses::StandPose(), Smooth(timer_ / kGetUpTime));
-		}
-		else if (stage_ == Stage::Tired)
-		{
-			//立ったら前かがみになって、吸いきって吐き始めるたびに頭からうすい湯気をふわっと出す
-			float breath = 0.0f;
-			pose_ = LerpBossPose(from_, DefeatBossPoses::Tired(time_, breath), Smooth(timer_ / kTiredBlendTime));
-			const float phase = std::fmod(time_ / kTiredBreathTime, 1.0f);
-			const bool isExhaling = phase >= kTiredInhaleRate;
-			if (isExhaling && !isExhaling_)
-			{
-				effects_.Steam(rig_.GetJointPosition(BossPart::Head) + Vector3{ 0.0f, kSteamHeadOffset, 0.0f });
-			}
-			isExhaling_ = isExhaling;
+			//くらくらしたまま、向きは変えずにふらふら立ち上がる
+			const float rise = Smooth(timer_ / kGetUpTime);
+			pose_ = LerpBossPose(DefeatBossPoses::Dizzy(time_), DefeatBossPoses::Wobble(time_), rise);
 		}
 		else if (stage_ == Stage::LookUp || stage_ == Stage::Flag || stage_ == Stage::Cheer)
 		{
+			//体ごと旗の方へくるっと向いて見上げる
+			yawDeg_ = LerpAngle(faceYawDeg_, flagYawDeg_, Smooth(timer_ / kLookTurnTime));
+			if (stage_ != Stage::LookUp)
+			{
+				yawDeg_ = flagYawDeg_;
+			}
 			pose_ = LerpBossPose(from_, DefeatBossPoses::LookUp(), Smooth(timer_ / 0.4f));
 		}
 		else
 		{
+			//わーいの間はボスを描かないので、ガーンからは見えないうちに座りこんでいた向きへ戻しておく
+			yawDeg_ = faceYawDeg_;
 			//ほっぺに手を当てて真っ青になり、倒れるときは震えが止まって石みたいにピンとかたまる
 			if (stage_ == Stage::Shock)
 			{
@@ -352,6 +366,8 @@ namespace App
 		player.Land(playerFeet_);
 		player.SetVisible(true);
 		//飛ばしたときも、ほっぺに手を当てたまま真っ青で倒れた姿にして、場面が変わるまで見せる
+		stars_.Reset();
+		yawDeg_ = faceYawDeg_;
 		pose_ = DefeatBossPoses::Shock(0.0f);
 		rig_.SetTilt(BossDefeatConfig::kFallTilt);
 		rig_.SetShaderParam(1, 1.0f);
@@ -377,6 +393,7 @@ namespace App
 		}
 		if (stage_ != Stage::None)
 		{
+			stars_.Draw();
 			effects_.Draw();
 		}
 	}

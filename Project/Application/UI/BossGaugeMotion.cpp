@@ -79,6 +79,20 @@ namespace App
 		}
 	}
 
+	//0まで減らして待っている間は、まだ前の形態を見せていることにして、ボヨン！で伸び始めたら次の形態にする
+	int32_t BossGaugeMotion::GetShownPhase() const
+	{
+		if (phaseIndex_ < 0)
+		{
+			return 0;
+		}
+		if (stage_ == Stage::Drain || stage_ == Stage::Wait)
+		{
+			return std::max(phaseIndex_ - 1, 0);
+		}
+		return phaseIndex_;
+	}
+
 	//満タンになったときのぽよんで、縦にかける倍率
 	float BossGaugeMotion::GetPopStretch() const
 	{

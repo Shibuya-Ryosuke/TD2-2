@@ -442,6 +442,9 @@
     <ClCompile Include="Application\UI\BossGaugeMotion.cpp">
       <Filter>Application\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Application\UI\RemainBadge.cpp">
+      <Filter>Application\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\TimeLimitTable.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -721,6 +724,9 @@
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\UI\BossGaugeMotion.h">
+      <Filter>Application\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\UI\RemainBadge.h">
       <Filter>Application\UI</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\TimeLimitTable.h">
@@ -1056,6 +1062,12 @@
     <ClCompile Include="Application\Scene\Clear\ClearShow.cpp">
       <Filter>Application\Scene\Clear</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\RankingTable.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\RankingUi.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp">
       <Filter>Application\Object\Player\Rig</Filter>
     </ClCompile>
@@ -1125,6 +1137,12 @@
     <ClInclude Include="Application\Scene\Clear\ClearShow.h">
       <Filter>Application\Scene\Clear</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\RankingTable.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\RankingUi.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Config\FloorConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
@@ -1159,6 +1177,9 @@
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\ClearConfig.h">
+      <Filter>Application\Config</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Config\RankingConfig.h">
       <Filter>Application\Config</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\GameOverConfig.h">
@@ -1659,6 +1680,9 @@
     <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp">
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\BossDefeat\DizzyStars.cpp">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1792,6 +1816,9 @@
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h">
+      <Filter>Application\Direction\BossDefeat</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossDefeat\DizzyStars.h">
       <Filter>Application\Direction\BossDefeat</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\BossDefeatShow.h">

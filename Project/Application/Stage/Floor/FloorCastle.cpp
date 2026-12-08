@@ -19,6 +19,16 @@ namespace App
 		nearModel_->SetShader(ShaderManager::Load(StageCastleConfig::kNearShader));
 		nearModel_->SetBlendMode(BlendMode::Normal);
 		nearModel_->SetCastShadow(false);
+		//柵だけのモデルも同じシェーダーで、同じ置き方にする
+		fenceModel_ = Model::Create(StageCastleConfig::kFenceModel);
+		fenceModel_->SetShader(ShaderManager::Load(StageCastleConfig::kShader));
+		fenceModel_->SetCastShadow(false);
+		fenceNearModel_ = Model::Create(StageCastleConfig::kFenceModel);
+		fenceNearModel_->SetShader(ShaderManager::Load(StageCastleConfig::kNearShader));
+		fenceNearModel_->SetBlendMode(BlendMode::Normal);
+		fenceNearModel_->SetCastShadow(false);
+		isFenceOnly_ = false;
+		build_ = 1.0f;
 		isNearShown_ = false;
 		flags_.Initialize(*model_);
 		isPlaced_ = false;
@@ -45,10 +55,6 @@ namespace App
 		const float originX = (minX + maxX) * 0.5f - width * (kInnerLeft + kInnerRight) * 0.5f;
 		model_->SetTranslate({ originX, top - width * kFloorTop, minZ - depth * kInnerNear });
 		model_->TransferMatrix();
-		nearModel_->SetScale(model_->GetScale());
-		nearModel_->SetRotate(model_->GetRotate());
-		nearModel_->SetTranslate(model_->GetTranslate());
-		nearModel_->TransferMatrix();
 		flags_.Place(*model_);
 
 		float brightness = 1.0f;
@@ -57,7 +63,14 @@ namespace App
 			brightness = LayerConfig::kLowerFloorBrightness;
 		}
 		const float fade = std::max(floor.GetFade(), 0.0f);
-		model_->SetShaderParam(0, clipTop);
+		//積み上げている間は、積み上がった高さより上を描かずに、ふちを光らせる印をつける
+		const float buildTop = top + width * (kModelTop - kFloorTop) * std::clamp(build_, 0.0f, 1.0f);
+		float shownTop = clipTop;
+		if (build_ < 1.0f && buildTop < clipTop)
+		{
+			shownTop = buildTop + kBuildMark;
+		}
+		model_->SetShaderParam(0, shownTop);
 		//手前の壁は、屋根のはみ出しの分だけ床の方まで、左はしの家より右だけ透かす
 		model_->SetShaderParam(1, minZ + depth * kNearOverhang);
 		model_->SetShaderParam(3, originX + width * kFrontNearStart);
@@ -85,26 +98,52 @@ namespace App
 		}
 		model_->SetShaderParam(6, focusX);
 		model_->SetShaderParam(7, focus_.z);
-		//半透明のお城にも同じ値を渡す
-		for (uint32_t i = 0; i < 8; ++i)
+		//柵だけのモデルは奥の柵の内側の所がお城とちがうので、奥行きだけ別に縮めて、奥の柵を床の奥のふちに合わせる
+		const float fenceDepth = (maxZ - minZ) / (kFenceInnerFar - kInnerNear);
+		const Vector3 fenceScale = { fenceDepth, width, width };
+		const Vector3 fenceTranslate = { originX, top - width * kFloorTop, minZ - fenceDepth * kInnerNear };
+		//半透明のお城と、柵だけのモデルにも置き方と同じ値を渡す
+		for (Model* other : { nearModel_.get(), fenceModel_.get(), fenceNearModel_.get() })
 		{
-			nearModel_->SetShaderParam(i, model_->GetShaderParam(i));
+			other->SetScale(model_->GetScale());
+			other->SetTranslate(model_->GetTranslate());
+			if (other != nearModel_.get())
+			{
+				other->SetScale(fenceScale);
+				other->SetTranslate(fenceTranslate);
+			}
+			other->SetRotate(model_->GetRotate());
+			other->TransferMatrix();
+			for (uint32_t i = 0; i < 8; ++i)
+			{
+				other->SetShaderParam(i, model_->GetShaderParam(i));
+			}
 		}
 		isPlaced_ = fade > 0.0f;
 		isNearShown_ = wallAlpha < 0.999f;
 	}
 
-	//床にはめていて透けきっていなければ描く
+	//床にはめていて透けきっていなければ描く。柵だけのときは柵だけのモデルを描いて、旗は出さない
 	void FloorCastle::Draw()
 	{
-		if (isPlaced_)
+		if (!isPlaced_)
 		{
-			model_->Draw();
+			return;
+		}
+		if (isFenceOnly_)
+		{
+			fenceModel_->Draw();
 			if (isNearShown_)
 			{
-				nearModel_->Draw();
+				fenceNearModel_->Draw();
 			}
-			flags_.Draw();
+			return;
 		}
+		model_->Draw();
+		if (isNearShown_)
+		{
+			nearModel_->Draw();
+		}
+		flags_.Draw();
 	}
 }

@@ -7,6 +7,10 @@
 namespace App::StageCastleConfig
 {
 	inline constexpr const char* kModel = "Model/stageCastle/stageCastle.obj"; //床のまわりをかこむお城
+	inline constexpr const char* kFenceModel = "Model/stageCastle/stageCastleFenceOnly.obj"; //お城と同じ置き方で、まわりの柵だけのモデル
+	inline constexpr float kBuildTime = 1.2f; //ボスを倒す層の柵がお城になるとき、床から屋根まで積み上がる秒数
+	inline constexpr float kModelTop = 16.41f; //お城のモデルのいちばん上の高さ
+	inline constexpr float kBuildMark = 30000.0f; //積み上げている間に描く高さへ足す印で、シェーダーと同じ値
 	inline constexpr const char* kShader = "StageCastle"; //下の層の上を切り、透かす手前の壁は描かない不透明のシェーダー
 	inline constexpr const char* kNearShader = "StageCastleNear"; //透かす手前の壁だけを半透明でうすく描くシェーダー
 	inline constexpr float kYawDeg = -90.0f; //大きい門と時計塔を奥へ向ける度数
@@ -16,6 +20,7 @@ namespace App::StageCastleConfig
 	inline constexpr float kInnerRight = 52.54f; //右の壁の内側のX
 	inline constexpr float kInnerNear = -25.54f; //手前の壁の内側のZ
 	inline constexpr float kInnerFar = -2.4f; //奥のお城の正面のふちのZで、土台がないのでお城のすぐ前まで床を広げる
+	inline constexpr float kFenceInnerFar = -1.12f; //柵だけのモデルの、奥の柵の内側のZ
 	inline constexpr float kFloorTop = 1.1f; //まわりの壁の下の高さで、ここを床の上の面にそろえる
 
 	//下の層のお城は、今の層の床にかからないように上を切る

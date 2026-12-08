@@ -7,7 +7,6 @@
 #include "../../Stage/Floor/FloorCastle.h"
 #include <algorithm>
 #include <cmath>
-#include <numbers>
 
 using namespace RyoEngine;
 
@@ -33,57 +32,6 @@ namespace App
 			}
 			return Normalize(flat);
 		}
-	}
-
-	//ボスが後ろへ倒れる向きを、柵までの長さが足りて、プレイヤーにかぶらない向きから選ぶ。正面はその反対
-	Vector3 BossDefeatShow::ChooseForward(const Floor& floor) const
-	{
-		using namespace BossDefeatConfig;
-		const Vector3 first = floor.GetCellCenter({ 0, 0 });
-		const Vector3 last = floor.GetCellCenter({ floor.GetWidth() - 1, floor.GetDepth() - 1 });
-		const float minX = first.x - floor.GetTileSizeX() * 0.5f;
-		const float maxX = last.x + floor.GetTileSizeX() * 0.5f;
-		const float minZ = first.z - floor.GetTileSizeZ() * 0.5f;
-		const float maxZ = last.z + floor.GetTileSizeZ() * 0.5f;
-		Vector3 best = Flat(playerFeet_ - feet_);
-		float bestScore = -100000.0f;
-		const float pi = std::numbers::pi_v<float>;
-		for (int32_t i = 0; i < kFallDirections; ++i)
-		{
-			const float angle = static_cast<float>(i) / static_cast<float>(kFallDirections) * pi * 2.0f;
-			const Vector3 fall = { std::sin(angle), 0.0f, std::cos(angle) };
-			//倒れる向きの柵までの長さ
-			float room = 100000.0f;
-			if (fall.x > 0.001f)
-			{
-				room = std::min(room, (maxX - feet_.x) / fall.x);
-			}
-			if (fall.x < -0.001f)
-			{
-				room = std::min(room, (minX - feet_.x) / fall.x);
-			}
-			if (fall.z > 0.001f)
-			{
-				room = std::min(room, (maxZ - feet_.z) / fall.z);
-			}
-			if (fall.z < -0.001f)
-			{
-				room = std::min(room, (minZ - feet_.z) / fall.z);
-			}
-			//倒れた体の線からプレイヤーまでの近さ
-			const Vector3 toPlayer = { playerFeet_.x - feet_.x, 0.0f, playerFeet_.z - feet_.z };
-			const float along = std::clamp(Dot(toPlayer, fall), 0.0f, kFallLength);
-			const float apart = Length(toPlayer - fall * along);
-			float score = std::min(room - kFallLength, 0.0f) * 10.0f + std::min(apart - kFallPlayerGap, 0.0f) * 10.0f;
-			//同じくらいなら、プレイヤーと反対へ倒れて、正面がプレイヤーを向く方
-			score -= Dot(Flat(toPlayer), fall);
-			if (score > bestScore)
-			{
-				bestScore = score;
-				best = fall * -1.0f;
-			}
-		}
-		return best;
 	}
 
 	//カメラから近い方の旗を見上げ、その旗の顔の面の向きを覚える
@@ -121,7 +69,7 @@ namespace App
 		return feet_ + forward_ * kBossShotDistance + Vector3{ 0.0f, kBossShotHeight, 0.0f };
 	}
 
-	//今の場面のカメラ。ボスは正面から、旗へは顔の面の正面へ振り上げ、プレイヤーとガーンと倒れるのは切り替える
+	//今の場面のカメラ。ボスは見上げる間も正面から映し、旗とプレイヤーとガーンと倒れるのはパッと切り替える
 	void BossDefeatShow::MakeShot(const Player& player, Vector3& eye, Vector3& target) const
 	{
 		using namespace BossDefeatConfig;
@@ -131,20 +79,6 @@ namespace App
 		const Vector3 head = feet_ + up * kBossHeadHeight;
 		//旗の顔の面の正面から、少し下から見上げる
 		const Vector3 fromFlag = Normalize(flagFace_ - up * kFlagShotLow);
-		if (stage_ == Stage::Zoom)
-		{
-			const float distance = kZoomStartDistance + (kBossShotDistance - kZoomStartDistance) * Smooth(timer_ / kZoomTime);
-			eye = feet_ + forward_ * distance + up * kBossShotHeight;
-			target = bossTarget;
-			return;
-		}
-		if (stage_ == Stage::LookUp)
-		{
-			const float swing = Smooth(timer_ / kLookUpTime);
-			eye = bossEye + (flag_ + fromFlag * kFlagShotDistance - bossEye) * swing;
-			target = bossTarget + (flag_ - bossTarget) * swing;
-			return;
-		}
 		if (stage_ == Stage::Flag)
 		{
 			eye = flag_ + fromFlag * (kFlagShotDistance - kFlagShotPush * Smooth(timer_ / kFlagTime));
@@ -182,7 +116,7 @@ namespace App
 		Vector3 target{};
 		MakeShot(player, eye, target);
 		eye = ClampEye(eye);
-		if (stage_ == Stage::Zoom && timer_ <= deltaTime)
+		if (stage_ == Stage::Dizzy && timer_ <= deltaTime)
 		{
 			eye_ = eye;
 			target_ = target;
@@ -208,10 +142,10 @@ namespace App
 		eyeMax_ = { last.x + floor.GetTileSizeX() * 0.5f - inset, 0.0f, last.z + floor.GetTileSizeZ() * 0.5f - inset };
 	}
 
-	//旗を見上げる場面でなければ、柵がカメラと映す所の間に入らないように、カメラを床の内側へ寄せる
+	//旗の場面でなければ、柵がカメラと映す所の間に入らないように、カメラを床の内側へ寄せる
 	Vector3 BossDefeatShow::ClampEye(const Vector3& eye) const
 	{
-		if (stage_ == Stage::LookUp || stage_ == Stage::Flag)
+		if (stage_ == Stage::Flag)
 		{
 			return eye;
 		}

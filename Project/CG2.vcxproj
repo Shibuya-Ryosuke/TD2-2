@@ -36,6 +36,7 @@
     <ClCompile Include="Application\UI\TitleLogo.cpp" />
     <ClCompile Include="Application\UI\TutorialGoal.cpp" />
     <ClCompile Include="Application\UI\BossGaugeMotion.cpp" />
+    <ClCompile Include="Application\UI\RemainBadge.cpp" />
     <ClCompile Include="Application\UI\UiInOutMotion.cpp" />
     <ClCompile Include="Application\UI\UiSprite.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
@@ -121,6 +122,7 @@
     <ClInclude Include="Application\UI\TitleLogo.h" />
     <ClInclude Include="Application\UI\TutorialGoal.h" />
     <ClInclude Include="Application\UI\BossGaugeMotion.h" />
+    <ClInclude Include="Application\UI\RemainBadge.h" />
     <ClInclude Include="Application\UI\UiInOutMotion.h" />
     <ClInclude Include="Application\UI\UiSprite.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleCommon.h" />
@@ -573,6 +575,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Clear\ClearBoss.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearPoses.cpp" />
     <ClCompile Include="Application\Scene\Clear\ClearShow.cpp" />
+    <ClCompile Include="Application\Scene\Clear\RankingTable.cpp" />
+    <ClCompile Include="Application\Scene\Clear\RankingUi.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\PlayerRig.cpp" />
     <ClCompile Include="Application\Scene\Showcase\ShowcaseStage.cpp" />
@@ -677,6 +681,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Floor\CastleFlags.cpp" />
     <ClCompile Include="Application\Direction\BossDefeat\DefeatBossPoses.cpp" />
     <ClCompile Include="Application\Direction\BossDefeat\DefeatEffects.cpp" />
+    <ClCompile Include="Application\Direction\BossDefeat\DizzyStars.cpp" />
     <ClCompile Include="Application\Scene\Game\BossDefeatShow.cpp" />
     <ClCompile Include="Application\Scene\Game\BossDefeatShot.cpp" />
   </ItemGroup>
@@ -717,6 +722,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Clear\ClearBoss.h" />
     <ClInclude Include="Application\Scene\Clear\ClearPoses.h" />
     <ClInclude Include="Application\Scene\Clear\ClearShow.h" />
+    <ClInclude Include="Application\Scene\Clear\RankingTable.h" />
+    <ClInclude Include="Application\Scene\Clear\RankingUi.h" />
     <ClInclude Include="Application\Config\FloorConfig.h" />
     <ClInclude Include="Application\Config\LayerConfig.h" />
     <ClInclude Include="Application\Config\PlayerConfig.h" />
@@ -729,6 +736,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Config\BossGaugeConfig.h" />
     <ClInclude Include="Application\Config\LightConfig.h" />
     <ClInclude Include="Application\Config\ClearConfig.h" />
+    <ClInclude Include="Application\Config\RankingConfig.h" />
     <ClInclude Include="Application\Config\GameOverConfig.h" />
     <ClInclude Include="Application\Object\Player\Rig\RigPose.h" />
     <ClInclude Include="Application\Object\Player\Rig\PlayerRig.h" />
@@ -858,6 +866,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Stage\Floor\CastleFlags.h" />
     <ClInclude Include="Application\Direction\BossDefeat\DefeatBossPoses.h" />
     <ClInclude Include="Application\Direction\BossDefeat\DefeatEffects.h" />
+    <ClInclude Include="Application\Direction\BossDefeat\DizzyStars.h" />
     <ClInclude Include="Application\Scene\Game\BossDefeatShow.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
