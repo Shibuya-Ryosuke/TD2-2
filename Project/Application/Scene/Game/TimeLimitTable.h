@@ -22,7 +22,7 @@ namespace App {
 		static void Save();
 		//その層の制限時間の秒数。layerは0から数えた層。当てはまる行がなければ0で、制限時間なし
 		static float GetSeconds(int32_t layer);
-		//残り時間の割合で、ボスの落下ダメージに加える量
+		//残り秒数で、ボスの落下ダメージに加える量。制限時間なしなら0
 		static int32_t GetFallDamageBonus(float timeLeft, float timeLimit);
 		//制限時間のエディタ。デバッグのときだけ出る
 		//layerは0から数えた今の層、timeLeftとtimeLimitは今の層の残り秒数と制限時間の秒数で、いちばん上に出す
@@ -39,7 +39,7 @@ namespace App {
 		std::string folderPath_;              // 保存するフォルダ
 		static constexpr int32_t kDefaultMaxFallDamageBonus = 20;
 		static constexpr int32_t kMaxFallDamageBonus = 1000; //エディタで設定できる上限
-		int32_t maxFallDamageBonus_ = kDefaultMaxFallDamageBonus; //残り時間が満タンのときの加算
+		int32_t maxFallDamageBonus_ = kDefaultMaxFallDamageBonus; //残り秒数で加える量の上限
 		bool isDirty_ = false;                // 保存していない変更があるか
 		static inline const std::string kFileName = "TimeLimit.json";
 	};

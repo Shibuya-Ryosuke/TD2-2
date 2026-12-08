@@ -57,6 +57,7 @@ namespace App
 		float announceTotal_ = 0.0f; //予告の長さで、予告の始めの残り秒数
 		float afterTimer_ = -1.0f; //予告が終わってからか、跳び終えてからの秒数で、マイナスならまだ
 		float stampFallTimer_ = -1.0f; //スタンプで落ち始めてからの秒数で、マイナスならまだ
+		float stampRiseTimer_ = -1.0f; //スタンプで跳び上がってからの秒数で、マイナスならまだ
 		RyoEngine::Vector3 lastPosition_{}; //前のフレームのボスの位置
 		float fallSpeed_ = 0.0f; //ボスが下へ落ちる速さ
 		bool isRushRunning_ = false; //突進で走り始めたか
