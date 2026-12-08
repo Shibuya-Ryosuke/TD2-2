@@ -5,6 +5,7 @@
 #include "../../Object/Tsumiki/TsumikiRoad.h"
 #include "../Showcase/ShowcaseStage.h"
 #include "../../Object/Player/Rig/PlayerRig.h"
+#include "../../Object/Player/Player.h"
 #include "../../Stage/Sky/CloudIsland.h"
 #include "../../Stage/Sky/FloatingCastle.h"
 #include "../../Direction/Screen/BlackFade.h"
@@ -47,6 +48,7 @@ namespace App
 
 		ShowcaseStage stage_; //カメラと空
 		PlayerRig rig_; //プレイヤー
+		Player player_; //はじめるでゲームと同じジャンプのアニメーションをするglbのプレイヤー
 		FloatingCastle castle_; //入城の大きいお城
 		CloudIsland gateIsland_; //お城の門までの雲の道
 		CloudIsland skyClouds_; //タイトル画面のまわりの空の雲

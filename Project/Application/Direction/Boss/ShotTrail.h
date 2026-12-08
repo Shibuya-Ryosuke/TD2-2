@@ -24,7 +24,7 @@ namespace App
 		//出ている光の粒を動かし、このフレームで新しい粒を置くかを決める
 		void Advance(float deltaTime);
 		//positionを飛んでいる弾の後ろに、色colorの光の粒を置く。置くフレームでなければ何もしない
-		void Emit(const RyoEngine::Vector3& position, const RyoEngine::Vector4& color);
+		void Emit(const RyoEngine::Vector3& position);
 		void Clear(); //光の粒をすぐに消す
 		void Draw();
 

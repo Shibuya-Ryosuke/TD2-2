@@ -1,5 +1,6 @@
 #include "RankingUi.h"
 #include "../../Config/RankingConfig.h"
+#include "ScreenToWorld.h"
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
@@ -12,10 +13,6 @@ namespace App
 {
 	namespace
 	{
-		//基準の画面の大きさ
-		constexpr float kScreenWidth = 1920.0f;
-		constexpr float kScreenHeight = 1080.0f;
-
 		//行き過ぎてから戻る進み具合
 		float EaseOutBack(float t)
 		{
@@ -54,6 +51,8 @@ namespace App
 		LoadTime(yourTime_, myTime);
 		newRecord_.Load(folder + kNewRecord, yourTimeCenter_);
 		pops_.Initialize();
+		fountain_.Initialize();
+		bubbles_.Initialize();
 		for (UiInOutMotion& motion : motions_)
 		{
 			motion.Reset(1);
@@ -336,6 +335,8 @@ namespace App
 	{
 		using namespace RankingConfig;
 		pops_.Update(deltaTime);
+		fountain_.Update(deltaTime, camera);
+		bubbles_.Update(deltaTime, camera);
 		if (rank_ < 0 || isLeaving_ || !motions_[kYourItem].HasLanded(0))
 		{
 			return;
@@ -349,6 +350,16 @@ namespace App
 		if (effectTimer_ < 0.0f)
 		{
 			effectTimer_ = 0.0f;
+			//1位を更新したときは、はじけと一緒に画面の下からハートを噴き上げる
+			if (rank_ == 0)
+			{
+				fountain_.Start();
+			}
+			else
+			{
+				//2位か3位のときは、画面の下からシャボン玉をのぼらせる
+				bubbles_.Start();
+			}
 		}
 		effectTimer_ += deltaTime;
 		const size_t index = static_cast<size_t>(rank_);
@@ -367,29 +378,18 @@ namespace App
 		}
 	}
 
-	//カメラの向きから前と右と上を出し、画面の位置を、粒の大きさがちょうどよく見える遠さの所へ移す
+	//画面の位置を、粒の大きさがちょうどよく見える遠さの所へ移す
 	Vector3 RankingUi::ToWorld(const Camera& camera, const Vector2& screen) const
 	{
-		const Vector3& rotate = camera.GetRotate();
-		const Vector3 forward = { std::sin(rotate.y) * std::cos(rotate.x), -std::sin(rotate.x), std::cos(rotate.y) * std::cos(rotate.x) };
-		const Vector3 right = { std::cos(rotate.y), 0.0f, -std::sin(rotate.y) };
-		const Vector3 up = {
-			forward.y * right.z - forward.z * right.y,
-			forward.z * right.x - forward.x * right.z,
-			forward.x * right.y - forward.y * right.x };
-		const float halfTan = std::tan(camera.GetFovY() * 0.5f);
-		const float halfHeight = kScreenHeight * 0.5f * RankingConfig::kPopPixel;
-		const float distance = halfHeight / halfTan;
-		const float ndcX = screen.x / (kScreenWidth * 0.5f) - 1.0f;
-		const float ndcY = 1.0f - screen.y / (kScreenHeight * 0.5f);
-		return camera.GetTranslate() + forward * distance +
-			right * (ndcX * halfHeight * camera.GetAspectRatio()) + up * (ndcY * halfHeight);
+		return ScreenToWorld::Convert(camera, screen, RankingConfig::kPopPixel);
 	}
 
 	//はじけた星とハートとキラキラを描く
 	void RankingUi::DrawPops()
 	{
 		pops_.Draw();
+		fountain_.Draw();
+		bubbles_.Draw();
 	}
 
 	//出ている部品だけを描く

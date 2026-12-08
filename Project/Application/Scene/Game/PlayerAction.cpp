@@ -162,6 +162,8 @@ namespace App
 		if (floor.IsSolid(impactCell_))
 		{
 			player.BurstHammerHearts(floor.GetCellCenter(impactCell_));
+			//ハートと一緒に、当たった足場の上の面から小さい木のかけらをパキッと飛ばす
+			player.BurstHammerChips(floor.GetCellCenter(impactCell_));
 		}
 		if (doesImpactBreak_)
 		{

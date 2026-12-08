@@ -6,12 +6,15 @@
 #include "../../UI/UiSprite.h"
 #include "../../UI/UiInOutMotion.h"
 #include "../../Direction/Boss/PopBurst.h"
+#include "HeartFountain.h"
+#include "BubbleRise.h"
 
 namespace App
 {
 	//クリアシーンの右側に出す、上位3つのクリアタイムと自分のタイム
 	//らんきんぐのリボン、1st から 3rd の3行、あなたのタイムの順に上からぷりんと出てきて、メニューを選ぶとメニューと同じように左へ飛んでいく
-	//3位までに入ったら、その行と自分のタイムがぷるんと弾んで、行の右にきろくこうしんのハートを出し、順位に合わせて星とハートとキラキラをはじけさせる
+	//3位までに入ったら、その行と自分のタイムがぷるんと弾んで、行の右にきろくこうしんのハートを出し
+	//1位を更新したときは、星とハートとキラキラをはじけさせて、画面の下からたくさんのハートを噴き上げる。2位か3位のときは、はじけのかわりに画面の下から虹色のシャボン玉をのぼらせる
 	class RankingUi
 	{
 	public:
@@ -72,6 +75,8 @@ namespace App
 		UiSprite newRecord_; //きろくこうしんのハート
 		std::array<UiInOutMotion, kItemCount> motions_; //部品ごとの、上から出てきて左へ飛んでいく動き
 		PopBurst pops_; //3位までに入ったときにはじける星とハートとキラキラ
+		HeartFountain fountain_; //1位を更新したときに画面の下から噴き上がるハート
+		BubbleRise bubbles_; //2位か3位に入ったときに画面の下からのぼるシャボン玉
 
 		int32_t rank_ = -1; //0から数えた自分の順位で、3位までに入らなければマイナス
 		float appearTimer_ = -1.0f; //出始めてからの秒数で、マイナスならまだ

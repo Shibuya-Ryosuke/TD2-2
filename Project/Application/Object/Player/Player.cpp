@@ -27,6 +27,7 @@ namespace App
 
 		//着地でピカッと光るシェーダーをつける着地の演出と、じたばたと尻もちで見せる分けたパーツ
 		bounce_.Initialize(*body_);
+		chips_.Initialize();
 		rig_.Initialize();
 
 		//体のシェーダーをつけたあとに、腕のメッシュだけ肩から大きくするシェーダーにする
@@ -305,6 +306,7 @@ namespace App
 	{
 		//着地のピカッとほこりと、終わったアニメーションを待機に戻す
 		bounce_.Update(position_);
+		chips_.Update(GetDeltaTime());
 		animation_.Update();
 		pose_.Update(GetDeltaTime());
 
@@ -349,6 +351,7 @@ namespace App
 	void Player::Draw()
 	{
 		bounce_.DrawHearts();
+		chips_.Draw();
 		if (isDefeatPose_)
 		{
 			rig_.Draw();

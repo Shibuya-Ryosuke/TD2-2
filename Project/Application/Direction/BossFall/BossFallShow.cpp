@@ -47,6 +47,7 @@ namespace App
 	void BossFallShow::Initialize()
 	{
 		rig_.Initialize();
+		sweat_.Initialize();
 		BossFallParticles::Initialize();
 		state_ = State::Hidden;
 	}
@@ -57,6 +58,7 @@ namespace App
 		feet_ = feet;
 		faceYawDeg_ = faceYawDeg;
 		yawDeg_ = faceYawDeg;
+		sweat_.Clear();
 		state_ = State::Notice;
 		timer_ = 0.0f;
 		slamTimer_ = -1.0f;
@@ -107,6 +109,7 @@ namespace App
 	{
 		trudgeWalkTime_ = std::max(walkTime, 0.01f);
 		lastBreath_ = 0.0f;
+		lastStep_ = 0.0f;
 		trudgeFrom_ = feet_;
 		trudgeTo_ = { goal.x, feet_.y, goal.z };
 		trudgeYawDeg_ = std::atan2(trudgeTo_.x - trudgeFrom_.x, trudgeTo_.z - trudgeFrom_.z) * (180.0f / std::numbers::pi_v<float>);
@@ -116,7 +119,7 @@ namespace App
 	}
 
 	//立つ間は歩く向きへ回り、歩く間は左右にふらつきながら足元を寄せて、終わりの方で座る向きへ回る
-	//吐き始めるたびに口から白いもくもくを出し、着いたらどすんと座りこんでうなだれる
+	//吐き始めるたびに口から白いもくもくと頭から汗を出し、右足を引きずり始めるたびにも汗を飛ばす。着いたらどすんと座りこんでうなだれる
 	void BossFallShow::UpdateTrudge()
 	{
 		using namespace BossFallConfig;
@@ -124,8 +127,15 @@ namespace App
 		if (lastBreath_ > 0.0f && breath <= 0.0f)
 		{
 			BossFallParticles::BreathPuff(rig_.GetHeadPoint(kBreathMouth));
+			sweat_.Burst(rig_.GetHeadPoint(kSweatHead), kSweatPerBreath);
 		}
 		lastBreath_ = breath;
+		const float step = std::sin(timer_ * kTrudgeStepSpeed);
+		if (timer_ >= kTrudgeRiseTime && lastStep_ > 0.0f && step <= 0.0f)
+		{
+			sweat_.Burst(rig_.GetHeadPoint(kSweatHead), kSweatPerDrag);
+		}
+		lastStep_ = step;
 		if (timer_ < kTrudgeRiseTime)
 		{
 			yawDeg_ = LerpAngle(faceYawDeg_, trudgeYawDeg_, Smooth(timer_ / kTrudgeRiseTime));
@@ -142,7 +152,11 @@ namespace App
 		}
 		const float weaveAngle = (timer_ - kTrudgeRiseTime) * kTrudgeWeaveSpeed;
 		const float envelope = std::sin(walk * std::numbers::pi_v<float>);
-		feet_ = trudgeFrom_ + along * Smooth(walk) + side * (kTrudgeWeave * std::sin(weaveAngle) * envelope);
+		//左足でぐっと踏み出す間は速く、右足を引きずる間はおそく進む。歩き始めと終わりはずらさないので、着く時間は変わらない
+		const float walkSeconds = trudgeWalkTime_;
+		const float surge = kTrudgeDragSurge * (1.0f - std::cos(timer_ * kTrudgeStepSpeed)) / (kTrudgeStepSpeed * walkSeconds);
+		const float progress = std::clamp(Smooth(walk) + surge * envelope * envelope, 0.0f, 1.0f);
+		feet_ = trudgeFrom_ + along * progress + side * (kTrudgeWeave * std::sin(weaveAngle) * envelope);
 		const float turn = std::clamp((walk - (1.0f - kTrudgeTurnRate)) / kTrudgeTurnRate, 0.0f, 1.0f);
 		const float weaveYaw = kTrudgeWeaveYawDeg * std::cos(weaveAngle) * envelope;
 		yawDeg_ = LerpAngle(trudgeYawDeg_ + weaveYaw, faceYawDeg_, Smooth(turn));
@@ -238,12 +252,13 @@ namespace App
 			UpdateTrudge();
 		}
 
-		//ドスンのつぶれと、足場が当たったつぶれを足す。歩いている間は、足をつくたびにがくっとつぶれる
+		//ドスンのつぶれと、足場が当たったつぶれを足す。歩いている間は、右足を引きずるたびに体ががくっと沈む
 		float squash = Spring(slamTimer_, BossFallConfig::kSlamSquash) + Spring(hitTimer_, hitSquash_);
 		if (state_ == State::Trudge && timer_ >= BossFallConfig::kTrudgeRiseTime)
 		{
-			squash += BossFallConfig::kTrudgeStepDip * (1.0f - std::abs(std::sin(timer_ * BossFallConfig::kTrudgeStepSpeed)));
+			squash += BossFallConfig::kTrudgeStepDip * std::max(-std::sin(timer_ * BossFallConfig::kTrudgeStepSpeed), 0.0f);
 		}
+		sweat_.Update(deltaTime);
 		const BossPose pose = MakePose();
 		rig_.Apply(pose, feet_, yawDeg_, squash);
 		//座りこみや起き上がりで足が床にうまったら、その分だけ体ごと持ち上げる
@@ -285,6 +300,7 @@ namespace App
 			return;
 		}
 		rig_.Draw();
+		sweat_.Draw();
 	}
 
 	//カメラで映すときの胸のあたり

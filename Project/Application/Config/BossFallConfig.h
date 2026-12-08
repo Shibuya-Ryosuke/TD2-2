@@ -37,11 +37,28 @@ namespace App::BossFallConfig
 	inline constexpr float kTrudgeTurnRate = 0.3f; //歩く秒数の終わりのこの割合で、座る向きへ回る
 	inline constexpr float kTrudgeMinDistance = 0.1f; //まん中からこれより近ければ歩かない
 	inline constexpr float kTrudgeStepSpeed = 6.0f; //すり足をふる速さで、1秒に進むラジアン
-	inline constexpr float kTrudgeStepDip = 0.08f; //足をつくたびに体ががくっとつぶれる量
+	inline constexpr float kTrudgeStepDip = 0.1f; //右足を引きずるたびに体ががくっと沈む量
 	inline constexpr float kTrudgeBreathSpeed = 5.0f; //ぜぇぜぇの速さで、1秒に進むラジアン
 	inline constexpr float kTrudgeWeave = 0.35f; //左右にふらつく幅
 	inline constexpr float kTrudgeWeaveSpeed = 2.6f; //左右にふらつく速さで、1秒に進むラジアン
 	inline constexpr float kTrudgeWeaveYawDeg = 14.0f; //ふらつく向きへ体が向く度
+	inline constexpr float kTrudgeDragSurge = 0.6f; //左足でぐっと踏み出す間は速く、右足を引きずる間はおそく進む強さで、0で同じ速さ、1より小さくする
+	//へとへとで頭から飛ぶ汗のしずく
+	inline constexpr const char* kSweatShader = "SweatDrop"; //板に汗のしずくを描くシェーダー
+	inline constexpr int32_t kSweatCount = 24; //同時に出せる汗のしずくの数
+	inline constexpr int32_t kSweatPerBreath = 2; //ぜぇぜぇ吐くたびに飛ぶしずくの数
+	inline constexpr int32_t kSweatPerDrag = 1; //右足を引きずり始めるたびに飛ぶしずくの数
+	inline constexpr RyoEngine::Vector3 kSweatHead = { 0.0f, 0.9f, 0.1f }; //首の関節から見た、しずくが飛び出す頭の所で、倍率をかける前の長さ
+	inline constexpr float kSweatSpread = 0.35f; //しずくが飛び出す所の横のばらつき
+	inline constexpr float kSweatSideSpeedMin = 1.2f; //しずくが横へ飛ぶいちばんおそい速さ
+	inline constexpr float kSweatSideSpeedMax = 2.4f; //しずくが横へ飛ぶいちばん速い速さ
+	inline constexpr float kSweatUpSpeedMin = 2.2f; //しずくが上へ飛ぶいちばんおそい速さ
+	inline constexpr float kSweatUpSpeedMax = 3.4f; //しずくが上へ飛ぶいちばん速い速さ
+	inline constexpr float kSweatGravity = 9.0f; //しずくを下へ引く強さ
+	inline constexpr float kSweatLife = 0.75f; //しずくが消えるまでの秒数
+	inline constexpr float kSweatFadeRate = 0.35f; //消えるまでの終わりのこの割合でうすれる
+	inline constexpr float kSweatSize = 0.42f; //しずくの板の大きさ
+	inline constexpr float kSweatSizeRandom = 0.1f; //しずくの大きさのばらつき
 	//吐くたびに口から出る白いもくもく
 	inline constexpr const char* kBreathPuffName = "BossBreathPuff"; //息のもくもくのパーティクルの名前
 	inline constexpr uint32_t kBreathPuffCount = 3; //1回吐くと出るもくもくの数
