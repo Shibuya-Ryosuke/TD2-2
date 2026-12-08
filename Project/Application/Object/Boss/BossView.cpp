@@ -231,7 +231,7 @@ namespace App
 				}
 				const bool isNearEdge = Dot(edgeNormal, towardCameraFlat) > 0.1f;
 				float goal = 1.0f;
-				if (isNearEdge || CoversPlayer(center, width, bodyHeight, roofHeight, playerRays)) {
+				if (isNearEdge || CoversPlayer(center, bodySize, roofSize, roofYaw, playerRays)) {
 					goal = StageCastleConfig::kNearAlpha;
 				}
 				fade->second += (goal - fade->second) * fadeStep;
