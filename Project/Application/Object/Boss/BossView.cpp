@@ -20,8 +20,15 @@ namespace App
 
 	namespace
 	{
-		constexpr char kSpikeBodyTexture[] = "Model/stageCastle/textures/mint.png";
-		constexpr char kSpikeRoofTexture[] = "Model/stageCastle/textures/green.png";
+		constexpr std::array<const char*, 6> kSpikeBodyTexturePaths = {
+			"Resources/ApplicationResources/Model/stageCastle/textures/mint.png",
+			"Resources/ApplicationResources/Model/stageCastle/textures/blue.png",
+			"Resources/ApplicationResources/Model/stageCastle/textures/green.png",
+			"Resources/ApplicationResources/Model/stageCastle/textures/yellow.png",
+			"Resources/ApplicationResources/Model/stageCastle/textures/purple.png",
+			"Resources/ApplicationResources/Model/stageCastle/textures/pink.png",
+		};
+		constexpr char kSpikeRoofTexture[] = "Model/Tsumiki/red.png";
 		constexpr char kSpikeBodyModel[] = "Model/Tsumiki/sikaku2.obj";
 		constexpr char kSpikeRoofModel[] = "Model/Tsumiki/sankaku.obj";
 		constexpr Vector3 kSpikeBodyModelSize = { 1.239450f, 3.002772f, 1.639820f };
@@ -52,6 +59,10 @@ namespace App
 	{
 		rig_.Initialize();
 		motion_.Reset();
+		spikeBodyTextures_.clear();
+		for (const char* path : kSpikeBodyTexturePaths) {
+			spikeBodyTextures_.push_back(TextureManager::Load(path));
+		}
 		if constexpr (BossClipConfig::kEnabled)
 		{
 			clipBody_.Initialize();
@@ -193,7 +204,7 @@ namespace App
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
-		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_, kSpikeBodyTexture, kSpikeBodyModel);
+		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_, nullptr, kSpikeBodyModel);
 		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_, kSpikeRoofTexture, kSpikeRoofModel);
 		const float width = spike.GetWidth();
 		const float bodyWidthScale = width / kSpikeBodyModelSize.z;
@@ -241,6 +252,7 @@ namespace App
 			const size_t i = static_cast<size_t>(spikeCount_);
 			++spikeCount_;
 			Model& body = *spikeBodies_[i];
+			body.SetTex(spikeBodyTextures_[tower.colorRoll % spikeBodyTextures_.size()]);
 			Vector4 bodyColor = spikeBodyColor_;
 			bodyColor.w *= alpha;
 			body.SetColor(bodyColor);

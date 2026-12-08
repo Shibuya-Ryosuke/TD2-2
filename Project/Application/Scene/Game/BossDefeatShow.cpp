@@ -68,6 +68,7 @@ namespace App
 		effects_.Initialize();
 		stars_.Initialize();
 		skipGuide_.Initialize();
+		bossTalk_.Initialize(TalkConfig::kBossDefeatStyle);
 		perspectiveIndex_ = CameraManager::CreateCamera<TransitionCamera>("BossDefeat");
 		perspective_ = CameraManager::GetCamera<TransitionCamera>(perspectiveIndex_);
 		perspective_->SetFovY(BossDefeatConfig::kFovY);
@@ -140,7 +141,7 @@ namespace App
 		time_ += deltaTime;
 		skipGuide_.Update(deltaTime);
 		effects_.Update(deltaTime);
-		if (GameInput::IsEnterTriggered())
+		if (stage_ != Stage::Shock && GameInput::IsEnterTriggered())
 		{
 			Finish(floors, player, camera);
 			return true;
@@ -169,11 +170,13 @@ namespace App
 			player.SetPose(PlayerPose::Kind::Normal);
 			player.Land(playerFeet_);
 			SetStage(Stage::Shock);
+			skipGuide_.Hide();
 			direction.Shake(kShockShake);
 		}
-		else if (stage_ == Stage::Shock && timer_ >= kShockTime)
+		else if (stage_ == Stage::Shock && bossTalk_.IsActive() && bossTalk_.Update(deltaTime))
 		{
 			SetStage(Stage::Fall);
+			skipGuide_.Show();
 		}
 		else if (stage_ == Stage::Fall && timer_ >= kFallTime)
 		{
@@ -201,6 +204,15 @@ namespace App
 		}
 		//柵は透かさずに、カメラを柵の内側に寄せてボスを映す
 		ApplyCamera(deltaTime, player, direction);
+		if (stage_ == Stage::Shock && pale_ >= 1.0f)
+		{
+			if (!bossTalk_.IsActive())
+			{
+				bossTalk_.Begin(0, TalkConfig::kBossDefeatLines.size());
+			}
+			const TalkTarget bossTarget = { feet_, TalkConfig::kBossTalkBody };
+			bossTalk_.Follow(*perspective_, bossTarget, nullptr, false, deltaTime);
+		}
 		return false;
 	}
 
@@ -398,9 +410,14 @@ namespace App
 		}
 	}
 
-	//スキップの案内を描く
+	//セリフを待つ場面ではふきだしを、ほかの場面ではスキップの案内を描く
 	void BossDefeatShow::DrawScreen()
 	{
+		if (stage_ == Stage::Shock)
+		{
+			bossTalk_.Draw();
+			return;
+		}
 		skipGuide_.Draw();
 	}
 }

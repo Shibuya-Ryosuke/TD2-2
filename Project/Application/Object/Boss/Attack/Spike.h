@@ -15,6 +15,7 @@ namespace App {
 		struct Tower {
 			Cell cell{};                  // 出るマス
 			RyoEngine::Vector3 center{};  // マスの真ん中の位置
+			uint32_t colorRoll = 0;      // 体の色を決める値。突起が消えるまで固定
 			float delay = 0.0f;           // 予告が終わってから何秒遅れてせり上がるか
 			float rise = 0.0f;            // 出ている割合。0で出ていない、1で出きっている
 			bool isWarningVisible = false; // 予告の板を出すか。出る直前は点滅する
@@ -69,7 +70,7 @@ namespace App {
 	private:
 		std::vector<Tower> towers_;       // 今ある突起
 		std::vector<Cell> blockingCells_; // プレイヤーが入れないマス
-		std::mt19937 random_{ std::random_device{}() }; // 空けるもう1区画の抽選
+		std::mt19937 random_{ std::random_device{}() }; // 空ける区画と突起の色の抽選
 		bool isPerimeter_ = false;       // 外周の突起は沈まない
 		float elapsed_ = 0.0f;            // 始めてからの秒数
 		float sinkStart_ = 0.0f;          // 全部の突起が沈み始める時刻

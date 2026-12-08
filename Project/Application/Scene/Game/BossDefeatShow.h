@@ -5,6 +5,7 @@
 #include "../../Direction/BossDefeat/DefeatEffects.h"
 #include "../../Direction/BossDefeat/DizzyStars.h"
 #include "../../Direction/Screen/SkipGuide.h"
+#include "../../Direction/Talk/TalkBubble.h"
 #include "../../Direction/Transition/TransitionCamera.h"
 
 namespace App
@@ -18,7 +19,7 @@ namespace App
 	//第四形態のHPが0になったボスのやられ演出
 	//タコ殴りのあと座ったまま頭の上を星が回ってくらくら、ふらふら立って、体ごと旗の方を向いて見上げ、カメラは旗へパッと切り替わる、
 	//ハートがたくさんはじけて旗がくるっとプレイヤーの顔に変わる、プレイヤーがわーいわーい、
-	//ボスがほっぺに手を当てて真っ青になり、棒みたいに後ろへバターン、で終わる。Aで飛ばせる
+	//ボスが真っ青になってセリフを言い、棒みたいに後ろへバターン、で終わる。Aで進める
 	class BossDefeatShow
 	{
 	public:
@@ -30,7 +31,7 @@ namespace App
 		//やられの間に使っている遠近法のカメラで、使っていなければnullptr
 		const RyoEngine::Camera* GetPerspective() const;
 		void Draw(); //パーツのボスとハートを描く
-		void DrawScreen(); //スキップの案内を描く
+		void DrawScreen(); //セリフかスキップの案内を描く
 
 	private:
 		//今の場面
@@ -63,6 +64,7 @@ namespace App
 		DefeatEffects effects_; //火花と煙とハートとキラキラと画面
 		DizzyStars stars_; //くらくらの間に頭の上を回る星
 		SkipGuide skipGuide_; //「Aボタンでスキップ」
+		TalkBubble bossTalk_; //真っ青になったボスのセリフ
 		TransitionCamera* perspective_ = nullptr; //やられの間だけ使う遠近法のカメラで、持ち主はCameraManager
 		uint32_t perspectiveIndex_ = 0; //遠近法のカメラの番号
 		uint32_t stageIndex_ = 0; //いつものカメラの番号

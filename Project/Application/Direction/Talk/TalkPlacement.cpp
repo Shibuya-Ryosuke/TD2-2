@@ -1,5 +1,4 @@
 #include "TalkPlacement.h"
-#include "../../Camera/StageCamera.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -45,9 +44,11 @@ namespace App
 	}
 
 	//キャラを囲む箱の8つの角を画面に映して、いちばん外側を囲む
-	UiRect TalkPlacement::MakeRect(const StageCamera& camera, const TalkTarget& target)
+	UiRect TalkPlacement::MakeRect(const Camera& camera, const TalkTarget& target)
 	{
 		const float w = target.body.halfWidth;
+		const float screenWidth = static_cast<float>(DirectXCommon::GetGameWidth());
+		const float screenHeight = static_cast<float>(DirectXCommon::GetGameHeight());
 		UiRect rect = { { 1.0e9f, 1.0e9f }, { -1.0e9f, -1.0e9f } };
 		for (int32_t i = 0; i < 8; ++i)
 		{
@@ -55,7 +56,8 @@ namespace App
 			corner.x += w * static_cast<float>((i & 1) * 2 - 1);
 			corner.z += w * static_cast<float>(((i >> 1) & 1) * 2 - 1);
 			corner.y += target.body.height * static_cast<float>((i >> 2) & 1);
-			const Vector2 screen = camera.WorldToScreen(corner);
+			const Vector3 projected = TransformVector3(corner, camera.GetViewProjectionMatrix());
+			const Vector2 screen = { (projected.x * 0.5f + 0.5f) * screenWidth, (0.5f - projected.y * 0.5f) * screenHeight };
 			rect.min.x = std::min(rect.min.x, screen.x);
 			rect.min.y = std::min(rect.min.y, screen.y);
 			rect.max.x = std::max(rect.max.x, screen.x);
@@ -183,7 +185,7 @@ namespace App
 	}
 
 	//候補を決めた順番に試して、キャラにもUIにもかぶらない最初の場所を選ぶ。isBelowなら下から試す。どれもかぶるなら、かぶりがいちばん少ない場所にする
-	void TalkPlacement::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const Vector2& size, bool isBelow, float toward, float deltaTime)
+	void TalkPlacement::Follow(const Camera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const Vector2& size, bool isBelow, float toward, float deltaTime)
 	{
 		const Vector2 half = size * 0.5f;
 		speakerRect_ = MakeRect(camera, speaker);

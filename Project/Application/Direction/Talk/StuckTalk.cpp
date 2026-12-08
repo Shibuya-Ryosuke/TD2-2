@@ -1,4 +1,5 @@
 #include "StuckTalk.h"
+#include "../../Camera/StageCamera.h"
 #include "../../Config/TalkConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
