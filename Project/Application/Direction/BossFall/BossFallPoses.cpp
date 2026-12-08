@@ -1,5 +1,6 @@
 #include "BossFallPoses.h"
 #include "../../Config/BossFallConfig.h"
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -106,19 +107,25 @@ namespace App::BossFallPoses
 	BossPose TrudgePose(float time)
 	{
 		using namespace BossFallConfig;
-		const float swing = std::sin(time * kTrudgeStepSpeed);
+		//左足でぐっと踏み出し、右足は後ろに残したままずるずる引きずる。引きずる間は右へかしいで、さらに前かがみになる
+		const float phase = time * kTrudgeStepSpeed;
+		const float swing = std::sin(phase);
+		const float stepOut = std::max(swing, 0.0f);
+		const float drag = std::max(-swing, 0.0f);
 		const float breath = std::sin(time * kTrudgeBreathSpeed);
+		//腕は力なくぶらさがって、体より少しおくれてゆれる
+		const float dangle = std::sin(phase - 1.0f);
 		BossPose pose;
-		pose.bodyLean = 45.0f - 6.0f * breath;
-		pose.bodyRoll = 7.0f * swing;
-		pose.headNod = 26.0f - 10.0f * breath;
-		pose.headRoll = -6.0f * swing;
-		pose.armForwardL = -4.0f + 5.0f * swing;
-		pose.armForwardR = -4.0f - 5.0f * swing;
-		pose.armOutL = 3.0f + 3.0f * breath;
-		pose.armOutR = 3.0f + 3.0f * breath;
-		pose.legForwardL = 9.0f * swing;
-		pose.legForwardR = -9.0f * swing;
+		pose.bodyLean = 48.0f - 6.0f * breath + 5.0f * drag;
+		pose.bodyRoll = 4.0f * stepOut - 10.0f * drag;
+		pose.headNod = 30.0f - 10.0f * breath + 8.0f * drag;
+		pose.headRoll = -5.0f * swing;
+		pose.armForwardL = -2.0f + 8.0f * dangle;
+		pose.armForwardR = -2.0f - 8.0f * dangle;
+		pose.armOutL = 2.0f + 3.0f * breath;
+		pose.armOutR = 2.0f + 3.0f * breath + 4.0f * drag;
+		pose.legForwardL = -3.0f + 16.0f * swing;
+		pose.legForwardR = -14.0f + 6.0f * stepOut;
 		return pose;
 	}
 

@@ -1,6 +1,7 @@
 #pragma once
 #include <RyoEngine.h>
 #include "../Boss/BossRig.h"
+#include "SweatDrops.h"
 
 namespace App
 {
@@ -86,6 +87,8 @@ namespace App
 		float trudgeYawDeg_ = 0.0f; //歩くときに向く度数
 		float trudgeWalkTime_ = 1.0f; //歩く秒数
 		float lastBreath_ = 0.0f; //前のフレームの息で、吸うから吐くへ変わったらもくもくを出す
+		float lastStep_ = 0.0f; //前のフレームの足の運びで、踏み出しから引きずりへ変わったら汗を飛ばす
+		SweatDrops sweat_; //へとへとで頭から飛ぶ汗のしずく
 		void UpdateTrudge(); //歩く足元と向きを進め、着いたらどすんと座りこむ
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		float slamTimer_ = -1.0f; //ドスンからの秒数で、マイナスならまだ

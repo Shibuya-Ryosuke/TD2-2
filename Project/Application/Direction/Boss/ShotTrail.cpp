@@ -3,6 +3,7 @@
 #include "../../Config/DirectionConfig.h"
 #include "../../Config/ModelConfig.h"
 #include <algorithm>
+#include <cmath>
 
 using namespace RyoEngine;
 
@@ -82,8 +83,8 @@ namespace App
 		Billboard::Place(model, spark.position, std::max(size, 0.001f));
 	}
 
-	//置くフレームなら、空いている粒を1つ、弾の所に少しばらつかせて置く。色は白へ寄せてパステルにする
-	void ShotTrail::Emit(const Vector3& position, const Vector4& color)
+	//置くフレームなら、空いている粒を1つ、弾の所に少しばらつかせて置く。色は1粒ごとにばらばらな虹色を白へ少し寄せる
+	void ShotTrail::Emit(const Vector3& position)
 	{
 		using namespace DirectionConfig;
 		if (!isEmitFrame_ || sparks_.empty())
@@ -95,10 +96,16 @@ namespace App
 		next_ = (next_ + 1) % sparks_.size();
 		Spark& spark = sparks_[index];
 		spark.position = position + Vector3{ unit(random_), unit(random_), unit(random_) } * kTrailJitter;
+		//色相から、赤と緑と青のそれぞれの山をつくる
+		std::uniform_real_distribution<float> hueRange(0.0f, 1.0f);
+		const float hue = hueRange(random_);
+		const float red = std::clamp(std::abs(hue * 6.0f - 3.0f) - 1.0f, 0.0f, 1.0f);
+		const float green = std::clamp(2.0f - std::abs(hue * 6.0f - 2.0f), 0.0f, 1.0f);
+		const float blue = std::clamp(2.0f - std::abs(hue * 6.0f - 4.0f), 0.0f, 1.0f);
 		spark.color = {
-			color.x + (1.0f - color.x) * kTrailWhiten,
-			color.y + (1.0f - color.y) * kTrailWhiten,
-			color.z + (1.0f - color.z) * kTrailWhiten,
+			red + (1.0f - red) * kTrailWhiten,
+			green + (1.0f - green) * kTrailWhiten,
+			blue + (1.0f - blue) * kTrailWhiten,
 			1.0f
 		};
 		spark.age = 0.0f;

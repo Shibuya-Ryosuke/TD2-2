@@ -178,7 +178,7 @@ namespace App
 			spearBaseColors_[i] = color;
 			//撃って飛んでいる槍だけ、後ろに光の尾を引く
 			if (spear.isFired) {
-				shotTrail_.Emit(spear.position, color);
+				shotTrail_.Emit(spear.position);
 			}
 			SeeThroughOnBoss(model, color, TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition()));
 			const Vector3& direction = spear.direction;
@@ -417,7 +417,7 @@ namespace App
 		for (size_t i = 0; i < missilePositions.size(); ++i) {
 			Model& model = *missiles_[i];
 			SeeThroughOnBoss(model, missileColor_, TouchesBoss(missilePositions[i], missileSize * 0.75f, boss.GetPosition()));
-			shotTrail_.Emit(missilePositions[i], DirectionConfig::kMissileTrailColor);
+			shotTrail_.Emit(missilePositions[i]);
 			Tsumiki::Place(model, missilePositions[i], { missileSize * 1.5f, missileSize, missileSize }, { 0.0f, 0.0f, 0.0f });
 			model.TransferMatrix();
 		}

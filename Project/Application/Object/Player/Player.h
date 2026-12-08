@@ -7,6 +7,7 @@
 #include "../../Direction/Player/HammerSwing.h"
 #include "../../Direction/Player/PlayerAnimation.h"
 #include "../../Direction/Player/PlayerBounce.h"
+#include "../../Direction/Player/HammerChips.h"
 #include "../../Direction/Player/PlayerPose.h"
 #include "../../Direction/Player/PlayerTurnAround.h"
 #include "PlayerArms.h"
@@ -57,6 +58,8 @@ namespace App
 		//足元からハートをはじけさせる
 		void BurstHearts(float power) { bounce_.Burst(position_, power); }
 		void BurstHammerHearts(const RyoEngine::Vector3& contact);
+		//ハンマーが足場に当たった瞬間に、足場の上の面のまん中topから小さい木のかけらをパキッと飛ばす
+		void BurstHammerChips(const RyoEngine::Vector3& top) { chips_.Burst(top, position_); }
 		//atから強さpowerと大きさの倍率sizeScaleでハートをはじけさせる
 		void BurstHeartsAt(const RyoEngine::Vector3& at, float power, float sizeScale) { bounce_.Burst(at, power, sizeScale); }
 		void PlayVictoryParticles(const RyoEngine::Vector3& center, const RyoEngine::Vector3& right, const RyoEngine::Vector3& up, const RyoEngine::Vector3& forward);
@@ -101,6 +104,7 @@ namespace App
 		PlayerAnimation animation_; //待機と移動と足場を壊すとポーズのアニメーション
 		HammerSwing hammer_; //足場を壊すときだけ右手に持つハンマー
 		PlayerBounce bounce_; //着地のピカッとほこり
+		HammerChips chips_; //ハンマーが足場に当たった瞬間にパキッと飛ぶ小さい木のかけら
 		PlayerTurnAround turnAround_; //向きが変わったときにクルッと回る見た目の向き
 		PlayerPose pose_; //じたばたと尻もち
 		PlayerRig rig_; //じたばたと尻もちの間だけ見せる分けたパーツのプレイヤー

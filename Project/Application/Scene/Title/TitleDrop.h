@@ -5,13 +5,18 @@
 
 namespace App
 {
-	//タイトル画面で、プレイヤーが積み木の道を左からスキップで歩いてきて右寄りで待ち、スタートで道が抜けていく間は呼吸して、足元が抜けたら横にくるっと1回転しながらじたばた落ちる流れ
+	//タイトル画面で、プレイヤーが積み木の道を左からスキップで歩いてきて右寄りで待ち、はじめるでその場でぴょんと跳んで着地し
+	//着地したら道が抜けていく間は呼吸して、足元が抜けたら横にくるっと1回転しながらじたばた落ちる流れ
 	class TitleDrop
 	{
 	public:
 		void Initialize(); //左の画面の外から歩き始める
 
-		//待っている間にスタートしたら、fallDelay秒後に足元が抜けて落ち始める
+		//待っている間にはじめるを選んだら、ゲームと同じ高さと秒数でその場でぴょんと跳ぶ
+		void StartJump();
+		//着地したフレームならtrueを返して忘れる
+		bool ConsumeLanded();
+		//待っている間か着地したフレームにスタートしたら、fallDelay秒後に足元が抜けて落ち始める
 		void Start(float fallDelay);
 		void SkipEnter(); //歩いてくる途中なら、右で止まってぴょんと手前を向く所まで飛ばす
 		void StartBye(); //待っている間だけ、手前を向いて右手をふるばいばいを始める
@@ -25,6 +30,8 @@ namespace App
 
 		bool IsWaiting() const; //止まってスタートを待っているか
 		bool IsStarted() const { return isStarted_; }
+		bool IsJumping() const { return isJumping_; } //はじめるでぴょんと跳んでいる途中か
+		float GetYaw() const; //今向いている度で、跳んでいる間は右へ1回転しながら手前へ向いていく
 		bool IsWaving() const { return isWaving_; } //ばいばいしているか
 		bool IsWalking() const; //左から歩いてきている途中か
 		float GetFallTime() const; //落ち始めてからの秒数で、まだならマイナス
@@ -40,6 +47,10 @@ namespace App
 		bool isStarted_ = false;
 		bool isFalling_ = false; //足元が抜けて落ちているか
 		bool isWaving_ = false; //ばいばいしているか
+		bool isJumping_ = false; //はじめるでぴょんと跳んでいるか
+		bool isLanded_ = false; //跳んで着地したのをまだ伝えていないか
+		float jumpTimer_ = 0.0f; //跳び始めてからの秒数
+		float standYaw_ = 0.0f; //止まっているときに向く度で、跳んで着地したら手前をまっすぐ向く
 		float byeTimer_ = 0.0f; //ばいばいを始めてからの秒数
 	};
 }

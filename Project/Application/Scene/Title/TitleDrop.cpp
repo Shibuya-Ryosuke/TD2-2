@@ -3,6 +3,7 @@
 #include "../../../Engine/Audio/Audio.h"
 #include "../Showcase/ShowcasePoses.h"
 #include "../../Config/TitleConfig.h"
+#include "../../Config/PlayerConfig.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -55,6 +56,10 @@ namespace App
 		isStarted_ = false;
 		isFalling_ = false;
 		isWaving_ = false;
+		isJumping_ = false;
+		isLanded_ = false;
+		jumpTimer_ = 0.0f;
+		standYaw_ = IdleYaw();
 		byeTimer_ = 0.0f;
 		flail_.Reset();
 		feet_ = TitleConfig::kPlayer - Vector3{ TitleConfig::kEnterDistance, 0.0f, 0.0f };
@@ -63,7 +68,42 @@ namespace App
 	//止まってスタートを待っているか
 	bool TitleDrop::IsWaiting() const
 	{
-		return !isStarted_ && !isWaving_ && timer_ >= kWaitStart;
+		return !isStarted_ && !isWaving_ && !isJumping_ && timer_ >= kWaitStart;
+	}
+
+	//今向いている度。跳んでいる間は、待っている向きから右へ1回転して手前をまっすぐ向く所まで回していく
+	float TitleDrop::GetYaw() const
+	{
+		if (!isJumping_)
+		{
+			return standYaw_;
+		}
+		const float t = Smooth(jumpTimer_ / PlayerConfig::kJumpDuration);
+		const float goal = TitleConfig::kFrontYaw + TitleConfig::kStartJumpTurn;
+		return IdleYaw() + (goal - IdleYaw()) * t;
+	}
+
+	//待っている間だけ、その場でぴょんと跳び始める
+	void TitleDrop::StartJump()
+	{
+		if (!IsWaiting())
+		{
+			return;
+		}
+		isJumping_ = true;
+		isLanded_ = false;
+		jumpTimer_ = 0.0f;
+	}
+
+	//着地したフレームならtrueを返して忘れる
+	bool TitleDrop::ConsumeLanded()
+	{
+		if (!isLanded_)
+		{
+			return false;
+		}
+		isLanded_ = false;
+		return true;
 	}
 
 	//左から歩いてきている途中か
@@ -126,6 +166,22 @@ namespace App
 			byeTimer_ += deltaTime;
 			return;
 		}
+		//ゲームでとなりのマスへ跳ぶのと同じ高さと秒数で、その場で山なりに跳んで、着いたら元の高さにぴたりと戻す
+		if (isJumping_)
+		{
+			jumpTimer_ += deltaTime;
+			const float t = std::clamp(jumpTimer_ / PlayerConfig::kJumpDuration, 0.0f, 1.0f);
+			feet_ = kPlayer;
+			feet_.y += 4.0f * PlayerConfig::kJumpHeight * t * (1.0f - t);
+			if (t >= 1.0f)
+			{
+				feet_ = kPlayer;
+				isJumping_ = false;
+				isLanded_ = true;
+				standYaw_ = kFrontYaw;
+			}
+			return;
+		}
 		if (!isStarted_)
 		{
 			const float walk = std::min(timer_ / kEnterTime, 1.0f);
@@ -152,7 +208,7 @@ namespace App
 	RigPose TitleDrop::MakePose(Vector3& feet, float& yaw) const
 	{
 		feet = feet_;
-		yaw = IdleYaw();
+		yaw = standYaw_;
 		if (timer_ < kSettleStart)
 		{
 			yaw = kWalkYaw;
@@ -178,7 +234,7 @@ namespace App
 			return ShowcasePoses::BreathePose(timer_, false);
 		}
 		const float fall = GetFallTime();
-		yaw = IdleYaw() + TitleConfig::kSpinTurn * Smooth(fall / TitleConfig::kSpinTime);
+		yaw = standYaw_ + TitleConfig::kSpinTurn * Smooth(fall / TitleConfig::kSpinTime);
 		return LerpPose(ShowcasePoses::BreathePose(timer_, false), flail_.MakeRigPose(), Smooth(fall / TitleConfig::kFlailBlendTime));
 	}
 

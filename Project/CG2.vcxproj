@@ -553,6 +553,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\Player\PlayerParticles.cpp" />
     <ClCompile Include="Application\Direction\Player\PlayerAnimation.cpp" />
     <ClCompile Include="Application\Direction\Player\HammerSwing.cpp" />
+    <ClCompile Include="Application\Direction\Player\HammerChips.cpp" />
     <ClCompile Include="Application\Direction\Player\PlayerTurnAround.cpp" />
     <ClCompile Include="Application\Direction\Screen\DamageFlash.cpp" />
     <ClCompile Include="Application\Direction\Screen\ToneMapSwitch.cpp" />
@@ -577,6 +578,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Scene\Clear\ClearShow.cpp" />
     <ClCompile Include="Application\Scene\Clear\RankingTable.cpp" />
     <ClCompile Include="Application\Scene\Clear\RankingUi.cpp" />
+    <ClCompile Include="Application\Scene\Clear\HeartFountain.cpp" />
+    <ClCompile Include="Application\Scene\Clear\BubbleRise.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp" />
     <ClCompile Include="Application\Object\Player\Rig\PlayerRig.cpp" />
     <ClCompile Include="Application\Scene\Showcase\ShowcaseStage.cpp" />
@@ -604,6 +607,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\BossFall\BossFallPoses.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossFallShow.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossFallParticles.cpp" />
+    <ClCompile Include="Application\Direction\BossFall\SweatDrops.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerSpring.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp" />
@@ -706,6 +710,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Player\PlayerParticles.h" />
     <ClInclude Include="Application\Direction\Player\PlayerAnimation.h" />
     <ClInclude Include="Application\Direction\Player\HammerSwing.h" />
+    <ClInclude Include="Application\Direction\Player\HammerChips.h" />
     <ClInclude Include="Application\Direction\Player\PlayerTurnAround.h" />
     <ClInclude Include="Application\Direction\Screen\DamageFlash.h" />
     <ClInclude Include="Application\Direction\Screen\ToneMapSwitch.h" />
@@ -729,6 +734,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Scene\Clear\ClearShow.h" />
     <ClInclude Include="Application\Scene\Clear\RankingTable.h" />
     <ClInclude Include="Application\Scene\Clear\RankingUi.h" />
+    <ClInclude Include="Application\Scene\Clear\HeartFountain.h" />
+    <ClInclude Include="Application\Scene\Clear\BubbleRise.h" />
+    <ClInclude Include="Application\Scene\Clear\ScreenToWorld.h" />
     <ClInclude Include="Application\Config\FloorConfig.h" />
     <ClInclude Include="Application\Config\LayerConfig.h" />
     <ClInclude Include="Application\Config\PlayerConfig.h" />
@@ -775,6 +783,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\BossFall\BossFallPoses.h" />
     <ClInclude Include="Application\Direction\BossFall\BossFallShow.h" />
     <ClInclude Include="Application\Direction\BossFall\BossFallParticles.h" />
+    <ClInclude Include="Application\Direction\BossFall\SweatDrops.h" />
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h" />
     <ClInclude Include="Application\Scene\Game\PlayerSpring.h" />
     <ClInclude Include="Application\Config\BossFallConfig.h" />

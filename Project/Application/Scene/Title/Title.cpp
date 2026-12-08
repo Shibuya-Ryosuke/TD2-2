@@ -17,6 +17,8 @@ namespace App
 		Audio::PlayBGM(SoundConfig::kGameTitle, SoundConfig::kBgmVolume);
 		stage_.Initialize(TitleConfig::kEye, TitleConfig::kTarget, false);
 		rig_.Initialize();
+		player_.Initialize();
+		player_.Place(TitleConfig::kPlayer);
 		castle_.Initialize(TitleConfig::kIntroCastle, CastleConfig::kGateClouds);
 		gateIsland_.Initialize(TitleConfig::kIntroIsland);
 		skyClouds_.Initialize(TitleConfig::kSkyClouds);
@@ -132,7 +134,9 @@ namespace App
 		if (choice == TitleUi::Choice::Start)
 		{
 			Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
-			drop_.Start(road_.Collapse(drop_.GetFeet()));
+			//ゲームと同じジャンプのアニメーションで、その場でぴょんと跳ぶ。着地してから道が崩れる
+			drop_.StartJump();
+			player_.PlayHopAnimation();
 		}
 		else if (choice == TitleUi::Choice::Quit)
 		{
@@ -141,6 +145,11 @@ namespace App
 		}
 		UpdateBye(deltaTime);
 		drop_.Update(deltaTime);
+		//着地した瞬間に、今までと同じように道が抜け始める
+		if (drop_.ConsumeLanded())
+		{
+			drop_.Start(road_.Collapse(drop_.GetFeet()));
+		}
 		road_.Update(deltaTime);
 		skyClouds_.Update(deltaTime);
 
@@ -148,6 +157,13 @@ namespace App
 		float yaw = 0.0f;
 		const RigPose pose = drop_.MakePose(feet, yaw);
 		rig_.Apply(pose, feet, yaw, ShowcaseConfig::kPlayerScale);
+		if (drop_.IsJumping())
+		{
+			//右へ1回転しながら跳んで、手前をまっすぐ向いて着地する
+			player_.SetPosition(feet);
+			player_.SnapPoseYaw(drop_.GetYaw());
+			player_.UpdateVisuals();
+		}
 		Vector3 eye{};
 		Vector3 target{};
 		drop_.MakeCamera(eye, target);
@@ -192,10 +208,18 @@ namespace App
 			skyClouds_.Draw();
 			road_.Draw();
 		}
-		rig_.Draw();
+		//跳んでいる間だけglbのプレイヤーで、ほかはパーツのプレイヤー
+		if (drop_.IsJumping())
+		{
+			player_.Draw();
+		}
+		else
+		{
+			rig_.Draw();
+		}
 
 		//道の場面で止まってからタイトルの文字を出す
-		if (phase_ == Phase::Road && !transition_.IsBusy() && (drop_.IsWaiting() || drop_.IsStarted() || drop_.IsWaving()))
+		if (phase_ == Phase::Road && !transition_.IsBusy() && (drop_.IsWaiting() || drop_.IsJumping() || drop_.IsStarted() || drop_.IsWaving()))
 		{
 			const float width = static_cast<float>(DirectXCommon::GetGameWidth());
 			const float height = static_cast<float>(DirectXCommon::GetGameHeight());

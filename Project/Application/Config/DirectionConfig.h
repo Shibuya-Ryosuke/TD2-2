@@ -159,6 +159,20 @@ namespace App::DirectionConfig
 	inline constexpr float kFallZoomOrthoSize = 6.0f; //寄ったときに画面の縦の半分に映す長さ
 	inline constexpr float kFallFloorShrinkTime = 0.5f; //落ちた層の床が小さくなって消えるまでの秒数
 	inline constexpr float kFallLandJiggle = 1.6f; //尻もちで足場が揺れる強さ
+	//ハンマーが足場に当たった瞬間にパキッと飛ぶ、ほんとに小さい木のかけら
+	inline constexpr int32_t kHammerChipCount = 7; //1回で飛ぶかけらの数
+	inline constexpr float kHammerChipSize = 0.07f; //かけらの基準の大きさ
+	inline constexpr float kHammerChipSpeedMin = 2.2f; //かけらが横へ飛ぶいちばんおそい速さ
+	inline constexpr float kHammerChipSpeedMax = 4.0f; //かけらが横へ飛ぶいちばん速い速さ
+	inline constexpr float kHammerChipUpMin = 3.0f; //かけらが上へはじけるいちばんおそい速さ
+	inline constexpr float kHammerChipUpMax = 5.0f; //かけらが上へはじけるいちばん速い速さ
+	inline constexpr float kHammerChipSpread = 70.0f; //プレイヤーから遠ざかる向きを中心に、左右へ散らばる度
+	inline constexpr float kHammerChipBackRate = 0.25f; //プレイヤーの方へも飛ぶかけらの割合
+	inline constexpr float kHammerChipGravity = 22.0f; //かけらを下へ引く強さ
+	inline constexpr float kHammerChipBounce = 0.35f; //床でコツンとはねる上向きの速さで、上へはじけるいちばんおそい速さに対する割合
+	inline constexpr float kHammerChipFriction = 0.55f; //床ではねるときに残る横の速さの割合
+	inline constexpr float kHammerChipLife = 0.6f; //かけらが消えるまでの秒数
+	inline constexpr float kHammerChipShrinkRate = 0.4f; //消えるまでの終わりのこの割合で小さくなる
 	inline constexpr float kHammerImpactHearts = 1.15f; //打撃で足場から出るハートの強さ
 	inline constexpr float kHammerHeartSizeScale = 1.25f; //打撃で出るハートの大きさの倍率
 	inline constexpr float kFallLandHearts = 1.6f; //尻もちで出るハートの強さ
@@ -307,8 +321,7 @@ namespace App::DirectionConfig
 	inline constexpr float kTrailRise = 0.5f; //光の粒が1秒に浮く高さ
 	inline constexpr float kTrailSpin = 220.0f; //光の粒が1秒に回る度
 	inline constexpr float kTrailStarRate = 0.25f; //光の粒のうち星にする割合で、ほかはキラキラ
-	inline constexpr float kTrailWhiten = 0.45f; //弾の色を白へ寄せる割合で、光の粒をパステルにする
-	inline constexpr RyoEngine::Vector4 kMissileTrailColor = { 1.0f, 0.55f, 0.78f, 1.0f }; //ミサイルの光の尾の色で、ピンク
+	inline constexpr float kTrailWhiten = 0.3f; //1粒ごとにばらばらにえらんだ虹色を白へ寄せる割合で、光の粒をやわらかい色にする
 
 	//プレイヤーが歩くと、決まった距離ごとに左右の足もとから小さなほこりを立てる
 	inline constexpr const char* kFootDustShader = "FootDust"; //板に小さなほこりを描くシェーダー

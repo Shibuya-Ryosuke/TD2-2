@@ -975,6 +975,9 @@
     <ClCompile Include="Application\Direction\Player\HammerSwing.cpp">
       <Filter>Application\Direction\Player</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Player\HammerChips.cpp">
+      <Filter>Application\Direction\Player</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Player\PlayerTurnAround.cpp">
       <Filter>Application\Direction\Player</Filter>
     </ClCompile>
@@ -988,6 +991,9 @@
       <Filter>Application\Direction\Player</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Player\HammerSwing.h">
+      <Filter>Application\Direction\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Player\HammerChips.h">
       <Filter>Application\Direction\Player</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Player\PlayerTurnAround.h">
@@ -1068,6 +1074,12 @@
     <ClCompile Include="Application\Scene\Clear\RankingUi.cpp">
       <Filter>Application\Scene\Clear</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\HeartFountain.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Scene\Clear\BubbleRise.cpp">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Object\Player\Rig\RigPose.cpp">
       <Filter>Application\Object\Player\Rig</Filter>
     </ClCompile>
@@ -1141,6 +1153,15 @@
       <Filter>Application\Scene\Clear</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Clear\RankingUi.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\HeartFountain.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\BubbleRise.h">
+      <Filter>Application\Scene\Clear</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Scene\Clear\ScreenToWorld.h">
       <Filter>Application\Scene\Clear</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\FloorConfig.h">
@@ -1335,6 +1356,9 @@
     <ClCompile Include="Application\Direction\BossFall\BossFallParticles.cpp">
       <Filter>Application\Direction\BossFall</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\BossFall\SweatDrops.cpp">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1414,6 +1438,9 @@
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossFall\BossFallParticles.h">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossFall\SweatDrops.h">
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h">
