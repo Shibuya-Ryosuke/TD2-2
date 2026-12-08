@@ -78,7 +78,10 @@ namespace App {
 		void UpdateGauge(const Boss& boss, float deltaTime);
 		void InitializeDefenseGauge();
 		void UpdateDefenseGauge(float deltaTime);
+		void UpdateDefenseMaxLabel(bool isFull, float deltaTime);
 		void UpdateDefenseNumber();
+		void ApplyDefenseTransform(UiSprite& sprite) const;
+		bool IsAngerIconShown() const;
 
 	private:
 		//プレイヤー
@@ -91,14 +94,16 @@ namespace App {
 
 		//ボス
 		UiSprite bossIcon_;     // ボスの顔
-		std::array<UiSprite, 4> angerIcons_; // 怒りの段階1から4で顔に重ねるアイコン。1枚目の値をほかの段階がまねる
+		std::array<UiSprite, 4> angerIcons_; // 怒りの段階1から4で通常の顔と差し替える
 		int32_t angerStage_ = 0;             // 今の怒りの段階
+		bool showAngerIcon_ = true;
 
 		//防御低下。落下ダメージの倍率に合わせて矢印の水面を動かす
 		UiSprite defenseBase_;
 		UiSprite defenseFill_;
 		UiSprite defenseShield_;
 		UiSprite defenseLabel_;
+		UiSprite defenseMaxLabel_;
 		UiSprite defenseCross_;
 		UiSprite defenseDot_;
 		std::array<UiSprite, 4> defenseDigits_;
@@ -114,6 +119,8 @@ namespace App {
 		float defenseTargetRate_ = 1.0f;
 		float defenseElapsed_ = 0.0f;
 		float defenseFollowTime_ = 0.3f;
+		float defenseMaxLabelTime_ = 0.0f;
+		float defenseScale_ = 1.0f;
 		RyoEngine::Vector2 defenseOffset_{};
 		RyoEngine::Vector2 defenseNumberCenter_ = { 1628.0f, 899.0f };
 

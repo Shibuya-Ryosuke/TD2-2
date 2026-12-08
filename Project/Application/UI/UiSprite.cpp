@@ -49,13 +49,15 @@ namespace App {
 	}
 
 	//見た目だけをほかのUiSpriteからまねる
-	void UiSprite::CopyLook(const UiSprite& other) {
+	void UiSprite::CopyLook(const UiSprite& other, bool copyUv) {
 		isVisible_ = other.isVisible_;
 		rotate_ = other.rotate_;
 		scale_ = other.scale_;
-		uvTranslate_ = other.uvTranslate_;
-		uvRotate_ = other.uvRotate_;
-		uvScale_ = other.uvScale_;
+		if (copyUv) {
+			uvTranslate_ = other.uvTranslate_;
+			uvRotate_ = other.uvRotate_;
+			uvScale_ = other.uvScale_;
+		}
 		color_ = other.color_;
 		anchor_ = other.anchor_;
 	}
