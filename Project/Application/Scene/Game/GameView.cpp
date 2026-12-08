@@ -51,7 +51,7 @@ namespace App
 		stuckTalk_.Update(GetDeltaTime(), *camera_, playerTarget, bossTarget, uiRects_);
 		//戦っている間だけ、ボスの頭の上へ時々ふきだしを出す
 		const bool isBossTalkActive = phase_ == GamePhase::Battle && !isGameOver_ && !boss_->IsDefeated() && !transition_.IsBusy();
-		bossTalk_.Update(GetDeltaTime(), isBossTalkActive, *camera_, boss_->GetPosition());
+		bossTalk_.Update(GetDeltaTime(), isBossTalkActive, *camera_, boss_->GetPosition(), player_->GetPosition(), uiRects_);
 		UpdateSky();
 	}
 
