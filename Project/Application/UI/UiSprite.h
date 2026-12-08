@@ -27,7 +27,7 @@ namespace App {
 		void SetColor(const RyoEngine::Vector4& color) { color_ = color; }
 
 		//見た目だけをほかのUiSpriteからまねる。位置はまねない
-		void CopyLook(const UiSprite& other);
+		void CopyLook(const UiSprite& other, bool copyUv = true);
 
 		//ゲージとして使う。画像の指定範囲のうち、横を左からrateの割合だけ見せる
 		void SetFill(float rate, const RyoEngine::Vector2& leftTop, const RyoEngine::Vector2& rightBottom);
@@ -52,6 +52,7 @@ namespace App {
 
 		RyoEngine::Vector2& Position() { return position_; }
 		const RyoEngine::Vector2& GetPosition() const { return position_; }
+		const RyoEngine::Vector2& GetScale() const { return scale_; }
 		bool IsVisible() const { return isVisible_; }
 		//画像のpartLeftTopからpartRightBottomの所が、画面のどこに出ているか。見えていなければfalseで、回転は見ない
 		bool GetScreenRect(const RyoEngine::Vector2& partLeftTop, const RyoEngine::Vector2& partRightBottom, UiRect& rect) const;

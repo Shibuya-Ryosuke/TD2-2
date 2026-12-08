@@ -13,8 +13,8 @@ namespace App
 	public:
 		void Initialize(); //×と数字の絵を読み込む
 		void RegisterParams(); //置き方と大きさと色をParamEditorに出す。今のグループの中に入れる
-		//顔アイコンのまん中iconCenterからずらして置き、残りの数remainを出す。減ったらぽよんと弾ませる
-		void Update(const RyoEngine::Vector2& iconCenter, int32_t remain, float alpha, float deltaTime);
+		//HPの枠の位置からずらして置き、残りの数を出す。減ったらぽよんと弾ませる
+		void Update(const RyoEngine::Vector2& framePosition, int32_t remain, float alpha, float deltaTime);
 		void Draw(); //白いふちどりを描いてから、水色の×と数字を描く
 
 	private:
@@ -34,8 +34,8 @@ namespace App
 		int32_t shownRemain_ = -1; //出している数で、まだ出していなければ-1
 		float popTimer_ = 100.0f; //数が減ってからの秒数
 
-		RyoEngine::Vector2 crossOffset_ = { 676.0f, 40.0f }; //顔アイコンのまん中から×までのずれで、HPゲージの右はしの下
-		RyoEngine::Vector2 digitOffset_ = { 716.0f, 36.0f }; //顔アイコンのまん中から数字までのずれ
+		RyoEngine::Vector2 crossOffset_ = { 136.0f, 30.0f }; //HPの枠の位置から×までのずれ
+		RyoEngine::Vector2 digitOffset_ = { 176.0f, 26.0f }; //HPの枠の位置から数字までのずれ
 		float crossScale_ = 0.28f; //×の大きさ
 		float digitScale_ = 0.34f; //数字の大きさ
 		float outlineWidth_ = 12.0f; //白いふちどりの太さで、大きさを掛ける前
