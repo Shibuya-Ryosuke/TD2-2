@@ -300,7 +300,9 @@ namespace App
 		boss_->SetPlayerSwing(action_.WasBreakSucceeded(), { static_cast<float>(facing.x), 0.0f, static_cast<float>(facing.z) });
 
 		//崩す予定のタイルの時間を進める
+		const int32_t solidBeforeTick = floor.GetSolidTileCount();
 		const bool isFloorChanged = floor.Tick(deltaTime);
+		anger_.AddCollapsed(solidBeforeTick - floor.GetSolidTileCount());
 		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
 
 		if (phase_ == GamePhase::Battle)

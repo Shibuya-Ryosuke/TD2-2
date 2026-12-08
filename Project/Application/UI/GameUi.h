@@ -23,6 +23,11 @@ namespace App {
 		void SetShowStatus(bool isShow) { isStatusShown_ = isShow; }
 		//ボスの今の怒りの段階。0から数えて、1からは段階に合った怒りアイコンを重ねる
 		void SetAngerStage(int32_t stage) { angerStage_ = stage; }
+		void SetDefenseRate(bool isShown, float rate, float maxRate) {
+			isDefenseShown_ = isShown;
+			defenseRate_ = rate;
+			defenseMaxRate_ = maxRate;
+		}
 		//制限時間の時計を出すかと残り秒数。出すときは時計の上に残り秒数の文字を重ねる
 		void SetTimer(bool isShown, float timeLeft) {
 			isTimerShown_ = isShown;
@@ -71,6 +76,9 @@ namespace App {
 		void SetDigitTexture(UiSprite& sprite, int32_t& shownDigit, int32_t digit);
 		//HPのゲージを本当のHPに少しずつ合わせる
 		void UpdateGauge(const Boss& boss, float deltaTime);
+		void InitializeDefenseGauge();
+		void UpdateDefenseGauge(float deltaTime);
+		void UpdateDefenseNumber();
 
 	private:
 		//プレイヤー
@@ -85,6 +93,29 @@ namespace App {
 		UiSprite bossIcon_;     // ボスの顔
 		std::array<UiSprite, 4> angerIcons_; // 怒りの段階1から4で顔に重ねるアイコン。1枚目の値をほかの段階がまねる
 		int32_t angerStage_ = 0;             // 今の怒りの段階
+
+		//防御低下。落下ダメージの倍率に合わせて矢印の水面を動かす
+		UiSprite defenseBase_;
+		UiSprite defenseFill_;
+		UiSprite defenseShield_;
+		UiSprite defenseLabel_;
+		UiSprite defenseCross_;
+		UiSprite defenseDot_;
+		std::array<UiSprite, 4> defenseDigits_;
+		std::array<int32_t, 4> defenseShownDigits_;
+		size_t defenseDigitCount_ = 0;
+		bool isDefenseNumberShown_ = false;
+		bool isDefenseShown_ = false;
+		float defenseAlpha_ = 0.0f;
+		float defenseRate_ = 1.0f;
+		float defenseMaxRate_ = 1.0f;
+		float defenseShownRate_ = 1.0f;
+		float defenseFromRate_ = 1.0f;
+		float defenseTargetRate_ = 1.0f;
+		float defenseElapsed_ = 0.0f;
+		float defenseFollowTime_ = 0.3f;
+		RyoEngine::Vector2 defenseOffset_{};
+		RyoEngine::Vector2 defenseNumberCenter_ = { 1628.0f, 899.0f };
 
 		//制限時間
 		UiSprite timerBase_;               // 時計

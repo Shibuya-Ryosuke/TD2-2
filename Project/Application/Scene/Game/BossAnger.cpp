@@ -8,6 +8,7 @@ namespace App
 	void BossAnger::Reset()
 	{
 		broken_ = 0;
+		collapsed_ = 0;
 		stage_ = 0;
 		isRisen_ = false;
 	}
@@ -39,10 +40,16 @@ namespace App
 		return static_cast<float>(stage_) / static_cast<float>(top);
 	}
 
-	//今の段階の倍率
+	//崩れた床1枚ごとに落下ダメージの倍率を上げる
 	float BossAnger::GetDamageRate() const
 	{
-		return BossPhaseTable::GetCommon().angerSteps[static_cast<size_t>(stage_)].damageRate;
+		const BossCommonSettings& settings = BossPhaseTable::GetCommon();
+		return std::min(1.0f + static_cast<float>(collapsed_) * settings.fallDamageRatePerTile, settings.maxFallDamageRate);
+	}
+
+	float BossAnger::GetMaxDamageRate() const
+	{
+		return BossPhaseTable::GetCommon().maxFallDamageRate;
 	}
 
 	//今の段階の倍率をtuningにかける

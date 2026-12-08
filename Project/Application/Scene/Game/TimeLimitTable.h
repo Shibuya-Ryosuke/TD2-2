@@ -37,8 +37,11 @@ namespace App {
 
 		std::vector<TimeLimitEntry> entries_; // 何層から何秒の行
 		std::string folderPath_;              // 保存するフォルダ
-		static constexpr int32_t kDefaultMaxFallDamageBonus = 20;
-		static constexpr int32_t kMaxFallDamageBonus = 1000; //エディタで設定できる上限
+		static constexpr float kDefaultFallDamageBonusPerSecond = 2.0f;
+		static constexpr float kMaxFallDamageBonusPerSecond = 20.0f;
+		static constexpr int32_t kDefaultMaxFallDamageBonus = 120;
+		static constexpr int32_t kMaxFallDamageBonus = 9999; //追加ダメージの数字は4桁まで表示できる
+		float fallDamageBonusPerSecond_ = kDefaultFallDamageBonusPerSecond;
 		int32_t maxFallDamageBonus_ = kDefaultMaxFallDamageBonus; //残り秒数で加える量の上限
 		bool isDirty_ = false;                // 保存していない変更があるか
 		static inline const std::string kFileName = "TimeLimit.json";
