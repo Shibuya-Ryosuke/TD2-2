@@ -29,6 +29,7 @@ namespace App {
 		using json = nlohmann::json;
 		TimeLimitTable& instance = GetInstance();
 		instance.entries_.clear();
+		instance.fallDamageBonusPerSecond_ = kDefaultFallDamageBonusPerSecond;
 		instance.maxFallDamageBonus_ = kDefaultMaxFallDamageBonus;
 		instance.isDirty_ = false;
 		std::ifstream file(instance.GetFullPath());
@@ -47,6 +48,8 @@ namespace App {
 				}
 			}
 			instance.maxFallDamageBonus_ = std::clamp(j.value("maxFallDamageBonus", kDefaultMaxFallDamageBonus), 0, kMaxFallDamageBonus);
+			instance.fallDamageBonusPerSecond_ = std::clamp(j.value("fallDamageBonusPerSecond", kDefaultFallDamageBonusPerSecond),
+				0.0f, kMaxFallDamageBonusPerSecond);
 		} catch (const json::exception& e) {
 			Logger::LogError("[TimeLimitTable] Load: 読めませんでした: {}\n", e.what());
 			instance.entries_.clear();
@@ -63,6 +66,7 @@ namespace App {
 		std::filesystem::create_directories(instance.folderPath_, error);
 
 		json j;
+		j["fallDamageBonusPerSecond"] = instance.fallDamageBonusPerSecond_;
 		j["maxFallDamageBonus"] = instance.maxFallDamageBonus_;
 		j["limits"] = json::array();
 		for (const TimeLimitEntry& entry : instance.entries_) {
@@ -94,12 +98,13 @@ namespace App {
 	}
 
 	int32_t TimeLimitTable::GetFallDamageBonus(float timeLeft, float timeLimit) {
-		if (timeLimit <= 0.0f) {
+		const TimeLimitTable& instance = GetInstance();
+		if (timeLimit <= 0.0f || timeLeft <= 0.0f || instance.fallDamageBonusPerSecond_ <= 0.0f) {
 			return 0;
 		}
-		//残り1秒で1ダメージ。時計の表示と同じく小数点以下は切り上げ、上限を超えないようにする
-		const int32_t seconds = static_cast<int32_t>(std::ceil(std::max(timeLeft, 0.0f)));
-		return std::min(seconds, GetInstance().maxFallDamageBonus_);
+		//時計と同じ残り秒数に1秒あたりの値をかけ、上限を適用して整数に四捨五入する
+		const float bonus = std::ceil(timeLeft) * instance.fallDamageBonusPerSecond_;
+		return static_cast<int32_t>(std::lround(std::min(bonus, static_cast<float>(instance.maxFallDamageBonus_))));
 	}
 
 	//制限時間のエディタ
@@ -121,8 +126,12 @@ namespace App {
 		}
 		ImGui::Separator();
 
-		instance.isDirty_ |= ImGui::DragInt("残り時間による落下ダメージ加算の上限", &instance.maxFallDamageBonus_,
-			1.0f, 0, kMaxFallDamageBonus, "%d", ImGuiSliderFlags_AlwaysClamp);
+		instance.isDirty_ |= ImGui::DragFloat("残り1秒あたりの追加ダメージ", &instance.fallDamageBonusPerSecond_,
+			0.01f, 0.0f, kMaxFallDamageBonusPerSecond, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+		if (ImGui::InputInt("追加ダメージの上限（0で無効）", &instance.maxFallDamageBonus_, 1, 10)) {
+			instance.maxFallDamageBonus_ = std::clamp(instance.maxFallDamageBonus_, 0, kMaxFallDamageBonus);
+			instance.isDirty_ = true;
+		}
 		ImGui::Text("今の残り時間で落とすと +%d", GetFallDamageBonus(timeLeft, timeLimit));
 		ImGui::Separator();
 

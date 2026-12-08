@@ -493,13 +493,14 @@ namespace App {
 				const json& c = j["common"];
 				instance.common_.damage = c.value("damage", instance.common_.damage);
 				instance.common_.hitHeight = c.value("hitHeight", instance.common_.hitHeight);
+				instance.common_.fallDamageRatePerTile = std::clamp(c.value("fallDamageRatePerTile", BossCommonSettings{}.fallDamageRatePerTile), 0.0f, 20.0f);
+				instance.common_.maxFallDamageRate = std::clamp(c.value("maxFallDamageRate", BossCommonSettings{}.maxFallDamageRate), 1.0f, 20.0f);
 				//怒りの段階。書いていない段階は初期値のまま
 				if (c.contains("angerSteps") && c["angerSteps"].is_array()) {
 					const json& steps = c["angerSteps"];
 					for (size_t i = 0; i < steps.size() && i < instance.common_.angerSteps.size(); ++i) {
 						BossAngerStep& step = instance.common_.angerSteps[i];
 						step.minBroken = steps[i].value("minBroken", step.minBroken);
-						step.damageRate = steps[i].value("damageRate", step.damageRate);
 						step.moveSpeedRate = steps[i].value("moveSpeedRate", step.moveSpeedRate);
 						step.announcementRate = steps[i].value("announcementRate", step.announcementRate);
 						step.finalWarningRate = steps[i].value("finalWarningRate", step.finalWarningRate);
@@ -527,10 +528,12 @@ namespace App {
 
 		json j;
 		j["common"] = { { "damage", instance.common_.damage }, { "hitHeight", instance.common_.hitHeight } };
+		j["common"]["fallDamageRatePerTile"] = instance.common_.fallDamageRatePerTile;
+		j["common"]["maxFallDamageRate"] = instance.common_.maxFallDamageRate;
 		j["common"]["angerSteps"] = json::array();
 		for (const BossAngerStep& step : instance.common_.angerSteps) {
 			j["common"]["angerSteps"].push_back({
-				{ "minBroken", step.minBroken }, { "damageRate", step.damageRate },
+				{ "minBroken", step.minBroken },
 				{ "moveSpeedRate", step.moveSpeedRate }, { "announcementRate", step.announcementRate },
 				{ "finalWarningRate", step.finalWarningRate }, { "attackSpeedRate", step.attackSpeedRate },
 			});
@@ -970,6 +973,13 @@ namespace App {
 		bool changed = false;
 		changed |= ImGui::DragInt("ダメージ", &common_.damage, 0.1f, 0, 10);
 		changed |= ImGui::DragFloat("攻撃が上下に届く距離", &common_.hitHeight, 0.01f, 0.0f, 10.0f);
+		if (ImGui::TreeNode("防御低下")) {
+			changed |= ImGui::DragFloat("床1枚あたりの落下ダメージ倍率の増加", &common_.fallDamageRatePerTile,
+				0.01f, 0.0f, 20.0f, "+%.2f", ImGuiSliderFlags_AlwaysClamp);
+			changed |= ImGui::DragFloat("落下ダメージ倍率の上限", &common_.maxFallDamageRate,
+				0.01f, 1.0f, 20.0f, "×%.2f", ImGuiSliderFlags_AlwaysClamp);
+			ImGui::TreePop();
+		}
 
 		//怒りの段階ごとの倍率
 		if (ImGui::TreeNode("怒りの段階")) {
@@ -978,7 +988,6 @@ namespace App {
 				const std::string label = "段階" + std::to_string(i + 1);
 				if (ImGui::TreeNode(label.c_str())) {
 					changed |= ImGui::DragInt("壊したマスの数", &step.minBroken, 0.1f, 0, 999);
-					changed |= ImGui::DragFloat("落下ダメージ倍率", &step.damageRate, 0.01f, 0.0f, 20.0f);
 					changed |= ImGui::DragFloat("移動速度倍率", &step.moveSpeedRate, 0.01f, 0.0f, 10.0f);
 					changed |= ImGui::DragFloat("攻撃予告倍率", &step.announcementRate, 0.01f, 0.0f, 10.0f);
 					changed |= ImGui::DragFloat("直前攻撃予告倍率", &step.finalWarningRate, 0.01f, 0.0f, 10.0f);

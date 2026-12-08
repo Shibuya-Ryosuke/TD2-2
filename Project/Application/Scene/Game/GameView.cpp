@@ -110,6 +110,8 @@ namespace App
 		const bool isTimerShown = isTimerPhase && timeLimit_ > 0.0f && !transition_.IsBusy();
 		gameUi_.SetTimer(isTimerShown, timeLeft_);
 		gameUi_.SetAngerStage(anger_.GetStage());
+		const bool isDefensePhase = phase_ == GamePhase::Battle || phase_ == GamePhase::BossTransform || BossFallFlow::IsLockedPhase(phase_);
+		gameUi_.SetDefenseRate(!isDown && isDefensePhase, anger_.GetDamageRate(), anger_.GetMaxDamageRate());
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 		//ボーナスの時計は、上の時計の所から飛び出す

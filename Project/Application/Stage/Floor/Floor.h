@@ -52,6 +52,7 @@ namespace App
 
 		//タイル
 		size_t GetTileCount() const { return tiles_.size(); }
+		int32_t GetSolidTileCount() const { return solidTileCount_; }
 		//範囲の中のタイルの状態を読む
 		const FloorTile& GetTile(const Cell& cell) const { return tiles_[ToIndex(cell)]; }
 		//足場を飛ばすときにタイルの位置と回転と大きさを変える

@@ -78,7 +78,6 @@ namespace App {
 	//怒りの段階1つ。その層でハンマーで壊したマスの数で段階が上がる
 	struct BossAngerStep {
 		int32_t minBroken = 0;          //その層で壊したマスがこの数からこの段階
-		float damageRate = 1.0f;        //落としたときの落下ダメージにかける倍率
 		float moveSpeedRate = 1.0f;     //移動の速さにかける倍率
 		float announcementRate = 1.0f;  //攻撃の予告の秒数にかける倍率。小さいほど短い
 		float finalWarningRate = 1.0f;  //直前の予告の秒数にかける倍率。小さいほど短い
@@ -92,14 +91,16 @@ namespace App {
 	struct BossCommonSettings {
 		int32_t damage = 1;      //攻撃が当たったときに減るハート
 		float hitHeight = 2.0f;  //攻撃が上下にどこまで届くか
+		float fallDamageRatePerTile = 0.5f; //床が1枚崩れるごとに足す落下ダメージ倍率
+		float maxFallDamageRate = 10.0f; //落下ダメージ倍率の上限
 
-		//怒りの段階。最初の壊した数と落下ダメージ倍率は前のAngerConfigの値
+		//怒りの段階
 		std::array<BossAngerStep, kBossAngerStepCount> angerSteps = { {
-			{ 0, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f },
-			{ 5, 1.5f, 1.0f, 1.0f, 1.0f, 1.0f },
-			{ 10, 2.0f, 1.0f, 1.0f, 1.0f, 1.0f },
-			{ 15, 3.0f, 1.0f, 1.0f, 1.0f, 1.0f },
-			{ 20, 4.0f, 1.0f, 1.0f, 1.0f, 1.0f } } };
+			{ 0, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 5, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 10, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 15, 1.0f, 1.0f, 1.0f, 1.0f },
+			{ 20, 1.0f, 1.0f, 1.0f, 1.0f } } };
 	};
 
 	//形態1つ分の設定
