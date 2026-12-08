@@ -292,4 +292,7 @@ namespace App::DirectionConfig
 	inline constexpr float kJiggleSpeed = 32.0f; //ぷるぷるの速さ
 	inline constexpr float kJigglePlayerMax = 1.8f; //プレイヤーの着地の強さの上限
 	inline constexpr float kJiggleBossPower = 1.6f; //重いボスの着地の強さ
+
+	//プレイヤーがやられたら、倒れた姿が見えるように突起を床へひっこめる
+	inline constexpr float kSpikeSinkTime = 0.35f; //突起が床へひっこみきるまでの秒数
 }

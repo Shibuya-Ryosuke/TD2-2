@@ -412,6 +412,8 @@ namespace App
 		}
 		sky_.Update(*camera_, 0.0f);
 		clouds_.Update(*camera_, 0.0f);
+		//ボスは止めたまま、突起だけ床へひっこめ続ける
+		boss_->UpdateSpikeSink(player_->GetPosition(), camera_->GetViewForward());
 		//やられたあともUIのフェードアウトを進める
 		UpdateUi(GetDeltaTime());
 	}
