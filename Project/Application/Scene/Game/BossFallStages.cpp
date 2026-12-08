@@ -59,6 +59,7 @@ namespace App
 	}
 
 	//上の層の床を全部、飛び立った足場から1マス離れるごとに遅らせて崩す予定にする
+	//前から崩す予定だった床も、それより遅くならないように合わせ直し、着地までに割れきるようにする
 	void BossFallFlow::CollapseTop(LayerFloors& floors, const Vector3& takeoff) const
 	{
 		Floor* top = GetTopFloor(floors);
@@ -79,7 +80,15 @@ namespace App
 				const Vector3 center = top->GetCellCenter(cell);
 				const float steps = std::hypot(center.x - takeoff.x, center.z - takeoff.z) / cellSize;
 				const float delay = std::min(steps * BossFallConfig::kTopCollapseStep, BossFallConfig::kTopCollapseMax);
-				top->ScheduleCollapse(cell, delay);
+				if (top->ScheduleCollapse(cell, delay))
+				{
+					continue;
+				}
+				const FloorTile& tile = top->GetTile(cell);
+				if (!tile.isIsolated && tile.remaining > delay)
+				{
+					top->SyncCollapse(cell, delay);
+				}
 			}
 		}
 	}
@@ -128,8 +137,14 @@ namespace App
 	}
 
 	//寄ったまま尻もちを少し見せて、消えた上の層をもう描かないようにしてから、ボスの起き上がりへ
-	void BossFallFlow::UpdateLand(LayerFloors& floors, Player& player, StageCamera& camera)
+	//見せている間も上の層の崩れを進めて、割れている途中のまま止まらないようにする
+	void BossFallFlow::UpdateLand(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera)
 	{
+		Floor* top = GetTopFloor(floors);
+		if (top != nullptr)
+		{
+			top->Tick(deltaTime);
+		}
 		const Vector3 focus = player.GetPosition() + Vector3{ 0.0f, BossFallConfig::kDiveFocusHeight, 0.0f };
 		camera_.Focus(camera, focus, BossFallConfig::kDiveZoomOrthoSize, 1.0f);
 		if (stageTimer_ < BossFallConfig::kLandPause)

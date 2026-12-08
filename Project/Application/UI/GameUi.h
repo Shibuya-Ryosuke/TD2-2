@@ -28,6 +28,8 @@ namespace App {
 			isTimerShown_ = isShown;
 			timeLeft_ = timeLeft;
 		}
+		//時計が画面のどこに出ているか。見えていなければfalse
+		bool GetTimerRect(UiRect& rect) const { return timerBase_.GetScreenRect(rect); }
 		//操作方法を出すか。変えるとフェードする
 		void SetShowControls(bool isShow) { isControlsShown_ = isShow; }
 		//このフレームのプレイヤーの入力。入力があったラベルを押したように見せる

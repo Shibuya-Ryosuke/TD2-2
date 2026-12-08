@@ -5,25 +5,25 @@
 //ボスが落ちて叩きつけられ、残った足場がためてプレイヤーを落とし、ハンマーの合図で足場がボスへ降って起き上がるまでの数値
 namespace App::BossFallConfig
 {
-	//流れの秒数で、ボスが落ちてから起き上がるまで、一瞬止めるのも入れて全部で約7秒
-	inline constexpr float kZoomInTime = 0.5f; //カメラがボスへ寄って、今の層のタイルが透けきるまでの秒数
-	inline constexpr float kDropTime = 0.9f; //ボスがじたばたしながら下の層まで落ちる秒数
-	inline constexpr float kSlamHoldTime = 0.5f; //ドスンのあと、寄ったまま座りこむのを見せる秒数
-	inline constexpr float kWideReturnTime = 0.5f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
+	//流れの秒数で、ボスが落ちてから起き上がるまで、一瞬止めるのも入れて全部で約5.5秒
+	inline constexpr float kZoomInTime = 0.35f; //カメラがボスへ寄って、今の層のタイルが透けきるまでの秒数
+	inline constexpr float kDropTime = 0.65f; //ボスがじたばたしながら下の層まで落ちる秒数
+	inline constexpr float kSlamHoldTime = 0.35f; //ドスンのあと、寄ったまま座りこむのを見せる秒数
+	inline constexpr float kWideReturnTime = 0.4f; //カメラが両方の層を映す所まで引いて、タイルが元に戻る秒数
 	inline constexpr float kSettleTime = 0.2f; //跳んでいる途中だったプレイヤーが近くの足場へ着地しなおす秒数
 	inline constexpr float kSettleHop = 0.3f; //着地しなおすときの山の高さ
-	inline constexpr float kSpringWindupTime = 0.3f; //チュートリアルのばねと同じく、足場ごとぐっと沈んでためる秒数
+	inline constexpr float kSpringWindupTime = 0.25f; //チュートリアルのばねと同じく、足場ごとぐっと沈んでためる秒数
 	inline constexpr float kSpringWindupSink = 0.5f; //ためるときに沈む深さ
-	inline constexpr float kSpringTime = 1.1f; //ボヨン！と飛んで下の層の着地点に着くまでの秒数
+	inline constexpr float kSpringTime = 0.85f; //ボヨン！と飛んで下の層の着地点に着くまでの秒数
 	inline constexpr float kSpringHeight = 8.0f; //飛ぶ山の高さ
 	inline constexpr int32_t kSpringSpinTurns = 2; //飛びながら回る回数で、ちょうど回りきって飛ぶ前と同じ向きで着く
-	inline constexpr float kSpringSitTime = 0.45f; //下の層に着いてから尻もちをついている秒数
-	inline constexpr float kSpringFocusTime = 0.6f; //ため始めてからカメラがプレイヤーへ寄りきるまでの秒数
+	inline constexpr float kSpringSitTime = 0.35f; //下の層に着いてから尻もちをついている秒数
+	inline constexpr float kSpringFocusTime = 0.5f; //ため始めてからカメラがプレイヤーへ寄りきるまでの秒数
 	inline constexpr float kSpringJiggle = 3.0f; //ボヨン！で上の層の足場がはねる強さ
 	inline constexpr float kSpringShake = 0.3f; //ボヨン！で画面が揺れる強さ
 	inline constexpr float kTopCollapseStep = 0.035f; //飛び立ったとき、飛び立った足場から1マス離れるごとに上の層の床が遅れて崩れる秒数
 	inline constexpr float kTopCollapseMax = 0.35f; //上の層の床がいちばん遅れて崩れる秒数
-	inline constexpr float kLandPause = 0.45f; //尻もちで着いたのを見せてからボスが起き上がり始めるまでの秒数
+	inline constexpr float kLandPause = 0.35f; //尻もちで着いたのを見せてからボスが起き上がり始めるまでの秒数
 	inline constexpr float kLiftTime = 0.5f; //ドンのあとカメラが引いて、上の足場がふわっと浮く秒数
 	inline constexpr float kBarrageWindow = 0.15f; //穴のとなりの足場とふつうの足場が、それぞれ全部飛び立ち終わるまでの秒数
 	inline constexpr float kBarrageFlight = 0.45f; //足場が1枚ボスまで飛ぶ秒数

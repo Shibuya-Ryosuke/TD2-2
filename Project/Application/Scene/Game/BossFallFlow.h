@@ -60,6 +60,8 @@ namespace App
 		void Draw() { show_.Draw(); damage_.Draw(); }
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
 		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
+		void SetTimerClock(const UiRect& rect) { damage_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている
+		bool IsTimerHeld() const { return isTimerHeld_; } //上のタイマーを落とし始めの秒数のまま出しておくか
 		bool IsBossShown() const { return show_.IsShown(); } //パーツのボスが見えているか
 		float GetBossYawDeg() const { return show_.GetYawDeg(); } //パーツのボスの今の向きの度
 		void SetSeatedBowed(bool isBowed) { show_.SetBowed(isBowed); } //座りこんだボスを前へうなだれさせるか
@@ -117,7 +119,7 @@ namespace App
 		void FocusPlayer(float deltaTime, const RyoEngine::Vector3& feet, StageCamera& camera); //ためてから飛んでいく間にプレイヤーへ寄る
 		void CollapseTop(LayerFloors& floors, const RyoEngine::Vector3& takeoff) const; //上の層の床を全部、飛び立った足場から近い順に崩す予定にする
 		void UpdateDive(float deltaTime, LayerFloors& floors, Player& player, const Boss& boss, StageCamera& camera, GameDirection& direction); //ばねで飛んで下の層へ尻もちで着く
-		void UpdateLand(LayerFloors& floors, Player& player, StageCamera& camera); //着地を見せてから上の層を消す
+		void UpdateLand(float deltaTime, LayerFloors& floors, Player& player, StageCamera& camera); //着地を見せながら上の層の崩れを進め、そのあと上の層を消す
 		void UpdateGetUp(LayerFloors& floors, Boss& boss, StageCamera& camera, Result& result); //起き上がってカメラを戻す
 
 		GamePhase phase_ = GamePhase::Battle;
@@ -133,7 +135,9 @@ namespace App
 		bool avoidPerimeterLanding_ = false; //外周に突起が出る層では真下の外周にも着地しない
 		RyoEngine::Vector3 settleFrom_{}; //ボスが落ち始めたときのプレイヤーの位置
 		RyoEngine::Vector3 settleTo_{}; //プレイヤーが立って待つ上の層の足場の位置
-		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージ
+		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージで、残り時間のボーナスも入っている
+		int32_t timeBonus_ = 0; //今回の落下ダメージのうち、残り時間のボーナスの分
+		bool isTimerHeld_ = false; //ボーナスの時計が飛び出すまで、上のタイマーを出しておくか
 		float upperHeight_ = 0.0f; //ボスが落ちる前の層の高さ
 		float lowerHeight_ = 0.0f; //ボスが落ちた先の層の高さ
 		bool isAdvanced_ = false; //層を1つ進めたか

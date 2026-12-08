@@ -1,7 +1,7 @@
 #pragma once
 
 //戦闘中のボスを、アニメーションつきのglbのボスで動かすときの値
-//秒はアニメーションの中の秒で、もらったBoss_AllMotions.glbを測った値
+//秒はアニメーションの中の秒で、もらったBoss_AllMotions.glbを測った値。スタンプはあとからもらったbossStamp.glbを測った値
 namespace App::BossClipConfig
 {
 	inline constexpr bool kEnabled = true; //戦闘中のボスをglbのボスにするか。falseなら今までの6パーツのボスに戻る
@@ -58,12 +58,14 @@ namespace App::BossClipConfig
 
 	//スタンプ
 	inline constexpr float kStampCrouchEnd = 0.55f; //しゃがみ終える秒で、予告の間にここまで進める
-	inline constexpr float kStampRiseEnd = 1.1f; //跳び上がり終える秒
-	inline constexpr float kStampHoverStart = 1.2f; //浮いて待つ動きの最初の秒
-	inline constexpr float kStampHoverEnd = 1.8f; //浮いて待つ動きの最後の秒で、この間を行ったり来たりする
-	inline constexpr float kStampFallStart = 1.9f; //落ち始める秒
+	inline constexpr float kStampAirPose = 1.2f; //空中の構えの秒で、跳び上がりを1回流したらここで止めて待つ
+	//空中で待つ間は、空中の構えのまま両肩を回して船をこぐ動きをくり返す。falseにすると構えで止めるだけに戻る
+	inline constexpr bool kStampRowEnabled = true;
+	inline constexpr const char* kStampRowClip = "bossStampRow"; //空中の構えで船をこぐ動きで、glbに足したもの
+	inline constexpr float kStampRowLoop = 0.8f; //船を1回こぐ秒数で、glbに足した動きの長さ
+	inline constexpr float kStampFallStart = 1.66f; //落ちる動きの始まりの秒で、落ち始めたらここから流す
 	inline constexpr float kStampFallHold = 2.15f; //着地の手前で待つ秒
-	inline constexpr float kStampLanding = 2.2f; //着地する秒
-	inline constexpr float kStampEnd = 3.2f; //スタンプの最後の秒
+	inline constexpr float kStampLanding = 2.21f; //着地する秒
+	inline constexpr float kStampEnd = 3.1667f; //スタンプの最後の秒
 	inline constexpr float kStampFallSpeed = 3.0f; //ボスがこれより速く落ちていたら落ちる動きにする
 }

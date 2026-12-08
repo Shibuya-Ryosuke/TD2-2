@@ -28,6 +28,7 @@ namespace App
 		announceTotal_ = 0.0f;
 		afterTimer_ = -1.0f;
 		stampFallTimer_ = -1.0f;
+		stampRiseTimer_ = -1.0f;
 		fallSpeed_ = 0.0f;
 		isRushRunning_ = false;
 		squash_ = 0.0f;
@@ -93,6 +94,7 @@ namespace App
 		announceTotal_ = 0.0f;
 		afterTimer_ = -1.0f;
 		stampFallTimer_ = -1.0f;
+		stampRiseTimer_ = -1.0f;
 		isRushRunning_ = false;
 		cycle_ = 0;
 	}
@@ -171,7 +173,8 @@ namespace App
 		clipTime_ = std::fmod(time_, kRushRunEnd);
 	}
 
-	//予告の間にしゃがみ、跳んで上がり、浮いている間は浮く動きを行ったり来たりし、落ち始めたら落ちる動き、着地したら戻る
+	//予告の間にしゃがみ、跳び上がりを1回流して空中の構えで待ち、落ち始めたら落ちる動き、着地したら戻るまで流す
+	//空中の構えで待つ間は、船をこぐ動きをくり返す
 	void BossClipMotion::UpdateStamp(const Boss& boss, float deltaTime)
 	{
 		using namespace BossClipConfig;
@@ -196,21 +199,21 @@ namespace App
 				clipTime_ = std::min(kStampFallStart + stampFallTimer_, kStampFallHold);
 				return;
 			}
-			const float rise = kStampCrouchEnd + timer_;
-			if (rise < kStampHoverStart)
+			if (stampRiseTimer_ < 0.0f)
 			{
-				clipTime_ = std::min(rise, kStampRiseEnd);
-				return;
+				stampRiseTimer_ = 0.0f;
 			}
-			//浮いている間は、浮く動きの間を行ったり来たりする
-			const float span = kStampHoverEnd - kStampHoverStart;
-			const float cycle = std::fmod(rise - kStampHoverStart, span * 2.0f);
-			float offset = cycle;
-			if (cycle > span)
+			stampRiseTimer_ += deltaTime;
+			clipTime_ = std::min(kStampCrouchEnd + stampRiseTimer_, kStampAirPose);
+			if constexpr (kStampRowEnabled)
 			{
-				offset = span * 2.0f - cycle;
+				const float rowTime = stampRiseTimer_ - (kStampAirPose - kStampCrouchEnd);
+				if (rowTime >= 0.0f)
+				{
+					clip_ = kStampRowClip;
+					clipTime_ = std::fmod(rowTime, kStampRowLoop);
+				}
 			}
-			clipTime_ = kStampHoverStart + offset;
 			return;
 		}
 		//着地してからは、ふつうの速さで最後まで流す
