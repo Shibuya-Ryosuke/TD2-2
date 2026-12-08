@@ -36,6 +36,7 @@
     <ClCompile Include="Application\UI\TitleLogo.cpp" />
     <ClCompile Include="Application\UI\TutorialGoal.cpp" />
     <ClCompile Include="Application\UI\BossGaugeMotion.cpp" />
+    <ClCompile Include="Application\UI\RemainBadge.cpp" />
     <ClCompile Include="Application\UI\UiInOutMotion.cpp" />
     <ClCompile Include="Application\UI\UiSprite.cpp" />
     <ClCompile Include="Engine\Graphics\3D\Animator.cpp" />
@@ -121,6 +122,7 @@
     <ClInclude Include="Application\UI\TitleLogo.h" />
     <ClInclude Include="Application\UI\TutorialGoal.h" />
     <ClInclude Include="Application\UI\BossGaugeMotion.h" />
+    <ClInclude Include="Application\UI\RemainBadge.h" />
     <ClInclude Include="Application\UI\UiInOutMotion.h" />
     <ClInclude Include="Application\UI\UiSprite.h" />
     <ClInclude Include="Engine\Graphics\Particle\ParticleCommon.h" />

@@ -5,6 +5,7 @@
 #include <vector>
 #include "UiSprite.h"
 #include "BossGaugeMotion.h"
+#include "RemainBadge.h"
 #include "../Config/PlayerConfig.h"
 #include "../Input/GameInput.h"
 
@@ -114,6 +115,7 @@ namespace App {
 		float gaugeEndX_ = 1902.0f;   // ゲージの画像で、色が終わる右端のピクセル
 		int32_t gaugePhase_ = 0;      // 今出しているゲージの画像の形態。第5形態からはゲージを描かない
 		BossGaugeMotion gaugeMotion_; //今見せているゲージの割合と、形態が変わったときに0まで減らしてから次のHPを入れる動き
+		RemainBadge remainBadge_; //ボスのHPゲージの右はしの、あと何回形態が変わるかの×の数
 		float gaugeFollowSpeed_ = 1.5f; // ゲージが本当のHPに追いつく速さ。1秒にどれだけの割合動くか
 
 		//操作方法
