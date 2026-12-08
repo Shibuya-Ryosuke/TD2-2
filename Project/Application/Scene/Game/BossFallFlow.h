@@ -44,7 +44,7 @@ namespace App
 		//パーツのボスとダメージの演出を用意する
 		void Initialize() { show_.Initialize(); damage_.Initialize(); }
 		//ボスが下の層へ落ち始め、怒りの倍率と残り時間の加算を落下ダメージに反映する
-		void BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate, int32_t angerStage, int32_t timeDamageBonus);
+		void BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate, int32_t timeDamageBonus);
 		//下の層でプレイヤーが着地する位置を決める
 		void SetPlayerLanding(const RyoEngine::Vector3& landing, bool avoidPerimeter)
 		{
@@ -61,6 +61,8 @@ namespace App
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
 		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
 		void SetTimerClock(const UiRect& rect) { damage_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている
+		void SetDefenseShield(const UiRect& rect) { damage_.SetShieldSource(rect); } //右下の防御低下ゲージの盾が画面のrectの所に出ている
+		bool ConsumeShieldLaunch() { return damage_.ConsumeShieldLaunch(); } //防御低下ゲージから盾が飛び出したフレームならtrueを返して忘れる
 		bool IsTimerHeld() const { return isTimerHeld_; } //上のタイマーを落とし始めの秒数のまま出しておくか
 		bool IsBossShown() const { return show_.IsShown(); } //パーツのボスが見えているか
 		float GetBossYawDeg() const { return show_.GetYawDeg(); } //パーツのボスの今の向きの度
@@ -137,8 +139,7 @@ namespace App
 		RyoEngine::Vector3 settleTo_{}; //プレイヤーが立って待つ上の層の足場の位置
 		int32_t fallDamage_ = 0; //怒りの倍率をかけた今回の落下ダメージで、残り時間のボーナスも入っている
 		int32_t timeBonus_ = 0; //今回の落下ダメージのうち、残り時間のボーナスの分
-		int32_t damageRate_ = 1; //今回の落下ダメージにかけた怒りの倍率で、式に見せる
-		int32_t angerStage_ = 0; //今回の怒りの段階で、式に怒った顔を見せる
+		int32_t rateHundredths_ = 100; //今回の落下ダメージにかけた防御低下の倍率を100倍したもので、式に小数2けたで見せる
 		bool isTimerHeld_ = false; //ボーナスの時計が飛び出すまで、上のタイマーを出しておくか
 		float upperHeight_ = 0.0f; //ボスが落ちる前の層の高さ
 		float lowerHeight_ = 0.0f; //ボスが落ちた先の層の高さ

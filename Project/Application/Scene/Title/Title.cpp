@@ -206,7 +206,11 @@ namespace App
 		}
 
 		//スキップの案内と暗転と、いちばん手前に場面切り替えの積み木
-		skipGuide_.Draw();
+		//スキップの案内は、場面切り替えの積み木の上に出さない
+		if (!transition_.IsBusy())
+		{
+			skipGuide_.Draw();
+		}
 		fade_.Draw();
 		transition_.Draw();
 	}

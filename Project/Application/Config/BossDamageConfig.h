@@ -18,7 +18,11 @@ namespace App::BossDamageConfig
 	inline constexpr int32_t kMaxDigits = 5; //出せる桁の数
 	inline constexpr float kHeadHeight = 6.5f; //数字を出す、ボスの足元からの高さ
 	inline constexpr float kDigitScale = 0.65f; //数字の絵の大きさの倍率
-	inline constexpr float kDigitSpacing = 120.0f; //数字と数字の間のピクセルで、となりの数字と重ならないくらい
+	inline constexpr float kDigitGap = 16.0f; //となりの数字の、色がついた所どうしのすきまのピクセルで、大きさの倍率をかける前
+	//0から9の絵で色がついている所の左はしと右はしで、絵ごとに字の太さも置き場所もちがうので、これで字そのものの幅と真ん中を合わせて並べる
+	inline constexpr std::array<float, 10> kDigitInkLeft = { 47.0f, 58.0f, 66.0f, 63.0f, 44.0f, 44.0f, 41.0f, 44.0f, 44.0f, 41.0f };
+	inline constexpr std::array<float, 10> kDigitInkRight = { 155.0f, 124.0f, 161.0f, 158.0f, 156.0f, 145.0f, 152.0f, 158.0f, 152.0f, 152.0f };
+	inline constexpr float kDigitImageWidth = 200.0f; //数字の絵の横のピクセル
 	inline constexpr RyoEngine::Vector4 kDigitColor = { 1.0f, 0.82f, 0.2f, 1.0f }; //数字の色で、こい黄色
 	inline constexpr RyoEngine::Vector4 kShadowColor = { 0.75f, 0.1f, 0.15f, 1.0f }; //数字のうしろに重ねる影の色で、こい赤
 	inline constexpr RyoEngine::Vector2 kShadowOffset = { 6.0f, 6.0f }; //影をずらすピクセル
@@ -30,43 +34,51 @@ namespace App::BossDamageConfig
 	inline constexpr float kShowTime = 1.2f; //消え始めるまでの秒数
 	inline constexpr float kFadeTime = 0.35f; //消えるまでの秒数
 
-	//ドスンのあと、頭の上に「100 ×4 +30」と式を1つずつポンと並べ、×4の上には怒ったボスの顔、+30の上には上のタイマーから飛んできた時計を浮かべる
+	//ドスンのあと、頭の上に「100×1.35+30」と式を1つずつポンと並べる
+	//×1.35の上には右下の防御低下ゲージから飛んできた盾、+30の上には上のタイマーから飛んできた時計を浮かべる
 	//並びきったら式をまん中へ吸いこみ、合計を大きな所から上から叩きつけて、着いた瞬間に時間を一瞬止めてドン！と揺らす。合計が出たあと少しまでカメラはボスに寄ったまま
 	inline constexpr const char* kKakeTexture = "Resources/ApplicationResources/UI/InGame/kake.png"; //×の絵
 	inline constexpr const char* kPlusTexture = "Resources/ApplicationResources/UI/InGame/plus.png"; //+の絵
+	inline constexpr const char* kDotTexture = "Resources/ApplicationResources/UI/Loading/loading_dot.png"; //小数の点の丸い絵
 	inline constexpr const char* kClockTexture = "Resources/ApplicationResources/UI/InGame/timerbase.png"; //時計の絵
-	inline constexpr const char* kBossFaceTexture = "Resources/ApplicationResources/UI/InGame/bossicon.png"; //ボスの顔の絵
-	inline constexpr std::array<const char*, 4> kAngerFaceTextures = { //怒りの段階の1から4の顔の絵で、画面と同じ大きさの絵の顔の所だけ切り出して重ねる
-		"Resources/ApplicationResources/UI/InGame/bossicon_tyoiangly.png",
-		"Resources/ApplicationResources/UI/InGame/bossicon_maaangly.png",
-		"Resources/ApplicationResources/UI/InGame/bossicon_kekkouangly.png",
-		"Resources/ApplicationResources/UI/InGame/bossicon_tyouangly.png" };
-	inline constexpr RyoEngine::Vector2 kAngerFaceCropMin = { 1060.0f, 27.0f }; //怒った顔の絵から切り出す左上
-	inline constexpr RyoEngine::Vector2 kAngerFaceCropMax = { 1178.0f, 142.0f }; //怒った顔の絵から切り出す右下
-	inline constexpr RyoEngine::Vector2 kAngerFaceOffset = { 5.5f, -9.5f }; //ボスの顔に重ねる怒った顔のずれで、顔の大きさの倍率をかける前のピクセル
-	inline constexpr float kAngerFaceScale = 1.2f; //ボスの顔に重ねる怒った顔の大きさの倍率
+	inline constexpr const char* kShieldTexture = "Resources/ApplicationResources/UI/InGame/shield.png"; //式に浮かべる盾の絵で、ゲージの半透明の盾より濃くて何の倍率かわかりやすい
 	inline constexpr int32_t kFormulaMaxDigits = 4; //式のそれぞれの数字の桁の数
 	inline constexpr float kFormulaLift = 40.0f; //式を出す、ボスの頭の上の点からさらに上へのピクセル
 	inline constexpr float kTermScale = 0.6f; //式の数字と記号の絵の大きさの倍率
-	inline constexpr float kGlyphAdvance = 125.0f; //式の数字と記号を、どれも同じ間で並べるときの1文字の間で、絵の大きさの倍率をかける前のピクセル
+	inline constexpr float kGlyphGap = 26.0f; //式の数字と記号の、色がついた所どうしのすきまのピクセルで、絵の大きさの倍率をかける前
+	inline constexpr float kDotGap = 10.0f; //小数の点とその両どなりの数字のすきまのピクセルで、絵の大きさの倍率をかける前
+	inline constexpr float kKakeInkLeft = 33.0f; //×の絵で色がついている所の左はし
+	inline constexpr float kKakeInkRight = 172.0f; //×の絵で色がついている所の右はし
+	inline constexpr float kPlusInkLeft = 16.0f; //+の絵で色がついている所の左はし
+	inline constexpr float kPlusInkRight = 181.0f; //+の絵で色がついている所の右はし
+	inline constexpr float kSignImageWidth = 200.0f; //×と+の絵の横のピクセル
+	inline constexpr float kDotInkLeft = 13.0f; //点の絵で色がついている所の左はし
+	inline constexpr float kDotInkRight = 35.0f; //点の絵で色がついている所の右はし
+	inline constexpr float kDotImageWidth = 52.0f; //点の絵の横のピクセル
+	inline constexpr RyoEngine::Vector4 kDotTint = { 1.0f, 255.0f / 153.0f, 255.0f / 208.0f, 1.0f }; //点の絵のピンクを打ち消して白にする色で、式の色にかける
+	inline constexpr float kDotRate = 1.5f; //小数の点の絵の大きさで、式の大きさに対する倍率
+	inline constexpr float kDotDrop = 55.0f; //小数の点を数字のまん中から下げる長さで、式の大きさをかける前のピクセル
 	inline constexpr float kKakeRate = 0.72f; //×の絵の大きさの倍率で、見た目の幅を数字にそろえる
 	inline constexpr float kPlusRate = 0.6f; //+の絵の大きさの倍率で、見た目の幅を数字にそろえる
 	inline constexpr float kGlyphHeight = 160.0f; //数字と記号の見た目の高さで、絵の大きさの倍率をかける前のピクセル
-	inline constexpr float kIconLift = 110.0f; //顔と時計を浮かべる、式の上へのピクセル
-	inline constexpr float kFaceScale = 0.6f; //ボスの顔の大きさの倍率
+	inline constexpr float kIconLift = 110.0f; //盾と時計を浮かべる、式の上へのピクセル
+	inline constexpr float kShieldScale = 0.66f; //着いた盾の大きさの倍率
 	inline constexpr float kClockScale = 0.58f; //着いた時計の大きさの倍率
-	inline constexpr float kIconHeight = 190.0f; //顔と時計の絵の高さで、大きさの倍率をかける前のピクセル
+	inline constexpr float kShieldHeight = 170.0f; //盾の絵の高さ
+	inline constexpr float kClockHeight = 191.0f; //時計の絵の高さ
 	inline constexpr float kSafeTop = 250.0f; //式と合計のいちばん上をこれより下にして、上のHPゲージやタイマーにかぶらないようにする画面の高さ
 	inline constexpr float kTermStep = 0.4f; //式のかたまりを1つずつ出す間の秒数
 	inline constexpr float kTermPopScale = 1.6f; //式のかたまりがポンと出たときの大きさ
-	inline constexpr float kClockLaunchDelay = 0.1f; //+の数字が出てから、タイマーから時計が飛び出すまでの秒数
-	inline constexpr float kClockFlyTime = 0.3f; //時計がタイマーから+の上まで飛ぶ秒数
-	inline constexpr float kClockSpawnRate = 0.85f; //飛び出す時計の、タイマーに対する大きさで、一回り小さい
-	inline constexpr float kClockLaunchPop = 0.3f; //飛び出した瞬間にぷくっとふくらむ量
-	inline constexpr float kClockLaunchPopTime = 0.12f; //ぷくっとふくらんで戻る秒数
-	inline constexpr float kClockArc = 160.0f; //飛ぶ道を横へふくらませるピクセル
-	inline constexpr float kClockSpinTurns = 1.0f; //飛ぶ間に回る回数
-	inline constexpr float kClockLandScale = 1.4f; //着いたときに時計と+の数字がもう一度ふくらむ大きさ
+	inline constexpr float kIconLaunchDelay = 0.1f; //かたまりが出てから、ゲージやタイマーから盾や時計が飛び出すまでの秒数
+	inline constexpr float kIconFlyTime = 0.3f; //盾や時計がかたまりの上まで飛ぶ秒数
+	inline constexpr float kIconSpawnRate = 0.85f; //飛び出す盾や時計の、もとの絵に対する大きさで、一回り小さい
+	inline constexpr float kIconLaunchPop = 0.3f; //飛び出した瞬間にぷくっとふくらむ量
+	inline constexpr float kIconLaunchPopTime = 0.12f; //ぷくっとふくらんで戻る秒数
+	inline constexpr float kIconArc = 160.0f; //飛ぶ道を横へふくらませるピクセル
+	inline constexpr float kIconSpinTurns = 1.0f; //飛ぶ間に回る回数
+	inline constexpr float kGaugeFlashTime = 0.35f; //盾が飛び出したときに、右下の防御低下ゲージがピカッと光って戻る秒数
+	inline constexpr float kGaugeFlashBrightness = 1.8f; //防御低下ゲージがいちばん光ったときの明るさ
+	inline constexpr float kIconLandScale = 1.4f; //着いたときに盾や時計とかたまりがもう一度ふくらむ大きさ
 	inline constexpr float kMergeHold = 0.3f; //式が並びきってから、まん中へ吸いこみ始めるまでの秒数
 	inline constexpr float kMergeTime = 0.18f; //式がまん中へ吸いこまれる秒数
 	inline constexpr float kMergeShrink = 0.7f; //吸いこまれながら小さくなる割合

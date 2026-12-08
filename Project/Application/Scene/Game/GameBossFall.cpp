@@ -135,7 +135,7 @@ namespace App
 		boss_->Stop();
 		//落ち始めたときの残り時間を使い、怒りの倍率をかけた落下ダメージに足す
 		const int32_t timeDamageBonus = TimeLimitTable::GetFallDamageBonus(timeLeft_, timeLimit_);
-		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate(), anger_.GetStage(), timeDamageBonus);
+		bossFall_.BeginDrop(floors_, *player_, *boss_, *camera_, anger_.GetDamageRate(), timeDamageBonus);
 		phase_ = bossFall_.GetPhase();
 	}
 

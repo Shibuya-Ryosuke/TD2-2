@@ -79,11 +79,16 @@ namespace App
 		bossDefeat_.Draw();
 		opening_.Draw();
 		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内
+		//スプライトは3Dのあとに描かれて積み木よりも手前に出てしまうので、場面切り替えの間はUIとふきだしとその文字を描かない
+		const bool isUiShown = !transition_.IsBusy();
 		transition_.Draw();
-		opening_.DrawScreen();
+		opening_.DrawScreen(isUiShown);
 		//ボスのやられ演出の間はセリフか「Aでスキップ」を出す
-		bossDefeat_.DrawScreen();
-		if (!isCleared_)
+		if (isUiShown)
+		{
+			bossDefeat_.DrawScreen();
+		}
+		if (!isCleared_ && isUiShown)
 		{
 			stuckTalk_.Draw();
 			bossTalk_.Draw();
@@ -91,7 +96,7 @@ namespace App
 			gameUi_.Draw();
 			tutorialGoal_.Draw();
 		}
-		if (!transition_.IsBusy() && !isGameOver_)
+		if (isUiShown && !isGameOver_)
 		{
 			//GameHud::Draw(GameHud::MakeInfo(health_, floors_, *boss_, phase_, pauseMenu_.IsOpen(), bossFall_, stuckTimer_));
 			pauseMenu_.Draw();
@@ -104,9 +109,11 @@ namespace App
 		//プレイヤーかボスがやられたら全部消す
 		const bool isDown = isGameOver_ || boss_->IsDefeated();
 		//ゲームの始まりの間は、チュートリアルで動かせる間の操作方法だけ出し、決まった数を壊すまで「おとす」を光らせる
-		gameUi_.SetShowControls(!isDown && (phase_ != GamePhase::Opening || tutorial_.IsPlayable()));
+		//場面切り替えの積み木の間は消しておき、積み木がどいてからフェードで出す
+		const bool isBusy = transition_.IsBusy();
+		gameUi_.SetShowControls(!isDown && !isBusy && (phase_ != GamePhase::Opening || tutorial_.IsPlayable()));
 		gameUi_.SetBreakHint(tutorial_.IsHinting() || phase_ == GamePhase::SeatedBoss);
-		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
+		gameUi_.SetShowStatus(!isDown && !isBusy && phase_ != GamePhase::Opening);
 		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
 		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく
 		//ボスが落ちる間は、落とし始めの秒数で止めて、ボーナスの時計が飛び出すまで出しておく
@@ -116,7 +123,7 @@ namespace App
 		gameUi_.SetTimer(isTimerShown, timeLeft_);
 		gameUi_.SetAngerStage(anger_.GetStage());
 		const bool isDefensePhase = phase_ == GamePhase::Battle || phase_ == GamePhase::BossTransform || BossFallFlow::IsLockedPhase(phase_);
-		gameUi_.SetDefenseRate(!isDown && isDefensePhase, anger_.GetDamageRate(), anger_.GetMaxDamageRate());
+		gameUi_.SetDefenseRate(!isDown && !isBusy && isDefensePhase, anger_.GetDamageRate(), anger_.GetMaxDamageRate());
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
 		//ボーナスの時計は、上の時計の所から飛び出す
@@ -125,7 +132,17 @@ namespace App
 		{
 			bossFall_.SetTimerClock(timerRect);
 		}
+		//ダメージの計算の盾は、右下の防御低下ゲージの盾の所から飛び出し、飛び出したらゲージを光らせる
+		UiRect shieldRect{};
+		if (gameUi_.GetDefenseShieldRect(shieldRect))
+		{
+			bossFall_.SetDefenseShield(shieldRect);
+		}
+		if (bossFall_.ConsumeShieldLaunch())
+		{
+			gameUi_.FlashDefense();
+		}
 		//チュートリアルで決まった数を壊すまで、画面の上にめあてを出す
-		tutorialGoal_.Update(tutorial_.IsGoalShown() && !isGameOver_, tutorial_.GetBreakCount(), deltaTime);
+		tutorialGoal_.Update(tutorial_.IsGoalShown() && !isGameOver_ && !isBusy, tutorial_.GetBreakCount(), deltaTime);
 	}
 }

@@ -47,7 +47,7 @@ namespace App
 
 		//操作は画面のいちばん下
 		const float bottomY = static_cast<float>(DirectXCommon::GetGameHeight()) - 40.0f;
-		PrintText("MOVE WASD/LSTICK   FACE ARROWS/RSTICK/DPAD   BREAK FRONT SPACE/A   PAUSE TAB/MENU", { 20.0f, bottomY });
+		PrintText("MOVE WASD/LSTICK   FACE ARROWS/RSTICK   BREAK FRONT SPACE/A   PAUSE TAB/MENU", { 20.0f, bottomY });
 	}
 
 	//場面ごとのお知らせ

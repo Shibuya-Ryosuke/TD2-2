@@ -29,14 +29,16 @@ namespace App
 		void Initialize(); //数字の絵と式とかけらのモデルと星を用意する
 		//feetの所でdamageのダメージを受けたので、すぐに数字を出す
 		void Play(const RyoEngine::Vector3& feet, int32_t damage);
-		//feetの所で落下ダメージtotalを受けた。baseに倍率rateをかけてbonusを足した式を見せてから、合計をドン！と出す。angerStageは怒りの段階
-		void PlayFormula(const RyoEngine::Vector3& feet, int32_t base, int32_t rate, int32_t angerStage, int32_t bonus, int32_t total);
+		//feetの所で落下ダメージtotalを受けた。baseに100倍した防御低下の倍率rateHundredthsをかけてbonusを足した式を見せてから、合計をドン！と出す
+		void PlayFormula(const RyoEngine::Vector3& feet, int32_t base, int32_t rateHundredths, int32_t bonus, int32_t total);
 		//1フレーム進めて、数字をcameraで見たボスの頭の上に置く
 		void Update(float deltaTime, const StageCamera& camera);
 		void Draw();
 		void Clear(); //数字とかけらと星をすぐに消す
 		void SetClockSource(const UiRect& rect) { formula_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている
 		bool IsClockLaunched() const { return formula_.IsClockLaunched(); } //上のタイマーから時計が飛び出したか
+		void SetShieldSource(const UiRect& rect) { formula_.SetShieldSource(rect); } //右下の防御低下ゲージの盾が画面のrectの所に出ている
+		bool ConsumeShieldLaunch() { return formula_.ConsumeShieldLaunch(); } //防御低下ゲージから盾が飛び出したフレームならtrueを返して忘れる
 		float GetHoldTime() const; //式から合計まで見せるために、出してからカメラを寄せておく秒数で、式がなければ0
 		bool ConsumeTotalImpact(); //合計が叩きつけられて着いたフレームならtrueを返して忘れる
 
@@ -62,6 +64,7 @@ namespace App
 
 		std::array<UiSprite, BossDamageConfig::kMaxDigits> digits_; //数字
 		std::array<UiSprite, BossDamageConfig::kMaxDigits> shadows_; //数字のうしろの影
+		std::array<int32_t, BossDamageConfig::kMaxDigits> values_{}; //それぞれの桁の数
 		DamageFormula formula_; //落下ダメージの式
 		std::vector<Chip> chips_; //積み木のかけら
 		std::mt19937 random_{ 7u }; //かけらの飛び方の乱数
@@ -73,7 +76,7 @@ namespace App
 		bool isTotalLanded_ = false; //合計が叩きつけられて着いたか
 		bool isTotalImpact_ = false; //合計が着いたのをまだ伝えていないか
 		float timer_ = -1.0f; //出してからの秒数で、マイナスなら出していない
-		float digitSpacing_ = BossDamageConfig::kDigitSpacing; //数字と数字の間のピクセルで、ParamEditorで変えられる
+		float digitGap_ = BossDamageConfig::kDigitGap; //となりの数字の、色がついた所どうしのすきまで、ParamEditorで変えられる
 		float digitScale_ = BossDamageConfig::kDigitScale; //数字の絵の大きさの倍率で、ParamEditorで変えられる
 	};
 }
