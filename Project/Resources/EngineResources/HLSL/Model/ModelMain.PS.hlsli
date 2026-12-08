@@ -281,6 +281,18 @@ PixelShaderOutput main(VertexShaderOutput input)
 
         lightSum += gAmbientColor.rgb * gAmbientIntensity;
 
+        if (gPastelStrength > 0.0f && (gBlendMode == BLEND_NONE || gBlendMode == BLEND_NORMAL))
+        {
+            // 暗い目や木目の線を残しながら、明るい色を少しだけアイボリーに寄せる
+            float colorValue = max(surface.color.r, max(surface.color.g, surface.color.b));
+            float tint = 0.18f * gPastelStrength * smoothstep(0.03f, 0.55f, colorValue);
+            surface.color = lerp(surface.color, float3(0.94f, 0.90f, 0.84f), tint);
+
+            // 影を明るくして明暗差をやわらげ、強い反射を抑える
+            lightSum = lerp(lightSum, float3(0.92f, 0.92f, 0.92f), 0.35f * gPastelStrength);
+            specularSum *= 1.0f - 0.35f * gPastelStrength;
+        }
+
         output.color.rgb = surface.color * lightSum + surface.specular * specularSum;
     }
     else

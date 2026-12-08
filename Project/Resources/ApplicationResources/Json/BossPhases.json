@@ -31,7 +31,7 @@
                 "attackSpeedRate": 1.0,
                 "damageRate": 2.0,
                 "finalWarningRate": 1.0,
-                "minBroken": 8,
+                "minBroken": 6,
                 "moveSpeedRate": 1.100000023841858
             },
             {
@@ -39,7 +39,7 @@
                 "attackSpeedRate": 1.100000023841858,
                 "damageRate": 4.0,
                 "finalWarningRate": 0.8500000238418579,
-                "minBroken": 12,
+                "minBroken": 10,
                 "moveSpeedRate": 1.2000000476837158
             },
             {
@@ -47,7 +47,7 @@
                 "attackSpeedRate": 1.149999976158142,
                 "damageRate": 6.0,
                 "finalWarningRate": 0.8199999928474426,
-                "minBroken": 16,
+                "minBroken": 14,
                 "moveSpeedRate": 1.25
             },
             {
@@ -55,7 +55,7 @@
                 "attackSpeedRate": 1.2000000476837158,
                 "damageRate": 10.0,
                 "finalWarningRate": 0.699999988079071,
-                "minBroken": 20,
+                "minBroken": 18,
                 "moveSpeedRate": 1.3200000524520874
             }
         ],
@@ -523,7 +523,7 @@
             "landingSafetyMargin": 0.0,
             "maxHp": 3000,
             "moveSpeed": 1.5,
-            "moveStyle": "Chase",
+            "moveStyle": "RunAway",
             "moves": [
                 {
                     "attack": "Spike",
@@ -633,13 +633,13 @@
             "evacuateJumpDuration": 0.699999988079071,
             "evacuateSmallIsland": false,
             "gapJumpDuration": 0.0,
-            "hammerDamage": 100,
+            "hammerDamage": 999,
             "hasPerimeterSpikes": false,
             "isSeated": true,
             "jumpHeight": 1.25,
             "keepDistance": 4.0,
             "landingSafetyMargin": 0.0,
-            "maxHp": 600,
+            "maxHp": 3996,
             "moveSpeed": 0.0,
             "moveStyle": "Chase",
             "moves": [],

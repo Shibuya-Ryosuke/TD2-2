@@ -46,6 +46,27 @@ namespace App
 		return false;
 	}
 
+	bool StuckCheck::HasAtMostOneOpenCell(const Floor& floor, const std::vector<Cell>& blockedCells)
+	{
+		int32_t openCount = 0;
+		for (int32_t z = 0; z < floor.GetDepth(); ++z)
+		{
+			for (int32_t x = 0; x < floor.GetWidth(); ++x)
+			{
+				const Cell cell = { x, z };
+				if (!IsLasting(floor, cell) || floor.IsIsolated(cell) || Contains(blockedCells, cell))
+				{
+					continue;
+				}
+				if (++openCount > 1)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	//幅優先で行けるマスを全部集める
 	void StuckCheck::CollectRegion(const Floor& floor, const Cell& start, bool canJump, std::vector<Cell>& region)
 	{

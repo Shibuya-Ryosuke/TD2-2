@@ -20,6 +20,8 @@ namespace App
 
 		//崩れる予定のマスがあるとまだ形が決まらないのでtrue
 		static bool IsSettling(const Floor& floor);
+		//突起のない、足場として使えるマスが1つ以下か
+		static bool HasAtMostOneOpenCell(const Floor& floor, const std::vector<Cell>& blockedCells);
 
 		//プレイヤーのマスとボスのマスで詰んだわけを調べる。ボスのジャンプやスタンプで来られるかは見ない
 		static Reason Find(const Floor& floor, const Cell& playerCell, const Cell& bossCell);

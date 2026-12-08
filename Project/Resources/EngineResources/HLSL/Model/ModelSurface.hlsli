@@ -51,6 +51,7 @@ cbuffer DrawConstants : register(b4)
     float gNearFadeStart;   // この距離以上では完全に見える
     float gNearFadeEnd;     // この距離以下では完全に消える
     float gTime;            // 経過時間(秒)。TimeManagerの時間の速さ(スロー等)に合わせて進む
+    float gPastelStrength;  // 淡い色と影の強さ。0でオフ、1で標準
 };
 
 static const uint BLEND_NONE     = 0;

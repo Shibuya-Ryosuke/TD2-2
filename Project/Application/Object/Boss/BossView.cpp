@@ -22,17 +22,27 @@ namespace App
 	{
 		constexpr char kSpikeBodyTexture[] = "Model/stageCastle/textures/mint.png";
 		constexpr char kSpikeRoofTexture[] = "Model/stageCastle/textures/green.png";
+		constexpr char kSpikeBodyModel[] = "Model/Tsumiki/sikaku2.obj";
+		constexpr char kSpikeRoofModel[] = "Model/Tsumiki/sankaku.obj";
+		constexpr Vector3 kSpikeBodyModelSize = { 1.239450f, 3.002772f, 1.639820f };
+		constexpr float kSpikeBodyModelBottom = -0.042249f;
+		// sankaku.objはXが厚み、Zが三角形の幅。原点は底面より下にある
+		constexpr Vector3 kSpikeRoofModelSize = { 0.961068f, 1.723748f, 3.514028f };
+		constexpr float kSpikeRoofModelBottom = 0.696364f;
+		constexpr float kSpikeRoofWidthRate = 1.15f;
 
 		//プレイヤーの体の前に、突起の体かてっぺんがあるか
-		bool CoversPlayer(const Vector3& center, float width, float bodyHeight, float roofHeight, const std::array<Ray, 9>& rays)
+		bool CoversPlayer(const Vector3& center, const Vector3& bodySize, const Vector3& roofSize,
+			float roofYaw, const std::array<Ray, 9>& rays)
 		{
-			const Vector3 bodyHalfWidth = { width * 0.5f, 0.0f, width * 0.5f };
-			const Vector3 roofHalfWidth = bodyHalfWidth * 1.15f;
-			const Vector3 roofBottom = center + Vector3{ 0.0f, bodyHeight, 0.0f };
+			const Vector3 bodyHalfWidth = { bodySize.x * 0.5f, 0.0f, bodySize.z * 0.5f };
+			const Vector3 roofBottom = center + Vector3{ 0.0f, bodySize.y, 0.0f };
 			const AABB body = { center - bodyHalfWidth, roofBottom + bodyHalfWidth };
-			const AABB roof = { roofBottom - roofHalfWidth, roofBottom + roofHalfWidth + Vector3{ 0.0f, roofHeight, 0.0f } };
+			const AABB roof = { { -roofSize.x * 0.5f, 0.0f, -roofSize.z * 0.5f }, { roofSize.x * 0.5f, roofSize.y, roofSize.z * 0.5f } };
+			const Matrix4x4 toRoof = MakeRotateMatrix({ 0.0f, -roofYaw, 0.0f });
 			return std::any_of(rays.begin(), rays.end(), [&](const Ray& ray) {
-				return IsCollision(body, ray) || IsCollision(roof, ray);
+				const Ray roofRay = { TransformVector3(ray.origin - roofBottom, toRoof), TransformVector3(ray.diff, toRoof) };
+				return IsCollision(body, ray) || IsCollision(roof, roofRay);
 			});
 		}
 	}
@@ -183,20 +193,30 @@ namespace App
 
 		//突起。突起ごとに出ている割合だけ床から上に伸ばす
 		spikeCount_ = 0;
-		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_, kSpikeBodyTexture);
-		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_, kSpikeRoofTexture);
+		EnsureTells(spikeBodies_, towers.size(), spikeBodyColor_, kSpikeBodyTexture, kSpikeBodyModel);
+		EnsureTells(spikeRoofs_, towers.size(), spikeRoofColor_, kSpikeRoofTexture, kSpikeRoofModel);
 		const float width = spike.GetWidth();
+		const float bodyWidthScale = width / kSpikeBodyModelSize.z;
+		const float roofWidth = width * kSpikeRoofWidthRate;
+		const float roofThickness = roofWidth * kSpikeRoofModelSize.x / kSpikeRoofModelSize.z;
+		const float cameraYaw = std::atan2(viewForward.x, viewForward.z);
 		for (const Spike::Tower& tower : towers) {
 			const float height = spike.GetHeight() * tower.rise;
 			if (height <= 0.001f) {
 				continue;
 			}
 			const float roofHeight = height * spikeRoofRate_;
-			const float bodyHeight = height - roofHeight;
+			const float bodyHeight = std::max(0.001f, height - roofHeight);
 			const Vector3& center = tower.center;
+			const Vector3 bodySize = { kSpikeBodyModelSize.x * bodyWidthScale, bodyHeight, width };
+			const Vector3 roofSize = { roofThickness, std::max(0.001f, roofHeight), roofWidth };
+			// 三角形の面をカメラ側へ向け、一部はマスごとに90度ずらす
+			const bool isSideways = (tower.cell.x * 3 + tower.cell.z * 7) % 11 == 0;
+			const float roofYaw = cameraYaw + (isSideways ? std::numbers::pi_v<float> : std::numbers::pi_v<float> * 0.5f);
 			float alpha = 1.0f;
 			if (canFade) {
 				auto fade = spikeAlphas_.try_emplace({ tower.cell.x, tower.cell.z }, 1.0f).first;
+
 				//手前と右の辺の突起は、床と手前の列が見えるように手前の壁と同じくいつも薄くする
 				const Vector3 offset = center - ringCenter;
 				Vector3 edgeNormal = { 0.0f, 0.0f, 1.0f };
@@ -225,24 +245,30 @@ namespace App
 			bodyColor.w *= alpha;
 			body.SetColor(bodyColor);
 			body.SetBlendMode(blendMode);
-			Tsumiki::Place(body, center + Vector3{ 0.0f, bodyHeight * 0.5f, 0.0f }, { width, std::max(0.001f, bodyHeight), width }, { 0.0f, 0.0f, 0.0f });
+			const float bodyHeightScale = bodyHeight / kSpikeBodyModelSize.y;
+			body.SetScale({ bodyWidthScale, bodyHeightScale, bodyWidthScale });
+			body.SetTranslate(center - Vector3{ 0.0f, kSpikeBodyModelBottom * bodyHeightScale, 0.0f });
 			body.TransferMatrix();
 
-			//てっぺんは体より少し太くする
+			//三角形の底を体の上に合わせる
 			Model& roof = *spikeRoofs_[i];
 			Vector4 roofColor = spikeRoofColor_;
 			roofColor.w *= alpha;
 			roof.SetColor(roofColor);
 			roof.SetBlendMode(blendMode);
-			Tsumiki::Place(roof, center + Vector3{ 0.0f, bodyHeight + roofHeight * 0.5f, 0.0f }, { width * 1.15f, std::max(0.001f, roofHeight), width * 1.15f }, { 0.0f, 0.0f, 0.0f });
+			const Vector3 roofScale = { roofSize.x / kSpikeRoofModelSize.x, roofSize.y / kSpikeRoofModelSize.y, roofSize.z / kSpikeRoofModelSize.z };
+			roof.SetScale(roofScale);
+			roof.SetRotateY(roofYaw * 180.0f / std::numbers::pi_v<float>);
+			roof.SetTranslate(center + Vector3{ 0.0f, bodyHeight - kSpikeRoofModelBottom * roofScale.y, 0.0f });
 			roof.TransferMatrix();
 		}
 	}
 
 	//警告の板の数をcount個以上にする。足りない分だけ作る
-	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color, const char* texturePath) {
+	void BossView::EnsureTells(std::vector<std::unique_ptr<Model>>& tells, size_t count, const Vector4& color,
+		const char* texturePath, const char* modelPath) {
 		while (tells.size() < count) {
-			std::unique_ptr<Model> tell = Tsumiki::Create();
+			std::unique_ptr<Model> tell = modelPath != nullptr ? Model::Create(modelPath) : Tsumiki::Create();
 			if (texturePath != nullptr) {
 				tell->SetTex(texturePath);
 			}

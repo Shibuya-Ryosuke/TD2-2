@@ -1,5 +1,6 @@
 #include "StuckTalk.h"
 #include "../../Config/TalkConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 
@@ -45,6 +46,7 @@ namespace App
 		state_ = State::Show;
 		timer_ = 0.0f;
 		placement_.Reset();
+		Audio::PlaySE(SoundConfig::kPlayerVoice, SoundConfig::kSeVolume);
 	}
 
 	//出ているときだけ、ぱちんとはじけて消し始める

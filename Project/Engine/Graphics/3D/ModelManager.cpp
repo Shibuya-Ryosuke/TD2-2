@@ -481,16 +481,20 @@ namespace RyoEngine {
         commandList->SetGraphicsRootDescriptorTable(7, TextureManager::GetGPUHandle(ShadowMap::GetShadowMapTextureHandle()));
     }
 
-    void ModelManager::SetDrawParams(BlendMode blendMode) {
+    void ModelManager::SetDrawParams(BlendMode blendMode, bool isBackground) {
         auto commandList = DirectXCommon::GetCommandList();
-        // root 8: b4 { uint blendMode; float nearFadeStart; float nearFadeEnd; float time; } (ModelSurface.hlsli の DrawConstants)
+        const float pastelStrength = pastelModelsEnabled_ && !isBackground
+            ? static_cast<float>(std::clamp(pastelStrengthPercent_, 0, 200)) / 100.0f
+            : 0.0f;
+        // root 8: b4 (ModelSurface.hlsli の DrawConstants と同じ並び)
         struct DrawParams {
             uint32_t blendMode;
             float nearFadeStart;
             float nearFadeEnd;
             float time;
-        } params{ static_cast<uint32_t>(blendMode), nearFadeStart_, nearFadeEnd_, time_ };
-        commandList->SetGraphicsRoot32BitConstants(8, 4, &params, 0);
+            float pastelStrength;
+        } params{ static_cast<uint32_t>(blendMode), nearFadeStart_, nearFadeEnd_, time_, pastelStrength };
+        commandList->SetGraphicsRoot32BitConstants(8, 5, &params, 0);
     }
 
     void ModelManager::BindShaderTextures(uint32_t shader) {
@@ -511,7 +515,7 @@ namespace RyoEngine {
                 commandList->SetPipelineState(isShadow
                     ? GetShadowPipelineState(group.shader)
                     : GetPipelineState(group.shader, group.blendMode, isBackground));
-                SetDrawParams(group.blendMode);
+                SetDrawParams(group.blendMode, isBackground);
                 BindShaderTextures(group.shader);
             }
             previous = &group;
@@ -659,12 +663,12 @@ namespace RyoEngine {
         rootParameters[7].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
         rootParameters[7].DescriptorTable.pDescriptorRanges = shadowRange;
         rootParameters[7].DescriptorTable.NumDescriptorRanges = _countof(shadowRange);
-        // 8: 描画パスごとの値 (Root Constants b4, Vertex/Pixel共通) { blendMode, nearFadeStart, nearFadeEnd, time }
+        // 8: 描画パスごとの値 (Root Constants b4, Vertex/Pixel共通)
         rootParameters[8].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
         rootParameters[8].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
         rootParameters[8].Constants.ShaderRegister = 4;
         rootParameters[8].Constants.RegisterSpace = 0;
-        rootParameters[8].Constants.Num32BitValues = 4;
+        rootParameters[8].Constants.Num32BitValues = 5;
         // 9 / 10: シェーダーごとの追加テクスチャ (Table t4 / t5, Vertex/Pixel共通)
         rootParameters[9].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
         rootParameters[9].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
@@ -898,6 +902,8 @@ namespace RyoEngine {
         ModelManager* instance = GetInstance();
         ParamEditor::BeginGroup("Model");
         ParamEditor::RegisterFlag("骨格を表示", &instance->showSkeleton_);
+        ParamEditor::RegisterFlag("淡い色とやわらかい影", &instance->pastelModelsEnabled_);
+        ParamEditor::RegisterValue("淡さの強さ (%)", &instance->pastelStrengthPercent_, 1.0f, 0, 200);
         ParamEditor::EndGroup();
     }
 

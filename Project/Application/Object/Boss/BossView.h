@@ -97,6 +97,7 @@ namespace App
 		void UpdateSpike(const Boss& boss, const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 
 		//警告の板の数をcount個以上にする
-		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color, const char* texturePath = nullptr);
+		void EnsureTells(std::vector<std::unique_ptr<RyoEngine::Model>>& tells, size_t count, const RyoEngine::Vector4& color,
+			const char* texturePath = nullptr, const char* modelPath = nullptr);
 	};
 }

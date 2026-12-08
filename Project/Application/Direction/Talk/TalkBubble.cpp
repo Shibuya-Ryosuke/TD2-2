@@ -83,6 +83,20 @@ namespace App
 		lineTimer_ = 0.0f;
 		placement_.Reset();
 		SetState(State::Open);
+		PlayLineVoice();
+	}
+
+	void TalkBubble::PlayLineVoice() const
+	{
+		const char* voice = style_->lines[line_].voice;
+		if (voice == nullptr)
+		{
+			voice = style_->defaultVoice;
+		}
+		if (voice != nullptr)
+		{
+			Audio::PlaySE(voice, SoundConfig::kSeVolume);
+		}
 	}
 
 	//話す人の頭の上へふきだしを寄せる
@@ -135,6 +149,7 @@ namespace App
 			{
 				++line_;
 				lineTimer_ = 0.0f;
+				PlayLineVoice();
 			}
 			else
 			{

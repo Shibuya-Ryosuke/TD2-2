@@ -1,7 +1,9 @@
 #include "BossEntrance.h"
 #include "../../Config/EntranceConfig.h"
+#include "../../Config/SoundConfig.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/Floor.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -166,6 +168,7 @@ namespace App
 			rig_.SetFree(BossPart::Body, torso_, { kTorsoTumble * (1.0f - t), yawDeg_, 0.0f });
 			if (t >= 1.0f)
 			{
+				Audio::PlaySE(SoundConfig::kBossEntranceLand, SoundConfig::kSeVolume);
 				direction.Shake(kImpactShake);
 				floor.Jiggle(floor.GetCellAt(feet_), kImpactJiggle);
 				squash_ = kImpactSquash;
@@ -205,6 +208,7 @@ namespace App
 			if (t >= 1.0f && !piece.isLanded)
 			{
 				piece.isLanded = true;
+				Audio::PlaySE(SoundConfig::kBossEntranceLand, SoundConfig::kSeVolume);
 				direction.Shake(kPartShake);
 				floor.Jiggle(floor.GetCellAt(piece.rest), kPartJiggle);
 			}
@@ -254,6 +258,7 @@ namespace App
 		//ガシャン
 		piece.isAttached = true;
 		rig_.Attach(piece.part);
+		Audio::PlaySE(SoundConfig::kBossEntranceAttach, SoundConfig::kSeVolume);
 		if (piece.part == BossPart::LegR)
 		{
 			rig_.Attach(BossPart::Body);

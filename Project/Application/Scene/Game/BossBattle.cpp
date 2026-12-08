@@ -85,16 +85,27 @@ namespace App
 		return Event::None;
 	}
 
-	//床が変わったあと2人とも床に立って、崩れる予定のマスもなくなったら1回だけ、動けないか島が別れたかを調べる
+	//床が落ち着いてから詰みを調べる。第三形態は突起のない足場の数も調べる
 	bool BossBattle::IsStuck(const Floor& floor, const Player& player, const Boss& boss)
 	{
-		if (!separationNeedsCheck_ || !player.IsGrounded() || player.IsJumping() || boss.IsJumping())
+		constexpr int32_t kThirdPhaseIndex = 2;
+		const bool isThirdPhase = boss.GetPhaseController().GetIndex() == kThirdPhaseIndex;
+		if ((!separationNeedsCheck_ && !isThirdPhase) || !player.IsGrounded() || player.IsJumping())
 		{
 			return false;
 		}
 		const Cell playerCell = floor.GetCellAt(player.GetPosition());
+		if (!floor.IsSolid(playerCell) || StuckCheck::IsSettling(floor))
+		{
+			return false;
+		}
+		if (isThirdPhase && StuckCheck::HasAtMostOneOpenCell(floor, boss.GetFloorSpikes().GetBlockingCells()))
+		{
+			return true;
+		}
+
 		const Cell bossCell = floor.GetCellAt(boss.GetPosition());
-		if (!floor.IsSolid(playerCell) || !floor.IsSolid(bossCell) || StuckCheck::IsSettling(floor))
+		if (!separationNeedsCheck_ || boss.IsJumping() || !floor.IsSolid(bossCell))
 		{
 			return false;
 		}

@@ -66,13 +66,16 @@ namespace App
 			Player, //プレイヤーが呼吸して、ファイティングポーズで構える
 			Flash, //白く光っていつものカメラに切り替える
 			BossTalk, //いつものカメラで、ボスがセリフに合わせて動きながらしゃべる
-			Talk, //いつものカメラで、戦い始める前のプレイヤーのセリフを読む
+			Talk, //戦い始める前のプレイヤーのセリフを読む
+			BossLook, //ボスをまん中に映してからプレイヤー側へ戻る
+			LastTalk, //ボスを見たあとのプレイヤーのセリフを読む
 		};
 
 		void SetStage(Stage stage); //場面を変える
 		void BeginEntrance(Player& player); //ボスの方を向いて、胴体を降らせ始める
 		void ApplyStageShot(float deltaTime, const Player& player, StageCamera& camera); //いつものカメラをボスの方へ少し寄せる
 		void ApplyTalkShot(float deltaTime, const Player& player, StageCamera& camera); //会話の間、話す人へ少し寄せて、2人を上寄りに映す
+		bool ApplyBossLook(StageCamera& camera); //ボスに寄り、プレイヤー側へ戻りきったらtrue
 		bool ApplyTalkBack(float deltaTime, StageCamera& camera); //会話のあと、寄せたカメラをいつもの映し方へ戻す。戻しきったらtrue
 		void BeginPerspective(); //遠近法のカメラに切り替える
 		void Finish(Player& player, StageCamera& camera); //登場しきって立ち、いつものカメラにして、ボスのセリフを読み始める

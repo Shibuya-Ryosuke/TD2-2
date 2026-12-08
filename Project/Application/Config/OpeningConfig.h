@@ -22,6 +22,9 @@ namespace App::OpeningConfig
 	inline constexpr float kTalkLift = 1.8f; //目当てを下げて2人を画面の上寄りに映し、下にふきだしの場所を空ける高さ
 	inline constexpr float kTalkShotSpeed = 2.5f; //話す人が変わったときに寄っていく速さ
 	inline constexpr float kTalkBackTime = 0.6f; //会話を終えて、いつもの映し方へ戻す秒数
+	inline constexpr float kBossLookMoveTime = 0.4f; //ボスに寄る時間とプレイヤー側へ戻る時間
+	inline constexpr float kBossLookHoldTime = 0.55f; //ボスを画面のまん中に映しておく時間
+	inline constexpr float kBossLookZoom = 0.85f; //会話中の映す大きさに対する倍率
 
 	//威嚇のあと、プレイヤーがじっと呼吸してから、ぴょこっと跳ねてファイティングポーズで構える
 	inline constexpr float kBreatheTime = 0.8f; //じっと呼吸している秒数
