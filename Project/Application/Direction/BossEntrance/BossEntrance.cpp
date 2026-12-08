@@ -130,7 +130,7 @@ namespace App
 		talkTime_ = lineTime;
 	}
 
-	//しゃべり終えて、立ち姿へ戻り始める
+	//しゃべり終えても怒りは収まらず、こぶしをふるわせてぷんぷんし始める
 	void BossEntrance::EndTalk()
 	{
 		if (stage_ != Stage::Talk)
@@ -138,7 +138,8 @@ namespace App
 			return;
 		}
 		calmFrom_ = talk_.MakePose();
-		SetStage(Stage::Calm);
+		fumeStomps_ = 0;
+		SetStage(Stage::Fume);
 	}
 
 	//合体したボスの胸のあたり
@@ -329,12 +330,21 @@ namespace App
 			anger = 1.0f;
 			isRisen = talk_.IsRageStart();
 		}
-		//しゃべり終えたら立ち姿へなめらかに戻る
-		if (stage_ == Stage::Calm)
+		//しゃべり終えても、プレイヤーがしゃべっている間は赤いまま湯気を吹き、こぶしをふるわせてぷんぷんする
+		if (stage_ == Stage::Fume)
 		{
-			pose = LerpBossPose(calmFrom_, BossPose{}, Smooth(timer_ / kTalkBlendTime));
+			pose = LerpBossPose(calmFrom_, EntranceTalk::MakeFumePose(timer_), Smooth(timer_ / kTalkBlendTime));
+			anger = 1.0f;
+			//足を踏み下ろしたら、足場をぷるんとさせて画面を少し揺らす
+			const int32_t stomps = static_cast<int32_t>((timer_ - kFumeStompTime) / kFumeStompInterval) + 1;
+			if (timer_ >= kFumeStompTime && stomps > fumeStomps_)
+			{
+				fumeStomps_ = stomps;
+				floor.Jiggle(floor.GetCellAt(feet_), kFumeStompJiggle);
+				direction.Shake(kFumeStompShake);
+			}
 		}
-		const bool isSteaming = stage_ == Stage::Roar || stage_ == Stage::Talk;
+		const bool isSteaming = stage_ == Stage::Roar || stage_ == Stage::Talk || stage_ == Stage::Fume;
 		steam_.Update(anger, isRisen, feet_, yawDeg_, isSteaming, deltaTime);
 		rig_.SetAnger(steam_.GetLevel(), steam_.GetPuff());
 		rig_.SetFlash(flash_);

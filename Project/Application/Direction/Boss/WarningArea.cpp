@@ -1,6 +1,7 @@
 #include "WarningArea.h"
 #include "../../Config/WarningConfig.h"
 #include "../../Config/ModelConfig.h"
+#include <algorithm>
 #include <cmath>
 
 using namespace RyoEngine;
@@ -34,8 +35,13 @@ namespace App
 	}
 
 	//マスごとに4方向のとなりに同じ範囲のマスがあるかを調べてシェーダーに渡し、ふちの線を範囲の外側だけにする
-	void WarningArea::Add(const std::vector<Vector3>& centers, const Vector2& tileSize, float height, const Vector4& color, const Vector3& flow, bool isLocked)
+	//しましまのないときは、しましまの向きの代わりに範囲のまん中を、マスの大きさの代わりに波紋の速さの上がり具合を渡す
+	void WarningArea::Add(const std::vector<Vector3>& centers, const Vector2& tileSize, float height, const Vector4& color, const Vector3& flow, bool isLocked, float urgency)
 	{
+		if (centers.empty())
+		{
+			return;
+		}
 		const float toleranceX = tileSize.x * WarningConfig::kNeighborTolerance;
 		const float toleranceZ = tileSize.y * WarningConfig::kNeighborTolerance;
 		const auto hasNeighbor = [&](const Vector3& center, float dx, float dz)
@@ -53,11 +59,25 @@ namespace App
 		float hasFlow = 0.0f;
 		float flowX = 0.0f;
 		float flowZ = 0.0f;
+		float lastParam = std::clamp(urgency, 0.0f, 1.0f);
 		if (flowLength > 0.0001f)
 		{
 			hasFlow = 1.0f;
 			flowX = flow.x / flowLength;
 			flowZ = flow.z / flowLength;
+			lastParam = tileSize.x;
+		}
+		else
+		{
+			//範囲のまん中から波紋を広げる
+			Vector3 middle{};
+			for (const Vector3& center : centers)
+			{
+				middle = middle + center;
+			}
+			middle = middle * (1.0f / static_cast<float>(centers.size()));
+			flowX = middle.x;
+			flowZ = middle.z;
 		}
 		const float scale = 1.0f / ModelConfig::kPlaneModelSize;
 		for (const Vector3& center : centers)
@@ -77,7 +97,7 @@ namespace App
 				lockFlag = 2.0f;
 			}
 			plate.SetShaderParam(6, hasFlow + lockFlag);
-			plate.SetShaderParam(7, tileSize.x);
+			plate.SetShaderParam(7, lastParam);
 			//板をXで90度倒して、前の面を上へ、板の上をZのプラスへ向ける
 			plate.SetScale({ tileSize.x * scale, tileSize.y * scale, 1.0f });
 			plate.SetRotate({ 90.0f, 0.0f, 0.0f });

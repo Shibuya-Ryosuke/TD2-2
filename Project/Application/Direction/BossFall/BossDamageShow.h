@@ -6,13 +6,14 @@
 #include <vector>
 #include "../../Config/BossDamageConfig.h"
 #include "../../UI/UiSprite.h"
+#include "DamageFormula.h"
 
 namespace App
 {
 	class StageCamera;
 
-	//ボスが落ちてドスンとダメージを受けた瞬間に、頭の上にダメージの数字をポンと出し、星と積み木のかけらをはじけさせる
-	//残り時間のボーナスがあれば、+の数字を出して上のタイマーから時計を飛ばしてきて、ダメージの数字へ吸いこませて数字を増やす
+	//ボスが落ちてドスンとダメージを受けた瞬間に、星と積み木のかけらをはじけさせ、頭の上にダメージを出す
+	//落下ダメージは「100 ×4 +30」の式を1つずつ並べてから吸いこみ、合計をドン！と大きく出す。タコ殴りの1発はすぐ数字だけ出す
 	class BossDamageShow
 	{
 	public:
@@ -25,16 +26,19 @@ namespace App
 		BossDamageShow(BossDamageShow&&) = delete;
 		BossDamageShow& operator=(BossDamageShow&&) = delete;
 
-		void Initialize(); //数字の絵と時計と+とかけらのモデルと星を用意する
-		//feetの所でdamageのダメージを受け、あとからbonusが足される。bonusが0ならボーナスは出さない
-		void Play(const RyoEngine::Vector3& feet, int32_t damage, int32_t bonus);
+		void Initialize(); //数字の絵と式とかけらのモデルと星を用意する
+		//feetの所でdamageのダメージを受けたので、すぐに数字を出す
+		void Play(const RyoEngine::Vector3& feet, int32_t damage);
+		//feetの所で落下ダメージtotalを受けた。baseに倍率rateをかけてbonusを足した式を見せてから、合計をドン！と出す。angerStageは怒りの段階
+		void PlayFormula(const RyoEngine::Vector3& feet, int32_t base, int32_t rate, int32_t angerStage, int32_t bonus, int32_t total);
 		//1フレーム進めて、数字をcameraで見たボスの頭の上に置く
 		void Update(float deltaTime, const StageCamera& camera);
 		void Draw();
 		void Clear(); //数字とかけらと星をすぐに消す
-		void SetClockSource(const UiRect& rect); //上のタイマーが画面のrectの所に出ている
-		bool IsClockLaunched() const { return isClockLaunched_; } //上のタイマーから時計が飛び出したか
-		float GetBonusEndTime() const; //ボーナスで数字が増えきる、出してからの秒数で、ボーナスがなければ0
+		void SetClockSource(const UiRect& rect) { formula_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている
+		bool IsClockLaunched() const { return formula_.IsClockLaunched(); } //上のタイマーから時計が飛び出したか
+		float GetHoldTime() const; //式から合計まで見せるために、出してからカメラを寄せておく秒数で、式がなければ0
+		bool ConsumeTotalImpact(); //合計が叩きつけられて着いたフレームならtrueを返して忘れる
 
 	private:
 		//はじけ飛ぶ積み木のかけら1つ
@@ -49,48 +53,27 @@ namespace App
 			float age = 0.0f; //出てからの秒数
 		};
 
+		//feetで星をはじけさせ、かけらをまわりへ飛ばす
+		void Burst(const RyoEngine::Vector3& feet);
 		void UpdateChips(float deltaTime); //かけらを重力で落としながら回す
 		void UpdateNumber(const StageCamera& camera); //数字を飛び出させて上げ、消す
-		//ボーナスを飛び出させ、mainCenterのダメージの数字へ飛ばす。headはボスの頭の上の画面の位置
-		void UpdateBonus(const RyoEngine::Vector2& head, const RyoEngine::Vector2& mainCenter, float rise);
-		//時計をタイマーからslotへ飛ばし、着いたらslotにslotScaleの大きさで置く
-		void UpdateClock(const RyoEngine::Vector2& slot, float slotScale, float alpha);
 		void SetNumber(int32_t value); //ダメージの数字の絵をvalueにする
-		float GetLaunchTime() const; //タイマーから時計が飛び出す秒数
-		float GetLandTime() const; //時計が+の横に着く秒数
-		float GetFlyStart() const; //ボーナスが飛び始める秒数
-		float GetArriveTime() const; //ボーナスが吸いこまれる秒数
 		float Random(float min, float max); //minからmaxの乱数
 
 		std::array<UiSprite, BossDamageConfig::kMaxDigits> digits_; //数字
 		std::array<UiSprite, BossDamageConfig::kMaxDigits> shadows_; //数字のうしろの影
-		UiSprite clock_; //ボーナスの時計
-		UiSprite plus_; //ボーナスの+
-		UiSprite plusShadow_; //+のうしろの影
-		std::array<UiSprite, BossDamageConfig::kMaxBonusDigits> bonusDigits_; //ボーナスの数字
-		std::array<UiSprite, BossDamageConfig::kMaxBonusDigits> bonusShadows_; //ボーナスの数字のうしろの影
+		DamageFormula formula_; //落下ダメージの式
 		std::vector<Chip> chips_; //積み木のかけら
 		std::mt19937 random_{ 7u }; //かけらの飛び方の乱数
 		RyoEngine::Vector3 feet_{}; //ダメージを受けたボスの足元
 		int32_t digitCount_ = 0; //出している桁の数
-		int32_t damage_ = 0; //ボーナスを足す前のダメージ
-		int32_t bonus_ = 0; //残り時間のボーナス
-		int32_t shownValue_ = -1; //今出しているダメージの数字
-		int32_t bonusDigitCount_ = 0; //ボーナスの桁の数
-		bool isBonusShown_ = false; //ボーナスを描くか
-		bool isBonusArrived_ = false; //ボーナスがダメージの数字へ吸いこまれたか
-		bool isClockLaunched_ = false; //上のタイマーから時計が飛び出したか
-		RyoEngine::Vector2 clockSource_ = { 960.0f, 110.0f }; //上のタイマーのまん中の画面の位置
-		float clockSourceRate_ = 1.0f; //上のタイマーの、時計の絵に対する大きさ
-		float baseClockWidth_ = 0.0f; //時計の絵を等倍で出したときの横のピクセル
-		float showTime_ = BossDamageConfig::kShowTime; //数字が消え始めるまでの秒数で、ボーナスがあると長くなる
+		float totalTime_ = 0.0f; //合計の数字を出す秒数で、式がなければ0
+		float showTime_ = BossDamageConfig::kShowTime; //数字が消え始めるまでの秒数
+		bool isTotalShown_ = false; //合計の数字を出したか
+		bool isTotalLanded_ = false; //合計が叩きつけられて着いたか
+		bool isTotalImpact_ = false; //合計が着いたのをまだ伝えていないか
 		float timer_ = -1.0f; //出してからの秒数で、マイナスなら出していない
 		float digitSpacing_ = BossDamageConfig::kDigitSpacing; //数字と数字の間のピクセルで、ParamEditorで変えられる
 		float digitScale_ = BossDamageConfig::kDigitScale; //数字の絵の大きさの倍率で、ParamEditorで変えられる
-		RyoEngine::Vector2 bonusOffset_ = BossDamageConfig::kBonusOffset; //ボーナスの+のずれで、ParamEditorで変えられる
-		RyoEngine::Vector2 clockOffset_ = BossDamageConfig::kClockOffset; //時計の+からのずれで、ParamEditorで変えられる
-		float clockScale_ = BossDamageConfig::kClockScale; //時計の大きさで、ParamEditorで変えられる
-		float bonusDigitScale_ = BossDamageConfig::kBonusDigitScale; //+とボーナスの数字の大きさで、ParamEditorで変えられる
-		float bonusDigitSpacing_ = BossDamageConfig::kBonusDigitSpacing; //+とボーナスの数字の間で、ParamEditorで変えられる
 	};
 }

@@ -29,6 +29,7 @@ namespace App
 			chip.model = Tsumiki::Create();
 			chip.model->SetCastShadow(false);
 		}
+		pieces_.Initialize();
 		Reset();
 	}
 
@@ -43,6 +44,7 @@ namespace App
 		{
 			chip.isAlive = false;
 		}
+		pieces_.Reset();
 	}
 
 	//lowからhighのばらばらな値
@@ -52,7 +54,8 @@ namespace App
 		return range(random_);
 	}
 
-	//床の4つのふちのうち、ふちの外のなだれる所のまん中が画面の中に映っているものを集め、1つもなければ4つとも使う
+	//床の4つのふちのうち、カメラから見て奥にあって、ふちの外のなだれる所のまん中が画面の中に映っているものを集める
+	//映っている奥のふちがなければ、奥のふちを全部使う。手前のふちは使わないので、なだれはいつもステージの奥に降る
 	std::vector<CastleRubble::Edge> CastleRubble::FindEdges(const StageCamera& camera, const Floor& floor) const
 	{
 		using namespace RubbleConfig;
@@ -78,8 +81,21 @@ namespace App
 		const Vector3 up = Cross(forward, right);
 		const float halfHeight = camera.GetOrthoSize() * kScreenMargin;
 		const float halfWidth = camera.GetOrthoSize() * camera.GetAspectRatio() * kScreenMargin;
-		std::vector<Edge> edges;
+		const Vector3 flatForward = Normalize(Vector3{ forward.x, 0.0f, forward.z });
+		std::vector<Edge> farEdges;
 		for (const Edge& edge : all)
+		{
+			if (Dot(edge.outward, flatForward) > kFarEdgeDot)
+			{
+				farEdges.push_back(edge);
+			}
+		}
+		if (farEdges.empty())
+		{
+			farEdges = all;
+		}
+		std::vector<Edge> edges;
+		for (const Edge& edge : farEdges)
 		{
 			const Vector3 middle = edge.start + edge.along * (edge.length * 0.5f) + edge.outward * ((kOutMin + kOutMax) * 0.5f);
 			const float side = Dot(middle - eye, right);
@@ -91,12 +107,12 @@ namespace App
 		}
 		if (edges.empty())
 		{
-			return all;
+			return farEdges;
 		}
 		return edges;
 	}
 
-	//怒りの強さで積み木の数を決めて、映っているふちから1つをばらばらに選んでなだれを起こす
+	//怒りの強さで積み木とお城のパーツの数を決めて、映っている奥のふちから1つをばらばらに選んでなだれを起こす
 	void CastleRubble::Burst(const StageCamera& camera, const Floor& floor, float level)
 	{
 		using namespace RubbleConfig;
@@ -108,11 +124,11 @@ namespace App
 		};
 		const std::vector<Edge> edges = FindEdges(camera, floor);
 		std::uniform_int_distribution<size_t> pick(0, edges.size() - 1);
-		Slide(edges[pick(random_)], count(kBigsMin, kBigsMax), count(kChipsMin, kChipsMax));
+		Slide(edges[pick(random_)], count(kBigsMin, kBigsMax), count(kChipsMin, kChipsMax), count(kPiecesMin, kPiecesMax));
 	}
 
 	//ふちの片方のはしからもう片方へ流れるように、ふちに沿ってずらした時間で大きいかたまりと小さいかけらを降らせる
-	void CastleRubble::Slide(const Edge& edge, int32_t bigs, int32_t chips)
+	void CastleRubble::Slide(const Edge& edge, int32_t bigs, int32_t chips, int32_t pieces)
 	{
 		using namespace RubbleConfig;
 		const bool isReverse = Random(0.0f, 1.0f) < 0.5f;
@@ -136,6 +152,13 @@ namespace App
 			const float along = Random(0.0f, 1.0f);
 			const Vector3 point = edge.start + edge.along * (edge.length * along) + edge.outward * Random(kOutMin, kOutMax);
 			Drop(chips_, point, Random(kChipSizeMin, kChipSizeMax), delayAt(along));
+		}
+		//お城のパーツも、ふちに沿ってずらして降らせる
+		for (int32_t i = 0; i < pieces; ++i)
+		{
+			const float along = (static_cast<float>(i) + Random(0.2f, 0.8f)) / static_cast<float>(pieces);
+			const Vector3 point = edge.start + edge.along * (edge.length * along) + edge.outward * Random(kOutMin, kOutMax);
+			pieces_.Drop(pieces_.PickKind(), point, delayAt(along), floorHeight_);
 		}
 	}
 
@@ -203,6 +226,7 @@ namespace App
 				chip.isAlive = UpdateRock(chip, deltaTime);
 			}
 		}
+		pieces_.Update(deltaTime);
 	}
 
 	//降り始めた積み木だけ描く
@@ -222,5 +246,6 @@ namespace App
 				chip.model->Draw();
 			}
 		}
+		pieces_.Draw();
 	}
 }

@@ -1356,6 +1356,18 @@
     <ClCompile Include="Application\Direction\Boss\AngerSteam.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\ShotTrail.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Boss\CastlePieces.cpp">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\BossFall\DamageFormula.cpp">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Direction\Player\FootDust.cpp">
+      <Filter>Application\Direction\Player</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Boss\BossFormShow.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
@@ -1433,6 +1445,18 @@
     </ClInclude>
     <ClInclude Include="Application\Direction\Boss\AngerSteam.h">
       <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\ShotTrail.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Boss\CastlePieces.h">
+      <Filter>Application\Direction\Boss</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossFall\DamageFormula.h">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Player\FootDust.h">
+      <Filter>Application\Direction\Player</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Boss\BossFormShow.h">
       <Filter>Application\Direction\Boss</Filter>

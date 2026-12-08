@@ -24,10 +24,16 @@ namespace App
 		}
 	}
 
-	//お城の中の旗の材質のメッシュを透明にして隠し、ボスとプレイヤーの旗をもとの旗の棒の所につなぐ
-	void CastleFlags::Initialize(Model& castle)
+	//お城の中の旗の材質のメッシュを透明にして、何も描かないシェーダーを付けて隠し、ボスとプレイヤーの旗をもとの旗の棒の所につなぐ
+	//お城のシェーダーによっては透明にしただけでは消えないので、シェーダーでも描かないようにする
+	void CastleFlags::Initialize(Model& castle, WorldTransform* parent, const std::array<Vector3, 2>& poles)
 	{
 		using namespace StageCastleConfig;
+		polePositions_ = poles;
+		if (parent != nullptr)
+		{
+			castle_.SetParent(parent);
+		}
 		for (size_t i = 0; i < castle.GetMeshCount(); ++i)
 		{
 			if (castle.GetMaterialName(i).find(kFlagMaterialMark) != std::string::npos)
@@ -35,6 +41,7 @@ namespace App
 				Vector4 color = castle.GetColor(i);
 				color.w = 0.0f;
 				castle.SetColor(color, static_cast<int32_t>(i));
+				castle.SetShader(ShaderManager::Load(kHiddenShader), static_cast<int32_t>(i));
 			}
 		}
 		for (size_t i = 0; i < kFlagCount; ++i)
@@ -63,7 +70,7 @@ namespace App
 		castle_.UpdateMatrix();
 		for (size_t i = 0; i < kFlagCount; ++i)
 		{
-			poles_[i].SetLocal({ { scale_, scale_, scale_ }, { 0.0f, spinDeg_, 0.0f }, StageCastleConfig::kFlagPoles[i] });
+			poles_[i].SetLocal({ { scale_, scale_, scale_ }, { 0.0f, spinDeg_, 0.0f }, polePositions_[i] });
 			poles_[i].UpdateMatrix();
 			bossFlags_[i]->TransferMatrix();
 			playerFlags_[i]->TransferMatrix();
@@ -73,14 +80,14 @@ namespace App
 	//index本目の旗の布のまん中のワールドの位置
 	Vector3 CastleFlags::GetClothPosition(const Model& castle, size_t index) const
 	{
-		const Vector3 local = StageCastleConfig::kFlagPoles[std::min(index, kFlagCount - 1)] + StageCastleConfig::kFlagClothOffset;
+		const Vector3 local = polePositions_[std::min(index, kFlagCount - 1)] + StageCastleConfig::kFlagClothOffset;
 		return TransformPoint(local, castle.GetWorldMatrix());
 	}
 
 	//index本目の旗の顔がついている面が向いている水平のワールドの向き。顔は表と裏の両方にある
 	Vector3 CastleFlags::GetClothFace(const Model& castle, size_t index) const
 	{
-		const Vector3 pole = StageCastleConfig::kFlagPoles[std::min(index, kFlagCount - 1)];
+		const Vector3 pole = polePositions_[std::min(index, kFlagCount - 1)];
 		const Vector3 side = TransformPoint(pole + StageCastleConfig::kFlagFaceSide, castle.GetWorldMatrix()) - TransformPoint(pole, castle.GetWorldMatrix());
 		const Vector3 flat = { side.x, 0.0f, side.z };
 		if (Length(flat) < 0.0001f)

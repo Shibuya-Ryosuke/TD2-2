@@ -3,6 +3,7 @@
 #include <memory>
 #include <random>
 #include <vector>
+#include "CastlePieces.h"
 
 namespace App
 {
@@ -10,8 +11,8 @@ namespace App
 	class Floor;
 
 	//足場を壊す＝ボスの積み木のお城を壊していることを見せるために、床のふちから少しはなれた外へいわなだれを起こす
-	//大きい積み木のかたまりと小さいかけらが、回りながら上から下へ落ちていく
-	//怒りが強いほど積み木が増える
+	//大きい積み木のかたまりと小さいかけらと、塔や城壁や屋根のお城のパーツが、回りながら上から下へ落ちていく
+	//なだれはいつもカメラから見てステージの奥のふちの外に起こす。怒りが強いほど積み木とパーツが増える
 	class CastleRubble
 	{
 	public:
@@ -26,10 +27,10 @@ namespace App
 
 		void Initialize(); //積み木を作る
 		void Reset(); //出ているものを全部消す
-		//cameraに映っているfloorのふちの外へ、怒りの強さlevelに合わせたなだれを起こす
+		//cameraに映っているfloorの奥のふちの外へ、怒りの強さlevelに合わせたなだれを起こす
 		void Burst(const StageCamera& camera, const Floor& floor, float level);
 		void Update(float deltaTime); //落とす
-		void Draw();
+		void Draw(); //床より奥に降るものを描く
 
 	private:
 		//降ってくる積み木1つ
@@ -55,9 +56,9 @@ namespace App
 			float length = 0.0f; //ふちの長さ
 		};
 
-		//今の画面に、床のふちの外が映っているふちを集める
+		//今の画面に、床のふちの外が映っている奥のふちを集める
 		std::vector<Edge> FindEdges(const StageCamera& camera, const Floor& floor) const;
-		void Slide(const Edge& edge, int32_t bigs, int32_t chips); //1つのふちに沿ってなだれを起こす
+		void Slide(const Edge& edge, int32_t bigs, int32_t chips, int32_t pieces); //1つのふちに沿ってなだれを起こす
 		//空いている積み木を、床の高さのpointの真上からdelay秒あとに降らせる
 		void Drop(std::vector<Rock>& rocks, const RyoEngine::Vector3& point, float size, float delay);
 		bool UpdateRock(Rock& rock, float deltaTime); //積み木を1つ動かして、消えたらfalse
@@ -65,6 +66,7 @@ namespace App
 
 		std::vector<Rock> bigs_; //大きいかたまり
 		std::vector<Rock> chips_; //小さいかけら
+		CastlePieces pieces_; //お城のパーツ
 		std::mt19937 random_{ std::random_device{}() };
 		float floorHeight_ = 0.0f; //なだれを起こした床の高さ
 		float level_ = 0.0f; //今のなだれの怒りの強さ

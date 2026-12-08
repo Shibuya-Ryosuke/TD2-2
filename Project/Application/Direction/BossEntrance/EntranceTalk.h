@@ -20,6 +20,8 @@ namespace App
 		BossPose MakePose() const; //今の姿勢で、セリフが変わったら前の姿勢からなめらかに移る
 		float GetHop() const; //跳ねている高さ
 		bool IsRageStart() const { return isRageStart_; } //地団駄を始めたフレームか
+		//しゃべり終えてからtime秒の、こぶしをふるわせてぷんぷんし、ときどき足をドンと踏む姿勢
+		static BossPose MakeFumePose(float time);
 
 	private:
 		BossPose MakeLinePose(size_t line, float time) const; //セリフの番号と秒数の姿勢

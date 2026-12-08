@@ -68,6 +68,7 @@ namespace App
 		if (!isGameOver_)
 		{
 			steam_.Draw();
+			direction_.DrawFront();
 		}
 		bossFall_.Draw();
 		coatChips_.Draw();

@@ -7,7 +7,7 @@
 namespace App
 {
 	//ボスのHPゲージの右はしに重ねる、あと何回形態が変わるかの「×4」のバッジ
-	//水色に白いふちどりで、数が減るときはぎゅっとつぶれてからぽよんと弾んで新しい数になる
+	//水色に白いふちどりで、右上がりに少し傾け、数が減るときはぎゅっとつぶれてからぽよんと弾んで新しい数になる
 	class RemainBadge
 	{
 	public:
@@ -26,8 +26,8 @@ namespace App
 			std::array<UiSprite, kOutlineCount> outlines;
 			UiSprite fill;
 		};
-		//glyphをpositionにscaleで置く
-		void PlaceGlyph(Glyph& glyph, const RyoEngine::Vector2& position, float scale, float alpha);
+		//glyphをpositionにscaleで、rotateラジアン回して置く
+		void PlaceGlyph(Glyph& glyph, const RyoEngine::Vector2& position, float scale, float rotate, float alpha);
 
 		Glyph cross_; //×
 		Glyph digit_; //残りの数
@@ -39,6 +39,7 @@ namespace App
 		float crossScale_ = 0.28f; //×の大きさ
 		float digitScale_ = 0.34f; //数字の大きさ
 		float outlineWidth_ = 12.0f; //白いふちどりの太さで、大きさを掛ける前
+		float tiltDeg_ = 10.0f; //×と数字をひとまとまりで右上がりに傾ける度で、シールを貼ったように見せる
 		RyoEngine::Vector4 color_ = { 0.35f, 0.85f, 1.0f, 1.0f }; //水色
 		float popSquash_ = 0.35f; //減ったときに弾む大きさの割合
 		float popWave_ = 18.0f; //弾む速さ

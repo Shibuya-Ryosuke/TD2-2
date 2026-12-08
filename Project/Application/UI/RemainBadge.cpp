@@ -41,6 +41,7 @@ namespace App
 		ParamEditor::RegisterValue("残りの形態の×の大きさ", &crossScale_, 0.005f, 0.0f, 3.0f);
 		ParamEditor::RegisterValue("残りの形態の数字の大きさ", &digitScale_, 0.005f, 0.0f, 3.0f);
 		ParamEditor::RegisterValue("残りの形態の白いふちどりの太さ", &outlineWidth_, 0.1f, 0.0f, 100.0f);
+		ParamEditor::RegisterValue("残りの形態の右上がりの傾きの度", &tiltDeg_, 0.5f, -90.0f, 90.0f);
 		ParamEditor::RegisterColor("残りの形態の色", &color_);
 	}
 
@@ -65,12 +66,20 @@ namespace App
 		}
 		//はじめにぎゅっと小さくなってから、大きく弾んでもとの大きさに戻る
 		const float pop = 1.0f - popSquash_ * std::sin(popTimer_ * popWave_) * std::exp(-popTimer_ * popFade_);
-		PlaceGlyph(cross_, iconCenter + crossOffset_, crossScale_, alpha);
-		PlaceGlyph(digit_, iconCenter + digitOffset_, digitScale_ * pop, alpha);
+		//×と数字のまん中を中心に、ひとまとまりで右上がりに傾ける。画面は下がプラスなので、右上がりは絵の回転ではマイナス
+		const float rotate = -tiltDeg_ * std::numbers::pi_v<float> / 180.0f;
+		const Vector2 center = iconCenter + (crossOffset_ + digitOffset_) * 0.5f;
+		const auto turn = [&](const Vector2& offset)
+		{
+			const Vector2 from = iconCenter + offset - center;
+			return center + Vector2{ from.x * std::cos(rotate) - from.y * std::sin(rotate), from.x * std::sin(rotate) + from.y * std::cos(rotate) };
+		};
+		PlaceGlyph(cross_, turn(crossOffset_), crossScale_, rotate, alpha);
+		PlaceGlyph(digit_, turn(digitOffset_), digitScale_ * pop, rotate, alpha);
 	}
 
 	//白い絵を同じ大きさのまま8つの向きへ太さの分だけずらして置き、その上に水色の絵を置く
-	void RemainBadge::PlaceGlyph(Glyph& glyph, const Vector2& position, float scale, float alpha)
+	void RemainBadge::PlaceGlyph(Glyph& glyph, const Vector2& position, float scale, float rotate, float alpha)
 	{
 		const float thickness = outlineWidth_ * scale;
 		for (size_t k = 0; k < kOutlineCount; ++k)
@@ -80,12 +89,14 @@ namespace App
 			outline.Position() = position + Vector2{ std::cos(angle) * thickness, std::sin(angle) * thickness };
 			outline.SetScale({ scale, scale });
 			outline.SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+			outline.SetRotateOffset(rotate);
 			outline.SetAlpha(alpha);
 			outline.Update();
 		}
 		glyph.fill.Position() = position;
 		glyph.fill.SetScale({ scale, scale });
 		glyph.fill.SetColor(color_);
+		glyph.fill.SetRotateOffset(rotate);
 		glyph.fill.SetAlpha(alpha);
 		glyph.fill.Update();
 	}

@@ -21,6 +21,9 @@ namespace App
 		castle_->SetParent(&turn_);
 		castle_->SetTranslate({ -kPivot.x, -kPivot.y, -kPivot.z });
 		castle_->SetCastShadow(false);
+		//お城の中のもとの旗を隠して、作った旗を立てる。ふだんはボスの顔の旗
+		flags_.Initialize(*castle_, &turn_, kFlagPoles);
+		flags_.Set(false, 0.0f, 1.0f);
 
 		//雲はゲームと同じ雲のシェーダーで遠くの空になじませる
 		const uint32_t shader = ShaderManager::Load(SkyConfig::kCloudShader);
@@ -70,6 +73,7 @@ namespace App
 		scaled_.UpdateMatrix();
 		turn_.UpdateMatrix();
 		castle_->TransferMatrix();
+		flags_.Place(*castle_);
 
 		//消えたら雲はまん中から外へ流れていく
 		float scatter = 0.0f;
@@ -97,12 +101,13 @@ namespace App
 		return { world.m[3][0], world.m[3][1] + GetHeight() * 0.5f, world.m[3][2] };
 	}
 
-	//お城と雲を描いて、消えたお城は描かない
+	//お城と旗と雲を描いて、消えたお城と旗は描かない
 	void FloatingCastle::Draw()
 	{
 		if (!IsVanished())
 		{
 			castle_->Draw();
+			flags_.Draw();
 		}
 		for (std::unique_ptr<Model>& cloud : clouds_)
 		{

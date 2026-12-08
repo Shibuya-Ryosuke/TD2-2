@@ -20,6 +20,7 @@ namespace App
 		diveBlur_.Initialize();
 		fallLines_.Initialize();
 		damage_.Initialize();
+		footDust_.Initialize();
 		isDiving_ = false;
 		lastHearts_ = -1;
 		wasBossJumping_ = false;
@@ -56,6 +57,9 @@ namespace App
 		diveBlur_.Update(isDiving_);
 		fallLines_.Update(isFalling);
 
+		//床の上を歩いたら、足もとから小さなほこりを立てる
+		footDust_.Update(player.GetPosition(), player.IsGrounded() && !player.IsJumping(), RyoEngine::GetScaleTime());
+
 		//プレイヤーが着地した足元のマスをぷるるんと揺らす
 		const float playerLanding = player.GetLandingPower();
 		if (playerLanding > 0.0f)
@@ -87,5 +91,11 @@ namespace App
 	void GameDirection::DrawBackground()
 	{
 		rubble_.Draw();
+	}
+
+	//キャラより後に、歩いた足もとのほこりを描く
+	void GameDirection::DrawFront()
+	{
+		footDust_.Draw();
 	}
 }

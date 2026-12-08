@@ -19,6 +19,8 @@ namespace App
 		road_.Initialize(RoadConfig::kClearRoad);
 		backClouds_.Initialize(ClearConfig::kBackClouds);
 		castle_.Initialize(ClearConfig::kCastle);
+		//ボスをやっつけたあとなので、お城の旗をプレイヤーの顔にする
+		castle_.SetPlayerFlag(true);
 		show_.Initialize(castle_);
 		transition_.Initialize(stage_.GetCamera());
 		menu_.Initialize(true); //ゲームクリアの絵を読み込んで、調整をParamEditorに出す
