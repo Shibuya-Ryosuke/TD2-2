@@ -77,7 +77,7 @@ namespace App
 		//いちばん手前に場面切り替えの積み木と、雲を抜ける白とスキップの案内
 		transition_.Draw();
 		opening_.DrawScreen();
-		//ボスのやられ演出の間は「Aでスキップ」だけ出して、ほかのUIは描かない
+		//ボスのやられ演出の間はセリフか「Aでスキップ」を出す
 		bossDefeat_.DrawScreen();
 		if (!isCleared_)
 		{

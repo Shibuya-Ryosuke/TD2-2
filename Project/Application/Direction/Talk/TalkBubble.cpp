@@ -100,7 +100,7 @@ namespace App
 	}
 
 	//話す人の頭の上へふきだしを寄せる
-	void TalkBubble::Follow(const StageCamera& camera, const TalkTarget& speaker, const TalkTarget* other, bool isBelow, float deltaTime)
+	void TalkBubble::Follow(const Camera& camera, const TalkTarget& speaker, const TalkTarget* other, bool isBelow, float deltaTime)
 	{
 		if (state_ == State::Hidden)
 		{

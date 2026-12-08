@@ -176,6 +176,7 @@ namespace App {
 		Tower tower{};
 		tower.cell = cell;
 		tower.center = floor.GetCellCenter(cell);
+		tower.colorRoll = static_cast<uint32_t>(random_());
 		tower.delay = delay;
 		towers_.push_back(tower);
 	}

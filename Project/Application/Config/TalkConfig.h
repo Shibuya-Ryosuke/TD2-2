@@ -56,6 +56,9 @@ namespace App::TalkConfig
 	inline constexpr float kBossBelowToward = 0.45f; //ボス登場のあとの会話で、ボスのふきだしをボスの真下からプレイヤーの方へ寄せる割合
 	inline constexpr TalkStyle kPlayerStyle = { kPlayerBase, kPlayerPressA, kPlayerLines.data(), kPlayerLines.size(), false, "セリフ プレイヤー", kBubbleOffset, 0.0f, SoundConfig::kPlayerVoice };
 	inline constexpr TalkStyle kBossStyle = { kBossBase, kBossPressA, kBossLines.data(), kBossLines.size(), true, "セリフ ボス", kBubbleOffset, kBossBelowToward, SoundConfig::kBossVoice };
+	inline constexpr std::array<TalkImage, 1> kBossDefeatLines = { {
+		{ "Resources/ApplicationResources/UI/Talk/bosstext_mycastle.png", { 676.0f, 471.0f }, { 1050.0f, 504.0f } } } }; //ぼくさまのおしろが……
+	inline constexpr TalkStyle kBossDefeatStyle = { kBossBase, kBossPressA, kBossDefeatLines.data(), kBossDefeatLines.size(), false, "セリフ ボス撃破", kBubbleOffset, 0.0f, SoundConfig::kBossVoice };
 	inline constexpr size_t kMaxLines = kPlayerLines.size(); //1つのふきだしが持てるセリフの数
 
 	//話す人の頭の上に出す置き方

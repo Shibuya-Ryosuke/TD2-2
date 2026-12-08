@@ -87,6 +87,7 @@ namespace App
 
 		//突起
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeBodies_{}; //突起の体
+		std::vector<uint32_t> spikeBodyTextures_; //突起の体に使う色違いの画像
 		std::vector<std::unique_ptr<RyoEngine::Model>> spikeRoofs_{};  //突起のてっぺん
 		std::map<std::pair<int32_t, int32_t>, float> spikeAlphas_; //突起の濃さをマスごとに持つ
 		int32_t spikeCount_ = 0;
