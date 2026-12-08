@@ -29,6 +29,37 @@ namespace App::BossDamageConfig
 	inline constexpr float kShowTime = 1.2f; //消え始めるまでの秒数
 	inline constexpr float kFadeTime = 0.35f; //消えるまでの秒数
 
+	//残り時間のボーナスの+の数字がポンと出て、上のタイマーから小さい時計が飛んできて横に着く
+	//しっかり見せてからダメージの数字へ吸いこまれ、数字が増える。増えきるまでカメラはボスに寄ったまま
+	inline constexpr const char* kClockTexture = "Resources/ApplicationResources/UI/InGame/timerbase.png"; //時計の絵
+	inline constexpr const char* kPlusTexture = "Resources/ApplicationResources/UI/InGame/plus.png"; //+の絵
+	inline constexpr int32_t kMaxBonusDigits = 4; //ボーナスの数字の桁の数
+	inline constexpr float kBonusDelay = 0.15f; //ダメージの数字が出てから+の数字が出るまでの秒数
+	inline constexpr float kBonusPopScale = 1.5f; //+の数字が飛び出したときの大きさ
+	inline constexpr float kClockLaunchDelay = 0.1f; //+の数字が出てから、タイマーから時計が飛び出すまでの秒数
+	inline constexpr float kClockFlyTime = 0.3f; //時計がタイマーから+の横まで飛ぶ秒数
+	inline constexpr float kClockSpawnRate = 0.85f; //飛び出す時計の、タイマーに対する大きさで、一回り小さい
+	inline constexpr float kClockLaunchPop = 0.3f; //飛び出した瞬間にぷくっとふくらむ量
+	inline constexpr float kClockLaunchPopTime = 0.12f; //ぷくっとふくらんで戻る秒数
+	inline constexpr float kClockArc = 160.0f; //飛ぶ道を横へふくらませるピクセル
+	inline constexpr float kClockSpinTurns = 1.0f; //飛ぶ間に回る回数
+	inline constexpr float kClockLandScale = 1.4f; //着いたときに時計と+の数字がもう一度ふくらむ大きさ
+	inline constexpr float kBonusHoldTime = 0.25f; //時計が着いてから、ダメージの数字へ飛ばすまでの秒数
+	inline constexpr float kBonusFlyTime = 0.15f; //時計と+の数字がダメージの数字へ飛ぶ秒数
+	inline constexpr float kBonusFlyShrink = 0.6f; //飛びながら小さくなる割合
+	inline constexpr float kCountTime = 0.25f; //吸いこまれてから数字が増えきるまでの秒数
+	inline constexpr float kRepopScale = 1.35f; //吸いこんだときにダメージの数字がもう一度ふくらむ大きさ
+	inline constexpr float kAfterCountTime = 0.4f; //増えきってから消え始めるまでの秒数
+	inline constexpr float kCameraAfterCount = 0.08f; //増えきってからカメラが引き始めるまでの秒数
+	inline constexpr RyoEngine::Vector2 kBonusOffset = { -130.0f, -120.0f }; //ボーナスの+の、ダメージの数字のまん中からのずれ
+	inline constexpr RyoEngine::Vector2 kClockOffset = { -100.0f, 0.0f }; //時計の、+からのずれで、ボーナスの大きさといっしょに縮む
+	inline constexpr float kClockScale = 0.5f; //着いた時計の絵の大きさの倍率
+	inline constexpr float kBonusDigitScale = 0.4f; //+とボーナスの数字の絵の大きさの倍率
+	inline constexpr float kBonusDigitSpacing = 110.0f; //+と数字、数字と数字の間で、絵の大きさの倍率をかける前のピクセル
+	inline constexpr RyoEngine::Vector4 kBonusColor = { 1.0f, 1.0f, 1.0f, 1.0f }; //+とボーナスの数字の色で、白
+	inline constexpr RyoEngine::Vector4 kBonusShadowColor = { 0.95f, 0.35f, 0.6f, 1.0f }; //+とボーナスの数字のうしろの影の色で、ピンク
+	inline constexpr RyoEngine::Vector2 kBonusShadowOffset = { 4.0f, 4.0f }; //ボーナスの影をずらすピクセル
+
 	//ぶつかった所から積み木のかけらがはじけ飛ぶ
 	inline constexpr int32_t kChipCount = 12; //かけらの数
 	inline constexpr float kChipMinSize = 0.25f; //かけらのいちばん小さい大きさ

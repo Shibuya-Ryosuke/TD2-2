@@ -97,8 +97,9 @@ namespace App {
 		if (timeLimit <= 0.0f) {
 			return 0;
 		}
-		const float remainingRate = std::clamp(timeLeft / timeLimit, 0.0f, 1.0f);
-		return static_cast<int32_t>(std::lround(remainingRate * static_cast<float>(GetInstance().maxFallDamageBonus_)));
+		//残り1秒で1ダメージ。時計の表示と同じく小数点以下は切り上げ、上限を超えないようにする
+		const int32_t seconds = static_cast<int32_t>(std::ceil(std::max(timeLeft, 0.0f)));
+		return std::min(seconds, GetInstance().maxFallDamageBonus_);
 	}
 
 	//制限時間のエディタ
@@ -120,7 +121,7 @@ namespace App {
 		}
 		ImGui::Separator();
 
-		instance.isDirty_ |= ImGui::DragInt("残り時間による落下ダメージ加算（最大）", &instance.maxFallDamageBonus_,
+		instance.isDirty_ |= ImGui::DragInt("残り時間による落下ダメージ加算の上限", &instance.maxFallDamageBonus_,
 			1.0f, 0, kMaxFallDamageBonus, "%d", ImGuiSliderFlags_AlwaysClamp);
 		ImGui::Text("今の残り時間で落とすと +%d", GetFallDamageBonus(timeLeft, timeLimit));
 		ImGui::Separator();

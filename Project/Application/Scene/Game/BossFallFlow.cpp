@@ -93,7 +93,7 @@ namespace App
 	void BossFallFlow::HitSeated(int32_t damage)
 	{
 		show_.Hit(BossBeatConfig::kHitSquash);
-		damage_.Play(show_.GetFeet(), damage);
+		damage_.Play(show_.GetFeet(), damage, 0);
 		const char* sound = SoundConfig::kBossHit1;
 		if (seatedHitCount_ % 2 == 1)
 		{
@@ -112,7 +112,9 @@ namespace App
 	//ボスをパーツのボスに入れかえてカメラを寄せ始め、プレイヤーは上の層の近くの足場へ着地しなおさせる
 	void BossFallFlow::BeginDrop(LayerFloors& floors, Player& player, Boss& boss, const StageCamera& camera, float damageRate, int32_t timeDamageBonus)
 	{
-		fallDamage_ = static_cast<int32_t>(std::lround(static_cast<float>(BossConfig::kBossFallDamage) * damageRate)) + timeDamageBonus;
+		timeBonus_ = std::max(timeDamageBonus, 0);
+		isTimerHeld_ = timeBonus_ > 0;
+		fallDamage_ = static_cast<int32_t>(std::lround(static_cast<float>(BossConfig::kBossFallDamage) * damageRate)) + timeBonus_;
 		floors.EnsureBelow();
 		const Floor& current = floors.GetCurrent();
 		const Floor& below = *floors.GetBelow();
@@ -174,6 +176,11 @@ namespace App
 
 		stageTimer_ += deltaTime;
 		damage_.Update(deltaTime, camera);
+		//ドスンのあと、ボーナスの時計がタイマーから飛び出したらタイマーを消す
+		if (isTimerHeld_ && isAdvanced_ && damage_.IsClockLaunched())
+		{
+			isTimerHeld_ = false;
+		}
 		if (stage_ == Stage::ZoomIn)
 		{
 			UpdateZoomIn(floors, player, boss, camera);
@@ -196,7 +203,7 @@ namespace App
 		}
 		else if (stage_ == Stage::Land)
 		{
-			UpdateLand(floors, player, camera);
+			UpdateLand(deltaTime, floors, player, camera);
 		}
 		else
 		{
@@ -265,10 +272,10 @@ namespace App
 		isAdvanced_ = true;
 		result.isArrived = true;
 
-		//ドスンでつぶれて煙が出て、画面と床が揺れる。赤白にチカチカして、頭の上にダメージの数字が飛び出し、星とかけらがはじける
+		//ドスンでつぶれて煙が出て、画面と床が揺れる。赤白にチカチカして、頭の上にダメージの数字が飛び出し、星とかけらがはじける。あとから残り時間のボーナスが足される
 		show_.Slam();
 		show_.StartDamageBlink();
-		damage_.Play(boss.GetPosition(), fallDamage_);
+		damage_.Play(boss.GetPosition(), fallDamage_ - timeBonus_, timeBonus_);
 		direction.Shake(BossFallConfig::kSlamShake);
 		Floor& lower = floors.GetCurrent();
 		lower.Jiggle(lower.GetCellAt(boss.GetPosition()), BossFallConfig::kSlamJiggle);
@@ -276,11 +283,16 @@ namespace App
 		StartHitStop(BossFallConfig::kHitStopTime);
 	}
 
-	//座りこんで頭を押さえるのを寄ったまま見せる
+	//座りこんで頭を押さえるのを寄ったまま見せる。残り時間のボーナスがあれば、数字が増えきるまで寄ったまま
 	void BossFallFlow::UpdateSlam(StageCamera& camera)
 	{
 		camera_.Focus(camera, show_.GetFocus(), BossFallConfig::kBossZoomOrthoSize, 1.0f);
-		if (stageTimer_ < BossFallConfig::kSlamHoldTime)
+		float holdTime = BossFallConfig::kSlamHoldTime;
+		if (timeBonus_ > 0)
+		{
+			holdTime = std::max(holdTime, damage_.GetBonusEndTime() + BossDamageConfig::kCameraAfterCount);
+		}
+		if (stageTimer_ < holdTime)
 		{
 			return;
 		}

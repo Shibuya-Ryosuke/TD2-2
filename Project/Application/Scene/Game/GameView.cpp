@@ -102,12 +102,20 @@ namespace App
 		gameUi_.SetShowStatus(!isDown && phase_ != GamePhase::Opening);
 		//制限時間がある層の戦闘中だけ、時計と残り時間を出す。場面切り替えの間は出さない
 		//時間切れで揺れて落ちていく間も、0のまま次の層が来るまで出しておく
-		const bool isTimerPhase = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::PlayerFall || phase_ == GamePhase::BossTransform;
+		//ボスが落ちる間は、落とし始めの秒数で止めて、ボーナスの時計が飛び出すまで出しておく
+		const bool isTimerHeld = BossFallFlow::IsLockedPhase(phase_) && bossFall_.IsTimerHeld();
+		const bool isTimerPhase = phase_ == GamePhase::Battle || phase_ == GamePhase::StuckShake || phase_ == GamePhase::PlayerFall || phase_ == GamePhase::BossTransform || isTimerHeld;
 		const bool isTimerShown = isTimerPhase && timeLimit_ > 0.0f && !transition_.IsBusy();
 		gameUi_.SetTimer(isTimerShown, timeLeft_);
 		gameUi_.SetAngerStage(anger_.GetStage());
 		gameUi_.SetInput(uiCommand_);
 		gameUi_.Update(health_, *boss_, deltaTime);
+		//ボーナスの時計は、上の時計の所から飛び出す
+		UiRect timerRect{};
+		if (gameUi_.GetTimerRect(timerRect))
+		{
+			bossFall_.SetTimerClock(timerRect);
+		}
 		//チュートリアルで決まった数を壊すまで、画面の上にめあてを出す
 		tutorialGoal_.Update(tutorial_.IsGoalShown() && !isGameOver_, tutorial_.GetBreakCount(), deltaTime);
 	}
