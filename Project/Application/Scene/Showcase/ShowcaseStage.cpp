@@ -24,6 +24,8 @@ namespace App
 		toneMap_.Apply();
 		nearFade_.Disable();
 		SunLight::Apply();
+		shadowArea_.Initialize("影の範囲 演出", 10.0f);
+		shadowArea_.Apply(target_);
 
 		//足元を原点にしたピンクの床を並べる
 		tiles_.clear();
@@ -58,6 +60,7 @@ namespace App
 	{
 		toneMap_.Restore();
 		nearFade_.Restore();
+		ShadowArea::Restore();
 	}
 
 	//カメラの位置と見る所を変える
@@ -69,6 +72,8 @@ namespace App
 		camera_->SetTranslate(eye);
 		camera_->SetRotate({ std::atan2(-to.y, flat), std::atan2(to.x, to.z), 0.0f });
 		camera_->Update();
+		//影はカメラが見ている所のまわりだけに落とす
+		target_ = target;
 	}
 
 	//ワールドの位置を1920x1080が基準のデバッグ表示の画面の位置にする
@@ -122,6 +127,7 @@ namespace App
 	//揺れる床と落ちる床を進めて、空をカメラに合わせて雲を流す
 	void ShowcaseStage::Update(float deltaTime)
 	{
+		shadowArea_.Apply(target_);
 		if (isRumbling_)
 		{
 			rumbleTimer_ += deltaTime;

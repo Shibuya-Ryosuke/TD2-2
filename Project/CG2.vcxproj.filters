@@ -1662,6 +1662,9 @@
     <ClCompile Include="Application\Stage\Light\SunLight.cpp">
       <Filter>Application\Stage\Light</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Stage\Light\ShadowArea.cpp">
+      <Filter>Application\Stage\Light</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Boss\BossRig.cpp">
       <Filter>Application\Direction\Boss</Filter>
     </ClCompile>
@@ -1783,6 +1786,9 @@
       <Filter>Application\Stage\Sky</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Light\SunLight.h">
+      <Filter>Application\Stage\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Light\ShadowArea.h">
       <Filter>Application\Stage\Light</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossRigConfig.h">

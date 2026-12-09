@@ -126,9 +126,10 @@ namespace RyoEngine {
             up = { 0.0f, 0.0f, 1.0f };
         }
 
-        if (instance->followCamera_) {
+        {
             // カメラが少し動くたびに影の輪郭がチラつく(シマー)のを防ぐため、
             // ライト空間で中心座標をシャドウマップ1テクセルの大きさ単位に丸める
+            // 範囲の中心をアプリから毎フレーム動かすときもチラつくので、追従OFFでも丸める
             const Matrix4x4 lightRotation = MakeLookAtMatrix({ 0.0f, 0.0f, 0.0f }, direction, up);
             const float texelSize = instance->orthoHalfSize_ * 2.0f / static_cast<float>(kShadowMapSize);
             Vector3 centerLS = TransformPoint(instance->targetPosition_, lightRotation);

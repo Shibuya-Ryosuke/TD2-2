@@ -29,6 +29,7 @@
 #include "../../Direction/Boss/PopBurst.h"
 #include "BossBeatShow.h"
 #include "../../Direction/Talk/StuckTalk.h"
+#include "../../Stage/Light/ShadowArea.h"
 #include "../../Direction/Talk/BossTalkBubble.h"
 #include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
@@ -175,6 +176,7 @@ namespace App
 		BossDefeatShow bossDefeat_; //最後の形態を倒したときのボスのやられ演出
 
 		NearFadeSwitch nearFade_; //ゲーム中だけNearFadeを切る
+		ShadowArea shadowArea_; //影を今の層の床のまわりにしぼって細かくする
 		ToneMapSwitch toneMap_; //ゲーム中だけACESを切り替える
 		BlockTransition transition_; //場面切り替えの積み木
 		GameDirection direction_; //画面の演出と揺れと着地のぷるるん

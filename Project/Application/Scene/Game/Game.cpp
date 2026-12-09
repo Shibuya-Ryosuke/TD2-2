@@ -38,6 +38,7 @@ namespace App
 		//空の画像の色がそのまま出るようにゲーム中だけACESを切って、太陽の光をそろえる
 		toneMap_.Apply();
 		SunLight::Apply();
+		shadowArea_.Initialize("影の範囲 ゲーム", 14.0f);
 
 		//プレイヤーとボスを作る
 		player_ = std::make_unique<Player>();
@@ -97,6 +98,7 @@ namespace App
 		bossFall_.RestoreTime();
 		nearFade_.Restore();
 		toneMap_.Restore();
+		ShadowArea::Restore();
 	}
 
 	void Game::Update()
