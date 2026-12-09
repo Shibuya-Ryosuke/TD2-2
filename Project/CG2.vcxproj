@@ -657,6 +657,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Sky\CloudIsland.cpp" />
     <ClCompile Include="Application\Direction\Showcase\HeartBlast.cpp" />
     <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\FlatShadow.cpp" />
     <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp" />
     <ClCompile Include="Application\Direction\Showcase\CastleDebris.cpp" />
     <ClCompile Include="Application\Scene\Showcase\ShowcasePoses.cpp" />
@@ -664,6 +665,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Sky\FloatingCastle.cpp" />
     <ClCompile Include="Application\Stage\Sky\SkyDome.cpp" />
     <ClCompile Include="Application\Stage\Light\SunLight.cpp" />
+    <ClCompile Include="Application\Stage\Light\ShadowArea.cpp" />
     <ClCompile Include="Application\Object\ModelColor.cpp" />
     <ClCompile Include="Application\Object\GlbJson.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossRig.cpp" />
@@ -847,12 +849,14 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Showcase\Billboard.h" />
     <ClInclude Include="Application\Direction\Showcase\HeartBlast.h" />
     <ClInclude Include="Application\Direction\Showcase\BlastRings.h" />
+    <ClInclude Include="Application\Direction\Showcase\FlatShadow.h" />
     <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h" />
     <ClInclude Include="Application\Direction\Showcase\CastleDebris.h" />
     <ClInclude Include="Application\Scene\Showcase\ShowcasePoses.h" />
     <ClInclude Include="Application\Stage\Sky\FloatingCastle.h" />
     <ClInclude Include="Application\Stage\Sky\SkyDome.h" />
     <ClInclude Include="Application\Stage\Light\SunLight.h" />
+    <ClInclude Include="Application\Stage\Light\ShadowArea.h" />
     <ClInclude Include="Application\Object\ModelColor.h" />
     <ClInclude Include="Application\Object\GlbJson.h" />
     <ClInclude Include="Application\Config\BossRigConfig.h" />

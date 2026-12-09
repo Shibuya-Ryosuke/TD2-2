@@ -136,7 +136,7 @@ namespace App
 			Audio::PlaySE(SoundConfig::kDecision, SoundConfig::kSeVolume);
 			//ゲームと同じジャンプのアニメーションで、その場でぴょんと跳ぶ。着地してから道が崩れる
 			drop_.StartJump();
-			player_.PlayHopAnimation();
+			player_.PlayHopAnimation(TitleConfig::kStartJumpTime);
 		}
 		else if (choice == TitleUi::Choice::Quit)
 		{

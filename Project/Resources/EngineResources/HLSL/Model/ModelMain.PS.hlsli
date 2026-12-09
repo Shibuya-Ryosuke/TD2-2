@@ -135,10 +135,19 @@ float3 ClosestPointOnAreaLight(Light light, float3 targetPosition)
     return light.position + light.areaRight * alongRight + light.areaUp * alongUp;
 }
 
+// 影のふちをなめらかにするため、まわりを何マス分ずつ比べるか (半径。2なら5x5回)
+static const int kShadowFilterRadius = 2;
+// 比べる間隔をシャドウマップの何テクセルにするか。大きいほどふちがぼける
+static const float kShadowFilterSpread = 1.0f;
+// 面の向きへ少し浮かせてから比べて、面に細かい縞の影(シャドウアクネ)が出ないようにするワールドの長さ
+static const float kShadowNormalOffset = 0.02f;
+
 // ワールド座標から、シャドウマップを使って「影の量」を計算する (1:影なし 〜 0:完全に影)
 // NOTE: 現状はDirectionalLight(Light 0)専用。Point/Spotの影は別方式が必要なため未対応。
-float CalculateShadowFactor(float3 worldPosition)
+// normal は面の向きで、縞の影を防ぐために少し浮かせるのに使う
+float CalculateShadowFactor(float3 worldPosition, float3 normal)
 {
+    worldPosition += normal * kShadowNormalOffset;
     float4 lightClipPos = mul(float4(worldPosition, 1.0f), gLightViewProj);
     // 正射影なのでw除算は本来不要だが、念のため行っておく
     float3 lightNDC = lightClipPos.xyz / lightClipPos.w;
@@ -156,9 +165,25 @@ float CalculateShadowFactor(float3 worldPosition)
         return 1.0f;
     }
 
-    // SampleCmpLevelZeroでハードウェアPCF(2x2の平均)を使う。
+    // SampleCmpLevelZeroでハードウェアPCF(2x2の平均)を使い、それをまわりにずらしながら何回も取って平均する。
     // ComparisonFunc=LESS_EQUALなので、currentDepth <= シャドウマップの深度 なら1(影なし)に近づく。
-    return gShadowMap.SampleCmpLevelZero(gShadowSampler, shadowUV, currentDepth);
+    uint width;
+    uint height;
+    gShadowMap.GetDimensions(width, height);
+    float2 texel = float2(1.0f / (float)width, 1.0f / (float)height) * kShadowFilterSpread;
+    float lit = 0.0f;
+    float count = 0.0f;
+    [unroll]
+    for (int y = -kShadowFilterRadius; y <= kShadowFilterRadius; ++y)
+    {
+        [unroll]
+        for (int x = -kShadowFilterRadius; x <= kShadowFilterRadius; ++x)
+        {
+            lit += gShadowMap.SampleCmpLevelZero(gShadowSampler, shadowUV + float2((float)x, (float)y) * texel, currentDepth);
+            count += 1.0f;
+        }
+    }
+    return lit / count;
 }
 
 PixelShaderOutput main(VertexShaderOutput input)
@@ -213,7 +238,7 @@ PixelShaderOutput main(VertexShaderOutput input)
             {
                 float3 dirToLight = -light.direction;
                 float cosTerm = ComputeCosTerm(normal, dirToLight, instance.shadingMode);
-                float shadow = CalculateShadowFactor(input.worldPosition);
+                float shadow = CalculateShadowFactor(input.worldPosition, normal);
                 lightSum += light.color.rgb * cosTerm * light.intensity * shadow;
                 float specularTerm = ComputeSpecularTerm(normal, dirToLight, dirToCamera, surface.shininess, instance.shadingMode);
                 specularSum += light.color.rgb * specularTerm * light.intensity * shadow;

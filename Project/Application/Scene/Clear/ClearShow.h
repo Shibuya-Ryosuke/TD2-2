@@ -5,6 +5,7 @@
 #include "../../Config/ClearConfig.h"
 #include "../../Direction/Showcase/BlastRings.h"
 #include "../../Direction/Showcase/CastleDebris.h"
+#include "../../Direction/Showcase/FlatShadow.h"
 #include "../../Direction/Showcase/HeartBlast.h"
 #include "../../Direction/Showcase/ScreenFlash.h"
 #include "../../Object/Player/Player.h"
@@ -63,6 +64,7 @@ namespace App
 		PlayerRig rig_; //ゴルフスイングまでのパーツのプレイヤー
 		std::unique_ptr<RyoEngine::Model> hammer_{}; //右手に持つハンマー
 		Player player_; //ギャルピースをするglbのプレイヤー
+		FlatShadow flatShadow_; //プレイヤーの体の形の影を、床にだけ落とす
 		ClearBoss boss_; //倒れていて、お城へ飛んでいくボス
 		HeartBlast blast_; //お城のハートの大爆発
 		BlastRings rings_; //カキーンの金の輪と爆発の虹の輪

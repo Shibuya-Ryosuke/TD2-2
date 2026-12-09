@@ -23,6 +23,17 @@ namespace App::StageCastleConfig
 	inline constexpr float kFenceInnerFar = -1.12f; //柵だけのモデルの、奥の柵の内側のZ
 	inline constexpr float kFloorTop = 1.1f; //まわりの壁の下の高さで、ここを床の上の面にそろえる
 
+	//回したあとのモデルの中で、まわりの壁のいちばん外がわと上下で、槍やミサイルが柵に重なったかを見る箱に使う
+	inline constexpr float kOuterLeft = 25.62f; //お城の左の壁の外のX
+	inline constexpr float kOuterRight = 55.13f; //お城の右の壁の外のX
+	inline constexpr float kOuterNear = -27.41f; //お城の手前の壁の外のZ
+	inline constexpr float kOuterFar = 2.5f; //お城の奥の外のZ
+	inline constexpr float kOuterBottom = 0.65f; //お城のいちばん下の高さ
+	inline constexpr float kFenceOuterLeft = 25.6f; //柵だけのモデルの左の柵の外のX
+	inline constexpr float kFenceOuterRight = 54.58f; //柵だけのモデルの右の柵の外のX
+	inline constexpr float kFenceOuterFar = 0.77f; //柵だけのモデルの奥の柵の外のZ
+	inline constexpr float kFenceTop = 4.84f; //柵だけのモデルのいちばん上の高さ
+
 	//下の層のお城は、今の層の床にかからないように上を切る
 	inline constexpr float kBelowClipMargin = 0.6f; //今の層の床の上の面から、下の層のお城を切る所までの深さ
 

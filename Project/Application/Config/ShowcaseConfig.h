@@ -9,6 +9,9 @@ namespace App::ShowcaseConfig
 	//3つの画面で共通
 	inline constexpr float kCameraFovY = 0.6f; //遠近法のカメラの縦の画角のラジアン
 	inline constexpr float kPlayerScale = 0.75f; //プレイヤーの大きさの倍率
+	inline constexpr const char* kFlatShadowShader = "FlatShadow"; //体を床までつぶして影だけ落とすシェーダー
+	inline constexpr float kFlatShadowLift = 0.15f; //影だけ落とすつぶれた体を、床の上の面から浮かせる高さで、低すぎると影がしま模様に欠ける
+	inline constexpr float kFlatShadowSquash = 0.05f; //体をつぶしたあとに残す厚みの割合で、0だとぺらぺらの面になって影がしま模様に欠ける
 	inline constexpr float kBreathSpeed = 2.4f; //ハンマーをかついで待つときの呼吸の1秒のラジアン
 	inline constexpr float kSkipSpeed = 9.0f; //ハンマーをかついでスキップする1秒のラジアン
 	inline constexpr float kTileSize = 2.5f; //床のタイルの1辺

@@ -5,6 +5,7 @@
 #include "../../Stage/Sky/SkyDome.h"
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Camera/NearFadeSwitch.h"
+#include "../../Stage/Light/ShadowArea.h"
 
 namespace App
 {
@@ -66,6 +67,8 @@ namespace App
 		SkyDome sky_; //ゲームと同じ空
 		ToneMapSwitch toneMap_; //空の色をゲームと同じにする
 		NearFadeSwitch nearFade_; //カメラのすぐ前に来る場面切り替えの積み木が薄くならないように切る
+		ShadowArea shadowArea_; //影を見ている所のまわりにしぼって細かくする
+		RyoEngine::Vector3 target_{}; //カメラが見ている所で、影の範囲の中心にする
 		std::vector<Tile> tiles_; //床のタイル
 		bool isRumbling_ = false; //床を揺らしているか
 		float rumbleTimer_ = 0.0f; //揺らし始めてからの秒数

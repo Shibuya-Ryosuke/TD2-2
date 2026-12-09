@@ -3,6 +3,7 @@
 #include <array>
 #include <memory>
 #include "RigPose.h"
+#include "../../../Direction/Showcase/FlatShadow.h"
 
 namespace App
 {
@@ -21,6 +22,7 @@ namespace App
 		//足元の位置と向きと倍率と姿勢から全部のパーツの行列を確定する
 		void Apply(const RigPose& pose, const RyoEngine::Vector3& feet, float yawDeg, float scale);
 		void Draw();
+		void CastFlatShadow(const FlatShadow& shadow); //すべてのパーツを、影だけ落とすつぶれた体として描く
 
 		//今の姿勢での手の先のワールドの位置
 		RyoEngine::Vector3 GetHandPosition(bool isRight) const;

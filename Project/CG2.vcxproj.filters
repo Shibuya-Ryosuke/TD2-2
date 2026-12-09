@@ -1641,6 +1641,9 @@
     <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp">
       <Filter>Application\Direction\Showcase</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\FlatShadow.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp">
       <Filter>Application\Direction\Showcase</Filter>
     </ClCompile>
@@ -1660,6 +1663,9 @@
       <Filter>Application\Stage\Sky</Filter>
     </ClCompile>
     <ClCompile Include="Application\Stage\Light\SunLight.cpp">
+      <Filter>Application\Stage\Light</Filter>
+    </ClCompile>
+    <ClCompile Include="Application\Stage\Light\ShadowArea.cpp">
       <Filter>Application\Stage\Light</Filter>
     </ClCompile>
     <ClCompile Include="Application\Direction\Boss\BossRig.cpp">
@@ -1767,6 +1773,9 @@
     <ClInclude Include="Application\Direction\Showcase\BlastRings.h">
       <Filter>Application\Direction\Showcase</Filter>
     </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\FlatShadow.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
     <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h">
       <Filter>Application\Direction\Showcase</Filter>
     </ClInclude>
@@ -1783,6 +1792,9 @@
       <Filter>Application\Stage\Sky</Filter>
     </ClInclude>
     <ClInclude Include="Application\Stage\Light\SunLight.h">
+      <Filter>Application\Stage\Light</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Stage\Light\ShadowArea.h">
       <Filter>Application\Stage\Light</Filter>
     </ClInclude>
     <ClInclude Include="Application\Config\BossRigConfig.h">

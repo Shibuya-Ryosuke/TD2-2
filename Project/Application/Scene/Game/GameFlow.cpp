@@ -108,7 +108,19 @@ namespace App
 	//穴に落ちて下の層へ行く流れを進めて、ボスが降りてきたら少し無敵で再開
 	void Game::UpdatePlayerFall(float deltaTime)
 	{
-		if (!playerFall_.Update(deltaTime, floors_, *player_, *boss_, *camera_, direction_))
+		const bool isResumed = playerFall_.Update(deltaTime, floors_, *player_, *boss_, *camera_, direction_);
+		//HPがなくなる落ち方は、尻もちをついた瞬間にダメージを入れ、少し見せてからやられ演出へ
+		if (playerFall_.ConsumeFatalLanding())
+		{
+			health_.Damage(PlayerConfig::kFallDamage);
+		}
+		if (playerFall_.IsFatalDone())
+		{
+			isSitDefeat_ = true;
+			Defeat();
+			return;
+		}
+		if (!isResumed)
 		{
 			return;
 		}

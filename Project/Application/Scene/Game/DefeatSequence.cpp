@@ -166,8 +166,27 @@ namespace App
 		yaw_ = std::atan2(-travel.x, -travel.z) * kRadToDeg;
 		orbitYaw_ = ChooseOrbit(camera, travel);
 		bossFade_.Reset(boss);
+		isFromSit_ = false;
 
 		//エンジンが自動で進める骨格やパーティクルも止める
+		previousTimeScale_ = GetTimeScale();
+		SetTimeScale(0.0f);
+		Update(0.0f, camera, player, boss);
+	}
+
+	//吹っ飛ばずにその場で倒れるので、始まりと倒れる所を同じにして、尻もちの向きのまま倒す
+	void DefeatSequence::BeginFromSit(StageCamera& camera, Player& player, Boss& boss)
+	{
+		elapsed_ = 0.0f;
+		startFocus_ = camera.GetFocusOffset();
+		startSize_ = camera.GetOrthoSize();
+		from_ = player.GetPosition();
+		landing_ = from_;
+		yaw_ = player.GetBodyYaw();
+		orbitYaw_ = ChooseOrbit(camera, camera.GetViewForward());
+		bossFade_.Reset(boss);
+		isFromSit_ = true;
+
 		previousTimeScale_ = GetTimeScale();
 		SetTimeScale(0.0f);
 		Update(0.0f, camera, player, boss);
@@ -184,10 +203,19 @@ namespace App
 		const float travel = 1.0f - (1.0f - flight) * (1.0f - flight);
 		Vector3 position = from_ + (landing_ - from_) * travel;
 
-		//寄りながら身構えて、山なりに吹っ飛ぶ
-		const RigPose flinch = DefeatPoses::FlinchPose(flight);
-		position.y += DirectionConfig::kDefeatHopHeight * Arc(flight);
-		RigPose pose = LerpPose(RigPose{}, flinch, zoom);
+		//寄りながら身構えて、山なりに吹っ飛ぶ。尻もちからのときは、吹っ飛ぶ間もその場でふらふらする
+		RigPose flinch = DefeatPoses::FlinchPose(flight);
+		RigPose pose{};
+		if (isFromSit_)
+		{
+			flinch = DefeatPoses::DizzySitPose(elapsed_);
+			pose = flinch;
+		}
+		else
+		{
+			position.y += DirectionConfig::kDefeatHopHeight * Arc(flight);
+			pose = LerpPose(RigPose{}, flinch, zoom);
+		}
 		if (elapsed_ >= kFlightEnd)
 		{
 			pose = LerpPose(flinch, DefeatPoses::DownPose(), tip * tip);

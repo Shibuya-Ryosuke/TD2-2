@@ -8,6 +8,7 @@
 #include "../../Config/FloorConfig.h"
 #include "../../Direction/GameDirection.h"
 #include "../../Stage/Floor/LayerFloors.h"
+#include <vector>
 #include "SpawnPlanner.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
@@ -131,7 +132,20 @@ namespace App
 			stand = current.GetCellCenter(player.GetJumpDestination());
 		}
 		settleFrom_ = player.GetPosition();
-		settleTo_ = SpawnPlanner::FindNearestStand(current, stand);
+		//落ちている間にヒビの入ったタイルは割れきって穴になるので、崩れる予定のマスには立たせない
+		std::vector<Cell> cracking;
+		for (int32_t z = 0; z < current.GetDepth(); ++z)
+		{
+			for (int32_t x = 0; x < current.GetWidth(); ++x)
+			{
+				const Cell cell = { x, z };
+				if (current.IsSolid(cell) && current.IsCollapseScheduled(cell))
+				{
+					cracking.push_back(cell);
+				}
+			}
+		}
+		settleTo_ = SpawnPlanner::FindStandAvoiding(current, stand, cracking);
 		isSettled_ = false;
 
 		//ボスは下の層の着地点へ落ちて、パーツのボスはカメラの方を少しななめに向く
@@ -178,6 +192,11 @@ namespace App
 
 		stageTimer_ += deltaTime;
 		damage_.Update(deltaTime, camera);
+		//ボスが落ちていくまでの間も、ヒビの入ったタイルの時間を進めて、割れきったら穴にして落とす
+		if (stage_ == Stage::ZoomIn || stage_ == Stage::Drop)
+		{
+			floors.GetCurrent().Tick(deltaTime);
+		}
 		//式を吸いこんだ合計が叩きつけられて着いたら、一瞬止めて画面を揺らす
 		if (damage_.ConsumeTotalImpact())
 		{

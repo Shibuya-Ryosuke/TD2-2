@@ -18,6 +18,8 @@ namespace App
 		direction_.SetDiving(bossFall_.IsPlayerFalling());
 		direction_.Update(health_, isFalling, *player_, *boss_, floors_.GetCurrent());
 		camera_->SetShakeOffset(phase_ == GamePhase::BokobokoTalk ? Vector3{} : direction_.GetShakeOffset());
+		//影は、カメラが映している今の層の床のまわりだけに落とす
+		shadowArea_.ApplyFromCamera(*camera_, camera_->GetFloorHeight());
 
 		//戦闘中とチュートリアルで動かせる間だけ床に正面の1マスの予告を出す
 		Floor& floor = floors_.GetCurrent();

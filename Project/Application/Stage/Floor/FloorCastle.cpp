@@ -121,6 +121,41 @@ namespace App
 		}
 		isPlaced_ = fade > 0.0f;
 		isNearShown_ = wallAlpha < 0.999f;
+
+		//槍やミサイルが重なったかを見るために、床の内がわと、まわりの壁か柵の外がわを覚える
+		innerMin_ = { minX, top, minZ };
+		innerMax_ = { maxX, top, maxZ };
+		if (isFenceOnly_)
+		{
+			outerMin_ = { originX + width * kFenceOuterLeft, top + width * (kOuterBottom - kFloorTop), minZ + fenceDepth * (kOuterNear - kInnerNear) };
+			outerMax_ = { originX + width * kFenceOuterRight, top + width * (kFenceTop - kFloorTop), minZ + fenceDepth * (kFenceOuterFar - kInnerNear) };
+		}
+		else
+		{
+			outerMin_ = { originX + width * kOuterLeft, top + width * (kOuterBottom - kFloorTop), minZ + depth * (kOuterNear - kInnerNear) };
+			outerMax_ = { originX + width * kOuterRight, top + width * (kModelTop - kFloorTop), minZ + depth * (kOuterFar - kInnerNear) };
+		}
+	}
+
+	//外がわの箱には入っていて、床の内がわの上にはおさまりきっていなければ、壁か柵に重なっている
+	bool FloorCastle::Overlaps(const Vector3& point, float halfSize) const
+	{
+		if (!isPlaced_)
+		{
+			return false;
+		}
+		const bool inOuter =
+			point.x + halfSize > outerMin_.x && point.x - halfSize < outerMax_.x &&
+			point.y + halfSize > outerMin_.y && point.y - halfSize < outerMax_.y &&
+			point.z + halfSize > outerMin_.z && point.z - halfSize < outerMax_.z;
+		if (!inOuter)
+		{
+			return false;
+		}
+		const bool inInner =
+			point.x - halfSize > innerMin_.x && point.x + halfSize < innerMax_.x &&
+			point.z - halfSize > innerMin_.z && point.z + halfSize < innerMax_.z;
+		return !inInner;
 	}
 
 	//床にはめていて透けきっていなければ描く。柵だけのときは柵だけのモデルを描いて、旗は出さない

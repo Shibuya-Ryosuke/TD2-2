@@ -34,8 +34,10 @@ namespace App
 	}
 
 	//落ちた所の真下の床と、ボスが降りる反対側の床を決めて始める
-	void PlayerFallFlow::Begin(LayerFloors& floors, Player& player, Boss& boss)
+	void PlayerFallFlow::Begin(LayerFloors& floors, Player& player, Boss& boss, bool isFatal)
 	{
+		isFatal_ = isFatal;
+		isFatalLanded_ = false;
 		floors.EnsureBelow();
 		const Floor& below = *floors.GetBelow();
 		fallStart_ = player.GetPosition();
@@ -67,6 +69,11 @@ namespace App
 		{
 			//寄ったまま尻もちを見せる
 			camera.SetFocusOffset(camera.GetCenteringOffset(ChestOf(player.GetPosition())));
+			//HPがなくなる落ち方なら、ボスは降りてこないで、やられ演出に任せる
+			if (isFatal_)
+			{
+				return false;
+			}
 			if (timer_ >= DirectionConfig::kFallSitTime)
 			{
 				stage_ = Stage::BossDrop;
@@ -119,6 +126,24 @@ namespace App
 		direction.Shake(DirectionConfig::kFallLandShake);
 		stage_ = Stage::Sit;
 		timer_ = 0.0f;
+		isFatalLanded_ = isFatal_;
+	}
+
+	//HPがなくなる落ち方で尻もちをついたフレームならtrueを返して忘れる
+	bool PlayerFallFlow::ConsumeFatalLanding()
+	{
+		if (!isFatalLanded_)
+		{
+			return false;
+		}
+		isFatalLanded_ = false;
+		return true;
+	}
+
+	//HPがなくなる落ち方で、尻もちを少し見せ終わったか
+	bool PlayerFallFlow::IsFatalDone() const
+	{
+		return isFatal_ && stage_ == Stage::Sit && timer_ >= DirectionConfig::kFatalSitTime;
 	}
 
 	//ボスが上から降りてきて、着いたらカメラを戻す

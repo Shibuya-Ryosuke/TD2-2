@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <functional>
 #include <map>
 #include <memory>
 #include <utility>
@@ -48,6 +49,8 @@ namespace App
 		//つやつやのコーティングの値をパーツとglbのボスに渡す
 		void SetCoat(float packed);
 		void SetSpikeSink(bool isSinking) { isSpikeSinking_ = isSinking; } //trueのあいだ突起を床へひっこめる
+		//点を中心にした広さのものがマップの柵やお城の壁に重なっているかを調べる関数で、重なった槍やミサイルを透かす
+		void SetFenceCheck(std::function<bool(const RyoEngine::Vector3&, float)> check) { fenceCheck_ = std::move(check); }
 		//やられ演出でほかの見た目を止めている間も、突起をひっこめ、ミサイルと槍をうすくして消していく
 		void UpdateSpikeSink(const Boss& boss, const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward);
 
@@ -97,6 +100,8 @@ namespace App
 		int32_t spikeCount_ = 0;
 		std::vector<RyoEngine::Vector4> spearBaseColors_; //槍ごとの、すけすけにする前の色
 		bool isSpikeSinking_ = false; //プレイヤーがやられて突起をひっこめているか
+		std::function<bool(const RyoEngine::Vector3&, float)> fenceCheck_{}; //マップの柵やお城の壁に重なっているかを調べる関数
+		bool TouchesFence(const RyoEngine::Vector3& point, float halfSize) const { return fenceCheck_ && fenceCheck_(point, halfSize); }
 		float spikeSink_ = 0.0f; //突起がひっこんだ割合で、1で床の中
 		float spikeRoofRate_ = 0.26f; //高さに対するてっぺんの割合
 		RyoEngine::Vector4 spikeTellColor_ = { 1.0f, 0.55f, 0.6f, 1.0f };  //予告の色

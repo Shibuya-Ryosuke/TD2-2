@@ -194,7 +194,7 @@ namespace App
 				isJumping_ = true;
 				isGrounded_ = false;
 				//ハンマーを振っている間は振るアニメーションのまま跳ぶ
-				animation_.PlayJump();
+				animation_.PlayJump(PlayerConfig::kJumpDuration);
 			}
 		}
 
@@ -374,5 +374,21 @@ namespace App
 		}
 		body_->Draw();
 		hammer_.Draw();
+	}
+
+	//Drawと同じ見えているものだけ、影だけ落とすつぶれた形として描く
+	void Player::CastFlatShadow(const FlatShadow& shadow)
+	{
+		if (isDefeatPose_ || (isVisible_ && pose_.IsRigVisible()))
+		{
+			rig_.CastFlatShadow(shadow);
+			return;
+		}
+		if (!isVisible_)
+		{
+			return;
+		}
+		shadow.Cast(*body_);
+		hammer_.CastFlatShadow(shadow);
 	}
 }

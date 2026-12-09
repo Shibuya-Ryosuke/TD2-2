@@ -96,7 +96,9 @@ namespace App
 				continue;
 			}
 			heart.age += deltaTime;
-			if (heart.age >= kFountainLife)
+			//うすくせずに、画面の下まで落ちきって見えなくなったら消す
+			const bool isBelow = heart.velocity.y > 0.0f && heart.position.y - heart.size * 0.5f > kFountainBottomY;
+			if (isBelow || heart.age >= kFountainLife)
 			{
 				heart.isAlive = false;
 				continue;
@@ -110,13 +112,11 @@ namespace App
 			const float falling = std::clamp(heart.velocity.y / kFountainFallSpeed, 0.0f, 1.0f);
 			const float swing = std::sin(heart.age * kFountainSwaySpeed + heart.swayPhase);
 			const Vector2 screen = { heart.position.x + kFountainSway * swing * falling, heart.position.y };
-			const float t = heart.age / kFountainLife;
-			const float fade = 1.0f - std::clamp((t - (1.0f - kFountainFadeRate)) / kFountainFadeRate, 0.0f, 1.0f);
 			const float grow = std::min(heart.age * 6.0f, 1.0f);
 			Model& model = *models_[i];
 			model.SetColor(heart.color);
 			model.SetShaderParam(0, 1.0f);
-			model.SetShaderParam(1, fade);
+			model.SetShaderParam(1, 1.0f);
 			model.SetShaderParam(2, kFountainTilt * swing * falling);
 			const float size = heart.size * kPopPixel * (0.5f + 0.5f * grow);
 			Billboard::Place(model, ScreenToWorld::Convert(camera, screen, kPopPixel), std::max(size, 0.001f));

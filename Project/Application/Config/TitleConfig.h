@@ -52,6 +52,7 @@ namespace App::TitleConfig
 	inline constexpr float kEnterTime = 3.4f; //スキップで歩いてくる秒数
 	inline constexpr float kSettleTime = 0.4f; //止まってぴょんとカメラの方を向く秒数
 	inline constexpr float kFrontYaw = 180.0f; //画面の手前をまっすぐ向く向きの度
+	inline constexpr float kStartJumpTime = 0.8f; //はじめるで跳んで着地するまでの秒数で、ゲームの0.48秒よりゆっくり。回るのとアニメーションもこの秒数に合わせる
 	inline constexpr float kStartJumpTurn = 360.0f; //はじめるで跳ぶ間にプレイヤーが右へ回る度で、1回転して手前を向いて着地する。逆に回るならマイナスにする
 	inline constexpr float kIdleFaceTurn = 8.0f; //待っているときに画面の手前から、ほんの少しだけ左へ向ける度
 

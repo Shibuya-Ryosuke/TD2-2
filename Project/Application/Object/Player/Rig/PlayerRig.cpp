@@ -211,6 +211,15 @@ namespace App
 		}
 	}
 
+	//すべてのパーツを、影だけ落とすつぶれた体として描く
+	void PlayerRig::CastFlatShadow(const FlatShadow& shadow)
+	{
+		for (std::unique_ptr<Model>& part : parts_)
+		{
+			shadow.Cast(*part);
+		}
+	}
+
 	//今の姿勢での手の先のワールドの位置
 	Vector3 PlayerRig::GetHandPosition(bool isRight) const
 	{

@@ -29,6 +29,7 @@
 #include "../../Direction/Boss/PopBurst.h"
 #include "BossBeatShow.h"
 #include "../../Direction/Talk/StuckTalk.h"
+#include "../../Stage/Light/ShadowArea.h"
 #include "../../Direction/Talk/BossTalkBubble.h"
 #include "../../UI/TutorialGoal.h"
 #include "BossAnger.h"
@@ -140,6 +141,7 @@ namespace App
 		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
 		PlayerHealth health_; //プレイヤーのHPと無敵
+		bool isSitDefeat_ = false; //穴に落ちた尻もちでHPがなくなり、その場でばたんと倒れるか
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
@@ -181,6 +183,7 @@ namespace App
 		BossDefeatShow bossDefeat_; //最後の形態を倒したときのボスのやられ演出
 
 		NearFadeSwitch nearFade_; //ゲーム中だけNearFadeを切る
+		ShadowArea shadowArea_; //影を今の層の床のまわりにしぼって細かくする
 		ToneMapSwitch toneMap_; //ゲーム中だけACESを切り替える
 		BlockTransition transition_; //場面切り替えの積み木
 		GameDirection direction_; //画面の演出と揺れと着地のぷるるん

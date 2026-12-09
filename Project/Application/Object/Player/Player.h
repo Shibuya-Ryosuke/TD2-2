@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include "../../Stage/Grid/Cell.h"
+#include "../../Config/PlayerConfig.h"
 #include "../../Direction/Player/HammerSwing.h"
 #include "../../Direction/Player/PlayerAnimation.h"
 #include "../../Direction/Player/PlayerBounce.h"
@@ -47,6 +48,7 @@ namespace App
 		void TurnForPose(float yawDeg);
 		//クリアの演出で、回らずにすぐyawDeg度の向きにする
 		void SnapPoseYaw(float yawDeg);
+		float GetBodyYaw() const { return turnAround_.GetYawDeg(); } //パーツのプレイヤーを置いている向きの度数
 		//クリアのポーズを1回する
 		void StartPose();
 		void EndPose(); //ポーズを終えて操作時の向きと待機へ戻す
@@ -68,7 +70,8 @@ namespace App
 		//このフレームでハンマーが床に当たったか
 		bool WasHammerImpact() const { return animation_.WasImpact(); }
 		//演出で1マス進むときに、跳ぶアニメーションを流す
-		void PlayHopAnimation() { animation_.PlayJump(); }
+		void PlayHopAnimation() { animation_.PlayJump(PlayerConfig::kJumpDuration); }
+		void PlayHopAnimation(float duration) { animation_.PlayJump(duration); } //duration秒で着地する速さで跳ぶアニメーション
 		//ハンマーを振り始めてからしまい終わるまでの間か
 		bool IsHammerOut() const { return animation_.IsSwinging() || hammer_.IsShown(); }
 		//trueなら見えない壁がなくなり、穴にも床の外へも跳べて落ちる
@@ -83,7 +86,9 @@ namespace App
 
 		//動かし終わったあとに行列を確定する
 		void UpdateVisuals();
-		void Draw(); //プレイヤーのモデルを描く
+		void Draw();
+		//今描いている体とハンマーを、影だけ落とすつぶれた形として描き、体そのものは影を落とさないようにする
+		void CastFlatShadow(const FlatShadow& shadow); //プレイヤーのモデルを描く
 
 		const RyoEngine::Vector3& GetPosition() const { return position_; }
 		//下の層へ降りる途中などで位置だけ動かす

@@ -77,8 +77,8 @@ namespace App
 		floor.Release();
 		//落ち始めたらひとりごとをはじけさせて消す
 		stuckTalk_.Burst();
-		//時間切れで落ちるときはハートを減らさない
-		const bool hasDamage = !isTimeUpFall_;
+		//時間切れで落ちるときだけハートを減らし、詰んで落ちるときは減らさない。HPが1なら尻もちでやられる
+		const bool hasDamage = isTimeUpFall_;
 		if (isTimeUpFall_)
 		{
 			bossTalk_.HideNow();

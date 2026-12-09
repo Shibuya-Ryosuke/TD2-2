@@ -1,6 +1,7 @@
 #pragma once
 #include <RyoEngine.h>
 #include <memory>
+#include "../Showcase/FlatShadow.h"
 
 namespace App
 {
@@ -26,6 +27,7 @@ namespace App
 		void Update(bool isSwinging, float floorY, const PlayerArms& arms);
 		//出ている間だけ描く
 		void Draw();
+		void CastFlatShadow(const FlatShadow& shadow); //出ているハンマーを、影だけ落とすつぶれた形として描く
 		//振り始めてからしゅっと消えるまで出ているか
 		bool IsShown() const { return isShown_; }
 
