@@ -55,6 +55,7 @@ namespace App
 
 			std::vector<bool> flipped(faceCount, false);
 			std::vector<bool> visited(faceCount, false);
+			std::vector<std::vector<size_t>> openComponents;
 			for (size_t seed = 0; seed < faceCount; ++seed)
 			{
 				if (visited[seed])
@@ -95,9 +96,10 @@ namespace App
 					}
 				}
 
-				//髪のように穴のあいたかたまりは内と外が決まらないのでさわらない
+				//穴のあいたかたまりは内と外が決まらないので、あとでとなりのかたまりに合わせる
 				if (!isClosed)
 				{
+					openComponents.push_back(std::move(component));
 					continue;
 				}
 
@@ -119,12 +121,43 @@ namespace App
 					const Vector3 c = positions[face * 3 + 2] - center;
 					volume += Dot(a, Cross(b, c));
 				}
-				if (volume < -0.00001f)
+				//平らな板は体積がほぼ0で内と外が決まらないので、穴あきと同じあつかいにする
+				if (volume > -0.00001f && volume < 0.00001f)
+				{
+					openComponents.push_back(std::move(component));
+					continue;
+				}
+				if (volume < 0.0f)
 				{
 					for (const size_t face : component)
 					{
 						flipped[face] = true;
 					}
+				}
+			}
+
+			//袖の先のふたのように、反転したかたまりと辺を共有する穴あきのかたまりはいっしょに反転する。髪のように離れているものはさわらない
+			const std::vector<bool> closedFlipped = flipped;
+			for (const std::vector<size_t>& component : openComponents)
+			{
+				bool isTouching = false;
+				for (const size_t face : component)
+				{
+					for (size_t k = 0; k < 3; ++k)
+					{
+						for (const size_t other : edges[edgeOf(face, k)])
+						{
+							isTouching = isTouching || closedFlipped[other];
+						}
+					}
+				}
+				if (!isTouching)
+				{
+					continue;
+				}
+				for (const size_t face : component)
+				{
+					flipped[face] = true;
 				}
 			}
 			return flipped;
