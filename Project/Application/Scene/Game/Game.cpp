@@ -253,6 +253,11 @@ namespace App
 			UpdateBeatFinish(deltaTime);
 			return;
 		}
+		if (phase_ == GamePhase::BokobokoTalk)
+		{
+			UpdateBokobokoTalk(deltaTime);
+			return;
+		}
 		if (phase_ == GamePhase::SeatedBoss)
 		{
 			if (isSeated || boss_->IsDefeated())

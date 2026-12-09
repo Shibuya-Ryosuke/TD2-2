@@ -107,6 +107,12 @@ namespace App
 		animation_.PlayPose();
 	}
 
+	void Player::EndPose()
+	{
+		isPosing_ = false;
+		animation_.PlayIdle();
+	}
+
 	//斜めもある向きを向いて、床を崩す向きは上下左右にそろえる
 	void Player::SetFacingDirection(const Vector3& direction)
 	{

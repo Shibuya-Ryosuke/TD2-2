@@ -59,6 +59,8 @@ namespace App::TalkConfig
 		RyoEngine::Vector2 offset; //画面のまん中からふきだしをずらすピクセルで、ParamEditorでさらに変えられる
 		float belowToward; //足の下に出すとき、話す人の真下からもう1人の方へ寄せる割合
 		const char* defaultVoice = nullptr; //個別の声がないセリフで使う音声
+		float lineScale = 1.0f; //ふきだしに対する文字の倍率
+		bool centerLine = false; //文字をふきだしの中央に置くか
 	};
 	inline constexpr RyoEngine::Vector2 kBubbleOffset = { 0.0f, 0.0f }; //頭の上に決めた置き場所から、さらにずらすピクセル
 	inline constexpr float kBossBelowToward = 0.45f; //ボス登場のあとの会話で、ボスのふきだしをボスの真下からプレイヤーの方へ寄せる割合
@@ -66,7 +68,7 @@ namespace App::TalkConfig
 	inline constexpr TalkStyle kBossStyle = { kBossBase, kBossPressA, kBossLines.data(), kBossLines.size(), true, "セリフ ボス", kBubbleOffset, kBossBelowToward, SoundConfig::kBossVoice };
 	inline constexpr std::array<TalkImage, 1> kBossDefeatLines = { {
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_mycastle.png", { 676.0f, 471.0f }, { 1050.0f, 504.0f } } } }; //ぼくさまのおしろが……
-	inline constexpr TalkStyle kBossDefeatStyle = { kBossBase, kBossPressA, kBossDefeatLines.data(), kBossDefeatLines.size(), false, "セリフ ボス撃破", kBubbleOffset, 0.0f, SoundConfig::kBossVoice };
+	inline constexpr TalkStyle kBossDefeatStyle = { kBossBase, kBossPressA, kBossDefeatLines.data(), kBossDefeatLines.size(), false, "セリフ ボス撃破", kBubbleOffset, 0.0f, SoundConfig::kBossVoice, 1.5f, true };
 	inline constexpr size_t kMaxLines = kPlayerLines.size(); //1つのふきだしが持てるセリフの数
 
 	//話す人の頭の上に出す置き方
@@ -99,6 +101,9 @@ namespace App::TalkConfig
 	//詰んだときにプレイヤーの頭の上に出す、ボタンなしのひとりごと
 	inline constexpr TalkImage kStuckLine = { "Resources/ApplicationResources/UI/Talk/playertext_mazui.png", { 23.0f, 41.0f }, { 645.0f, 85.0f } }; //まずい…どこにもいけない…！
 	inline constexpr TalkImage kStuckSeparatedLine = { "Resources/ApplicationResources/UI/Talk/playertext_tumikinngu.png", { 647.0f, 497.0f }, { 1381.0f, 540.0f } }; //ツミキングのところにいけない…！
+	inline constexpr TalkImage kBokobokoLine = { "Resources/ApplicationResources/UI/Talk/playertext_bokoboko.png", { 645.0f, 497.0f }, { 1122.0f, 540.0f } }; //ぼこぼこたーいむ！
+	inline constexpr float kBokobokoTalkTime = 1.5f; //ボスが中央に着いたときのセリフを出す秒数
+	inline constexpr float kBokobokoHeadGap = 32.0f; //頭とふきだしのすき間のピクセル
 	inline constexpr float kStuckScale = 0.68f; //ひとりごとのふきだしの大きさ
 	inline constexpr float kStuckLineRise = 26.0f; //ふきだしの下の厚みのぶん、文字をまん中より上げるピクセル
 	inline constexpr float kStuckPopTime = 0.25f; //ひとりごとがぽよんと出るまでの秒数

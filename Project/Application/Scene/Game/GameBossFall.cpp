@@ -182,9 +182,13 @@ namespace App
 		}
 	}
 
-	//中央の尻もち姿勢を残し、プレイヤーだけが動けるようにする
+	//ボスが中央に座りこんだら、プレイヤーが攻撃できるようにする
 	void Game::BeginSeatedBoss(bool keepFallPose)
 	{
+		if (phase_ == GamePhase::BokobokoTalk)
+		{
+			EndBokobokoTalk();
+		}
 		//座りこむ層はボスを倒す層なので、エディタで途中から試すときもお城にする
 		floors_.SetFinalLayer(floors_.GetLayer());
 		Floor& floor = floors_.GetCurrent();
@@ -256,6 +260,7 @@ namespace App
 		if (dx * dx + dz * dz < BossFallConfig::kTrudgeMinDistance * BossFallConfig::kTrudgeMinDistance)
 		{
 			bossFall_.SetSeatedBowed(true);
+			BeginBokobokoTalk();
 			return;
 		}
 		//1マスごとにゆっくり時間をかけて、遠いほど長くつらそうに歩く
@@ -273,19 +278,22 @@ namespace App
 			return;
 		}
 
-		//まん中へ歩いている間も、今いるマスを叩けるようにして、プレイヤーは今いるマスと座りこむマスに入れない
+		//ボスが中央まで歩く間はプレイヤーの操作を止め、着いたときだけセリフを出す
+		if (bossFall_.IsSeatedWalking())
+		{
+			bossFall_.UpdateSeated(deltaTime, *camera_);
+			boss_->SetPosition(bossFall_.GetBossFeet());
+			if (!bossFall_.IsSeatedWalking())
+			{
+				BeginBokobokoTalk();
+			}
+			return;
+		}
+
 		Floor& floor = floors_.GetCurrent();
-		const bool isWalking = bossFall_.IsSeatedWalking();
 		boss_->SetPosition(bossFall_.GetBossFeet());
 		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
-		if (isWalking)
-		{
-			player_->SetBlockedCells({ bossCell, floor.GetCellAt(GetSeatCenter()) });
-		}
-		else
-		{
-			player_->SetBlockedCells({ bossCell });
-		}
+		player_->SetBlockedCells({ bossCell });
 		uiCommand_ = GameInput::ReadCommand();
 		action_.ApplyLook(uiCommand_, *player_);
 		if (action_.Apply(uiCommand_, *player_, floor, GetScaleTime(), &bossCell))
@@ -295,12 +303,7 @@ namespace App
 		}
 		if (action_.WasBossHit())
 		{
-			int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
-			//歩いている間は倒しきらず、まん中で座りこんでからとどめを刺す
-			if (isWalking)
-			{
-				damage = std::min(damage, boss_->GetHp() - 1);
-			}
+			const int32_t damage = std::min(boss_->GetHp(), boss_->GetPhaseController().GetPhase().hammerDamage);
 			DamageBoss(damage);
 			bossFall_.HitSeated(damage);
 			//倒しきった1発はスローのフィニッシュ、それまではドパッとはじけさせる

@@ -28,7 +28,7 @@ namespace App::BossDefeatConfig
 	inline constexpr float kFlagShotDistance = 5.0f; //旗から顔の面の正面へ下がる距離
 	inline constexpr float kFlagShotLow = 0.3f; //旗を少し下から見上げる傾きで、横に1進むと下がる長さ
 	inline constexpr float kFlagShotPush = 1.2f; //旗の場面でゆっくり寄る距離
-	inline constexpr float kPlayerShotDistance = 5.5f; //プレイヤーの正面からの距離
+	inline constexpr float kPlayerShotDistance = 4.2f; //プレイヤーの正面からの距離
 	inline constexpr float kCameraWallInset = 0.6f; //柵を透かさずにボスとプレイヤーを映すために、カメラを床のふちからこれだけ内側までに寄せる長さで、旗の場面は寄せない
 	inline constexpr float kPlayerShotHeight = 1.8f; //プレイヤーを映すカメラの高さ
 	inline constexpr float kPlayerShotTarget = 1.8f; //見る、プレイヤーの足元からの高さ

@@ -184,6 +184,15 @@ namespace App
 		return area;
 	}
 
+	void TalkPlacement::PlaceAbove(const Camera& camera, const TalkTarget& speaker, const Vector2& size, float gap)
+	{
+		speakerRect_ = MakeRect(camera, speaker);
+		const Vector2 half = size * 0.5f;
+		const float centerX = (speakerRect_.min.x + speakerRect_.max.x) * 0.5f;
+		center_ = KeepOnScreen({ centerX, speakerRect_.min.y - gap - half.y }, half);
+		isPlaced_ = true;
+	}
+
 	//候補を決めた順番に試して、キャラにもUIにもかぶらない最初の場所を選ぶ。isBelowなら下から試す。どれもかぶるなら、かぶりがいちばん少ない場所にする
 	void TalkPlacement::Follow(const Camera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const Vector2& size, bool isBelow, float toward, float deltaTime)
 	{

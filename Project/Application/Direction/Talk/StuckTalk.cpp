@@ -34,6 +34,7 @@ namespace App
 		LoadCropped(base_, TalkConfig::kPlayerBase);
 		LoadCropped(noMoveLine_, TalkConfig::kStuckLine);
 		LoadCropped(separatedLine_, TalkConfig::kStuckSeparatedLine);
+		LoadCropped(bokobokoLine_, TalkConfig::kBokobokoLine);
 		tail_.Load(TalkConfig::kPlayerBase);
 		ParamEditor::BeginGroup("セリフ 詰み");
 		ParamEditor::RegisterValue("ふきだしの大きさ", &scale_, 0.01f, 0.1f, 3.0f);
@@ -85,6 +86,11 @@ namespace App
 		}
 		const TalkConfig::TalkImage& image = TalkConfig::kPlayerBase;
 		const Vector2 size = (image.rightBottom - image.leftTop) * scale_;
+		if (currentLine_ == Line::Bokoboko)
+		{
+			placement_.PlaceAbove(camera, player, size * GetScale(), TalkConfig::kBokobokoHeadGap);
+			return;
+		}
 		placement_.Follow(camera, player, &boss, &ui, size, false, 0.0f, deltaTime);
 	}
 
@@ -129,13 +135,15 @@ namespace App
 		base_.Update();
 		base_.Draw();
 
-		const float shiver = TalkConfig::kStuckShiver * std::sin(timer_ * TalkConfig::kStuckShiverSpeed);
+		const bool isBokoboko = currentLine_ == Line::Bokoboko;
+		const float shiver = isBokoboko ? 0.0f : TalkConfig::kStuckShiver * std::sin(timer_ * TalkConfig::kStuckShiverSpeed);
 		const Vector2 lineCenter = center + Vector2{ shiver, -TalkConfig::kStuckLineRise * scale };
-		UiSprite& line = currentLine_ == Line::Separated ? separatedLine_ : noMoveLine_;
-		line.SetScaleRate(scale);
-		line.SetOffset(lineCenter);
-		line.SetAlpha(alpha);
-		line.Update();
-		line.Draw();
+		UiSprite& stuckLine = currentLine_ == Line::Separated ? separatedLine_ : noMoveLine_;
+		UiSprite& text = isBokoboko ? bokobokoLine_ : stuckLine;
+		text.SetScaleRate(scale);
+		text.SetOffset(lineCenter);
+		text.SetAlpha(alpha);
+		text.Update();
+		text.Draw();
 	}
 }

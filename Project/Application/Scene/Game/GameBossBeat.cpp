@@ -3,10 +3,13 @@
 #include "../../Config/BossBeatConfig.h"
 #include "../../Config/BossCoatConfig.h"
 #include "../../Config/SoundConfig.h"
+#include "../../Config/TalkConfig.h"
 #include "../../../Engine/Audio/Audio.h"
 #include "../../Object/Boss/Boss.h"
+#include "../../Object/Player/Player.h"
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 using namespace RyoEngine;
 
@@ -100,9 +103,88 @@ namespace App
 		//剥がれきったら、まん中へぜぇぜぇ歩いて座りこみ、がっくりうなだれてタコ殴りへ
 		if (step.isDone)
 		{
-			StartSeatWalk();
 			phase_ = GamePhase::SeatedBoss;
+			StartSeatWalk();
 		}
+	}
+
+	void Game::BeginBokobokoTalk()
+	{
+		using namespace BossBeatConfig;
+		constexpr float pi = std::numbers::pi_v<float>;
+		camera_->ResetShot();
+		const Vector3 battleAngle = camera_->GetViewRotate();
+		//手前の柵を向くプレイヤーを、その正面から映す
+		const float frontYaw = (kPlayerShotFacingYaw - 180.0f) * (pi / 180.0f);
+		bokobokoShotTurn_ = { kPlayerShotPitch - battleAngle.x,
+			std::remainder(frontYaw - battleAngle.y, 2.0f * pi), 0.0f };
+		player_->TurnForPose(kPlayerShotFacingYaw);
+		bokobokoTalkTimer_ = 0.0f;
+		isBokobokoTalkShown_ = false;
+		phase_ = GamePhase::BokobokoTalk;
+	}
+
+	void Game::UpdateBokobokoTalk(float deltaTime)
+	{
+		using namespace BossBeatConfig;
+		constexpr float lineEnd = kPlayerShotCloseUpStart + TalkConfig::kBokobokoTalkTime;
+		constexpr float returnStart = lineEnd + TalkConfig::kStuckBurstTime;
+		constexpr float end = returnStart + kPlayerShotMoveTime;
+		const float previous = bokobokoTalkTimer_;
+		if (previous < kPlayerShotCloseUpStart)
+		{
+			bokobokoTalkTimer_ = std::min(previous + deltaTime, kPlayerShotCloseUpStart);
+		}
+		else if (isBokobokoTalkShown_)
+		{
+			bokobokoTalkTimer_ += deltaTime;
+		}
+		else if (player_->IsPoseFinished())
+		{
+			stuckTalk_.Show(StuckTalk::Line::Bokoboko);
+			isBokobokoTalkShown_ = true;
+		}
+		if (bokobokoTalkTimer_ >= end || !boss_->GetPhaseController().GetPhase().isSeated)
+		{
+			EndBokobokoTalk();
+			return;
+		}
+
+		const float approach = bokobokoTalkTimer_ - kPlayerShotTurnTime;
+		const float t = std::clamp(std::min(approach, end - bokobokoTalkTimer_) / kPlayerShotMoveTime, 0.0f, 1.0f);
+		const float eased = t * t * (3.0f - 2.0f * t);
+		const float focusHeight = TalkConfig::kPlayerBody.height * 0.5f + kPlayerShotFocusLift;
+		const Vector3 target = player_->GetPosition() + Vector3{ 0.0f, focusHeight, 0.0f };
+		camera_->SetPitchOffset(bokobokoShotTurn_.x * eased);
+		camera_->SetFocusOffset(camera_->GetCenteringOffset(target) * eased);
+		camera_->SetOrbit(bokobokoShotTurn_.y * eased, target);
+		const float depth = Dot(target - camera_->GetViewPosition(), camera_->GetViewForward());
+		const float advance = std::max(depth - kPlayerShotDistance, 0.0f) * eased;
+		camera_->SetFocusOffset(camera_->GetFocusOffset() + camera_->GetOrbitForward(0.0f) * advance);
+		const float base = camera_->GetBaseOrthoSize();
+		camera_->SetOrthoSize(std::lerp(base, base * kPlayerShotZoom, eased));
+		bossFall_.UpdateSeated(deltaTime, *camera_);
+
+		if (previous < kPlayerShotTurnTime && bokobokoTalkTimer_ >= kPlayerShotTurnTime)
+		{
+			player_->SnapPoseYaw(kPlayerShotFacingYaw);
+		}
+		if (previous < kPlayerShotCloseUpStart && bokobokoTalkTimer_ >= kPlayerShotCloseUpStart)
+		{
+			player_->StartPose();
+		}
+		if (previous < lineEnd && bokobokoTalkTimer_ >= lineEnd)
+		{
+			stuckTalk_.Burst();
+		}
+	}
+
+	void Game::EndBokobokoTalk()
+	{
+		camera_->ResetShot();
+		player_->EndPose();
+		stuckTalk_.HideNow();
+		phase_ = GamePhase::SeatedBoss;
 	}
 
 	//今の1発の盛り上がりの分だけcountを増やす
