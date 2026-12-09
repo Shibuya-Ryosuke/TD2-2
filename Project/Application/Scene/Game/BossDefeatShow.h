@@ -71,6 +71,7 @@ namespace App
 		Stage stage_ = Stage::None;
 		float timer_ = 0.0f; //今の場面に入ってからの秒数
 		float time_ = 0.0f; //やられが始まってからの秒数
+		bool isChimePlaying_ = false; //チーンを鳴らしていて、まだ止めていないか
 		RyoEngine::Vector3 feet_{}; //ボスの足元
 		RyoEngine::Vector3 forward_{}; //ボスの正面で、プレイヤーの方
 		float yawDeg_ = 0.0f; //ボスの今の向きの度

@@ -87,7 +87,9 @@ namespace App
 			steam_.Draw();
 			direction_.DrawFront();
 		}
-		bossFall_.Draw(!isPlayerCloseUp);
+		//場面切り替えの積み木の間は、ダメージの式と数字を積み木の上に出さない
+		bossFall_.Draw(!isPlayerCloseUp, !transition_.IsBusy());
+		bokobokoShine_.Draw();
 		coatChips_.Draw();
 		pops_.Draw();
 		bossDefeat_.Draw();

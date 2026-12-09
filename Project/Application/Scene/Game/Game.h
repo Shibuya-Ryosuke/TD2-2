@@ -22,6 +22,7 @@
 #include "../../Direction/Screen/ToneMapSwitch.h"
 #include "../../Direction/Transition/BlockTransition.h"
 #include "../../Direction/GameDirection.h"
+#include "../../Direction/BossFall/BokobokoShine.h"
 #include "../../Direction/Boss/AngerSteam.h"
 #include "../../Direction/Boss/BossFormShow.h"
 #include "../../Direction/Boss/BossCoat.h"
@@ -144,6 +145,7 @@ namespace App
 		bool isSitDefeat_ = false; //穴に落ちた尻もちでHPがなくなり、その場でばたんと倒れるか
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ
+		BokobokoShine bokobokoShine_; //ぼこぼこたーいむのセリフで、顔へ寄るのと両目のキラン
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ
 		GameTutorial tutorial_; //ゲームの最初に足場を壊してみるチュートリアル
 		GameOpening opening_; //チュートリアルのあとにボスが登場する
@@ -159,6 +161,9 @@ namespace App
 		bool isBokobokoTalkShown_ = false; //ギャルピースが決まり、セリフを出したか
 		RyoEngine::Vector3 bokobokoShotTurn_{}; //戦闘視点からプレイヤーの正面まで回る角度
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
+		RyoEngine::Vector3 stuckBossFrom_{}; //詰んだときにボスが跳びのき始める足元
+		RyoEngine::Vector3 stuckBossTo_{}; //詰んだときにボスが跳びのく先の足元
+		float stuckBossHopTimer_ = -1.0f; //ボスが跳びのき始めてからの秒数で、マイナスなら跳ばない
 		StuckTalk stuckTalk_; //プレイヤーの頭の上に出すひとりごと
 		BossTalkBubble bossTalk_; //戦っている間にボスの頭の上へ時々出すふきだし
 		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう

@@ -81,7 +81,7 @@ namespace App
 		return CheckStuck(floor, player, boss);
 	}
 
-	//床が落ち着いてから詰みを調べる。第三形態は突起のない足場の数も調べる
+	//床が落ち着いてから詰みを調べる。第三形態は突起のない足場の数も調べ、外周にずっと出ている突起のマスは足場にしない
 	BossBattle::Event BossBattle::CheckStuck(const Floor& floor, const Player& player, const Boss& boss)
 	{
 		constexpr int32_t kThirdPhaseIndex = 2;
@@ -90,23 +90,50 @@ namespace App
 		{
 			return Event::None;
 		}
+		//ボスが跳んでいるか攻撃している間は、詰んでいても攻撃が終わるまで待って、床の揺れと攻撃が重ならないようにする
+		if (boss.IsBusy())
+		{
+			return Event::None;
+		}
 		const Cell playerCell = floor.GetCellAt(player.GetPosition());
 		if (!floor.IsSolid(playerCell) || StuckCheck::IsSettling(floor))
 		{
 			return Event::None;
 		}
-		if (isThirdPhase && StuckCheck::HasAtMostOneOpenCell(floor, boss.GetFloorSpikes().GetBlockingCells()))
+		//第三形態の外周の突起だけを、床があっても足場にならないマスとして集める。攻撃で出る突起は入れない
+		std::vector<Cell> perimeterCells;
+		if (isThirdPhase)
+		{
+			for (const Cell& cell : boss.GetFloorSpikes().GetBlockingCells())
+			{
+				if (floor.IsPerimeter(cell))
+				{
+					perimeterCells.push_back(cell);
+				}
+			}
+		}
+		if (isThirdPhase && StuckCheck::HasAtMostOneOpenCell(floor, perimeterCells))
 		{
 			return Event::StuckNoMove;
 		}
 
+		//第三形態は外周の突起が出ると床が変わらなくても島が分かれるので、毎回調べる
 		const Cell bossCell = floor.GetCellAt(boss.GetPosition());
-		if (!separationNeedsCheck_ || boss.IsJumping() || !floor.IsSolid(bossCell))
+		const bool needsSeparation = separationNeedsCheck_ || isThirdPhase;
+		if (!needsSeparation || boss.IsJumping() || !floor.IsSolid(bossCell))
 		{
 			return Event::None;
 		}
+		//ボスかプレイヤーが突起のマスにいる間は、内側へ着地しなおすのを待つ
+		for (const Cell& cell : perimeterCells)
+		{
+			if (cell == bossCell || cell == playerCell)
+			{
+				return Event::None;
+			}
+		}
 		separationNeedsCheck_ = false;
-		switch (StuckCheck::Find(floor, playerCell, bossCell))
+		switch (StuckCheck::Find(floor, playerCell, bossCell, perimeterCells))
 		{
 		case StuckCheck::Reason::NoMove:
 			return Event::StuckNoMove;

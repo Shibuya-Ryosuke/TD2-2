@@ -181,6 +181,9 @@ namespace App
 			rock.age = 0.0f;
 			rock.isAlive = true;
 			Tsumiki::ApplyTileTexture(*rock.model, Tsumiki::PickTileTexture(random_));
+			//まだ一度も置いていないと、モデルの元の位置のステージのまん中に描かれてしまうので、すぐ置く
+			Tsumiki::Place(*rock.model, rock.position, { size, size, size }, rock.rotate);
+			rock.model->TransferMatrix();
 			return;
 		}
 	}
@@ -189,10 +192,14 @@ namespace App
 	bool CastleRubble::UpdateRock(Rock& rock, float deltaTime)
 	{
 		using namespace RubbleConfig;
+		//待ち終わったフレームは置きなおさずに描かれるので、そのまま落とし始めて置く
 		if (rock.delay > 0.0f)
 		{
 			rock.delay -= deltaTime;
-			return true;
+			if (rock.delay > 0.0f)
+			{
+				return true;
+			}
 		}
 		rock.age += deltaTime;
 		rock.velocity.y -= kGravity * deltaTime;

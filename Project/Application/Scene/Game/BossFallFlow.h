@@ -57,7 +57,15 @@ namespace App
 		//プレイヤーがボヨン！と飛んで下の層へ向かっている間か
 		bool IsPlayerFalling() const { return spring_.IsFlying(); }
 		//パーツのボスとダメージの演出を描く
-		void Draw(bool isBossVisible = true) { if (isBossVisible) { show_.Draw(); } damage_.Draw(); }
+		//isBossVisibleならパーツのボスを描く。isNumberShownがfalseの場面切り替えの間は、ダメージの式と数字を出さない
+		void Draw(bool isBossVisible, bool isNumberShown)
+		{
+			if (isBossVisible)
+			{
+				show_.Draw();
+			}
+			damage_.Draw(isNumberShown);
+		}
 		void HideBoss() { show_.Hide(); } //やられの演出に任せるので、パーツのボスを隠す
 		void ClearDamage() { damage_.Clear(); } //ダメージの数字とかけらと星をすぐに消す
 		void SetTimerClock(const UiRect& rect) { damage_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている

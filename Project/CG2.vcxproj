@@ -608,6 +608,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Direction\BossFall\BossFallShow.cpp" />
     <ClCompile Include="Application\Direction\BossFall\BossFallParticles.cpp" />
     <ClCompile Include="Application\Direction\BossFall\SweatDrops.cpp" />
+    <ClCompile Include="Application\Direction\BossFall\BokobokoShine.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp" />
     <ClCompile Include="Application\Scene\Game\PlayerSpring.cpp" />
     <ClCompile Include="Application\Scene\Game\BossFallStages.cpp" />
@@ -786,6 +787,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\BossFall\BossFallShow.h" />
     <ClInclude Include="Application\Direction\BossFall\BossFallParticles.h" />
     <ClInclude Include="Application\Direction\BossFall\SweatDrops.h" />
+    <ClInclude Include="Application\Direction\BossFall\BokobokoShine.h" />
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h" />
     <ClInclude Include="Application\Scene\Game\PlayerSpring.h" />
     <ClInclude Include="Application\Config\BossFallConfig.h" />

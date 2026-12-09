@@ -1359,6 +1359,9 @@
     <ClCompile Include="Application\Direction\BossFall\SweatDrops.cpp">
       <Filter>Application\Direction\BossFall</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\BossFall\BokobokoShine.cpp">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Scene\Game\BossFallCamera.cpp">
       <Filter>Application\Scene\Game</Filter>
     </ClCompile>
@@ -1441,6 +1444,9 @@
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\BossFall\SweatDrops.h">
+      <Filter>Application\Direction\BossFall</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\BossFall\BokobokoShine.h">
       <Filter>Application\Direction\BossFall</Filter>
     </ClInclude>
     <ClInclude Include="Application\Scene\Game\BossFallCamera.h">

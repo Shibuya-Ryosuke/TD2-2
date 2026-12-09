@@ -33,7 +33,7 @@ namespace App
 		void PlayFormula(const RyoEngine::Vector3& feet, int32_t base, int32_t rateHundredths, int32_t bonus, int32_t total);
 		//1フレーム進めて、数字をcameraで見たボスの頭の上に置く
 		void Update(float deltaTime, const StageCamera& camera);
-		void Draw();
+		void Draw(bool isNumberShown); //かけらと、isNumberShownならダメージの式と数字を描く
 		void Clear(); //数字とかけらと星をすぐに消す
 		void SetClockSource(const UiRect& rect) { formula_.SetClockSource(rect); } //上のタイマーが画面のrectの所に出ている
 		bool IsClockLaunched() const { return formula_.IsClockLaunched(); } //上のタイマーから時計が飛び出したか

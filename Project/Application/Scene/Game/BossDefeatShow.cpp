@@ -149,11 +149,19 @@ namespace App
 			Finish(floors, player, camera);
 			return true;
 		}
-		//倒れた音が終わる頃に、追いかけてチーンを鳴らす
-		constexpr float chimeDelay = 0.64f;
-		if (stage_ == Stage::Rest && beforeTimer < chimeDelay && timer_ >= chimeDelay)
+		//倒れた音が終わる頃に、追いかけてチーンを鳴らす。音量を変えられるように、くり返さないBGMとして鳴らす
+		if (stage_ == Stage::Rest && beforeTimer < kChimeDelay && timer_ >= kChimeDelay)
 		{
-			Audio::PlaySE(SoundConfig::kBossDefeatChime, SoundConfig::kSeVolume);
+			Audio::PlayBGM(SoundConfig::kBossDefeatChime, SoundConfig::kSeVolume, false);
+			isChimePlaying_ = true;
+			//チーンが鳴ったら、ゲームのBGMはここで止める
+			Audio::StopBGM(SoundConfig::kGameScene);
+		}
+		//場面の切り替えが始まる前に聞こえなくなるように、倒れたままの終わりへ向けてまっすぐ小さくする
+		if (stage_ == Stage::Rest && isChimePlaying_ && timer_ >= kChimeFadeStart)
+		{
+			const float fade = std::clamp((timer_ - kChimeFadeStart) / (kRestTime - kChimeFadeStart), 0.0f, 1.0f);
+			Audio::SetBGMVolume(SoundConfig::kBossDefeatChime, SoundConfig::kSeVolume * (1.0f - fade));
 		}
 
 		//場面の秒数が過ぎたら次へ。プレイヤーとボスを映す所はパッと切り替える
@@ -385,6 +393,12 @@ namespace App
 	//旗を変えきって、プレイヤーを立たせ、画面とスキップの案内を消して、いつものカメラに戻す
 	void BossDefeatShow::Finish(LayerFloors& floors, Player& player, StageCamera& camera)
 	{
+		//鳴っているチーンは、ここで止めて次の場面へ持ちこまない
+		if (isChimePlaying_)
+		{
+			Audio::StopBGM(SoundConfig::kBossDefeatChime);
+			isChimePlaying_ = false;
+		}
 		FloorCastle* castle = floors.GetCurrentCastle();
 		if (castle != nullptr)
 		{

@@ -16,7 +16,9 @@ namespace App::BossDefeatConfig
 	inline constexpr float kCheerTime = 2.2f; //プレイヤーがわーいわーい
 	inline constexpr float kShockTime = 1.8f; //ボスがほっぺに手を当てて真っ青になる
 	inline constexpr float kFallTime = 0.9f; //棒みたいに後ろへ倒れる
-	inline constexpr float kRestTime = 0.9f; //倒れたまま見せてから終わる
+	inline constexpr float kRestTime = 1.7f; //倒れたまま見せてから終わる。この間にチーンを鳴らして、終わるまでに音を消す
+	inline constexpr float kChimeDelay = 0.64f; //倒れたままになってから、倒れた音が終わる頃にチーンを鳴らすまでの秒数
+	inline constexpr float kChimeFadeStart = 1.15f; //倒れたままになってから、チーンの音を小さくし始める秒数で、終わるときに0になる
 
 	//カメラ
 	inline constexpr float kFovY = 1.0f; //縦の画角のラジアン

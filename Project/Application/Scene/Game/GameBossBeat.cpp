@@ -9,6 +9,7 @@
 #include "../../Object/Player/Player.h"
 #include <algorithm>
 #include <cmath>
+#include <cmath>
 #include <numbers>
 
 using namespace RyoEngine;
@@ -143,6 +144,8 @@ namespace App
 		{
 			stuckTalk_.Show(StuckTalk::Line::Bokoboko);
 			isBokobokoTalkShown_ = true;
+			//セリフが出たら、顔へグッと寄って両目をキランと光らせる
+			bokobokoShine_.Start();
 		}
 		if (bokobokoTalkTimer_ >= end || !boss_->GetPhaseController().GetPhase().isSeated)
 		{
@@ -153,7 +156,9 @@ namespace App
 		const float approach = bokobokoTalkTimer_ - kPlayerShotTurnTime;
 		const float t = std::clamp(std::min(approach, end - bokobokoTalkTimer_) / kPlayerShotMoveTime, 0.0f, 1.0f);
 		const float eased = t * t * (3.0f - 2.0f * t);
-		const float focusHeight = TalkConfig::kPlayerBody.height * 0.5f + kPlayerShotFocusLift;
+		//セリフが出たら顔へグッと寄り、はじけたらいつものアップへ戻る
+		const float face = bokobokoShine_.GetFaceZoom();
+		const float focusHeight = std::lerp(TalkConfig::kPlayerBody.height * 0.5f + kPlayerShotFocusLift, bokobokoShine_.GetFaceFocusHeight(), face);
 		const Vector3 target = player_->GetPosition() + Vector3{ 0.0f, focusHeight, 0.0f };
 		camera_->SetPitchOffset(bokobokoShotTurn_.x * eased);
 		camera_->SetFocusOffset(camera_->GetCenteringOffset(target) * eased);
@@ -162,7 +167,7 @@ namespace App
 		const float advance = std::max(depth - kPlayerShotDistance, 0.0f) * eased;
 		camera_->SetFocusOffset(camera_->GetFocusOffset() + camera_->GetOrbitForward(0.0f) * advance);
 		const float base = camera_->GetBaseOrthoSize();
-		camera_->SetOrthoSize(std::lerp(base, base * kPlayerShotZoom, eased));
+		camera_->SetOrthoSize(std::lerp(base, base * kPlayerShotZoom, eased) * std::lerp(1.0f, bokobokoShine_.GetFaceZoomRate(), face));
 		bossFall_.UpdateSeated(deltaTime, *camera_);
 
 		if (previous < kPlayerShotTurnTime && bokobokoTalkTimer_ >= kPlayerShotTurnTime)
@@ -176,7 +181,9 @@ namespace App
 		if (previous < lineEnd && bokobokoTalkTimer_ >= lineEnd)
 		{
 			stuckTalk_.Burst();
+			bokobokoShine_.Stop();
 		}
+		bokobokoShine_.Update(deltaTime, player_->GetPosition(), *camera_);
 	}
 
 	void Game::EndBokobokoTalk()
@@ -184,6 +191,7 @@ namespace App
 		camera_->ResetShot();
 		player_->EndPose();
 		stuckTalk_.HideNow();
+		bokobokoShine_.Clear();
 		phase_ = GamePhase::SeatedBoss;
 	}
 

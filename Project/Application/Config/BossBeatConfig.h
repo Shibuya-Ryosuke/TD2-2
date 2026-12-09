@@ -15,6 +15,21 @@ namespace App::BossBeatConfig
 	inline constexpr float kPlayerShotFocusLift = 0.62f; //画面の上に吹き出しの余白を取る
 	inline constexpr float kPlayerShotDistance = 1.5f; //正面では柵より内側にカメラを寄せる
 
+	//「ぼこぼこたーいむ！」のセリフが出たら、顔へグッと寄って両目をキランと光らせる
+	inline constexpr const char* kGlintShader = "WinkGlint"; //板に光の十字のキランを描くシェーダー
+	inline constexpr float kGlintDelay = 0.1f; //セリフが出てからキランと光るまでの秒数で、顔へ寄りきるころ
+	inline constexpr float kGlintTime = 0.45f; //キランが出て消えるまでの秒数
+	inline constexpr float kGlintSecondDelay = 0.06f; //右目のキランを左目より遅らせる秒数で、キラキランと続けて光る
+	inline constexpr float kGlintSize = 0.9f; //キランの板の大きさ
+	inline constexpr float kGlintCenterSide = 0.0f; //足元から見た両目のまん中の、画面の右への長さ
+	inline constexpr float kGlintEyeGap = 0.7f; //左目と右目のキランの間の長さ
+	inline constexpr float kGlintHeight = 2.05f; //足元から見たキランの高さで、目のあたり
+	inline constexpr float kGlintForward = 0.6f; //キランを顔からカメラの方へ出す長さ
+	inline constexpr float kFaceZoomRate = 0.55f; //顔へ寄ったときの映す広さで、いつものアップに対する倍率
+	inline constexpr float kFaceZoomInTime = 0.12f; //セリフが出てから顔へ寄りきるまでの秒数
+	inline constexpr float kFaceZoomOutTime = 0.25f; //セリフがはじけてから顔のアップをやめるまでの秒数
+	inline constexpr float kFaceFocusHeight = 1.7f; //顔へ寄ったときに画面のまん中にする、足元からの高さ
+
 	//1発ごと
 	inline constexpr float kHitSquash = 0.38f; //叩かれてむにゅっとつぶれる量
 	inline constexpr float kHitShake = 0.22f; //1発目に画面が揺れる強さ

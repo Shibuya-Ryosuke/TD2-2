@@ -297,7 +297,9 @@ namespace App {
 		for (UiSprite& heart : hearts_) {
 			heart.SetAlpha(statusAlpha_);
 		}
-		bossIcon_.SetAlpha(statusAlpha_);
+		// ボスの顔は防御低下ゲージのとなりに置いているので、ゲージがはけている場面では顔もはける
+		const float bossFaceAlpha = std::min(statusAlpha_, defenseAlpha_);
+		bossIcon_.SetAlpha(bossFaceAlpha);
 		if (IsAngerIconShown()) {
 			UiSprite& angerIcon = angerIcons_[static_cast<size_t>(angerStage_ - 1)];
 			const Vector2 cropSize = kAngerCropBottomRight - kAngerCropTopLeft;
@@ -305,7 +307,7 @@ namespace App {
 			angerIcon.CopyLook(bossIcon_, false);
 			angerIcon.Position() = bossIcon_.GetPosition();
 			angerIcon.SetScale({ scale.x * kBossIconSize.x / cropSize.x, scale.y * kBossIconSize.y / cropSize.y });
-			angerIcon.SetAlpha(statusAlpha_);
+			angerIcon.SetAlpha(bossFaceAlpha);
 			angerIcon.Update();
 		}
 		bossHpGauge_.SetAlpha(statusAlpha_);

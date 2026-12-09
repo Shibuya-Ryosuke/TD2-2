@@ -126,6 +126,9 @@ namespace App::DirectionConfig
 	inline constexpr float kDefeatDizzyTwist = 12.0f; //上半身を左右にひねる度
 	inline constexpr float kDefeatDizzyLean = 6.0f; //上半身を前後にゆらす度
 	inline constexpr float kDefeatDizzyHead = 14.0f; //頭をかしげる度
+	inline constexpr float kStuckBossHopTime = 0.45f; //詰んで足場が揺れ始めたときに、ボスがプレイヤーから離れた足場へ跳びのく秒数
+	inline constexpr float kStuckBossHopHeight = 1.6f; //跳びのくときの山の高さ
+	inline constexpr int32_t kStuckBossKeepAway = 1; //跳びのく先にしない、プレイヤーのまわりのマスの広さ
 	inline constexpr float kFatalSitTime = 0.35f; //HPが1で落ちて尻もちをついてから、やられ演出を始めるまでの秒数
 	inline constexpr float kDefeatTipTime = 0.64f; //着いてから仰向けに倒れきるまでの秒数
 	inline constexpr float kDefeatBounceTime = 0.23f; //倒れて1回目に跳ねる秒数

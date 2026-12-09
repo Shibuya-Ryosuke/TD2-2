@@ -7,7 +7,7 @@ namespace App
 	class Application : public RyoEngine::Framework
 	{
 	public:
-		Application() : RyoEngine::Framework(L"Application") {}
+		Application() : RyoEngine::Framework(L"2209_ぽこどろっぷ") {}
 		~Application() override = default;
 
 		Application(const Application&) = delete;

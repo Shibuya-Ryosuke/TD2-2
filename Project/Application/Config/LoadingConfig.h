@@ -83,7 +83,7 @@ namespace App::LoadingConfig
 		{ DirectionConfig::kPlayerPoseFile, DirectionConfig::kPlayerPoseClip } } };
 
 	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
-	inline constexpr std::array<const char*, 22> kPreloadShaders = { {
+	inline constexpr std::array<const char*, 23> kPreloadShaders = { {
 		BossDefeatConfig::kBossShader,
 		DirectionConfig::kPlayerPopShader,
 		DirectionConfig::kHeartPopShader,
@@ -105,7 +105,8 @@ namespace App::LoadingConfig
 		StageCastleConfig::kHiddenShader,
 		BossFallConfig::kSweatShader,
 		RankingConfig::kBubbleShader,
-		ShowcaseConfig::kFlatShadowShader } };
+		ShowcaseConfig::kFlatShadowShader,
+		BossBeatConfig::kGlintShader } };
 
 	//ポストエフェクトのシェーダー
 	inline constexpr std::array<const char*, 6> kPreloadPostEffects = { {

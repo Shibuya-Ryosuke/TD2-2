@@ -311,7 +311,7 @@ namespace App
 	}
 
 	//出している間だけ、かけらと式と数字を描く
-	void BossDamageShow::Draw()
+	void BossDamageShow::Draw(bool isNumberShown)
 	{
 		if (timer_ < 0.0f)
 		{
@@ -323,6 +323,11 @@ namespace App
 			{
 				chip.model->Draw();
 			}
+		}
+		//場面切り替えの積み木の間は、絵の数字が積み木の上に出てしまうので描かない
+		if (!isNumberShown)
+		{
+			return;
 		}
 		formula_.Draw();
 		if (!isTotalShown_)

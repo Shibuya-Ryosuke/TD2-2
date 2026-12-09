@@ -68,7 +68,7 @@ namespace App
 	}
 
 	//幅優先で行けるマスを全部集める
-	void StuckCheck::CollectRegion(const Floor& floor, const Cell& start, bool canJump, std::vector<Cell>& region)
+	void StuckCheck::CollectRegion(const Floor& floor, const Cell& start, bool canJump, std::vector<Cell>& region, const std::vector<Cell>& blockedCells)
 	{
 		region.clear();
 		if (!IsLasting(floor, start))
@@ -88,7 +88,7 @@ namespace App
 				{
 					next = floor.JumpLanding(current, direction, BossConfig::kBossJumpGap);
 				}
-				if (!IsLasting(floor, next) || isVisited[floor.ToIndex(next)])
+				if (!IsLasting(floor, next) || isVisited[floor.ToIndex(next)] || Contains(blockedCells, next))
 				{
 					continue;
 				}
@@ -99,13 +99,14 @@ namespace App
 	}
 
 	//上下左右に動けないか、ボスの島とプレイヤーの島が上下左右でつながっていなければ詰み
-	StuckCheck::Reason StuckCheck::Find(const Floor& floor, const Cell& playerCell, const Cell& bossCell)
+	StuckCheck::Reason StuckCheck::Find(const Floor& floor, const Cell& playerCell, const Cell& bossCell, const std::vector<Cell>& blockedCells)
 	{
-		//プレイヤーのまわりに残る床がなければ動けない
+		//プレイヤーのまわりに、突起のない残る床がなければ動けない
 		bool canStep = false;
 		for (const Cell& direction : kDirections)
 		{
-			if (IsLasting(floor, playerCell + direction))
+			const Cell next = playerCell + direction;
+			if (IsLasting(floor, next) && !Contains(blockedCells, next))
 			{
 				canStep = true;
 			}
@@ -117,7 +118,7 @@ namespace App
 
 		//プレイヤーの島にボスのマスがなければ島が別れている
 		std::vector<Cell> playerRegion;
-		CollectRegion(floor, playerCell, false, playerRegion);
+		CollectRegion(floor, playerCell, false, playerRegion, blockedCells);
 		if (!Contains(playerRegion, bossCell))
 		{
 			return Reason::Separated;

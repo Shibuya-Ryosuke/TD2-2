@@ -52,6 +52,7 @@ namespace App
 			return castle != nullptr && castle->Overlaps(point, halfSize);
 		});
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
+		bokobokoShine_.Initialize();
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
 		stuckTalk_.Initialize(); //詰んだときのひとりごとのふきだしを用意する
 		bossTalk_.Initialize(); //戦っている間にボスの頭の上へ出すふきだしを用意する

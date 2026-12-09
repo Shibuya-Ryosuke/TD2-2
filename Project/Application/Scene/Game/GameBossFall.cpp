@@ -1,6 +1,7 @@
 #include "Game.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossFallConfig.h"
+#include "../../Config/DirectionConfig.h"
 #include "../../Config/PlayerConfig.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
@@ -47,8 +48,20 @@ namespace App
 		boss_->Stop();
 		Floor& floor = floors_.GetCurrent();
 		const Cell playerCell = GetPlayerCell();
+		//外周に突起が出ている形態は、詰みの判定と同じく突起のマスを足場にしないで、プレイヤーの島を集める
+		std::vector<Cell> perimeterCells;
+		if (boss_->GetPhaseController().GetPhase().hasPerimeterSpikes)
+		{
+			for (const Cell& cell : boss_->GetFloorSpikes().GetBlockingCells())
+			{
+				if (floor.IsPerimeter(cell))
+				{
+					perimeterCells.push_back(cell);
+				}
+			}
+		}
 		std::vector<Cell> region;
-		StuckCheck::CollectRegion(floor, playerCell, false, region);
+		StuckCheck::CollectRegion(floor, playerCell, false, region, perimeterCells);
 		for (const Cell& cell : region)
 		{
 			if (cell == floor.GetCellAt(boss_->GetPosition()))
@@ -60,6 +73,25 @@ namespace App
 		floor.IsolateRegion(region);
 		stuckTimer_ = FloorConfig::kEscapeDelay;
 		phase_ = GamePhase::StuckShake;
+
+		//ボスはプレイヤーのそばに居座らないように、切り離した島とプレイヤーのまわりをよけた、いちばん近い足場へ跳びのく
+		std::vector<Cell> avoid = region;
+		const int32_t keep = DirectionConfig::kStuckBossKeepAway;
+		for (int32_t dz = -keep; dz <= keep; ++dz)
+		{
+			for (int32_t dx = -keep; dx <= keep; ++dx)
+			{
+				avoid.push_back(playerCell + Cell{ dx, dz });
+			}
+		}
+		const bool avoidPerimeter = boss_->GetPhaseController().GetPhase().hasPerimeterSpikes;
+		stuckBossFrom_ = boss_->GetPosition();
+		stuckBossTo_ = SpawnPlanner::FindStandAvoiding(floor, stuckBossFrom_, avoid, avoidPerimeter);
+		stuckBossHopTimer_ = -1.0f;
+		if (floor.GetCellAt(stuckBossTo_) != floor.GetCellAt(stuckBossFrom_))
+		{
+			stuckBossHopTimer_ = 0.0f;
+		}
 		//揺れている間は詰みの理由に合うセリフを出す
 		stuckTalk_.Show(line);
 	}
@@ -68,6 +100,21 @@ namespace App
 	void Game::UpdateStuckFall(float deltaTime)
 	{
 		Floor& floor = floors_.GetCurrent();
+		//ボスは山なりに跳びのいて、着いたら足場をぽよんと揺らす
+		if (stuckBossHopTimer_ >= 0.0f)
+		{
+			stuckBossHopTimer_ += deltaTime;
+			const float t = std::clamp(stuckBossHopTimer_ / DirectionConfig::kStuckBossHopTime, 0.0f, 1.0f);
+			Vector3 position = stuckBossFrom_ + (stuckBossTo_ - stuckBossFrom_) * t;
+			position.y += 4.0f * DirectionConfig::kStuckBossHopHeight * t * (1.0f - t);
+			boss_->SetPosition(position);
+			if (t >= 1.0f)
+			{
+				boss_->SetPosition(stuckBossTo_);
+				floor.Jiggle(floor.GetCellAt(stuckBossTo_), DirectionConfig::kJiggleBossPower);
+				stuckBossHopTimer_ = -1.0f;
+			}
+		}
 		stuckTimer_ -= deltaTime;
 		if (stuckTimer_ > 0.0f)
 		{
