@@ -25,9 +25,11 @@ namespace App::SoundConfig
 	inline constexpr char kBossEntranceLand[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/otiru.mp3";
 	inline constexpr char kBossEntranceStep[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/asioto.mp3";
 	inline constexpr char kBossFall[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossFall.mp3";
+	inline constexpr char kBossFallLanding[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/sirimoti.mp3";
 	inline constexpr char kBossGroundPunch[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossGroundPunch.mp3";
 	inline constexpr char kBossHit1[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossHit1.mp3";
 	inline constexpr char kBossHit2[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossHit2.mp3";
+	inline constexpr char kBossSpikeRise[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/biyon.mp3";
 	inline constexpr char kBossStamp[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossStamp.mp3";
 
 	//DamageはHPが減ったとき、GetHitは攻撃ではじかれたとき。

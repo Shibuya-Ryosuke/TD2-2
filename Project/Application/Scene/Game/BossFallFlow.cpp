@@ -302,6 +302,7 @@ namespace App
 		//ドスンでつぶれて煙が出て、画面と床が揺れる。赤白にチカチカして、頭の上にダメージの数字が飛び出し、星とかけらがはじける。あとから残り時間のボーナスが足される
 		show_.Slam();
 		show_.StartDamageBlink();
+		Audio::PlaySE(SoundConfig::kBossFallLanding, SoundConfig::kSeVolume);
 		damage_.PlayFormula(boss.GetPosition(), BossConfig::kBossFallDamage, rateHundredths_, timeBonus_, fallDamage_);
 		direction.Shake(BossFallConfig::kSlamShake);
 		Floor& lower = floors.GetCurrent();

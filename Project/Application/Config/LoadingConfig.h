@@ -135,12 +135,14 @@ namespace App::LoadingConfig
 		SoundConfig::kGameOver } };
 
 	//効果音。初めて鳴らすときに読み込むので先に読んでおく
-	inline constexpr std::array<const char*, 19> kPreloadSes = { {
+	inline constexpr std::array<const char*, 21> kPreloadSes = { {
 		SoundConfig::kBossCharge,
 		SoundConfig::kBossFall,
+		SoundConfig::kBossFallLanding,
 		SoundConfig::kBossGroundPunch,
 		SoundConfig::kBossHit1,
 		SoundConfig::kBossHit2,
+		SoundConfig::kBossSpikeRise,
 		SoundConfig::kBossStamp,
 		SoundConfig::kPlayerDamage,
 		SoundConfig::kPlayerFall,

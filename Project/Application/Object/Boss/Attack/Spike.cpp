@@ -73,9 +73,16 @@ namespace App {
 			RemoveBrokenTowers(floor);
 
 			// 突起ごとに出ている割合と予告を決める
+			bool hasStartedRising = false;
 			for (Tower& tower : towers_) {
+				const float previousRise = tower.rise;
 				tower.rise = CalculateRise(tower.delay);
 				tower.isWarningVisible = CalculateWarningVisible(tower.delay);
+				hasStartedRising |= previousRise <= 0.0f && tower.rise > 0.0f;
+			}
+			// 同時にせり上がる突起はまとめて1回鳴らす
+			if (hasStartedRising && (isPerimeter_ || elapsed_ < sinkStart_)) {
+				Audio::PlaySE(SoundConfig::kBossSpikeRise, SoundConfig::kSeVolume);
 			}
 
 			// 一度ダメージを与えた突起は、再び触れたときに壊す。触れ続けた場合は無敵が切れたときに壊す
