@@ -20,7 +20,7 @@ namespace App
 	void Player::Initialize()
 	{
 		body_ = Model::Create(PlayerConfig::kPlayerModel);
-		//glbも両腕と袖と髪の下のふたの面が内向きで透けて見えるので外向きに直す
+		//glbも両腕と袖の面が内向きで透けて見えるので外向きに直す
 		MeshWinding::Correct(*body_);
 		ModelColor::Apply(*body_, PlayerConfig::kPlayerModel);
 
