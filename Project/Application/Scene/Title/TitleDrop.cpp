@@ -78,7 +78,7 @@ namespace App
 		{
 			return standYaw_;
 		}
-		const float t = Smooth(jumpTimer_ / PlayerConfig::kJumpDuration);
+		const float t = Smooth(jumpTimer_ / TitleConfig::kStartJumpTime);
 		const float goal = TitleConfig::kFrontYaw + TitleConfig::kStartJumpTurn;
 		return IdleYaw() + (goal - IdleYaw()) * t;
 	}
@@ -166,11 +166,11 @@ namespace App
 			byeTimer_ += deltaTime;
 			return;
 		}
-		//ゲームでとなりのマスへ跳ぶのと同じ高さと秒数で、その場で山なりに跳んで、着いたら元の高さにぴたりと戻す
+		//ゲームでとなりのマスへ跳ぶのと同じ高さで、それよりゆっくりその場で山なりに跳んで、着いたら元の高さにぴたりと戻す
 		if (isJumping_)
 		{
 			jumpTimer_ += deltaTime;
-			const float t = std::clamp(jumpTimer_ / PlayerConfig::kJumpDuration, 0.0f, 1.0f);
+			const float t = std::clamp(jumpTimer_ / TitleConfig::kStartJumpTime, 0.0f, 1.0f);
 			feet_ = kPlayer;
 			feet_.y += 4.0f * PlayerConfig::kJumpHeight * t * (1.0f - t);
 			if (t >= 1.0f)

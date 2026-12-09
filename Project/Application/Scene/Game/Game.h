@@ -137,6 +137,7 @@ namespace App
 		SkyClouds clouds_; //背景に浮かぶ雲
 		PlayerAction action_; //プレイヤーの向きと正面の1マスを崩すと移動
 		PlayerHealth health_; //プレイヤーのHPと無敵
+		bool isSitDefeat_ = false; //穴に落ちた尻もちでHPがなくなり、その場でばたんと倒れるか
 		BossBattle battle_; //戦闘中のボスとのやりとり
 		BossFallFlow bossFall_; //ボスを落とす流れ
 		PlayerFallFlow playerFall_; //プレイヤーが穴に落ちて下の層へ行く流れ

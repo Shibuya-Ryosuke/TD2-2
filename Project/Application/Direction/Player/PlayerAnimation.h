@@ -11,7 +11,8 @@ namespace App
 		void Initialize(RyoEngine::Model& body);
 
 		void PlayIdle(); //待機を行って戻る往復で流す
-		void PlayJump(); //1回跳ぶけどハンマーを振っている間は振るのを続ける
+		//duration秒で着地する速さで1回跳ぶけど、ハンマーを振っている間は振るのを続ける
+		void PlayJump(float duration);
 		void PlaySwing(); //ハンマーを振り下ろして首をかしげる
 		void PlayPose(); //クリアのポーズを1回する
 		void Freeze(); //じたばたや尻もちのために、待機の最初の姿勢で止める

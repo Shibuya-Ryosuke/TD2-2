@@ -202,4 +202,14 @@ namespace App
 		}
 		model_->Draw();
 	}
+
+	//出ているハンマーを、影だけ落とすつぶれた形として描く
+	void HammerSwing::CastFlatShadow(const FlatShadow& shadow)
+	{
+		if (!isShown_)
+		{
+			return;
+		}
+		shadow.Cast(*model_);
+	}
 }

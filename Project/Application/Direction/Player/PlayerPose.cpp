@@ -66,6 +66,21 @@ namespace App
 		cheer_ += (cheerTarget - cheer_) * fightBlend;
 	}
 
+	//尻もちは足を前に投げ出して後ろへ手をつき、少し沈む
+	RigPose PlayerPose::SitPose()
+	{
+		RigPose sit;
+		sit.legForwardL = 85.0f;
+		sit.legForwardR = 85.0f;
+		sit.waistLean = -12.0f;
+		sit.armForwardL = -40.0f;
+		sit.armForwardR = -40.0f;
+		sit.armOutL = 20.0f;
+		sit.armOutR = 20.0f;
+		sit.bob = -DirectionConfig::kSitSink;
+		return sit;
+	}
+
 	//今のじたばたと尻もちの割合からパーツの姿勢を作る
 	RigPose PlayerPose::MakeRigPose() const
 	{
@@ -101,16 +116,7 @@ namespace App
 		flail.headRoll = 10.0f * std::sin(time_ * speed * 0.4f);
 		flail.waistLean = -10.0f;
 
-		//尻もちは足を前に投げ出して後ろへ手をつき、少し沈む
-		RigPose sit;
-		sit.legForwardL = 85.0f;
-		sit.legForwardR = 85.0f;
-		sit.waistLean = -12.0f;
-		sit.armForwardL = -40.0f;
-		sit.armForwardR = -40.0f;
-		sit.armOutL = 20.0f;
-		sit.armOutR = 20.0f;
-		sit.bob = -DirectionConfig::kSitSink;
+		const RigPose sit = SitPose();
 
 		//呼吸は体がほんの少し上下して、肩と腕がゆらゆら
 		const float breath = std::sin(time_ * DirectionConfig::kBreatheSpeed);

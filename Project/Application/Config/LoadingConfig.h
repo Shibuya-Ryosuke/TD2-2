@@ -21,6 +21,7 @@
 #include "SoundConfig.h"
 #include "BossFallConfig.h"
 #include "RankingConfig.h"
+#include "ShowcaseConfig.h"
 
 //アプリを起動したときだけ出るロード画面の値
 namespace App::LoadingConfig
@@ -82,7 +83,7 @@ namespace App::LoadingConfig
 		{ DirectionConfig::kPlayerPoseFile, DirectionConfig::kPlayerPoseClip } } };
 
 	//モデルに使うシェーダー。はじめて使うときにコンパイルされて重いので先にコンパイルしておく
-	inline constexpr std::array<const char*, 21> kPreloadShaders = { {
+	inline constexpr std::array<const char*, 22> kPreloadShaders = { {
 		BossDefeatConfig::kBossShader,
 		DirectionConfig::kPlayerPopShader,
 		DirectionConfig::kHeartPopShader,
@@ -103,7 +104,8 @@ namespace App::LoadingConfig
 		DirectionConfig::kFootDustShader,
 		StageCastleConfig::kHiddenShader,
 		BossFallConfig::kSweatShader,
-		RankingConfig::kBubbleShader } };
+		RankingConfig::kBubbleShader,
+		ShowcaseConfig::kFlatShadowShader } };
 
 	//ポストエフェクトのシェーダー
 	inline constexpr std::array<const char*, 6> kPreloadPostEffects = { {

@@ -16,6 +16,8 @@ namespace App
 	public:
 		//時を止めて、吹っ飛ぶ先とカメラの回り込む向きを決める
 		void Begin(const Floor& floor, const Floor* below, StageCamera& camera, Player& player, Boss& boss);
+		//時を止めて、尻もちをついているプレイヤーがその場でふらふらしてから、ばたんとあおむけに倒れる
+		void BeginFromSit(StageCamera& camera, Player& player, Boss& boss);
 		//寄って回り込み、吹っ飛んで倒れて二度跳ね、終わったらtrue
 		bool Update(float deltaTime, StageCamera& camera, Player& player, Boss& boss);
 		//止めた時の速さを元に戻す
@@ -29,6 +31,7 @@ namespace App
 		float yaw_ = 0.0f; //吹っ飛ぶ向きの度数
 		float orbitYaw_ = 0.0f; //寄りきったときにカメラが回り込むラジアン
 		float elapsed_ = 0.0f; //始めてからの秒数
+		bool isFromSit_ = false; //尻もちから倒れるか
 		std::optional<float> previousTimeScale_; //止める前の時の速さ
 		DefeatBossFade bossFade_; //手前で重なったボスを透かす
 	};

@@ -32,6 +32,8 @@ namespace App
 		void SetFocus(bool isFocused, const RyoEngine::Vector3& focus) { isFocused_ = isFocused; focus_ = focus; } //演出で見ている所で、カメラからそこまでの間の壁を透かす
 		RyoEngine::Vector3 GetFlagPosition(size_t index) const { return flags_.GetClothPosition(*model_, index); } //index本目の旗の布のまん中
 		RyoEngine::Vector3 GetFlagFace(size_t index) const { return flags_.GetClothFace(*model_, index); } //index本目の旗の顔の面の水平の向き
+		//pointを中心にhalfSizeの広さのものが、床の外のまわりの壁か柵に重なっているか
+		bool Overlaps(const RyoEngine::Vector3& point, float halfSize) const;
 		void Draw();
 
 	private:
@@ -46,5 +48,9 @@ namespace App
 		CastleFlags flags_; //奥の左右の角の旗
 		bool isFocused_ = false; //演出で見ている所があるか
 		RyoEngine::Vector3 focus_{}; //演出で見ている所
+		RyoEngine::Vector3 innerMin_{}; //床の内がわの、いちばん小さいXとZ
+		RyoEngine::Vector3 innerMax_{}; //床の内がわの、いちばん大きいXとZ
+		RyoEngine::Vector3 outerMin_{}; //まわりの壁か柵の外がわの、いちばん小さいXとYとZ
+		RyoEngine::Vector3 outerMax_{}; //まわりの壁か柵の外がわの、いちばん大きいXとYとZ
 	};
 }

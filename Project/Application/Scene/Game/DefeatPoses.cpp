@@ -1,4 +1,7 @@
 #include "DefeatPoses.h"
+#include "../../Config/DirectionConfig.h"
+#include "../../Direction/Player/PlayerPose.h"
+#include <cmath>
 
 namespace App::DefeatPoses
 {
@@ -20,6 +23,18 @@ namespace App::DefeatPoses
 		pose.legOutL = 9.0f;
 		pose.legOutR = 6.0f;
 		pose.squash = 0.94f;
+		return pose;
+	}
+
+	//尻もちのまま、上半身と頭をぐるぐる回すようにふらふらさせる
+	RigPose DizzySitPose(float time)
+	{
+		const float angle = time * DirectionConfig::kDefeatDizzySpeed;
+		RigPose pose = PlayerPose::SitPose();
+		pose.waistTwist = DirectionConfig::kDefeatDizzyTwist * std::sin(angle);
+		pose.waistLean += DirectionConfig::kDefeatDizzyLean * std::cos(angle);
+		pose.headRoll = DirectionConfig::kDefeatDizzyHead * std::sin(angle);
+		pose.headNod = DirectionConfig::kDefeatDizzyHead * 0.5f * std::cos(angle);
 		return pose;
 	}
 

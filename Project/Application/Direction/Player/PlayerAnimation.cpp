@@ -86,15 +86,15 @@ namespace App
 	}
 
 	//1回跳ぶ
-	void PlayerAnimation::PlayJump()
+	void PlayerAnimation::PlayJump(float duration)
 	{
 		//ハンマーを振っている間は振るアニメーションを最後まで見せ、止めている間は止めたまま
 		if (IsSwinging() || state_ == State::Frozen)
 		{
 			return;
 		}
-		//アニメーションで足が床に着くときにちょうど1マス跳び終わる速さ
-		const float speed = DirectionConfig::kPlayerJumpLandTime / PlayerConfig::kJumpDuration;
+		//アニメーションで足が床に着くときに、ちょうどduration秒で跳び終わる速さ
+		const float speed = DirectionConfig::kPlayerJumpLandTime / std::max(duration, 0.01f);
 		Play(DirectionConfig::kPlayerJumpClip, false, speed, State::Jump);
 	}
 

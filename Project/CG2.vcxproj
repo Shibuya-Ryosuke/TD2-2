@@ -657,6 +657,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Sky\CloudIsland.cpp" />
     <ClCompile Include="Application\Direction\Showcase\HeartBlast.cpp" />
     <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp" />
+    <ClCompile Include="Application\Direction\Showcase\FlatShadow.cpp" />
     <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp" />
     <ClCompile Include="Application\Direction\Showcase\CastleDebris.cpp" />
     <ClCompile Include="Application\Scene\Showcase\ShowcasePoses.cpp" />
@@ -847,6 +848,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Direction\Showcase\Billboard.h" />
     <ClInclude Include="Application\Direction\Showcase\HeartBlast.h" />
     <ClInclude Include="Application\Direction\Showcase\BlastRings.h" />
+    <ClInclude Include="Application\Direction\Showcase\FlatShadow.h" />
     <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h" />
     <ClInclude Include="Application\Direction\Showcase\CastleDebris.h" />
     <ClInclude Include="Application\Scene\Showcase\ShowcasePoses.h" />

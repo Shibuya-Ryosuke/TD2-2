@@ -44,6 +44,12 @@ namespace App
 		player_->Initialize();
 		boss_ = std::make_unique<Boss>();
 		boss_->Initialize();
+		//槍やミサイルが今いる層の柵やお城の壁に重なったら透かす
+		boss_->SetFenceCheck([this](const Vector3& point, float halfSize)
+		{
+			const FloorCastle* castle = floors_.GetCurrentCastle();
+			return castle != nullptr && castle->Overlaps(point, halfSize);
+		});
 		bossFall_.Initialize(); //ボスが落ちる間だけ見せるパーツのボスを用意する
 		opening_.Initialize(); //ゲームの始まりのボスの登場を用意する
 		stuckTalk_.Initialize(); //詰んだときのひとりごとのふきだしを用意する
@@ -67,6 +73,7 @@ namespace App
 
 		//タイトルから来たらチュートリアルから、リトライならボス戦の最初から
 		health_.Reset();
+		isSitDefeat_ = false;
 		boss_->ResetHealth();
 		Audio::PlayBGM(SoundConfig::kGameScene, SoundConfig::kBgmVolume);
 		if (startMode_ == StartMode::Tutorial)
@@ -162,7 +169,15 @@ namespace App
 		UpdateVisuals();
 		if (isGameOver_)
 		{
-			defeatSequence_.Begin(floors_.GetCurrent(), floors_.GetBelow(), *camera_, *player_, *boss_);
+			//尻もちでHPがなくなったときは、吹っ飛ばずにその場でばたんと倒れる
+			if (isSitDefeat_)
+			{
+				defeatSequence_.BeginFromSit(*camera_, *player_, *boss_);
+			}
+			else
+			{
+				defeatSequence_.Begin(floors_.GetCurrent(), floors_.GetBelow(), *camera_, *player_, *boss_);
+			}
 			sky_.Update(*camera_, 0.0f);
 			clouds_.Update(*camera_, 0.0f);
 			return;
@@ -387,7 +402,9 @@ namespace App
 	void Game::FailFall(bool hasDamage)
 	{
 		health_.ClearInvincible();
-		if (hasDamage)
+		//このダメージでHPがなくなるときは、ふつうに下の層へ落ちて、尻もちをついた瞬間にダメージを入れてやられ演出にする
+		const bool isFatal = hasDamage && health_.GetHearts() <= PlayerConfig::kFallDamage;
+		if (hasDamage && !isFatal)
 		{
 			health_.Damage(PlayerConfig::kFallDamage);
 		}
@@ -398,7 +415,7 @@ namespace App
 			Defeat();
 			return;
 		}
-		playerFall_.Begin(floors_, *player_, *boss_);
+		playerFall_.Begin(floors_, *player_, *boss_, isFatal);
 		phase_ = GamePhase::PlayerFall;
 	}
 
