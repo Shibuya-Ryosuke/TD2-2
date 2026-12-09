@@ -74,7 +74,7 @@ namespace App
 		{
 			std::unique_ptr<Model> part = Model::Create(setups[i].model);
 			ModelColor::Apply(*part, setups[i].model);
-			//両腕や髪の下のふたなど、面が内向きのメッシュを外向きに直す
+			//両腕や服など、面が内向きのメッシュを外向きに直す
 			MeshWinding::Correct(*part);
 			part->SetParent(&joints_[static_cast<size_t>(setups[i].joint)]);
 			part->SetTranslate({ -setups[i].pivot.x, -setups[i].pivot.y, -setups[i].pivot.z });

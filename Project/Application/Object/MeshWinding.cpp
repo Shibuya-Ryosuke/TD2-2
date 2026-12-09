@@ -33,20 +33,24 @@ namespace App
 				welded[i] = inserted.first->second;
 			}
 
-			//辺ごとに、その辺を持つ面の角の番号を集める
+			//辺ごとに、その辺を持つ面の番号を集める
 			std::map<EdgeKey, std::vector<size_t>> edges;
-			const auto edgeKey = [](uint32_t a, uint32_t b)
+			const auto edgeOf = [&welded](size_t face, size_t k)
 			{
+				const uint32_t a = welded[face * 3 + k];
+				const uint32_t b = welded[face * 3 + (k + 1) % 3];
 				if (a < b)
 				{
 					return EdgeKey{ a, b };
 				}
 				return EdgeKey{ b, a };
 			};
-			for (size_t corner = 0; corner < faceCount * 3; ++corner)
+			for (size_t face = 0; face < faceCount; ++face)
 			{
-				const size_t next = corner - corner % 3 + (corner % 3 + 1) % 3;
-				edges[edgeKey(welded[corner], welded[next])].push_back(corner);
+				for (size_t k = 0; k < 3; ++k)
+				{
+					edges[edgeOf(face, k)].push_back(face);
+				}
 			}
 
 			std::vector<bool> flipped(faceCount, false);
@@ -58,37 +62,32 @@ namespace App
 					continue;
 				}
 
-				//2枚だけで共有する辺をたどって、となりの面を同じ回り方にそろえる
+				//2枚だけで共有する辺でつながった面を1つのかたまりにして、穴があいていないかも見る
 				visited[seed] = true;
 				std::vector<size_t> component = { seed };
 				std::deque<size_t> queue = { seed };
+				bool isClosed = true;
 				while (!queue.empty())
 				{
 					const size_t face = queue.front();
 					queue.pop_front();
 					for (size_t k = 0; k < 3; ++k)
 					{
-						uint32_t from = welded[face * 3 + k];
-						uint32_t to = welded[face * 3 + (k + 1) % 3];
-						if (flipped[face])
+						const std::vector<size_t>& faces = edges[edgeOf(face, k)];
+						if (faces.size() < 2)
 						{
-							std::swap(from, to);
+							isClosed = false;
 						}
-						const std::vector<size_t>& corners = edges[edgeKey(from, to)];
-						if (corners.size() != 2)
+						if (faces.size() != 2)
 						{
 							continue;
 						}
-						for (const size_t corner : corners)
+						for (const size_t other : faces)
 						{
-							const size_t other = corner / 3;
 							if (visited[other])
 							{
 								continue;
 							}
-							//となりも同じ向きに辺を通っていたら回り方が逆なのでひっくり返す
-							const size_t next = other * 3 + (corner % 3 + 1) % 3;
-							flipped[other] = welded[corner] == from && welded[next] == to;
 							visited[other] = true;
 							component.push_back(other);
 							queue.push_back(other);
@@ -96,7 +95,13 @@ namespace App
 					}
 				}
 
-				//そろえた面が囲む符号付き体積がマイナスなら内向きなので全部ひっくり返す
+				//髪のように穴のあいたかたまりは内と外が決まらないのでさわらない
+				if (!isClosed)
+				{
+					continue;
+				}
+
+				//とじたかたまりが囲む符号付き体積がマイナスなら内向きなので全部ひっくり返す
 				Vector3 center{};
 				for (const size_t face : component)
 				{
@@ -110,19 +115,15 @@ namespace App
 				for (const size_t face : component)
 				{
 					const Vector3 a = positions[face * 3] - center;
-					Vector3 b = positions[face * 3 + 1] - center;
-					Vector3 c = positions[face * 3 + 2] - center;
-					if (flipped[face])
-					{
-						std::swap(b, c);
-					}
+					const Vector3 b = positions[face * 3 + 1] - center;
+					const Vector3 c = positions[face * 3 + 2] - center;
 					volume += Dot(a, Cross(b, c));
 				}
 				if (volume < -0.00001f)
 				{
 					for (const size_t face : component)
 					{
-						flipped[face] = !flipped[face];
+						flipped[face] = true;
 					}
 				}
 			}
@@ -232,7 +233,7 @@ namespace App
 		}
 	}
 
-	//プレイヤーの腕と袖とボスの手は面が内向き、髪の下のふたは一部だけ内向きなので、裏の面だけが描かれて透けて見えていた
+	//プレイヤーの腕と袖とボスの手は面が内向きなので、裏の面だけが描かれて透けて見えていた
 	void MeshWinding::Correct(const Model& model)
 	{
 		const ModelManager::ModelAsset* asset = ModelManager::GetAsset(model.GetModelIndex());
