@@ -18,7 +18,8 @@ namespace App
 		{
 			None, //何もなく戦闘を続ける
 			BossFell, //ボスが穴に落ちた
-			Stuck, //壊しすぎてボスを倒せないか動けなくなった
+			StuckNoMove, //動ける足場がなくなった
+			StuckSeparated, //床が分断されてボスのところへ行けなくなった
 			PlayerDefeated //プレイヤーのHPが0になった
 		};
 
@@ -36,7 +37,7 @@ namespace App
 
 	private:
 		//壊しすぎてボスを倒せないか動けなくなったか
-		bool IsStuck(const Floor& floor, const Player& player, const Boss& boss);
+		Event CheckStuck(const Floor& floor, const Player& player, const Boss& boss);
 
 		bool separationNeedsCheck_ = false; //床が変わったので詰んだか調べる
 	};

@@ -81,7 +81,9 @@ namespace App
 
 		//槍
 		std::vector<std::unique_ptr<RyoEngine::Model>> spears_{};
+		std::vector<std::unique_ptr<RyoEngine::Model>> spearTips_{}; //槍の先端で回る赤い三角
 		int32_t spearCount_ = 0; //今描く槍の数
+		float spearTipRoll_ = 0.0f;
 		RyoEngine::Vector3 spearSize_ = { 0.18f, 0.18f, 1.6f }; //槍の太さと長さ
 		RyoEngine::Vector4 spearColor_ = { 0.45f, 0.85f, 1.0f, 1.0f };      //槍の色で、水色
 		RyoEngine::Vector4 spearBlinkColor_ = { 1.0f, 0.3f, 0.3f, 1.0f };   //撃つ前に点滅する色

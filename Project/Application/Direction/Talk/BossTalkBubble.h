@@ -20,6 +20,7 @@ namespace App
 		void Initialize();
 		//すぐに消して、待つところからやり直す
 		void HideNow();
+		void ShowTimeUp(); //時間切れのセリフをすぐに出す
 		//1フレーム進めて、ボスの足元bossFeetから頭の位置を画面に映し、そこへ付いていく。isActiveでない間は出さず、出ていたら消し始める
 		//プレイヤーの足元playerFeetとUIの四角uiにかぶらない置き場所を選ぶ
 		void Update(float deltaTime, bool isActive, const RyoEngine::Camera& camera, const RyoEngine::Vector3& bossFeet, const RyoEngine::Vector3& playerFeet, const std::vector<UiRect>& ui);
@@ -56,6 +57,8 @@ namespace App
 
 		UiSprite base_; //ふきだし
 		std::array<UiSprite, TalkConfig::kBossBattleLines.size()> lines_; //全部のセリフ
+		UiSprite timeUpLine_; //時間切れのセリフ
+		bool isTimeUpLine_ = false;
 		size_t lineIndex_ = 0; //今出しているセリフの番号
 		std::mt19937 random_{ std::random_device{}() }; //セリフを選ぶ乱数
 		RyoEngine::Vector2 headScreen_{}; //ボスの頭の画面の位置

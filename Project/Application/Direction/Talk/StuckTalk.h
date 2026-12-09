@@ -9,15 +9,17 @@ namespace App
 {
 	class StageCamera;
 
-	//詰んだときにプレイヤーの頭の上へ出す「まずい…どこにもいけない…！」のふきだし
+	//詰んだときにプレイヤーの頭の上へ出すひとりごとのふきだし
 	//会話ではないのでボタンは待たずに出したままにして、島が落ち始めたらぱちんとはじけて消える
 	class StuckTalk
 	{
 	public:
+		enum class Line { NoMove, Separated };
+
 		//ふきだしとひとりごとの絵を読む
 		void Initialize();
 		//ぽよんと出し始める
-		void Show();
+		void Show(Line line);
 		//ぱちんとはじけて消し始める
 		void Burst();
 		//すぐに消す
@@ -39,7 +41,9 @@ namespace App
 		float GetAlpha() const; //今の濃さ
 
 		UiSprite base_; //ふきだし
-		UiSprite line_; //ひとりごと
+		UiSprite noMoveLine_; //まずい…どこにもいけない…！
+		UiSprite separatedLine_; //ツミキングのところにいけない…！
+		Line currentLine_ = Line::NoMove;
 		TalkPlacement placement_; //プレイヤーの頭の上の置き場所
 		TalkTail tail_; //ふきだしからプレイヤーへ並べる丸
 		State state_ = State::Hidden;

@@ -3,8 +3,10 @@
 #include "../Showcase/ShowcasePoses.h"
 #include "../../Config/DirectionConfig.h"
 #include "../../Config/ShowcaseConfig.h"
+#include "../../Config/SoundConfig.h"
 #include "../../Object/ModelColor.h"
 #include "../../Stage/Sky/FloatingCastle.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -189,6 +191,14 @@ namespace App
 	//当たる、入れかえる、ポーズ、爆発、お城が消えるを起こす
 	void ClearShow::UpdateEvents(float before)
 	{
+		if (before <= 0.0f && timer_ > 0.0f)
+		{
+			Audio::PlaySE(SoundConfig::kClearWalk, SoundConfig::kSeVolume);
+		}
+		if (before < kDownswingStart && timer_ >= kDownswingStart)
+		{
+			Audio::PlaySE(SoundConfig::kClearSwing, SoundConfig::kSeVolume);
+		}
 		if (before < kImpact && timer_ >= kImpact)
 		{
 			timer_ = kImpact;

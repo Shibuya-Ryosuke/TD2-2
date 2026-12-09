@@ -97,7 +97,7 @@ namespace App
 
 		//場面の切り替え
 		void StartBattle(); //すぐに戦闘を始めて、新しい層なので怒りを0に戻す
-		void BeginStuckFall(); //詰んだのでプレイヤーの島を揺らし始める
+		void BeginStuckFall(StuckTalk::Line line); //詰みの理由に合うセリフを出し、プレイヤーの島を揺らす
 		void UpdateStuckFall(float deltaTime); //揺らし終えたら島ごと落とす
 		bool UpdateTimeLimit(float deltaTime); //層ごとの制限時間を進める。時間切れになったらtrue
 		void BeginTimeUpFall(); //時間切れなのでその層の床を全部揺らし始める

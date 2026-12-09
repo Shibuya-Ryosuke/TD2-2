@@ -14,7 +14,8 @@ namespace App
 	//カメラと空と積み木の道と奥の雲とお城とプレイヤーとボスを用意する
 	void Clear::Initialize()
 	{
-		Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
+		hasPlayedBlastSound_ = false;
+		hasStartedBgm_ = false;
 		stage_.Initialize(ClearConfig::kWalkEye, ClearConfig::kWalkTarget, false);
 		road_.Initialize(RoadConfig::kClearRoad);
 		backClouds_.Initialize(ClearConfig::kBackClouds);
@@ -41,7 +42,14 @@ namespace App
 	//ACESとNearFadeを元に戻す
 	void Clear::Finalize()
 	{
-		Audio::StopBGM(SoundConfig::kGameClear);
+		if (hasPlayedBlastSound_)
+		{
+			Audio::StopBGM(SoundConfig::kClearBlast);
+		}
+		if (hasStartedBgm_)
+		{
+			Audio::StopBGM(SoundConfig::kGameClear);
+		}
 		stage_.Finalize();
 	}
 
@@ -52,6 +60,17 @@ namespace App
 		backClouds_.Update(deltaTime);
 		castle_.Update(deltaTime);
 		show_.Update(deltaTime);
+		//遠くのお城の爆発音を半分の音量で鳴らし、再生が終わってからクリアBGMを流す
+		if (show_.HasBlasted() && !hasPlayedBlastSound_)
+		{
+			Audio::PlayBGM(SoundConfig::kClearBlast, SoundConfig::kSeVolume * 0.5f, false);
+			hasPlayedBlastSound_ = true;
+		}
+		else if (hasPlayedBlastSound_ && !hasStartedBgm_ && !menu_.IsDecided() && !Audio::IsBGMPlaying(SoundConfig::kClearBlast))
+		{
+			Audio::PlayBGM(SoundConfig::kGameClear, SoundConfig::kBgmVolume);
+			hasStartedBgm_ = true;
+		}
 		Vector3 eye{};
 		Vector3 target{};
 		show_.GetShot(eye, target);

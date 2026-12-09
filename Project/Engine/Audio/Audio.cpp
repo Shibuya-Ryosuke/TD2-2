@@ -324,6 +324,22 @@ namespace RyoEngine {
 		PlaySE(LoadSE(path), volume);
 	}
 
+	bool Audio::IsBGMPlaying(const std::string& name) {
+		const std::string path = AssetRegistry::Resolve(AssetRegistry::Type::Sound, name);
+		Audio* inst = GetInstance();
+		const auto it = inst->bgmPathToHandle.find(path);
+		if (it == inst->bgmPathToHandle.end()) {
+			return false;
+		}
+		IXAudio2SourceVoice* voice = inst->bgmDatas[it->second].pSourceVoice;
+		if (!voice) {
+			return false;
+		}
+		XAUDIO2_VOICE_STATE state{};
+		voice->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+		return state.BuffersQueued > 0;
+	}
+
 	void Audio::StopBGM(const std::string& name) {
 		const std::string path = AssetRegistry::Resolve(AssetRegistry::Type::Sound, name);
 		if (path.empty()) {

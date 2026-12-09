@@ -1,5 +1,6 @@
 #include "BossTalkBubble.h"
 #include "../../Config/TalkConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -34,6 +35,7 @@ namespace App
 		{
 			LoadCropped(lines_[i], TalkConfig::kBossBattleLines[i]);
 		}
+		LoadCropped(timeUpLine_, TalkConfig::kBossTimeUpLine);
 		tail_.Load(image);
 		ParamEditor::BeginGroup("ボスのふきだし");
 		ParamEditor::RegisterValue("次に出すまでの秒数", &waitTime_, 0.1f, 0.0f, 60.0f);
@@ -64,17 +66,25 @@ namespace App
 	//すぐに消して、待つところからやり直す
 	void BossTalkBubble::HideNow()
 	{
+		isTimeUpLine_ = false;
 		SetState(State::Wait);
 	}
 
-	//ふきだしを変える。出し始めるときはセリフを選び直す
+	void BossTalkBubble::ShowTimeUp()
+	{
+		isTimeUpLine_ = true;
+		SetState(State::Open);
+		Audio::PlaySE(SoundConfig::kBossVoice, SoundConfig::kSeVolume);
+	}
+
+	//ふきだしを変える。出し始めるときは置き場所を決め直す
 	void BossTalkBubble::SetState(State state)
 	{
 		state_ = state;
 		timer_ = 0.0f;
 		if (state == State::Open)
 		{
-			ChooseLine();
+			isPlaced_ = false;
 		}
 	}
 
@@ -109,8 +119,8 @@ namespace App
 	//待つ、出る、出しておく、消えるをくり返す
 	void BossTalkBubble::Update(float deltaTime, bool isActive, const Camera& camera, const Vector3& bossFeet, const Vector3& playerFeet, const std::vector<UiRect>& ui)
 	{
-		//戦っていない間は待つ秒数を数えず、出ていたら消し始める
-		if (!isActive)
+		//時間切れのセリフは、戦闘が止まって床が揺れている間も出す
+		if (!isActive && !isTimeUpLine_)
 		{
 			if (state_ == State::Open || state_ == State::Show)
 			{
@@ -123,12 +133,12 @@ namespace App
 		}
 		timer_ += deltaTime;
 		switchTimer_ += deltaTime;
-		const State before = state_;
 		switch (state_)
 		{
 		case State::Wait:
 			if (timer_ >= waitTime_)
 			{
+				ChooseLine();
 				SetState(State::Open);
 			}
 			break;
@@ -147,7 +157,7 @@ namespace App
 		case State::Close:
 			if (timer_ >= closeTime_)
 			{
-				SetState(State::Wait);
+				HideNow();
 			}
 			break;
 		}
@@ -159,11 +169,11 @@ namespace App
 		Vector3 head = bossFeet;
 		head.y += headHeight_;
 		headScreen_ = ToScreen(camera, head);
+		const bool isFirst = !isPlaced_;
 		isPlaced_ = true;
 
 		//出し始めは一番かぶらない所へすぐ置き、出ている間はかぶるときだけ選び直す
 		const UiRect player = MakePlayerRect(camera, playerFeet);
-		const bool isFirst = before == State::Wait;
 		if (state_ != State::Close)
 		{
 			ChoosePlace(player, ui, isFirst);
@@ -358,8 +368,8 @@ namespace App
 		base_.Draw();
 
 		//セリフは、もとの絵でのふきだしのまん中からの位置を、ふきだしと同じ大きさで保つ
-		const TalkConfig::TalkImage& lineImage = TalkConfig::kBossBattleLines[lineIndex_];
-		UiSprite& line = lines_[lineIndex_];
+		const TalkConfig::TalkImage& lineImage = isTimeUpLine_ ? TalkConfig::kBossTimeUpLine : TalkConfig::kBossBattleLines[lineIndex_];
+		UiSprite& line = isTimeUpLine_ ? timeUpLine_ : lines_[lineIndex_];
 		const Vector2 fromBase = GetCenter(lineImage) - GetCenter(image);
 		line.SetScaleRate(scale * lineScale_);
 		line.SetOffset(center + (fromBase + lineOffset_) * scale);

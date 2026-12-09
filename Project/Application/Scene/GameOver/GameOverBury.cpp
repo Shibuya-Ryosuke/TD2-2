@@ -2,6 +2,8 @@
 #include "../../Object/Tsumiki/Tsumiki.h"
 #include "../../Config/GameOverConfig.h"
 #include "../../Config/ShowcaseConfig.h"
+#include "../../Config/SoundConfig.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -111,6 +113,10 @@ namespace App
 			PileAt(block.position + Vector3{ 0.0f, 0.0f, -step }) += spill;
 			block.isLanded = true;
 			++landedCount_;
+			if (landedCount_ == 1)
+			{
+				Audio::PlaySE(SoundConfig::kGameOverCollapse, SoundConfig::kSeVolume);
+			}
 		}
 		Tsumiki::Place(*block.model, block.position, { block.size, block.size, block.size }, block.rotate);
 		block.model->TransferMatrix();

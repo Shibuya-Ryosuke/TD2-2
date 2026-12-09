@@ -12,6 +12,12 @@ namespace App::SoundConfig
 	inline constexpr char kGameOver[] = "Resources/ApplicationResources/Sound/Sound/BGM/GameOver.mp3";
 	inline constexpr char kGameScene[] = "Resources/ApplicationResources/Sound/Sound/BGM/GameScene.mp3";
 	inline constexpr char kGameTitle[] = "Resources/ApplicationResources/Sound/Sound/BGM/GameTitle.mp3";
+	inline constexpr char kClearBlast[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/bakuhatu.mp3";
+	inline constexpr char kClearWalk[] = "Resources/ApplicationResources/Sound/Sound/SE/Player/tekuteku.mp3";
+	inline constexpr char kClearSwing[] = "Resources/ApplicationResources/Sound/Sound/SE/Player/bun.mp3";
+	inline constexpr char kBossDefeatFall[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/bosstaoreru.mp3";
+	inline constexpr char kBossDefeatChime[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/ti-n.mp3";
+	inline constexpr char kGameOverCollapse[] = "Resources/ApplicationResources/Sound/Sound/SE/Tile/tumikigatagata.mp3";
 
 	//ボスの動作と足場の命中音。Hit1はひび割れ足場（1ダメージ）、Hit2は普通の足場（4ダメージ）。
 	inline constexpr char kBossCharge[] = "Resources/ApplicationResources/Sound/Sound/SE/Boss/BossCharge.mp3";
