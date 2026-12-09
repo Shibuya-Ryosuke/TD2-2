@@ -33,6 +33,7 @@ namespace App
 		bool IsRigVisible() const { return kind_ != Kind::Normal; }
 		//今のじたばたと尻もちの割合からパーツの姿勢を作る
 		RigPose MakeRigPose() const;
+		static RigPose SitPose(); //足を前に投げ出して後ろへ手をつき、少し沈んだ尻もちの姿勢
 
 	private:
 		Kind kind_ = Kind::Normal;

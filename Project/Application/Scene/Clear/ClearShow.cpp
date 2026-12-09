@@ -44,6 +44,9 @@ namespace App
 		hammer_->SetParent(rig_.GetRightHand());
 		player_.Initialize();
 		player_.Place(ClearConfig::kPlayerAddress);
+		//プレイヤーは顔や服に自分の影を落とさず、足元にだけ体の形の影を落とす
+		flatShadow_.Initialize();
+		flatShadow_.SetFloor(ClearConfig::kPlayerAddress.y);
 		boss_.Initialize();
 		blast_.Initialize();
 		rings_.Initialize();
@@ -298,11 +301,14 @@ namespace App
 		if (isSwapped_)
 		{
 			player_.Draw();
+			player_.CastFlatShadow(flatShadow_);
 		}
 		else
 		{
 			rig_.Draw();
 			hammer_->Draw();
+			rig_.CastFlatShadow(flatShadow_);
+			flatShadow_.Cast(*hammer_);
 		}
 		blast_.Draw();
 		rings_.Draw();

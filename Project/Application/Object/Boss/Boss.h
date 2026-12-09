@@ -1,5 +1,6 @@
 #pragma once
 #include <RyoEngine.h>
+#include <functional>
 #include <algorithm>
 #include <cstdint>
 #include <memory>
@@ -116,6 +117,8 @@ namespace App
 		//つやつやのコーティングの値を体に渡す
 		void SetCoat(float packed) { view_.SetCoat(packed); }
 		void SetSpikeSink(bool isSinking) { view_.SetSpikeSink(isSinking); } //プレイヤーがやられたら突起を床へひっこめる
+		//マップの柵やお城の壁に重なっているかを調べる関数をもらい、重なった槍やミサイルを透かす
+		void SetFenceCheck(std::function<bool(const RyoEngine::Vector3&, float)> check) { view_.SetFenceCheck(std::move(check)); }
 		//やられ演出でボスを止めている間も、突起をひっこめ、ミサイルと槍を消していく
 		void UpdateSpikeSink(const RyoEngine::Vector3& playerFeet, const RyoEngine::Vector3& viewForward) { view_.UpdateSpikeSink(*this, playerFeet, viewForward); }
 

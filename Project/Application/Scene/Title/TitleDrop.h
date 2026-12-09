@@ -12,7 +12,7 @@ namespace App
 	public:
 		void Initialize(); //左の画面の外から歩き始める
 
-		//待っている間にはじめるを選んだら、ゲームと同じ高さと秒数でその場でぴょんと跳ぶ
+		//待っている間にはじめるを選んだら、ゲームと同じ高さで、それよりゆっくりその場でぴょんと跳ぶ
 		void StartJump();
 		//着地したフレームならtrueを返して忘れる
 		bool ConsumeLanded();

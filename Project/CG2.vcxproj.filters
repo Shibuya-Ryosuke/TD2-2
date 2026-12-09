@@ -1641,6 +1641,9 @@
     <ClCompile Include="Application\Direction\Showcase\BlastRings.cpp">
       <Filter>Application\Direction\Showcase</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Direction\Showcase\FlatShadow.cpp">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Direction\Showcase\ScreenFlash.cpp">
       <Filter>Application\Direction\Showcase</Filter>
     </ClCompile>
@@ -1768,6 +1771,9 @@
       <Filter>Application\Direction\Showcase</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Showcase\BlastRings.h">
+      <Filter>Application\Direction\Showcase</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Direction\Showcase\FlatShadow.h">
       <Filter>Application\Direction\Showcase</Filter>
     </ClInclude>
     <ClInclude Include="Application\Direction\Showcase\ScreenFlash.h">

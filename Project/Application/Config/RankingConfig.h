@@ -43,12 +43,12 @@ namespace App::RankingConfig
 	inline constexpr float kFountainSideSpeed = 260.0f; //横へ飛ぶ速さのばらつき
 	inline constexpr float kFountainGravity = 1700.0f; //ハートを下へ引く強さ
 	inline constexpr float kFountainDrag = 1.2f; //空気でゆっくりになる強さで、落ちるときにふわふわさせる
-	inline constexpr float kFountainFallSpeed = 260.0f; //ふわふわ落ちるときのいちばん速い落ち方
+	inline constexpr float kFountainFallSpeed = 130.0f; //ふわふわ落ちるときのいちばん速い落ち方
 	inline constexpr float kFountainSway = 60.0f; //落ちながら左右にゆれる幅
 	inline constexpr float kFountainSwaySpeed = 3.0f; //左右にゆれる速さで、1秒に進むラジアン
 	inline constexpr float kFountainTilt = 22.0f; //ゆれに合わせてハートがかたむく度
-	inline constexpr float kFountainLife = 3.2f; //ハートが消えるまでの秒数
-	inline constexpr float kFountainFadeRate = 0.3f; //消えるまでの終わりのこの割合でうすれる
+	inline constexpr float kFountainLife = 25.0f; //画面の下まで落ちきらなくても消す、念のための秒数
+	inline constexpr float kFountainBottomY = 1080.0f; //ハートがここより下へ落ちきったら消す画面の高さ
 	inline constexpr float kFountainSizeMin = 45.0f; //いちばん小さいハートの大きさ
 	inline constexpr float kFountainSizeMax = 110.0f; //いちばん大きいハートの大きさ
 	inline constexpr float kFountainHueMin = 0.8f; //ハートの色相のはしで、ラベンダー

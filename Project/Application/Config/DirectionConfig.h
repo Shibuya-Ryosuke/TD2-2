@@ -121,6 +121,12 @@ namespace App::DirectionConfig
 	inline constexpr float kDefeatOrthoSize = 3.75f; //寄ったときに画面の縦の半分に映す長さ
 	inline constexpr float kDefeatFlightTime = 0.82f; //となりのマスへ吹っ飛ぶ秒数
 	inline constexpr float kDefeatHopHeight = 1.08f; //吹っ飛ぶときの山の高さ
+	//HPが1で穴に落ちて尻もちをついたとき、吹っ飛ぶかわりにその場でふらふらしてからあおむけに倒れる
+	inline constexpr float kDefeatDizzySpeed = 7.0f; //上半身をぐるぐる回す速さで、1秒に進むラジアン
+	inline constexpr float kDefeatDizzyTwist = 12.0f; //上半身を左右にひねる度
+	inline constexpr float kDefeatDizzyLean = 6.0f; //上半身を前後にゆらす度
+	inline constexpr float kDefeatDizzyHead = 14.0f; //頭をかしげる度
+	inline constexpr float kFatalSitTime = 0.35f; //HPが1で落ちて尻もちをついてから、やられ演出を始めるまでの秒数
 	inline constexpr float kDefeatTipTime = 0.64f; //着いてから仰向けに倒れきるまでの秒数
 	inline constexpr float kDefeatBounceTime = 0.23f; //倒れて1回目に跳ねる秒数
 	inline constexpr float kDefeatBounceHeight = 0.21f; //1回目に跳ねる高さ

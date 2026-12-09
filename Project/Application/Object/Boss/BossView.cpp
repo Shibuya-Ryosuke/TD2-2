@@ -75,7 +75,7 @@ namespace App
 				point.y > bossFeet.y - halfSize && point.y < bossFeet.y + bossBody.height + halfSize;
 		}
 
-		//ボスに当たっている間だけ、ミサイルや槍を手前の壁と同じ濃さにする
+		//ボスか、マップの柵やお城の壁に当たっている間だけ、ミサイルや槍を手前の壁と同じ濃さにする
 		void SeeThroughOnBoss(Model& model, Vector4 color, bool isTouching) {
 			BlendMode blendMode = BlendMode::None;
 			if (isTouching) {
@@ -192,7 +192,8 @@ namespace App
 			if (spear.isFired) {
 				shotTrail_.Emit(spear.position);
 			}
-			const bool touchesBoss = TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition());
+			const bool touchesBoss = TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition()) ||
+				TouchesFence(spear.position, spearSize_.z * 0.5f);
 			SeeThroughOnBoss(model, color, touchesBoss);
 			const Vector3& direction = spear.direction;
 			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
@@ -438,7 +439,9 @@ namespace App
 		const float missileSize = std::min(tileSize.x, tileSize.y) * missileSize_;
 		for (size_t i = 0; i < missilePositions.size(); ++i) {
 			Model& model = *missiles_[i];
-			SeeThroughOnBoss(model, missileColor_, TouchesBoss(missilePositions[i], missileSize * 0.75f, boss.GetPosition()));
+			const bool touches = TouchesBoss(missilePositions[i], missileSize * 0.75f, boss.GetPosition()) ||
+				TouchesFence(missilePositions[i], missileSize * 0.75f);
+			SeeThroughOnBoss(model, missileColor_, touches);
 			shotTrail_.Emit(missilePositions[i]);
 			Tsumiki::Place(model, missilePositions[i], { missileSize * 1.5f, missileSize, missileSize }, { 0.0f, 0.0f, 0.0f });
 			model.TransferMatrix();
