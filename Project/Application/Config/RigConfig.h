@@ -13,9 +13,6 @@ namespace App::RigConfig
 	inline constexpr const char* kLeftLegModel = "Model/player/LeftFeet/playerLeftFeet.obj";
 	inline constexpr const char* kRightLegModel = "Model/player/RightFeet/playerRightFeet.obj";
 
-	//読みこんだあとに面の向きを直す、Body.objの服とリボンのマテリアルの名前
-	inline constexpr std::array<const char*, 2> kFlippedBodyMaterials = { { "マテリアル.003", "マテリアル.007" } };
-
 	//関節の位置で、読みこむときにXが反転したあとのモデルの中の位置
 	inline constexpr RyoEngine::Vector3 kTiltPivot = { -0.09f, 1.20f, -0.05f }; //体全体を後ろへ倒すときの中心
 	inline constexpr RyoEngine::Vector3 kWaistPivot = { -0.09f, 1.28f, -0.05f }; //腰で、上半身は足のつけ根と同じ高さを中心に傾く

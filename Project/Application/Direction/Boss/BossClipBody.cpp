@@ -1,6 +1,7 @@
 #include "BossClipBody.h"
 #include "../../Config/AngerConfig.h"
 #include "../../Config/BossClipConfig.h"
+#include "../../Object/MeshWinding.h"
 #include <algorithm>
 #include <cmath>
 
@@ -12,6 +13,8 @@ namespace App
 	void BossClipBody::Initialize()
 	{
 		model_ = Model::Create(BossClipConfig::kModel);
+		//片方の手のひらの面が内向きで透けて見えるので外向きに直す
+		MeshWinding::Correct(*model_);
 		model_->SetShader(ShaderManager::Load(AngerConfig::kBossShader));
 		colors_.clear();
 		blends_.clear();

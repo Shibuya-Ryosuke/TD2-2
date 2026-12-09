@@ -1275,6 +1275,9 @@
     <ClCompile Include="Application\Object\ModelColor.cpp">
       <Filter>Application\Object</Filter>
     </ClCompile>
+    <ClCompile Include="Application\Object\MeshWinding.cpp">
+      <Filter>Application\Object</Filter>
+    </ClCompile>
     <ClCompile Include="Application\Object\GlbJson.cpp">
       <Filter>Application\Object</Filter>
     </ClCompile>
@@ -1282,6 +1285,9 @@
       <Filter>Application\Object\Boss</Filter>
     </ClInclude>
     <ClInclude Include="Application\Object\ModelColor.h">
+      <Filter>Application\Object</Filter>
+    </ClInclude>
+    <ClInclude Include="Application\Object\MeshWinding.h">
       <Filter>Application\Object</Filter>
     </ClInclude>
     <ClInclude Include="Application\Object\GlbJson.h">

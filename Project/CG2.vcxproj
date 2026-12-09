@@ -668,6 +668,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Application\Stage\Light\SunLight.cpp" />
     <ClCompile Include="Application\Stage\Light\ShadowArea.cpp" />
     <ClCompile Include="Application\Object\ModelColor.cpp" />
+    <ClCompile Include="Application\Object\MeshWinding.cpp" />
     <ClCompile Include="Application\Object\GlbJson.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossRig.cpp" />
     <ClCompile Include="Application\Direction\Boss\BossPoses.cpp" />
@@ -860,6 +861,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Application\Stage\Light\SunLight.h" />
     <ClInclude Include="Application\Stage\Light\ShadowArea.h" />
     <ClInclude Include="Application\Object\ModelColor.h" />
+    <ClInclude Include="Application\Object\MeshWinding.h" />
     <ClInclude Include="Application\Object\GlbJson.h" />
     <ClInclude Include="Application\Config\BossRigConfig.h" />
     <ClInclude Include="Application\Config\SkipGuideConfig.h" />

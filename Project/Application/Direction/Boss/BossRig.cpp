@@ -1,6 +1,7 @@
 #include "BossRig.h"
 #include "../../Config/AngerConfig.h"
 #include "../../Config/BossRigConfig.h"
+#include "../../Object/MeshWinding.h"
 #include "../../Object/ModelColor.h"
 #include <algorithm>
 #include <cmath>
@@ -77,6 +78,8 @@ namespace App
 		for (size_t i = 0; i < setups.size(); ++i)
 		{
 			std::unique_ptr<Model> part = Model::Create(setups[i].model);
+			//右腕のobjは手の面が内向きで透けて見えるので外向きに直す
+			MeshWinding::Correct(*part);
 			ModelColor::Apply(*part, setups[i].model);
 			part->SetParent(&joints_[static_cast<size_t>(setups[i].joint)]);
 			part->SetTranslate({ -setups[i].pivot.x, -setups[i].pivot.y, -setups[i].pivot.z });
