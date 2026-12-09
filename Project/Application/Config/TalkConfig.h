@@ -45,6 +45,7 @@ namespace App::TalkConfig
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_yamero.png", { 610.0f, 482.0f }, { 1011.0f, 541.0f } },
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_kowasuna.png", { 615.0f, 481.0f }, { 1011.0f, 541.0f } },
 		{ "Resources/ApplicationResources/UI/Talk/bosstext_yurusan.png", { 610.0f, 477.0f }, { 1155.0f, 541.0f } } } };
+	inline constexpr TalkImage kBossTimeUpLine = { "Resources/ApplicationResources/UI/Talk/bosstext_omaegaotiro.png", { 610.0f, 477.0f }, { 1227.0f, 541.0f } };
 
 	//ふきだしの種類。ボスは怒っているので、ドン！と出て、セリフが変わるたびにガタガタ揺れる
 	struct TalkStyle
@@ -97,6 +98,7 @@ namespace App::TalkConfig
 
 	//詰んだときにプレイヤーの頭の上に出す、ボタンなしのひとりごと
 	inline constexpr TalkImage kStuckLine = { "Resources/ApplicationResources/UI/Talk/playertext_mazui.png", { 23.0f, 41.0f }, { 645.0f, 85.0f } }; //まずい…どこにもいけない…！
+	inline constexpr TalkImage kStuckSeparatedLine = { "Resources/ApplicationResources/UI/Talk/playertext_tumikinngu.png", { 647.0f, 497.0f }, { 1381.0f, 540.0f } }; //ツミキングのところにいけない…！
 	inline constexpr float kStuckScale = 0.68f; //ひとりごとのふきだしの大きさ
 	inline constexpr float kStuckLineRise = 26.0f; //ふきだしの下の厚みのぶん、文字をまん中より上げるピクセル
 	inline constexpr float kStuckPopTime = 0.25f; //ひとりごとがぽよんと出るまでの秒数

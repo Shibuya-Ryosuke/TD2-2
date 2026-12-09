@@ -77,6 +77,8 @@ namespace RyoEngine {
 
 		static void PlayBGM(const std::string& name, float volume, bool loop = true);
 		static void PlaySE(const std::string& name, float volume);
+		//音源が再生中か。ループしない音源は最後まで鳴るとfalseになる
+		static bool IsBGMPlaying(const std::string& name);
 		static void StopBGM(const std::string& name);
 		static void SetBGMVolume(const std::string& name, float volume);
 

@@ -78,38 +78,42 @@ namespace App
 		{
 			return Event::PlayerDefeated;
 		}
-		if (IsStuck(floor, player, boss))
-		{
-			return Event::Stuck;
-		}
-		return Event::None;
+		return CheckStuck(floor, player, boss);
 	}
 
 	//床が落ち着いてから詰みを調べる。第三形態は突起のない足場の数も調べる
-	bool BossBattle::IsStuck(const Floor& floor, const Player& player, const Boss& boss)
+	BossBattle::Event BossBattle::CheckStuck(const Floor& floor, const Player& player, const Boss& boss)
 	{
 		constexpr int32_t kThirdPhaseIndex = 2;
 		const bool isThirdPhase = boss.GetPhaseController().GetIndex() == kThirdPhaseIndex;
 		if ((!separationNeedsCheck_ && !isThirdPhase) || !player.IsGrounded() || player.IsJumping())
 		{
-			return false;
+			return Event::None;
 		}
 		const Cell playerCell = floor.GetCellAt(player.GetPosition());
 		if (!floor.IsSolid(playerCell) || StuckCheck::IsSettling(floor))
 		{
-			return false;
+			return Event::None;
 		}
 		if (isThirdPhase && StuckCheck::HasAtMostOneOpenCell(floor, boss.GetFloorSpikes().GetBlockingCells()))
 		{
-			return true;
+			return Event::StuckNoMove;
 		}
 
 		const Cell bossCell = floor.GetCellAt(boss.GetPosition());
 		if (!separationNeedsCheck_ || boss.IsJumping() || !floor.IsSolid(bossCell))
 		{
-			return false;
+			return Event::None;
 		}
 		separationNeedsCheck_ = false;
-		return StuckCheck::Find(floor, playerCell, bossCell) != StuckCheck::Reason::None;
+		switch (StuckCheck::Find(floor, playerCell, bossCell))
+		{
+		case StuckCheck::Reason::NoMove:
+			return Event::StuckNoMove;
+		case StuckCheck::Reason::Separated:
+			return Event::StuckSeparated;
+		default:
+			return Event::None;
+		}
 	}
 }

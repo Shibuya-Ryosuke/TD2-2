@@ -36,6 +36,7 @@ namespace App
 		void GetShot(RyoEngine::Vector3& eye, RyoEngine::Vector3& target) const;
 		//爆発が落ち着いてタイトルへ戻るメニューを出せるか
 		bool IsFinished() const;
+		bool HasBlasted() const { return blastTime_ >= 0.0f; }
 
 	private:
 		//流れの区切りの秒数

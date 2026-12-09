@@ -1,6 +1,7 @@
 #include "BossDefeatShow.h"
 #include "../../Camera/StageCamera.h"
 #include "../../Config/BossDefeatConfig.h"
+#include "../../Config/SoundConfig.h"
 #include "../../Direction/BossDefeat/DefeatBossPoses.h"
 #include "../../Direction/BossFall/BossFallPoses.h"
 #include "../../Direction/GameDirection.h"
@@ -9,6 +10,7 @@
 #include "../../Stage/Floor/Floor.h"
 #include "../../Stage/Floor/FloorCastle.h"
 #include "../../Stage/Floor/LayerFloors.h"
+#include "../../../Engine/Audio/Audio.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -137,6 +139,7 @@ namespace App
 		{
 			return true;
 		}
+		const float beforeTimer = timer_;
 		timer_ += deltaTime;
 		time_ += deltaTime;
 		skipGuide_.Update(deltaTime);
@@ -145,6 +148,12 @@ namespace App
 		{
 			Finish(floors, player, camera);
 			return true;
+		}
+		//倒れた音が終わる頃に、追いかけてチーンを鳴らす
+		constexpr float chimeDelay = 0.64f;
+		if (stage_ == Stage::Rest && beforeTimer < chimeDelay && timer_ >= chimeDelay)
+		{
+			Audio::PlaySE(SoundConfig::kBossDefeatChime, SoundConfig::kSeVolume);
 		}
 
 		//場面の秒数が過ぎたら次へ。プレイヤーとボスを映す所はパッと切り替える
@@ -275,6 +284,7 @@ namespace App
 			if (!isLanded_)
 			{
 				isLanded_ = true;
+				Audio::PlaySE(SoundConfig::kBossDefeatFall, SoundConfig::kSeVolume);
 				direction.Shake(kFallShake);
 				Floor& floor = floors.GetCurrent();
 				const Vector3 head = feet_ - forward_ * (kBossHeadHeight * 0.6f);

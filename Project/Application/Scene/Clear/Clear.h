@@ -35,5 +35,7 @@ namespace App
 		BlockTransition transition_; //場面切り替えの積み木
 		GameOverMenu menu_; //タイトルに戻るかボス戦の最初からやり直すか。ゲームオーバーと同じメニュー
 		RankingUi ranking_; //右側に出す、上位3つと自分のクリアタイム
+		bool hasPlayedBlastSound_ = false;
+		bool hasStartedBgm_ = false;
 	};
 }

@@ -41,7 +41,7 @@ namespace App
 	}
 
 	//詰んだらプレイヤーの島を切り離して揺らし始め、ボスも同じ島にいるならプレイヤーの足元だけにする
-	void Game::BeginStuckFall()
+	void Game::BeginStuckFall(StuckTalk::Line line)
 	{
 		LandPlayer();
 		boss_->Stop();
@@ -60,8 +60,8 @@ namespace App
 		floor.IsolateRegion(region);
 		stuckTimer_ = FloorConfig::kEscapeDelay;
 		phase_ = GamePhase::StuckShake;
-		//揺れている間はプレイヤーの頭の上に「まずい…どこにもいけない…！」を出す
-		stuckTalk_.Show();
+		//揺れている間は詰みの理由に合うセリフを出す
+		stuckTalk_.Show(line);
 	}
 
 	//島を揺らして、時間が来たら穴にしてプレイヤーごと落とす
@@ -79,6 +79,10 @@ namespace App
 		stuckTalk_.Burst();
 		//時間切れで落ちるときはハートを減らさない
 		const bool hasDamage = !isTimeUpFall_;
+		if (isTimeUpFall_)
+		{
+			bossTalk_.HideNow();
+		}
 		isTimeUpFall_ = false;
 		FailFall(hasDamage);
 	}
@@ -123,6 +127,7 @@ namespace App
 		//詰んだときと同じ揺れから落ちる流れを使う
 		stuckTimer_ = FloorConfig::kEscapeDelay;
 		isTimeUpFall_ = true;
+		bossTalk_.ShowTimeUp();
 		//同じ層に戻ってきたときにまた数え直せるように、数えている層を忘れる
 		timerLayer_ = -100;
 		phase_ = GamePhase::StuckShake;

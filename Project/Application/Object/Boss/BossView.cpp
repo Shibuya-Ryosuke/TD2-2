@@ -8,6 +8,7 @@
 #include "../../Config/DirectionConfig.h"
 #include "../../Config/TalkConfig.h"
 #include "../Tsumiki/Tsumiki.h"
+#include "../../../Engine/Core/Math/Quaternion.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -38,6 +39,10 @@ namespace App
 		constexpr Vector3 kSpikeRoofModelSize = { 0.961068f, 1.723748f, 3.514028f };
 		constexpr float kSpikeRoofModelBottom = 0.696364f;
 		constexpr float kSpikeRoofWidthRate = 1.15f;
+		constexpr Vector4 kSpearTipColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+		constexpr Vector3 kSpearTipSize = { 0.34f, 0.60f, 0.82f }; //三角のモデルで、厚み・先端までの長さ・幅
+		constexpr float kSpearTipSpinSpeed = 540.0f; //1秒に回る度数
+		constexpr float kSpearTipOverlap = 0.08f; //柄と先端の継ぎ目を少し重ねる長さ
 
 		//プレイヤーの体の前に、突起の体かてっぺんがあるか
 		bool CoversPlayer(const Vector3& center, const Vector3& bodySize, const Vector3& roofSize,
@@ -163,6 +168,13 @@ namespace App
 		//向きに合わせて縦と横に回す
 		spearCount_ = static_cast<int32_t>(spears.size());
 		EnsureTells(spears_, spears.size(), spearColor_);
+		EnsureTells(spearTips_, spears.size(), kSpearTipColor, kSpikeRoofTexture, kSpikeRoofModel);
+		spearTipRoll_ = std::fmod(spearTipRoll_ + kSpearTipSpinSpeed * GetScaleTime(), 360.0f);
+		//三角の上向きの頂点を槍の前に向けて、槍の軸を中心に回す
+		const Quaternion tipSpin = MakeRotateAxisAngleQuaternion({ 0.0f, 0.0f, 1.0f }, spearTipRoll_) *
+			MakeRotateAxisAngleQuaternion({ 1.0f, 0.0f, 0.0f }, 90.0f);
+		const Vector3 tipScale = { kSpearTipSize.x / kSpikeRoofModelSize.x, kSpearTipSize.y / kSpikeRoofModelSize.y, kSpearTipSize.z / kSpikeRoofModelSize.z };
+		const float tipOrigin = spearSize_.z * 0.5f - kSpearTipOverlap - kSpikeRoofModelBottom * tipScale.y;
 		spearBaseColors_.resize(spears.size());
 		const float radToDeg = 180.0f / std::numbers::pi_v<float>;
 		for (size_t i = 0; i < spears.size(); ++i) {
@@ -180,12 +192,19 @@ namespace App
 			if (spear.isFired) {
 				shotTrail_.Emit(spear.position);
 			}
-			SeeThroughOnBoss(model, color, TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition()));
+			const bool touchesBoss = TouchesBoss(spear.position, spearSize_.z * 0.5f, boss.GetPosition());
+			SeeThroughOnBoss(model, color, touchesBoss);
 			const Vector3& direction = spear.direction;
 			const float yawDeg = std::atan2(direction.x, direction.z) * radToDeg;
 			const float pitchDeg = -std::asin(std::clamp(direction.y, -1.0f, 1.0f)) * radToDeg;
 			Tsumiki::Place(model, spear.position, spearSize_, { pitchDeg, yawDeg, 0.0f });
 			model.TransferMatrix();
+			Model& tip = *spearTips_[i];
+			tip.SetScale(tipScale);
+			tip.SetRotate(QuaternionToEuler(MakeQuaternionFromEuler({ pitchDeg, yawDeg, 0.0f }) * tipSpin));
+			tip.SetTranslate(spear.position + direction * tipOrigin);
+			SeeThroughOnBoss(tip, kSpearTipColor, touchesBoss);
+			tip.TransferMatrix();
 			//撃つ前の点滅の間は、槍の上にビックリマークを点滅させる
 			if (spear.isBlinking && !spear.isReflected) {
 				warningMarks_.AddAt(spear.position, true);
@@ -346,6 +365,9 @@ namespace App
 			color.w *= alpha;
 			model.SetColor(color);
 			model.SetBlendMode(BlendMode::Normal);
+			Model& tip = *spearTips_[static_cast<size_t>(i)];
+			tip.SetColor({ kSpearTipColor.x, kSpearTipColor.y, kSpearTipColor.z, alpha });
+			tip.SetBlendMode(BlendMode::Normal);
 		}
 	}
 
@@ -464,6 +486,7 @@ namespace App
 		//中央で光らせるマスと槍
 		for (int32_t i = 0; i < spearCount_; ++i) {
 			spears_[static_cast<size_t>(i)]->Draw();
+			spearTips_[static_cast<size_t>(i)]->Draw();
 		}
 		//ミサイルと槍の光の尾。プレイヤーがやられたら出さない
 		if (!isSpikeSinking_) {
