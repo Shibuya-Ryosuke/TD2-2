@@ -1,8 +1,8 @@
 #include "PlayerRig.h"
+#include "../../MeshWinding.h"
 #include "../../ModelColor.h"
 #include "../../../Config/PlayerConfig.h"
 #include "../../../Config/RigConfig.h"
-#include <Graphics/3D/ModelManager.h>
 #include <cmath>
 #include <initializer_list>
 #include <utility>
@@ -21,79 +21,6 @@ namespace App
 				p.x * m.m[0][1] + p.y * m.m[1][1] + p.z * m.m[2][1] + m.m[3][1],
 				p.x * m.m[0][2] + p.y * m.m[1][2] + p.z * m.m[2][2] + m.m[3][2],
 			};
-		}
-
-
-		//読み込み済みの服の面が内向きなら頂点順と法線をそろえて反転する
-		void CorrectBodyWinding(Model& body)
-		{
-			const ModelManager::ModelAsset* asset = ModelManager::GetAsset(body.GetModelIndex());
-			if (asset == nullptr || asset->hasSkeleton)
-			{
-				return;
-			}
-			for (const ModelManager::MeshAsset& mesh : asset->meshes)
-			{
-				bool isFlipped = false;
-				for (const char* material : RigConfig::kFlippedBodyMaterials)
-				{
-					if (mesh.materialName == material)
-					{
-						isFlipped = true;
-					}
-				}
-				if (!isFlipped)
-				{
-					continue;
-				}
-				if (!mesh.vertexResource || mesh.vertexCount == 0 || mesh.vertexCount % 3 != 0
-					|| mesh.vertexBufferView.StrideInBytes != sizeof(VertexData))
-				{
-					continue;
-				}
-
-				const D3D12_RANGE readRange = { 0, static_cast<SIZE_T>(mesh.vertexCount) * sizeof(VertexData) };
-				void* mapped = nullptr;
-				if (FAILED(mesh.vertexResource->Map(0, &readRange, &mapped)))
-				{
-					Logger::LogWarning("[PlayerRig] 服の頂点バッファを開けなかったので面の向きは直しません\n");
-					continue;
-				}
-				VertexData* vertices = static_cast<VertexData*>(mapped);
-				const auto position = [](const VertexData& vertex)
-				{
-					return Vector3{ vertex.position.x, vertex.position.y, vertex.position.z };
-				};
-				Vector3 center{};
-				for (uint32_t i = 0; i < mesh.vertexCount; ++i)
-				{
-					center = center + position(vertices[i]);
-				}
-				center = center * (1.0f / static_cast<float>(mesh.vertexCount));
-
-				//面が囲む符号付き体積から服の外側と内側を見分ける
-				float volume = 0.0f;
-				for (uint32_t i = 0; i < mesh.vertexCount; i += 3)
-				{
-					const Vector3 a = position(vertices[i]) - center;
-					const Vector3 b = position(vertices[i + 1]) - center;
-					const Vector3 c = position(vertices[i + 2]) - center;
-					volume += Dot(a, Cross(b, c));
-				}
-				D3D12_RANGE writtenRange{};
-				if (volume < -0.00001f)
-				{
-					for (uint32_t i = 0; i < mesh.vertexCount; i += 3)
-					{
-						std::swap(vertices[i + 1], vertices[i + 2]);
-						vertices[i].normal = vertices[i].normal * -1.0f;
-						vertices[i + 1].normal = vertices[i + 1].normal * -1.0f;
-						vertices[i + 2].normal = vertices[i + 2].normal * -1.0f;
-					}
-					writtenRange = readRange;
-				}
-				mesh.vertexResource->Unmap(0, &writtenRange);
-			}
 		}
 
 		//関節をparentの子にして、parentから見た関節の位置に置く
@@ -147,10 +74,8 @@ namespace App
 		{
 			std::unique_ptr<Model> part = Model::Create(setups[i].model);
 			ModelColor::Apply(*part, setups[i].model);
-			if (i == kBody)
-			{
-				CorrectBodyWinding(*part);
-			}
+			//両腕や髪の下のふたなど、面が内向きのメッシュを外向きに直す
+			MeshWinding::Correct(*part);
 			part->SetParent(&joints_[static_cast<size_t>(setups[i].joint)]);
 			part->SetTranslate({ -setups[i].pivot.x, -setups[i].pivot.y, -setups[i].pivot.z });
 			parts_[i] = std::move(part);

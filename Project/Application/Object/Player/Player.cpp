@@ -6,6 +6,7 @@
 #include "../../Config/PlayerConfig.h"
 #include "../../Stage/Floor/Floor.h"
 #include "../../Stage/Grid/GridDirection.h"
+#include "../MeshWinding.h"
 #include "../ModelColor.h"
 #include <algorithm>
 #include <array>
@@ -19,6 +20,8 @@ namespace App
 	void Player::Initialize()
 	{
 		body_ = Model::Create(PlayerConfig::kPlayerModel);
+		//glbも両腕と袖と髪の下のふたの面が内向きで透けて見えるので外向きに直す
+		MeshWinding::Correct(*body_);
 		ModelColor::Apply(*body_, PlayerConfig::kPlayerModel);
 
 		//待機から始めるアニメーションと、右手に持たせるハンマー

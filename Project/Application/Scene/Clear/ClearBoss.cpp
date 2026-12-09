@@ -1,6 +1,7 @@
 #include "ClearBoss.h"
 #include "../../Config/ClearConfig.h"
 #include "../../Object/ModelColor.h"
+#include "../../Object/MeshWinding.h"
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -42,6 +43,8 @@ namespace App
 			part.holder.SetParent(&root_);
 			part.holder.SetLocal({ { 1.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, part.center });
 			part.model = Model::Create(setups[i].model);
+			//右腕のobjは手の面が内向きで透けて見えるので外向きに直す
+			MeshWinding::Correct(*part.model);
 			ModelColor::Apply(*part.model, setups[i].model);
 			if (ClearConfig::kUseBossTint)
 			{
