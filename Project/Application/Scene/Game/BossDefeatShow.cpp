@@ -210,6 +210,13 @@ namespace App
 		{
 			MakeShot(player, eye_, target_);
 			eye_ = ClampEye(eye_);
+			if (stage_ == Stage::Cheer)
+			{
+				//柵を避けて決めたカメラの方を、喜ぶプレイヤーの正面にする
+				const Vector3 toCamera = eye_ - playerFeet_;
+				const float yawDeg = std::atan2(toCamera.x, toCamera.z) * (180.0f / std::numbers::pi_v<float>);
+				player.SnapPoseYaw(yawDeg);
+			}
 		}
 		//柵は透かさずに、カメラを柵の内側に寄せてボスを映す
 		ApplyCamera(deltaTime, player, direction);

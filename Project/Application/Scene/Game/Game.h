@@ -118,6 +118,9 @@ namespace App
 		void OnFallKakiin(int32_t phaseIndex); //落下ダメージでコーティングがカキーンと光り、形態phaseIndexが進むほどかけらを多く散らす
 		void BeginCoatBreak(); //座りこんだボスのコーティングが剥がれる演出を始める
 		void UpdateCoatBreak(float deltaTime); //ひび、パリーン、ぷるぷるを進めて、終わったらタコ殴りへ
+		void BeginBokobokoTalk(); //プレイヤーの正面へカメラを回し始める
+		void UpdateBokobokoTalk(float deltaTime); //正面でセリフを出してから、カメラを戦闘へ戻す
+		void EndBokobokoTalk(); //カメラとプレイヤーを戦闘の状態へ戻す
 		void OnSeatedHit(); //タコ殴りの1発で、星とハートとキラキラをはじけさせて揺らす
 		void BeginBeatFinish(); //最後の1発で、スローとズームと白いフラッシュのフィニッシュを始める
 		void UpdateBeatFinish(float deltaTime); //フィニッシュを進めて、終わったらボスのやられ演出へ
@@ -150,8 +153,11 @@ namespace App
 		CoatChips coatChips_; //コーティングのかけらと火花
 		PopBurst pops_; //タコ殴りではじける星とハートとキラキラ
 		BossBeatShow beatShow_; //コーティングが剥がれる演出と最後の1発のフィニッシュの、時間とカメラとフラッシュ
+		float bokobokoTalkTimer_ = 0.0f; //プレイヤーの正面を映す演出の秒数
+		bool isBokobokoTalkShown_ = false; //ギャルピースが決まり、セリフを出したか
+		RyoEngine::Vector3 bokobokoShotTurn_{}; //戦闘視点からプレイヤーの正面まで回る角度
 		float stuckTimer_ = 0.0f; //詰んだプレイヤーの島が落ちるまでの残り秒数
-		StuckTalk stuckTalk_; //詰んだときにプレイヤーの頭の上に出すひとりごと
+		StuckTalk stuckTalk_; //プレイヤーの頭の上に出すひとりごと
 		BossTalkBubble bossTalk_; //戦っている間にボスの頭の上へ時々出すふきだし
 		TutorialGoal tutorialGoal_; //チュートリアルで動かせる間に画面の上に出す、ゆかをハンマーでたたこう
 		std::vector<UiRect> uiRects_; //今見えているUIの四角で、ひとりごとをかぶせないために使う

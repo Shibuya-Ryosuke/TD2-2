@@ -9,12 +9,11 @@ namespace App
 {
 	class StageCamera;
 
-	//詰んだときにプレイヤーの頭の上へ出すひとりごとのふきだし
-	//会話ではないのでボタンは待たずに出したままにして、島が落ち始めたらぱちんとはじけて消える
+	//プレイヤーの頭の上へ出す、ボタンなしのひとりごとのふきだし
 	class StuckTalk
 	{
 	public:
-		enum class Line { NoMove, Separated };
+		enum class Line { NoMove, Separated, Bokoboko };
 
 		//ふきだしとひとりごとの絵を読む
 		void Initialize();
@@ -43,6 +42,7 @@ namespace App
 		UiSprite base_; //ふきだし
 		UiSprite noMoveLine_; //まずい…どこにもいけない…！
 		UiSprite separatedLine_; //ツミキングのところにいけない…！
+		UiSprite bokobokoLine_; //ぼこぼこたーいむ！
 		Line currentLine_ = Line::NoMove;
 		TalkPlacement placement_; //プレイヤーの頭の上の置き場所
 		TalkTail tail_; //ふきだしからプレイヤーへ並べる丸

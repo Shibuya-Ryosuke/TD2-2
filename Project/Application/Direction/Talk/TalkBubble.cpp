@@ -245,7 +245,14 @@ namespace App
 			const float t = std::clamp(lineTimer_ / lineMoveTime_, 0.0f, 1.0f);
 			bounce = TalkConfig::kLineBounce * std::sin(t * std::numbers::pi_v<float>) * (1.0f - t);
 		}
-		Place(lines_[line_], style_->lines[line_], scale * (1.0f + bounce), alpha, move + lineOffset_ * scale);
+		const TalkConfig::TalkImage& line = style_->lines[line_];
+		const float lineScale = scale * (1.0f + bounce) * style_->lineScale;
+		Vector2 lineMove = move + lineOffset_ * scale;
+		if (style_->centerLine)
+		{
+			lineMove += (center_ - GetCenter(line)) * lineScale;
+		}
+		Place(lines_[line_], line, lineScale, alpha, lineMove);
 		lines_[line_].Draw();
 
 		//「Aボタンでつぎ」はいつも右下に出して、ふわふわ上下させる

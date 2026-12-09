@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "../../Camera/StageCamera.h"
+#include "../../Config/BossBeatConfig.h"
 #include "../../Config/TalkConfig.h"
 #include "../../Object/Boss/Boss.h"
 #include "../../Object/Player/Player.h"
@@ -16,12 +17,12 @@ namespace App
 		const bool isFalling = playerFall_.IsFalling() || bossFall_.IsPlayerFalling();
 		direction_.SetDiving(bossFall_.IsPlayerFalling());
 		direction_.Update(health_, isFalling, *player_, *boss_, floors_.GetCurrent());
-		camera_->SetShakeOffset(direction_.GetShakeOffset());
+		camera_->SetShakeOffset(phase_ == GamePhase::BokobokoTalk ? Vector3{} : direction_.GetShakeOffset());
 
 		//戦闘中とチュートリアルで動かせる間だけ床に正面の1マスの予告を出す
 		Floor& floor = floors_.GetCurrent();
 		const Cell bossCell = floor.GetCellAt(boss_->GetPosition());
-		const bool isSeated = phase_ == GamePhase::SeatedBoss;
+		const bool isSeated = phase_ == GamePhase::SeatedBoss && !bossFall_.IsSeatedWalking();
 		action_.UpdatePreview(floor, *player_, !isCleared_ && (phase_ == GamePhase::Battle || isSeated || tutorial_.IsPlayable()),
 			isSeated ? &bossCell : nullptr);
 		floors_.UpdateVisuals();
@@ -44,10 +45,14 @@ namespace App
 		ApplyCoatLook();
 		//ハートとボスのHPゲージと操作方法
 		UpdateUi(GetDeltaTime());
-		//詰んだときのひとりごとを、プレイヤーの頭の上へボスとUIにかからないように寄せる
+		//ひとりごとを、プレイヤーの頭の上へボスとUIにかからないように寄せる
 		const TalkTarget playerTarget = { player_->GetPosition(), TalkConfig::kPlayerBody };
 		const TalkTarget bossTarget = { boss_->GetPosition(), TalkConfig::kBossBody };
 		gameUi_.CollectScreenRects(uiRects_);
+		if (phase_ == GamePhase::BokobokoTalk)
+		{
+			camera_->Update(); //今のカメラに合わせて頭上のふきだしを置く
+		}
 		stuckTalk_.Update(GetDeltaTime(), *camera_, playerTarget, bossTarget, uiRects_);
 		//戦っている間だけ、ボスの頭の上へ時々ふきだしを出す
 		const bool isBossTalkActive = phase_ == GamePhase::Battle && !isGameOver_ && !boss_->IsDefeated() && !transition_.IsBusy();
@@ -58,6 +63,10 @@ namespace App
 	//天球から順に描き、最後に画面の上のふきだしやUIを描く
 	void Game::Draw()
 	{
+		constexpr float closeUpStart = BossBeatConfig::kPlayerShotCloseUpStart;
+		constexpr float closeUpEnd = closeUpStart + TalkConfig::kBokobokoTalkTime + TalkConfig::kStuckBurstTime;
+		const bool isPlayerCloseUp = phase_ == GamePhase::BokobokoTalk &&
+			bokobokoTalkTimer_ >= closeUpStart && bokobokoTalkTimer_ < closeUpEnd;
 		//背景の天球、床とキャラと落ちている間のパーツのボスと積み木の順に描く
 		DrawSky();
 		direction_.DrawBackground();
@@ -67,13 +76,16 @@ namespace App
 		{
 			player_->Draw();
 		}
-		boss_->Draw();
+		if (!isPlayerCloseUp)
+		{
+			boss_->Draw();
+		}
 		if (!isGameOver_)
 		{
 			steam_.Draw();
 			direction_.DrawFront();
 		}
-		bossFall_.Draw();
+		bossFall_.Draw(!isPlayerCloseUp);
 		coatChips_.Draw();
 		pops_.Draw();
 		bossDefeat_.Draw();

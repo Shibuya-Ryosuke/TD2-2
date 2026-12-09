@@ -49,6 +49,7 @@ namespace App
 		void SnapPoseYaw(float yawDeg);
 		//クリアのポーズを1回する
 		void StartPose();
+		void EndPose(); //ポーズを終えて操作時の向きと待機へ戻す
 		//クリアのポーズが終わったか
 		bool IsPoseFinished() const { return animation_.IsPoseFinished(); }
 		//落ちるときのじたばたや尻もちの姿勢にして、Normalでいつもに戻す

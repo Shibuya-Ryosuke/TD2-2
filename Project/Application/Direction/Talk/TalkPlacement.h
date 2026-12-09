@@ -25,6 +25,8 @@ namespace App
 		//otherはかぶらないようにするもう1人、uiはかぶらないようにするUIの四角で、なければnullptr。isBelowなら頭の上より先に下を試す
 		//towardは足の下に出すとき、話す人の真下からもう1人の方へ寄せる割合
 		void Follow(const RyoEngine::Camera& camera, const TalkTarget& speaker, const TalkTarget* other, const std::vector<UiRect>* ui, const RyoEngine::Vector2& size, bool isBelow, float toward, float deltaTime);
+		//話す人の頭の真上に置く
+		void PlaceAbove(const RyoEngine::Camera& camera, const TalkTarget& speaker, const RyoEngine::Vector2& size, float gap);
 		bool IsPlaced() const { return isPlaced_; } //一度でも置いたか
 		const RyoEngine::Vector2& GetCenter() const { return center_; } //ふきだしのまん中の画面の位置
 		const UiRect& GetSpeakerRect() const { return speakerRect_; } //話す人を囲む画面の四角で、しっぽの丸を向ける

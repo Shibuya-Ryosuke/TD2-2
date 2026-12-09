@@ -5,6 +5,16 @@
 //座りこんだボスをハンマーでタコ殴りにするときの、むにゅっとピカッと星とハートとキラキラの粒と、最後の1発のフィニッシュの値
 namespace App::BossBeatConfig
 {
+	//「ぼこぼこたーいむ！」の前後にプレイヤーの正面へ回り込むカメラ
+	inline constexpr float kPlayerShotFacingYaw = 180.0f; //手前の柵（-Z）を向く度数
+	inline constexpr float kPlayerShotTurnTime = 0.2f; //先にプレイヤーが向きを変える秒数
+	inline constexpr float kPlayerShotMoveTime = 0.55f;
+	inline constexpr float kPlayerShotCloseUpStart = kPlayerShotTurnTime + kPlayerShotMoveTime;
+	inline constexpr float kPlayerShotPitch = 0.34f; //正面の少し上から見下ろす角度（ラジアン）
+	inline constexpr float kPlayerShotZoom = 0.29f; //吹き出しと全身が収まる広さ
+	inline constexpr float kPlayerShotFocusLift = 0.62f; //画面の上に吹き出しの余白を取る
+	inline constexpr float kPlayerShotDistance = 1.5f; //正面では柵より内側にカメラを寄せる
+
 	//1発ごと
 	inline constexpr float kHitSquash = 0.38f; //叩かれてむにゅっとつぶれる量
 	inline constexpr float kHitShake = 0.22f; //1発目に画面が揺れる強さ
