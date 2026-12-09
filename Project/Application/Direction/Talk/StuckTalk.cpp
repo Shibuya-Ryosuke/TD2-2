@@ -32,8 +32,7 @@ namespace App
 	void StuckTalk::Initialize()
 	{
 		LoadCropped(base_, TalkConfig::kPlayerBase);
-		LoadCropped(noMoveLine_, TalkConfig::kStuckLine);
-		LoadCropped(separatedLine_, TalkConfig::kStuckSeparatedLine);
+		LoadCropped(line_, TalkConfig::kStuckLine);
 		tail_.Load(TalkConfig::kPlayerBase);
 		ParamEditor::BeginGroup("セリフ 詰み");
 		ParamEditor::RegisterValue("ふきだしの大きさ", &scale_, 0.01f, 0.1f, 3.0f);
@@ -43,9 +42,8 @@ namespace App
 	}
 
 	//ぽよんと出し始める
-	void StuckTalk::Show(Line line)
+	void StuckTalk::Show()
 	{
-		currentLine_ = line;
 		state_ = State::Show;
 		timer_ = 0.0f;
 		placement_.Reset();
@@ -131,11 +129,10 @@ namespace App
 
 		const float shiver = TalkConfig::kStuckShiver * std::sin(timer_ * TalkConfig::kStuckShiverSpeed);
 		const Vector2 lineCenter = center + Vector2{ shiver, -TalkConfig::kStuckLineRise * scale };
-		UiSprite& line = currentLine_ == Line::Separated ? separatedLine_ : noMoveLine_;
-		line.SetScaleRate(scale);
-		line.SetOffset(lineCenter);
-		line.SetAlpha(alpha);
-		line.Update();
-		line.Draw();
+		line_.SetScaleRate(scale);
+		line_.SetOffset(lineCenter);
+		line_.SetAlpha(alpha);
+		line_.Update();
+		line_.Draw();
 	}
 }

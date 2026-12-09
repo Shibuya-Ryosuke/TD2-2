@@ -330,13 +330,9 @@ namespace App
 		{
 			BeginBossDrop();
 		}
-		else if (event == BossBattle::Event::StuckNoMove)
+		else if (event == BossBattle::Event::Stuck)
 		{
-			BeginStuckFall(StuckTalk::Line::NoMove);
-		}
-		else if (event == BossBattle::Event::StuckSeparated)
-		{
-			BeginStuckFall(StuckTalk::Line::Separated);
+			BeginStuckFall();
 		}
 		else if (event == BossBattle::Event::PlayerDefeated)
 		{
